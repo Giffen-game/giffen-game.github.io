@@ -151,6 +151,7 @@ body:not([data-screen=home]) .foot{display:none}
 .car{color:var(--green)}.stat .dim{color:var(--muted)}
 .kpis{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 14px}
 .kpis p{margin:0}.kpis span{display:block;color:var(--muted);font-size:14px}.kpis b{font:24px/1.2 var(--px);letter-spacing:.125em;color:var(--amber);font-weight:400}
+.mlink{color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:3px}.mlink:hover,.mlink:focus-visible{color:var(--amber)}.rmail{margin:10px 0 0;font-size:14px}.imail{margin:0 0 14px}.apx .btn{text-decoration:none;display:inline-flex;align-items:center}
 .apx{margin:16px 0 0;display:grid;gap:10px;justify-items:start}.apx textarea{width:100%;min-height:120px;background:#000;color:var(--cream);border:2px solid var(--line);font:14px/1.4 var(--ui);padding:8px}
 .fempty{margin:6px 0 0;color:var(--muted);font-size:15px}
 .ftab{width:100%;border-collapse:collapse;font-size:15px}
@@ -380,10 +381,11 @@ textarea{width:100%;min-height:84px;margin-top:10px;padding:10px;background:#000
   </div>
 </section>
 </main>
-<footer class="foot"><p>A fan-made game about A-level economics. No accounts, nothing collected: your scores stay in your browser. Not affiliated with any exam board.</p></footer>
+<footer class="foot"><p>A fan-made game about A-level economics. No accounts and nothing collected: your scores stay in your browser, and nothing is sent unless you email us. Not affiliated with any exam board.</p><p><a class="mlink" id="footMail" href="mailto:giffen.game@gmail.com">Report a problem</a></p></footer>
 <dialog class="intro" id="intro" aria-labelledby="introH">
   <h2 class="ph" id="introH">How to play</h2>
   <ul id="introL"></ul>
+  <p class="imail"><a class="mlink" id="introMail" href="mailto:giffen.game@gmail.com">Report a problem</a></p>
   <button class="btn" id="introOk" type="button">Got it</button>
 </dialog>
 
@@ -392,6 +394,7 @@ textarea{width:100%;min-height:84px;margin-top:10px;padding:10px;background:#000
 const TOPICS={basics:'Economic problem',markets:'Markets and failure',firms:'Firms and structures',labour:'Labour market',macro:'Macro and policy',global:'Global economy',finance:'Financial sector',behaviour:'Behavioural economics',develop:'Development economics'};
 const TIERS=[{n:'No score',p:0,hex:'#ff5a4f',ic:''},{n:'Free good',p:10,hex:'#b4c2d1',ic:'air',jk:'Like air: no opportunity cost, so it trades for almost nothing.'},{n:'Normal good',p:25,hex:'#f0b56a',ic:'loaf',jk:'Demand rises with income, and most players buy one.'},{n:'Luxury good',p:45,hex:'#7fd6ff',ic:'watch',jk:'Demand grows faster than income. You reached a little further.'},{n:'Veblen good',p:70,hex:'#ff8ad8',ic:'diamond',jk:'The higher the price, the more people want it.'},{n:'Giffen good',p:100,hex:'#ffd84a',ic:'potato',jk:'So rare that economists still argue over whether it exists.'}];
 const LIM=25,ROUND=7;
+queueMicrotask(()=>{for(const id of ['footMail','introMail'])if(document.getElementById(id))document.getElementById(id).href=reportMail()});
 // One line on why the most common answer counts, shown after a 0 (Economic problem and Markets and failure only).
 const WHY={"0": "Better technology lets the same resources produce more, so the PPF shifts out (it pivots if only one good benefits).", "1": "Air isn’t scarce: one person breathing it leaves no less for anyone else, so it has no opportunity cost.", "2": "Repeating one narrow task is monotonous, which can lower motivation and productivity.", "3": "Machinery is a man-made aid to production, used to make other goods rather than consumed for its own sake.", "4": "With close substitutes, consumers switch away easily when the price rises, so demand is more price elastic.", "5": "When income rises, demand for a normal good shifts right (for an inferior good it shifts left).", "6": "Higher costs mean firms supply less at every price, so the supply curve shifts left.", "7": "Given time, firms can add capacity and hire more inputs, so supply becomes more price elastic in the long run.", "8": "Buyers and sellers ignore third-party costs and benefits, so the free market over- or under-produces compared with the social optimum.", "9": "A tax equal to the marginal external cost raises the price, moving output towards the socially optimal level.", "10": "Smokers underestimate the harm because of information failure, and smoking harms others, so it is over-consumed in a free market.", "11": "People underestimate its long-term benefits, and it brings positive externalities, so it is under-consumed in a free market.", "12": "It’s non-excludable and non-rival, so people can free ride and a private firm would struggle to charge for it.", "13": "Without full information on costs and benefits, the government can set a tax, subsidy or price control at the wrong level.", "14": "They’re addictive with few close substitutes, so a price rise causes a proportionately smaller fall in quantity demanded.", "15": "As incomes rise, shoppers trade up to branded goods, so demand for own-brand falls: YED is negative.", "16": "Demand rises proportionately more than income, so YED is greater than 1.", "17": "The price is held below equilibrium, so quantity demanded exceeds quantity supplied.", "18": "Smoke harms the health of bystanders, an external cost the smoker doesn’t pay.", "19": "A better-educated worker is more productive and pays more tax, so society gains as well as the student.", "20": "Housebuilding hasn’t kept up with demand, and housing supply is price inelastic, so extra demand mostly raises prices.", "54": "Labour is the human effort, physical and mental, used in production; its reward is wages.", "55": "Without the price mechanism, planners often set prices and output that don’t match what consumers want, so demand exceeds supply.", "56": "Consumers’ spending signals what to produce, and firms respond to make a profit, so resources follow consumer wants.", "57": "Goods are made at the lowest possible average cost, so no resources are wasted and the economy is on its PPF.", "58": "Workers repeat one task, get quicker at it, and so produce more output per worker.", "59": "Barter only works if you find someone who has what you want and also wants what you have.", "60": "Disasters destroy land, capital and lives, reducing the economy’s productive capacity, so the PPF shifts inwards.", "61": "They’re used together: if cars get dearer, fewer are bought and demand for petrol falls, so XED is negative.", "62": "Oil is wanted for fuel, plastics and heating, so more demand for one use leaves less for the others.", "63": "Raising cattle for beef also produces hides, so more beef means more leather supplied.", "64": "A subsidy lowers the price consumers pay, raising consumption towards the socially optimal level.", "65": "Lower-income households spend a bigger share of their income on the taxed good, so they pay a bigger share of income in tax."};
 
@@ -1396,10 +1399,17 @@ function renderFolio(){
   const rows=Object.entries(TOPICS).map(([k,v])=>{let seen=0,n=0,s=0,b=-1;const qs=Q.filter(q=>q.topic===k);for(const q of qs){const x=store.stats[q.id];if(x&&x.n){seen++;n+=x.n;s+=x.s;b=Math.max(b,x.b)}}return seen?`<tr><td>${v}</td><td>${seen}</td><td>${Math.round(s/n)}</td><td>${b}</td></tr>`:''}).join('');
   const trades=Object.values(store.stats).reduce((a,x)=>a+x.n,0),done=Object.values(store.daily).filter(d=>d.done),sessions=done.length,bestS=done.reduce((m,d)=>Math.max(m,d.score||0),0);
   $('folioBody').innerHTML=`<div class="kpis"><p><span>Lifetime points</span><b>${store.life}</b></p><p><span>Trades</span><b>${trades}</b></p><p><span>Sessions closed</span><b>${sessions}</b></p><p><span>Best session</span><b>${bestS}</b></p></div><table class="ftab"><thead><tr><th scope="col">Topic</th><th scope="col">Holdings</th><th scope="col">Avg price</th><th scope="col">Best trade</th></tr></thead><tbody>${rows}</tbody></table>`+
-    `<div class="apx"><button class="btn alt small" id="copyAp" type="button"${store.appeals.length?'':' disabled'}>Copy my appeals${store.appeals.length?` (${store.appeals.length})`:''}</button><div id="apFallback"></div></div>`;
+    `<div class="apx"><button class="btn alt small" id="copyAp" type="button"${store.appeals.length?'':' disabled'}>Copy my appeals${store.appeals.length?` (${store.appeals.length})`:''}</button><a class="btn alt small" id="mailAp" href="${store.appeals.length?esc(appealsMail()):'#'}"${store.appeals.length?'':' aria-disabled="true" tabindex="-1" style="opacity:.5;pointer-events:none"'}>Email my appeals</a><div id="apFallback"></div></div>`;
   if(!rows)$('folioBody').querySelector('.ftab').outerHTML='<p class="fempty">No positions yet. Play a round to open one.</p>';
   $('copyAp').onclick=copyAppeals}
 // One line per appeal: date, round type, prompt, the answer as typed. Nothing leaves the device unless the player pastes it somewhere.
+// Plain mailto links: nothing is sent unless the player sends the email themselves. Bodies stay short for phone mail apps.
+const MAIL='giffen.game@gmail.com';
+const mailto=(sub,body)=>`mailto:${MAIL}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body.length>1500?body.slice(0,1500)+'\n(cut short)':body)}`;
+const MODEN={daily:'daily',practice:'practice',weak:'margin call'};
+const reportMail=()=>mailto('Giffen report','What happened:\n\n\nDevice and browser:\n');
+const answerMail=r=>mailto('Giffen: should this count?',`Prompt: ${r.q.q}\nRejected: ${r.tries.length?r.tries.map(x=>x.i).join('; '):'(none)'}${r.input&&!r.tries.some(x=>x.i===r.input)?`\nAlso tried: ${r.input}`:''}\nDate: ${S.dk||DK}\nRound: ${MODEN[S.mode]||S.mode}\n\nWhy it should count:\n`);
+const appealsMail=()=>mailto('Giffen appeals',appealsText());
 const appealsText=()=>['Giffen appeals',...store.appeals.map(x=>[x.d,x.m==='weak'?'margin call':x.m,Q[x.id]?Q[x.id].q:'#'+x.id,x.a].join(' | '))].join('\n');
 function copyAppeals(){const txt=appealsText(),b=$('copyAp'),label=b.textContent,
   fb=()=>{$('apFallback').innerHTML=`<textarea readonly aria-label="Your appeals">${esc(txt)}</textarea>`;$('apFallback').firstChild.select()},
@@ -1554,6 +1564,7 @@ function reveal(fresh,focusK){
   if(better.length)h+=`<p class="better"><span>${t===5?'Other top-price answers:':t?'Rarer answers you could have given:':'Answers that would have traded well:'}</span> ${better.map(a=>`${esc(a.name)} (${TIERS[a.tier].p})`).join(', ')}</p>`;
   if(!t&&WHY[q.id]){const l=WHY[q.id];h+=`<p class="note"><span>Analyst’s note</span>${esc(q.ans[0].name)}: ${l[0].toLowerCase()+l.slice(1)}</p>`}
   h+=allAnswers(q,r.ans);
+  h+=`<p class="rmail"><a class="mlink" href="${esc(answerMail(r))}">Should this count? Tell us</a></p>`;
   $('reveal').innerHTML=h;
   flap($('rFlap'),(t?'+':'')+String(r.pts).padStart(3,'0'),!fresh);
   glove($('rGlove'),t===5?'up':t?'point':'shrug',innerWidth<480?3:4);setHand(t===5?'up':t?'point':'shrug');
