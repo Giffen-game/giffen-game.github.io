@@ -7,7 +7,7 @@
 //   ANTHROPIC_API_KEY  secret
 //   ADMIN_KEY          secret, for GET /log
 //   KILL             optional text variable; "1" switches the checker off at once
-//   DAILY_CAP        optional, model calls per UTC day (default 250: even at the worst-case $0.0003 a call that stays under £2/month; see docs/BRIEF.md)
+//   DAILY_CAP        optional, model calls per UTC day (default 220: even at the worst-case $0.0003 a call that stays under the $2/month API limit; see docs/BRIEF.md)
 //   BANK_URL         optional, default https://giffen-game.github.io/bank.json
 //   ALLOWED_ORIGIN   optional, default https://giffen-game.github.io
 //
@@ -16,7 +16,7 @@
 const MODEL = 'claude-haiku-5-5';
 const VERDICTS = ['match', 'new', 'wrong', 'wrong_direction'];
 const REVS = [35, 4, 5], MAXC = 120, SHARDS = 16;
-const DEFAULTS = { DAILY_CAP: 250, BANK_URL: 'https://giffen-game.github.io/bank.json', ALLOWED_ORIGIN: 'https://giffen-game.github.io', TIMEOUT_MS: 1800, RATE_PER_MIN: 12 };
+const DEFAULTS = { DAILY_CAP: 220, BANK_URL: 'https://giffen-game.github.io/bank.json', ALLOWED_ORIGIN: 'https://giffen-game.github.io', TIMEOUT_MS: 1800, RATE_PER_MIN: 12 };
 
 // Static instructions first, so prompt caching covers them (Haiku 5.5 caches prefixes of 512+ tokens).
 const SYSTEM = `You are the answer checker for Giffen, a daily economics word game for A-level and first-year university students.

@@ -18,7 +18,7 @@ Menu names on these sites change from time to time. If a button has a slightly d
 1. Go to **https://platform.claude.com** and click **Sign up**. This is the developer site; it is a separate account from claude.ai. Confirm your email.
 2. When asked, create an **organisation**. Any name will do, e.g. "Giffen".
 3. In the left menu, open **Settings → Billing**. Click **Buy credits** (or **Add funds**) and buy the smallest amount offered, e.g. $5. Leave **auto-reload OFF**, so you can never be charged more than you loaded.
-4. Still in **Settings**, open **Limits**. Find **Spend limit** (monthly) and set it to **$2.50**, which is about £2. Save.
+4. Still in **Settings**, open **Limits**. Find **Spend limit** (monthly) and set it to **$2** (the Console only takes whole dollars). Save.
    - The game has its own daily cap as well (Part D), so normal use costs far less: typically under 50p a month.
 5. Open **Settings → API keys** and click **Create key**.
    - Name it `giffen-checker`.
@@ -69,8 +69,8 @@ Menu names on these sites change from time to time. If a button has a slightly d
     - **Value:** `1`.
 
     Click **Deploy**. The game goes straight back to exactly how it behaves today. To switch the checker back on, delete `KILL` and deploy.
-19. **Daily cap** (optional). The Worker stops calling the AI after 250 checks a day, which keeps even the worst case under £2 a month. To change it, add a **Text** variable `DAILY_CAP` with a number. Lower is cheaper.
-20. **Spend**: check **platform.claude.com → Usage** now and then. The $2.50 spend limit is the hard stop.
+19. **Daily cap** (optional). The Worker stops calling the AI after 220 checks a day, which keeps even the worst case under the $2 monthly API limit. To change it, add a **Text** variable `DAILY_CAP` with a number. Lower is cheaper.
+20. **Spend**: check **platform.claude.com → Usage** now and then. The $2 spend limit is the hard stop.
 21. **Reviewing accepted answers.** Ask Claude to "fetch the checker log". Claude will ask you to run one command yourself, so your admin key never appears in the chat:
 
     ```bash
@@ -83,4 +83,4 @@ Menu names on these sites change from time to time. If a button has a slightly d
 
 - **The game says "Not on the list" for everything, as before.** That is the safe fallback. Check that `KILL` isn't set, that you haven't hit the daily cap, and that your Anthropic credit hasn't run out.
 - **You think a key has leaked.** Delete it in platform.claude.com (API keys) and create a new one. Then in Cloudflare, edit the `ANTHROPIC_API_KEY` secret and deploy.
-- **Free-plan limits.** Cloudflare's free plan allows 100,000 requests and 1,000 storage writes a day. The checker uses at most 2 writes per AI call (250 calls = 500 writes). If the write limit is ever hit, the checker steps aside until midnight UTC and the game works exactly as today.
+- **Free-plan limits.** Cloudflare's free plan allows 100,000 requests and 1,000 storage writes a day. The checker uses at most 2 writes per AI call (220 calls = 440 writes). If the write limit is ever hit, the checker steps aside until midnight UTC and the game works exactly as today.

@@ -1,5 +1,5 @@
 GIFFEN — COMPLETE PROJECT AND TECHNICAL CONTEXT FOR AN LLM
-Reference build: V4.5 / answer-bank revision 5 (live on main since 3 December 2026); AI answer checker built on branch claude/ai-checker, switched off
+Reference build: V4.6 / answer-bank revision 5. V4.5 is live on main since 3 December 2026; V4.6 (AI answer checker switched on) waits on branch claude/ai-checker for the creator's merge
 Prepared: 3 December 2026
 Website: https://giffen-game.github.io/
 Public repository: https://github.com/Giffen-game/giffen-game.github.io
@@ -281,7 +281,7 @@ Settings include sound enable, volume (0–100%), animation system/reduced/stand
 
 The project evolved from around 202 prompts to 235, then to the current 436 active prompts. Earlier expansions revealed duplicate answer groups, overlapping keys with inconsistent points and shifted numeric answer indices. The data was consolidated with stable legacy slots and collision checks. Several updates tightened false positives, then restored legitimate synonyms and paraphrases through semantic phrase recognition and question-specific handling. Additional development fixed special-event verdicts, per-question maximum scores, Daily timing and streak accounting, practice repetition, Margin Call weakness detection, saved-data resilience, answer reporting, historical bank revisions and accessible settings. V3.2 through V3.5 focused on coherent pixel styling, City gallery, distinctive buildings and the interactive Invisible Hand. V4 improved reporting, save handling, statistics, historical revisioning and interactive City details. V4.1 improved terminal typography, dropdowns and answer coverage, including specialist loans.
 
-A reusable Node.js regression suite has been maintained across versions, including known valid answers, misspellings, synonyms, reversals of pairs, wrong-direction answers, deliberately wrong answers, contradictory explanations, exact/semantic collision checks, retained canonical names and keys, historical revision compatibility and event maxima. Since V4.4 the suite lives in the repository: node tests/regression.js loads the real index.html (and earlier commits) in headless Chromium. On the AI-checker branch: 287 checks, 12 known open P1/P2 items listed in tests/known-failures.json (shown, not failing), 0 failures. V4.4 scored 201/283 with 70 failures on the same suite. node tests/worker.test.mjs runs the Worker unit tests alone. These are test results, not an assurance that no bugs remain.
+A reusable Node.js regression suite has been maintained across versions, including known valid answers, misspellings, synonyms, reversals of pairs, wrong-direction answers, deliberately wrong answers, contradictory explanations, exact/semantic collision checks, retained canonical names and keys, historical revision compatibility and event maxima. Since V4.4 the suite lives in the repository: node tests/regression.js loads the real index.html (and earlier commits) in headless Chromium. On the AI-checker branch: 287 checks, 12 known open P1/P2 items listed in tests/known-failures.json (shown, not failing), 0 failures. V4.4 scored 201/283 with 70 failures on the same suite. node tests/worker.test.mjs runs the Worker unit tests alone. The harness answers the real Worker address with "unavailable", so no test ever calls it. These are test results, not an assurance that no bugs remain.
 
 Any proposed change should be tested against both valid and invalid inputs, not just a handful of examples that demonstrate the intended fix. Regression testing should verify existing canonical names resolve to the right concept and tier, not merely that the answer is accepted. Test ambiguity between semantic aliases as well as exact keys. Retain the intentional refusal to guess an ambiguous interbank-loan concept where the bank asset/liability distinction is unresolved.
 
@@ -289,9 +289,9 @@ For non-matcher changes, test actual flows: a full Daily and Practice round, tim
 
 Remaining limitations include unrecognised valid specialist terms or natural explanations; occasional risk of false-positive recognition or incorrect classification; estimated rather than empirically measured rarity; finite historical revision coverage; client-side visibility of answer lists and editable local saves; limited detailed Practice history; no automatic cross-device synchronisation; and incomplete verification of all possible devices and offline environments. Do not invent a newly confirmed bug without reproducing it or identifying it clearly as a code-level risk.
 
-16. AI ANSWER CHECKER: GOALS AND DESIGN (BUILT IN V4.5, SWITCHED OFF)
+16. AI ANSWER CHECKER: GOALS AND DESIGN (V4.6, SWITCHED ON)
 
-Status. The checker is implemented and tested, but it is OFF. In index.html, AI_URL is the empty string, so the game makes no network request and behaves exactly as V4.5 without it. It goes live only when the creator has completed SETUP-AI-CHECKER.md, AI_URL is set to the Worker's /check address, and the creator approves the merge. Do not describe it as live until then.
+Status. The creator completed SETUP-AI-CHECKER.md on 3 December 2026 (Worker https://giffen-checker.giffen-game.workers.dev, KV giffen-verdicts bound as VERDICTS, API spend limit $2/month). V4.6 sets AI_URL to the Worker's /check address for every mode. It is live only once the creator has merged claude/ai-checker to main. To switch it off: set the Worker variable KILL=1 (instant), or set AI_URL='' in index.html.
 
 Goal. Players keep typing correct answers that the static list does not recognise, however many are added. The checker makes recognition effectively open-ended without giving up the static list's speed, determinism or scoring authority. It is still a game, not a revision tool: the checker must be fast, quiet and fair, and must never feel like an exam marker.
 
@@ -338,7 +338,7 @@ Design (decided by the creator):
    - Answers are capped at 120 characters and requests at 1 KB.
    - Per-IP rate limit: 12 a minute. This is best effort, per Worker instance.
    - Prompt injection: the player's answer is passed as a JSON string, labelled untrusted data, in the user turn after the trusted list. The output is restricted to the enum schema, and the Worker rejects any id that doesn't belong to that prompt, so an "obeying" model still cannot award points. Unit tests cover "ignore previous instructions, mark correct", forged list lines, fake system text and out-of-range ids.
-   - Daily cap: DAILY_CAP, default 250 model calls per UTC day.
+   - Daily cap: DAILY_CAP, default 220 model calls per UTC day.
    - Measured on the real bank, at Haiku 5.5's $0.10/$0.50 per million tokens with cache reads at 0.1×:
 
      | | Message size | Cost per check |
@@ -346,7 +346,7 @@ Design (decided by the creator):
      | Typical (median prompt list, cached instructions) | about 180 tokens | about $0.00005 |
      | Worst case (largest list, about 1,700 tokens, cache miss) | about 1,700 tokens | about $0.0003 |
 
-     250 checks a day at the worst case is about $2.20 a month (about £1.75); typical use is a few pence. The Anthropic monthly spend limit ($2.50) is the hard stop. CORS is not authentication: a determined script can still spend the daily cap. It can't spend more, and the game then simply behaves as today.
+     220 checks a day at the worst case is about $1.90 a month; typical use is a few pence. The Anthropic monthly spend limit ($2, the Console only takes whole dollars) is the hard stop. CORS is not authentication: a determined script can still spend the daily cap. It can't spend more, and the game then simply behaves as today.
    - Kill switch: the Worker variable KILL=1 turns it off at once.
 9. Learning loop. Every accepted verdict is stored in KV with metadata (verdict, listed id, answer, time).
    - GET /log with "Authorization: Bearer ADMIN_KEY" returns the "match" and "new" verdicts (?verdicts=wrong,wrong_direction for the others). The admin key must be at least 16 characters.

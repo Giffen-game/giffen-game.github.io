@@ -33,6 +33,8 @@ async function openGame(opts = {}) {
   await page.route('**/*', async route => {
     const u = new URL(route.request().url());
     if (u.pathname === '/' || u.pathname === '/index.html') return route.fulfill({ status: 200, contentType: 'text/html', body: html });
+    // The real AI checker Worker is never called from tests: it answers as it does when switched off or at its cap.
+    if (u.hostname.endsWith('.workers.dev')) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"verdict":"unavailable"}' });
     const f = path.join(ROOT, u.pathname);
     if (u.hostname === 'giffen.test' && fs.existsSync(f) && fs.statSync(f).isFile()) return route.fulfill({ path: f });
     return route.fulfill({ status: 404, body: '' });

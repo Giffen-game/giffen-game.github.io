@@ -444,7 +444,8 @@ async function contrarianUI() {
 }
 
 // ---- AI answer checker (client side). The Worker is always mocked or unreachable here. ----
-const AI_ON = h => h.replace("const AI_URL=''", "const AI_URL='https://ai.test/check'");
+const AI_ON = h => h.replace(/const AI_URL='[^']*'/, "const AI_URL='https://ai.test/check'");
+const AI_OFF = h => h.replace(/const AI_URL='[^']*'/, "const AI_URL=''");
 async function aiGame(reply, opts = {}) {
   const g = await H.openGame({ time: NOON('2026-12-03'), mutate: AI_ON, ...opts });
   g.hits = [];
@@ -465,10 +466,10 @@ async function aiTests() {
     let disk = ''; try { disk = require('fs').readFileSync(require('../tools/build-bank').OUT, 'utf8'); } catch (e) {}
     check(G, 'bank.json matches index.html (run node tools/build-bank.js after editing the bank)', fresh === disk, { fresh: fresh.length, disk: disk.length });
     const off = await g.page.evaluate(() => __G.AI_URL);
-    check(G, 'shipped index.html has the checker OFF (AI_URL empty)', off === '', off);
+    check(G, 'shipped index.html points the checker at the Worker /check address', off === 'https://giffen-checker.giffen-game.workers.dev/check', off);
     await g.close(); }
   // 2. Off: no request leaves the page; rejection is immediate
-  { const g = await H.openGame({ time: NOON('2026-12-03') }), ext = [];
+  { const g = await H.openGame({ time: NOON('2026-12-03'), mutate: AI_OFF }), ext = [];
     g.page.on('request', r => { if (!r.url().startsWith('http://giffen.test/')) ext.push(r.url()); });
     await g.page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('daily'); });
     await typeIn(g.page, 'zzqx made up answer'); await g.page.clock.runFor(100); const s = await st(g.page);
@@ -521,7 +522,7 @@ async function aiTests() {
     for (let i = 0; i < 5; i++) { await typeIn(g.page, 'zzqx try ' + i); await g.page.waitForFunction(n => !__G.S.checking && __G.S.tries.length === n, i + 1); }
     check(G, 'at most 3 checks per prompt (no stalling the clock with junk guesses)', g.hits.length === 3, g.hits.length); await g.close(); }
   // 10. Footer privacy line follows the switch; AI_MODES limits where the checker runs
-  { const g0 = await H.openGame({ time: NOON('2026-12-03') }), g1 = await aiGame(() => ({ verdict: 'wrong', id: null }));
+  { const g0 = await H.openGame({ time: NOON('2026-12-03'), mutate: AI_OFF }), g1 = await aiGame(() => ({ verdict: 'wrong', id: null }));
     const t0 = await g0.page.textContent('#privNote'), t1 = await g1.page.textContent('#privNote');
     check(G, 'footer keeps "nothing is sent" while off, and says what is sent when on', /nothing is sent unless you email us/.test(t0) && /sent, with only the prompt number, to an answer checker/.test(t1), { t0, t1 });
     await g0.close(); await g1.close(); }

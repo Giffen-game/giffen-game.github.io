@@ -890,7 +890,7 @@
  },
  {
   "group": "AI checker: game side",
-  "name": "shipped index.html has the checker OFF (AI_URL empty)",
+  "name": "shipped index.html points the checker at the Worker /check address",
   "ok": true
  },
  {
@@ -1601,7 +1601,12 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 4a8de0e 4.4 — players on a stale cached copy see the same puzzle",
+  "name": "2026-12-03: V4.4 reproduces the set served by 9c8d651 (4.5)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 3f50de9 4.5 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]
