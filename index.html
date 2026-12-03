@@ -2025,13 +2025,8 @@ const BAYER=[[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
 const DAYP={nbA:'#3c6a94',nbAD:'#2f577c',nbB:'#6b7186',nbBD:'#535a6e',nbC:'#3b5566',nbCD:'#2c4250',sky:['#2d5c99','#3a70b0','#4f88c6','#73a6d8','#a3c6e6','#cfe0ee'],far:'#7d97b0',farW:'#93abc2',wall:['#4a5768','#56647a','#3f4b5b'],win:['#8fb3d6','#a9c6e1','#6f93b6'],stone:'#cfc6b0',stoneD:'#a39a84',dome:'#8d989c',domeL:'#b4bfc2',gher:'#3d7f86',gherD:'#28575d',gherL:'#79b8bb',walk:'#6f8ca0',walkD:'#53697a',garden:'#86c2a6',grate:'#a9bccb',grateD:'#66798a',shard:'#bcd2e3',shardD:'#91aac0',crane:'#e0a800',craneD:'#9a7400',emb:'#8c8676',water:'#2b5b86',ripple:'#8fbadf',road:'#3a3f47'};
 const NIGHTP={nbA:'#1d2b3d',nbAD:'#17222f',nbB:'#232838',nbBD:'#1b1f2c',nbC:'#1a2633',nbCD:'#141d28',sky:['#02040a','#050915','#0a1022','#0f1830','#16213d','#1e2a48'],far:'#141c2e',farW:'#4a4630',wall:['#1a2233','#1f293b','#161d2b'],win:['#ffcf5a','#ffe9a8','#9fd0ff'],stone:'#6e6248',stoneD:'#4c432f',dome:'#d2ae62',domeL:'#f0d58f',gher:'#1a2f38',gherD:'#3f8a8c',gherL:'#2a4a55',walk:'#1a2433',walkD:'#243044',garden:'#6be09a',grate:'#1b2534',grateD:'#d9a63a',shard:'#1d2738',shardD:'#283447',crane:'#3a3320',craneD:'#2a2518',emb:'#1c1f27',water:'#050912',ripple:'#1d2d4c',road:'#0b0d12'};
 function careerBuildings({G,P,day,px,rect}){
-  const NB=[null,
-   {f:.15,w:8,h:30,d:(x,h,r)=>{for(let i=0;i<h;i++)for(let xx=x;xx<x+8;xx++)px(xx,G-1-i,(xx-x)%2?P.nbA:P.nbAD);for(let yy=G-h+2;yy<G-1;yy+=2)for(let xx=x+1;xx<x+7;xx+=2)if(!day&&r()<.4)px(xx,yy,P.win[Math.floor(r()*3)]);rect(x+1,G-h-4,6,4,'#000');[[3,1],[2,2],[3,2],[4,2],[1,3],[2,3],[3,3],[4,3],[5,3]].forEach(([a,b])=>px(x+a,G-h-4+b,'#39d353'))}},
-   {f:.31,w:12,h:38,d:(x,h,r)=>{const t1=Math.round(h*.55),t2=Math.round(h*.82);for(let i=0;i<h;i++){const w=i<t1?12:i<t2?8:4,x0=x+(12-w)/2;for(let xx=x0;xx<x0+w;xx++)px(xx,G-1-i,(xx+i)%4===0?P.nbBD:P.nbB)}for(let xx=x;xx<x+12;xx++)px(xx,G-t1+1,xx%2?'#ffb000':'#39d353');for(let yy=G-t1+3;yy<G-1;yy+=2)for(let xx=x+1;xx<x+11;xx+=2)if(!day&&r()<.35)px(xx,yy,P.win[Math.floor(r()*3)]);rect(x+6,G-h-3,1,3,P.nbBD);if(!day)px(x+6,G-h-4,'#ff3b30')}},
-   {f:.78,w:14,h:42,d:(x,h,r)=>{const h2=Math.round(h*.86),bh=Math.round(h*.55);rect(x,G-h,5,h,P.nbC);rect(x+9,G-h2,5,h2,P.nbC);rect(x+4,G-h,1,h,P.nbCD);rect(x+13,G-h2,1,h2,P.nbCD);rect(x+5,G-bh-2,4,3,P.nbCD);rect(x+5,G-bh-1,4,1,day?'#bfe3ff':'#ffe9a8');for(const[x0,hh2]of[[x,h],[x+9,h2]])for(let yy=G-hh2+2;yy<G-1;yy+=2)for(let xx=x0;xx<x0+4;xx+=2)px(xx+1,yy,day?(r()<.3?P.win[1]:P.win[0]):(r()<.4?P.win[Math.floor(r()*3)]:'#141b28'))}},
-   {f:.88,w:24,h:15,d:(x,h,r)=>{rect(x,G-2,24,2,P.stoneD);rect(x+1,G-3,22,1,P.stone);rect(x+1,G-11,22,8,P.stoneD);for(let k=0;k<6;k++)rect(x+2+k*4,G-11,2,8,P.stone);rect(x,G-13,24,2,P.stone);for(let j=0;j<4;j++)rect(x+2+j*3,G-14-j,20-j*6,1,P.stone);px(x+11,G-15,'#ffd84a');px(x+12,G-15,'#ffd84a');if(!day)for(let k=0;k<5;k++)px(x+4+k*4,G-8,'#ffcf5a')}}];
-  // Late-career landmarks have individually drawn pixel-art silhouettes. Draw at a
-  // native resolution, then scale without smoothing for the small live skyline.
+  // Shared native-resolution pixel painter for both skyline and city cards.
+  const NB=[null];
   const landmark=(f,w,H,paint)=>({f,w,h:H,d:(x,h,r)=>{
     const q=h/H,top=G-h;
     const R=(u,v,ww,hh,col)=>{const y0=Math.round(v*q),y1=Math.round((v+hh)*q);if(y1>y0)rect(x+u,top+y0,ww,y1-y0,col)};
@@ -2039,6 +2034,43 @@ function careerBuildings({G,P,day,px,rect}){
     const C=(a,b)=>day?a:b;
     paint(R,X,C,r);
   }});
+  // Analyst: preserve the narrow striped tower and green market arrow.
+  NB.push(landmark(.15,12,34,(R,X,C,r)=>{
+    const blue=C('#537d9f','#203449'),side=C('#31526c','#121e30'),frame=C('#adc2cf','#536e82'),glass=C('#719dbb','#13253b'),lit=C('#c5dce6','#ffdb86'),metal=C('#d4dce1','#81919a'),green=C('#208456','#5afa9b');
+    R(1,7,10,27,blue);R(9,7,2,27,side);R(1,7,1,27,frame);R(0,6,12,2,metal);R(2,5,8,1,side);
+    for(let x=3;x<=8;x+=3){R(x,8,2,23,glass);for(let y=9;y<31;y+=4){R(x,y,2,2,day||r()<.55?lit:glass);R(x,y+2,2,1,side)}}
+    for(let y=12;y<30;y+=8)R(1,y,10,1,frame);
+    R(2,1,8,5,side);R(3,2,6,3,C('#233d38','#071b16'));for(const [x,y] of [[5,2],[4,3],[5,3],[6,3],[3,4],[4,4],[5,4],[6,4],[7,4]])X(x,y,green);
+    R(0,31,12,1,metal);R(3,32,6,2,side);R(4,32,4,2,glass);X(5,32,lit);X(7,32,lit);
+  }));
+  // Trader: the original stepped massing, with a ticker, mullions and antenna.
+  NB.push(landmark(.31,16,42,(R,X,C,r)=>{
+    const wall=C('#8b929f','#353b4d'),side=C('#596577','#202638'),trim=C('#d2c6a5','#9a8866'),glass=C('#517a95','#17283d'),lit=C('#a9d3e7','#ffd17a'),amber=C('#ac762c','#ffb942'),green=C('#288f61','#55dd87');
+    const block=(x,y,w,h)=>{R(x,y,w,h,wall);R(x+w-2,y,2,h,side);R(x,y,1,h,trim);for(let xx=x+2;xx<x+w-2;xx+=3){R(xx,y+1,2,h-2,glass);for(let yy=y+2;yy<y+h-1;yy+=4){if(day||r()<.55)R(xx,yy,2,2,lit);R(xx,yy+2,2,1,side)}}};
+    block(5,5,6,12);block(3,16,10,9);block(0,24,16,18);
+    R(4,4,8,2,trim);R(2,15,12,2,trim);R(0,23,16,2,trim);R(7,1,2,3,side);X(8,0,C('#bd5d47','#ff6256'));
+    R(1,25,14,3,side);for(let x=2;x<14;x+=3){X(x,26,x%2?amber:green);X(x+1,26,x%2?amber:green)}
+    R(0,38,16,1,trim);R(5,39,6,3,side);R(6,39,4,3,glass);R(8,39,1,3,trim);X(7,40,lit);X(9,40,lit);
+  }));
+  // Fund manager: retain asymmetrical twin towers and connecting skybridge.
+  NB.push(landmark(.78,20,45,(R,X,C,r)=>{
+    const wall=C('#54747f','#26394b'),side=C('#324e61','#152334'),frame=C('#aec6ca','#66858e'),glass=C('#79a8bc','#1c344c'),lit=C('#c6e4e8','#ffe4a1'),gold=C('#c4ad72','#d2ad6a');
+    const tower=(x,y,w)=>{R(x,y,w,45-y,wall);R(x+w-2,y,2,45-y,side);R(x,y,1,45-y,frame);R(x-1,y,w+1,1,frame);for(let xx=x+2;xx<x+w-2;xx+=3){R(xx,y+2,2,41-y,glass);for(let yy=y+3;yy<43;yy+=4){R(xx,yy,2,2,day||r()<.6?lit:glass);R(xx,yy+2,2,1,side)}}for(let yy=y+9;yy<42;yy+=12)R(x,yy,w,1,frame);R(x+1,43,w-3,2,side);X(x+2,43,lit)};
+    tower(1,3,7);tower(13,10,7);R(2,1,4,2,side);X(4,0,gold);R(14,8,4,2,side);X(16,7,frame);
+    R(7,21,7,6,side);R(7,21,7,1,frame);R(7,22,7,3,glass);for(let x=8;x<=12;x+=2)R(x,22,1,3,lit);R(7,25,7,1,gold);R(7,26,7,1,frame);
+    R(0,43,20,1,frame);R(0,44,20,1,side);
+  }));
+  // Governor: retain the classical temple-like hall, now with masonry and portico detail.
+  NB.push(landmark(.88,26,19,(R,X,C,r)=>{
+    const stone=C('#d8cbb1','#807359'),side=C('#93856f','#504634'),light=C('#f3e5c7','#b4a385'),glass=C('#486779','#182736'),gold=C('#c59b43','#edc66e'),lamp=C('#f9e8b2','#ffda87');
+    R(0,17,26,2,side);R(1,16,24,1,light);R(2,8,22,8,side);R(3,9,20,7,glass);
+    for(let x=4;x<23;x+=4){R(x,10,2,4,day?stone:lamp);X(x,9,light)}
+    for(let x=2;x<=22;x+=4){R(x,8,2,8,stone);R(x,8,3,1,light);R(x,15,3,1,light);X(x,10,light);X(x,13,light)}
+    R(0,6,26,2,stone);R(0,6,26,1,light);for(let j=0;j<5;j++){const inset=2+j*2;R(inset,5-j,26-2*inset,1,j%2?stone:light)}
+    R(11,2,4,3,side);R(12,2,2,2,gold);R(12,0,2,1,gold);
+    R(10,11,6,5,side);R(11,12,4,4,glass);R(12,12,1,4,gold);X(14,14,lamp);
+    R(8,16,10,1,stone);R(6,17,14,1,light);R(4,18,18,1,stone);
+  }));
   // Senior governor: a copper-roofed market arcade with a clock and vaults.
   NB.push(landmark(.06,19,34,(R,X,C,r)=>{
     const brick=C('#ad7658','#51352e'),shade=C('#79584d','#31251f'),stone=C('#e6c8a1','#9d8257'),copper=C('#4f9889','#244e4b'),rim=C('#98c9b1','#57b49b'),glass=C('#577a8a','#17283b'),lamp=C('#f4dfad','#ffd179');
@@ -2100,14 +2132,14 @@ function careerBuildings({G,P,day,px,rect}){
   return NB;
 }
 const CITY_NAMES=['Starting skyline','Analyst trading tower','Stepped exchange tower','Twin portfolio towers','Central bank hall','Copper market arcade','Economics observatory','Crystal strategy spire','Global exchange ring','Giffen grand exchange'];
-const CITY_DESC=['An illustrative view of the starting skyline; Intern adds no new building.','A striped office tower with a green market-arrow sign.','A three-level tower with an illuminated trading band.','Two office towers connected by a skybridge.','A classical columned hall with a golden roof detail.','A copper-roofed brick market arcade with vaulted windows and a clock turret.','A terraced research institute with planted roofs, a domed observatory and a telescope.','An angular glass spire with exposed diagonal bracing and a luminous tip.','Two sweeping towers linked by a suspended golden exchange ring.','A monumental Art Deco skyscraper with stepped stone facades, a gilded crown and a glowing central spine.'];
+const CITY_DESC=['An illustrative view of the starting skyline; Intern adds no new building.','A striped glass office tower with a green market-arrow sign, metal cornices and illuminated trading floors.','A three-level stepped tower with a live-market ticker, recessed windows and a rooftop antenna.','Two asymmetric glass office towers linked by a detailed, illuminated skybridge.','A classical columned hall with carved stone trim, a stepped portico and gilded roof crest.','A copper-roofed brick market arcade with vaulted windows and a clock turret.','A terraced research institute with planted roofs, a domed observatory and a telescope.','An angular glass spire with exposed diagonal bracing and a luminous tip.','Two sweeping towers linked by a suspended golden exchange ring.','A monumental Art Deco skyscraper with stepped stone facades, a gilded crown and a glowing central spine.'];
 let cityDay=true;
 function drawBuilding(cv,i,day){
- const heights=[30,30,38,42,15,34,43,50,54,62],H=i===0?42:i>=5?74:Math.max(34,heights[i]+11),W=Math.max(38,Math.round(H*.85)),G=H-5,P=day?DAYP:NIGHTP,c=cv.getContext('2d');cv.width=W;cv.height=H;
+ const heights=[30,34,42,45,19,34,43,50,54,62],H=i===0?42:i>=5?74:Math.max(34,heights[i]+11),W=Math.max(38,Math.round(H*.85)),G=H-5,P=day?DAYP:NIGHTP,c=cv.getContext('2d');cv.width=W;cv.height=H;
  const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)},px=(x,y,col)=>rect(x,y,1,1,col);
  for(let y=0;y<G;y++){const t=y/G*(P.sky.length-1),a=Math.min(P.sky.length-2,Math.floor(t));for(let x=0;x<W;x++)px(x,y,(t-a)*16>BAYER[y&3][x&3]?P.sky[a+1]:P.sky[a]);}
  const r=rng(20261201);if(!day){for(let j=0;j<24;j++)px(Math.floor(r()*W),Math.floor(r()*34),'#7786a4');}else{rect(6,8,7,5,'#ffe9a8');rect(7,7,5,7,'#ffe9a8');rect(W-15,11,12,2,'#e8f0f6');}
- if(i===0){for(let x=0;x<W;){const w=4+Math.floor(r()*7),h=10+Math.floor(r()*17);rect(x,G-h,w,h,P.far);for(let y=G-h+2;y<G-1;y+=3)for(let xx=x+1;xx<x+w-1;xx+=3)if(day||r()<.3)px(xx,y,P.win[0]);x+=w+1;}}else{const B=careerBuildings({G,P,day,px,rect})[i];B.d(Math.floor((W-B.w)/2),B.h,rng(4242+i));}
+ if(i===0){for(let x=0;x<W;){const w=4+Math.floor(r()*6),h=10+Math.floor(r()*12);rect(x,G-h,w,h,P.far);rect(x,G-h,w,1,P.farW);x+=w+1;}for(let x=1,j=0;x<W-2;j++){const w=5+Math.floor(r()*5),h=12+Math.floor(r()*15),top=G-h;rect(x,top,w,h,P.wall[j%3]);rect(x+w-1,top,1,h,P.nbCD);rect(x,top,w,1,P.nbAD);if(j%2===0){rect(x+1,top-2,w-2,2,P.nbC);px(x+Math.floor(w/2),top-3,P.stoneD);}for(let y=top+2;y<G-2;y+=3)for(let xx=x+1;xx<x+w-1;xx+=2)px(xx,y,day||r()<.45?P.win[j%3]:P.nbCD);rect(x,G-2,w,1,P.stoneD);x+=w+1;}}else{const B=careerBuildings({G,P,day,px,rect})[i];B.d(Math.floor((W-B.w)/2),B.h,rng(4242+i));}
  rect(0,G,W,2,P.emb);rect(0,G+2,W,3,P.water);for(let x=2;x<W;x+=9)px(x,G+3,P.ripple);
 }
 function cityCard(i,rank,showStatus=true){const [name,p]=CAREER[i],open=i<=rank,next=i===rank+1,prior=CAREER[i-1]?.[1]||0,progress=i===0?100:Math.max(0,Math.min(100,100*(store.life-prior)/Math.max(1,p-prior)));return `<article class="city-card ${open?'is-open':next?'is-next':'is-locked'}"><div class="city-art"><canvas data-building="${i}" role="img" aria-label="${esc(CITY_DESC[i])}"></canvas><span class="city-index">${String(i).padStart(2,'0')}</span><span class="city-preview-label">${i===0?'BASE':open?'BUILT':'PREVIEW'}</span></div><div class="city-info"><h3>${esc(name)}</h3><p class="city-name">${esc(CITY_NAMES[i])}</p><p>${esc(CITY_DESC[i])}</p><p>${p.toLocaleString('en-GB')} lifetime points</p>${showStatus?`<span class="city-status">${open?(i===rank?'CURRENT RANK':'UNLOCKED'):next?'NEXT BUILD · '+Math.max(0,p-store.life).toLocaleString('en-GB')+' TO GO':'LOCKED'}</span>${next?`<div class="city-meter" role="progressbar" aria-label="Progress to ${esc(name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress)}"><i style="width:${progress}%"></i></div>`:''}`:''}</div></article>`}
