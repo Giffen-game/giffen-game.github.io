@@ -1,14 +1,4 @@
 [
- {"name": "q61 \"microscope and slides\" → ok", "ref": "P1-7 recognition gap"},
- {"name": "q1 \"sunlite\" → {\"sameAs\":\"sunlight\"}", "ref": "P1-7 recognition gap"},
- {"name": "q1 \"fresh iar\" → {\"sameAs\":\"fresh air\"}", "ref": "P1-7 recognition gap"},
- {"name": "q10 \"regular sugary cola\" → ok", "ref": "P1-7 recognition gap"},
- {"name": "q160 \"interbank loan\" → no", "ref": "P1-8 brief/code mismatch"},
- {"name": "q160 \"interbank lending\" → no", "ref": "P1-8 brief/code mismatch"},
- {"name": "q2 \"geographical immobility\" is accepted as \"Inflexibility\" (a key for \"occupational immobility\")", "ref": "P1-8 merged concepts"},
- {"name": "sweep of 15 concept pairs over all active prompts", "ref": "P1-8 merged concepts"},
- {"name": "all 29371 active keys accepted", "ref": "P2-19 two unreachable q168 keys"},
- {"name": "no prompt repeats within 10 days (min gap 3 days at [\"2026-12-07\",85])", "ref": "P1-9 repeats (needs a new epoch)"},
- {"name": "no prompt repeats within the first 14 days (1–14 Dec)", "ref": "P1-9 repeats (needs a new epoch)"},
- {"name": "spoiler-free: no prompt text from today's set appears (brief §11 lists no challenge line)", "ref": "P1-5 share spoiler"}
+ {"name": "December 2026 (frozen V4.4 epoch): no prompt repeats within 10 days (min gap 3 days at [\"2026-12-07\",85])", "ref": "frozen: already scheduled; the new rotation fixes it from 1 Jan 2027"},
+ {"name": "no prompt repeats within the first 14 days (1–14 Dec)", "ref": "frozen: already served or scheduled"}
 ]

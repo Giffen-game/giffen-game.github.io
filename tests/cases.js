@@ -35,8 +35,9 @@ module.exports = [
  // Loans (q162)
  [162,'mortgage','ok'],[162,'Lombard loan',{tier:5}],[162,'Lombard lending',{sameAs:'Lombard loan'}],[162,'securities-backed loan',{sameAs:'Lombard loan'}],
  [162,'lombard laon',{sameAs:'Lombard loan'}],[162,'lombrd loan',{sameAs:'Lombard loan'}],[162,'Lombard bond','no'],[162,'Lombard bank','no'],
- // Interbank ambiguity must stay unresolved (q160)
- [160,'interbank loan','no'],[160,'interbank lending','no'],
+ // Interbank (q160, bank revision 6): lending to other banks is an asset, borrowing from them a liability; never the same answer
+ [160,'interbank lending',{sameAs:'interbank loans'}],[160,'interbank borrowing',{sameAs:'borrowing from other banks'}],
+ [160,'interbank borrowing',{notSameAs:'interbank lending'}],
  // Market concentration (q230, retired in V4.4 but still used by past dailies)
  [230,'CR4','ok'],[230,'four-firm concentration ratio',{sameAs:'CR4'}],[230,'Herfindahl-Hirschman Index','ok'],[230,'CR4',{notSameAs:'Herfindahl-Hirschman Index'}],
  // Factors of production (q54): lower top tier, still accepted
@@ -68,3 +69,23 @@ module.exports.P0_2 = [
 ];
 module.exports.OPPOSITES = [['inflation','deflation'],['inflationary','deflationary'],['surplus','deficit'],['appreciation','depreciation'],['appreciate','depreciate'],['expansionary','contractionary'],['employment','unemployment'],['equality','inequality']];
 module.exports.DIRWORDS = [['higher','lower'],['increase','decrease'],['rise','fall'],['raise','cut'],['more','less'],['rising','falling']];
+
+// P1 batch (bank revision 6): valid answers the V4.4 audit found rejected, and concepts that were merged.
+// Run against the current bank (revision 6). Revision 5 and older must be unchanged (checked separately).
+module.exports.P1 = [
+ [10,'regular sugary cola',{sameAs:'sugary drinks'}],[10,'sugary cola',{sameAs:'sugary drinks'}],[10,'full sugar cola',{sameAs:'sugary drinks'}],[10,'fizzy drinks',{sameAs:'sugary drinks'}],
+ [10,'sugar-free cola','no'],[10,'zero sugar fizzy drinks','no'],[10,'diet cola','no'],
+ [1,'fresh iar',{sameAs:'fresh air'}],[1,'fresh ari',{sameAs:'fresh air'}],[1,'sunlite',{sameAs:'sunlight'}],[1,'sunlgiht',{sameAs:'sunlight'}],[1,'sunhsine',{sameAs:'sunlight'}],
+ [1,'compressed air','no'],[1,'bottled water','no'],
+ [61,'microscope and slides',{sameAs:'microscope and microscope slides'}],[61,'slides and microscope',{sameAs:'microscope and microscope slides'}],[61,'printer and toner','ok'],[61,'microscope and bananas','no'],
+ // tax avoidance (legal) and tax evasion (illegal): both still score, at the same tier as before, but as different answers
+ [13,'tax avoidance',{tier:5}],[13,'tax evasion',{tier:5}],[13,'tax avoidance',{notSameAs:'tax evasion'}],
+ [137,'tax avoidance',{tier:5}],[137,'tax evasion',{tier:5}],[137,'tax avoidance',{notSameAs:'tax evasion'}],
+ [190,'tax avoidance',{tier:2}],[190,'tax evasion',{tier:2}],[190,'tax avoidance',{notSameAs:'tax evasion'}],[190,'transfer pricing',{sameAs:'tax avoidance'}],
+ [422,'tax avoidance',{tier:3}],[422,'tax evasion',{tier:3}],[422,'tax avoidance',{notSameAs:'tax evasion'}],
+ [160,'interbank lending',{tier:4}],[160,'interbank borrowing',{tier:4}],[160,'interbank loan',{sameAs:'interbank lending'}],[160,'interbank borrowing',{notSameAs:'interbank loan'}],
+ [2,'geographical immobility',{tier:3}],[2,'occupational immobility',{tier:3}],[2,'geographical immobility',{notSameAs:'occupational immobility'}],
+ [168,'present bias','ok'],[168,'optimism bias','ok'],
+];
+// The splits keep each concept's tier exactly as it was in revision 5 (no scoring change).
+module.exports.P1_SAME_TIER = [[13,'tax evasion'],[13,'tax avoidance'],[137,'tax evasion'],[137,'tax avoidance'],[190,'tax evasion'],[190,'tax avoidance'],[422,'tax evasion'],[422,'tax avoidance'],[160,'interbank borrowing'],[160,'interbank lending'],[2,'geographical immobility'],[2,'occupational immobility']];

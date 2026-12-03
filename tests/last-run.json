@@ -47,14 +47,7 @@
  {
   "group": "Answer recognition: brief regression cases",
   "name": "q61 \"microscope and slides\" → ok",
-  "ok": false,
-  "detail": {
-   "id": 61,
-   "input": "microscope and slides",
-   "got": {
-    "kind": "miss"
-   }
-  }
+  "ok": true
  },
  {
   "group": "Answer recognition: brief regression cases",
@@ -94,38 +87,12 @@
  {
   "group": "Answer recognition: brief regression cases",
   "name": "q1 \"sunlite\" → {\"sameAs\":\"sunlight\"}",
-  "ok": false,
-  "detail": {
-   "id": 1,
-   "input": "sunlite",
-   "got": {
-    "kind": "miss"
-   },
-   "ref": {
-    "kind": "hit",
-    "name": "Sunlight",
-    "tier": 1,
-    "idx": 1
-   }
-  }
+  "ok": true
  },
  {
   "group": "Answer recognition: brief regression cases",
   "name": "q1 \"fresh iar\" → {\"sameAs\":\"fresh air\"}",
-  "ok": false,
-  "detail": {
-   "id": 1,
-   "input": "fresh iar",
-   "got": {
-    "kind": "miss"
-   },
-   "ref": {
-    "kind": "hit",
-    "name": "Air",
-    "tier": 1,
-    "idx": 0
-   }
-  }
+  "ok": true
  },
  {
   "group": "Answer recognition: brief regression cases",
@@ -155,14 +122,7 @@
  {
   "group": "Answer recognition: brief regression cases",
   "name": "q10 \"regular sugary cola\" → ok",
-  "ok": false,
-  "detail": {
-   "id": 10,
-   "input": "regular sugary cola",
-   "got": {
-    "kind": "miss"
-   }
-  }
+  "ok": true
  },
  {
   "group": "Answer recognition: brief regression cases",
@@ -361,33 +321,18 @@
  },
  {
   "group": "Answer recognition: brief regression cases",
-  "name": "q160 \"interbank loan\" → no",
-  "ok": false,
-  "detail": {
-   "id": 160,
-   "input": "interbank loan",
-   "got": {
-    "kind": "hit",
-    "name": "Interbank loans",
-    "tier": 4,
-    "idx": 8
-   }
-  }
+  "name": "q160 \"interbank lending\" → {\"sameAs\":\"interbank loans\"}",
+  "ok": true
  },
  {
   "group": "Answer recognition: brief regression cases",
-  "name": "q160 \"interbank lending\" → no",
-  "ok": false,
-  "detail": {
-   "id": 160,
-   "input": "interbank lending",
-   "got": {
-    "kind": "hit",
-    "name": "Interbank loans",
-    "tier": 4,
-    "idx": 8
-   }
-  }
+  "name": "q160 \"interbank borrowing\" → {\"sameAs\":\"borrowing from other banks\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q160 \"interbank borrowing\" → {\"notSameAs\":\"interbank lending\"}",
+  "ok": true
  },
  {
   "group": "Answer recognition: brief regression cases",
@@ -426,24 +371,8 @@
  },
  {
   "group": "Answer recognition: distinct concepts stay distinct",
-  "name": "q2 \"geographical immobility\" is accepted as \"Inflexibility\" (a key for \"occupational immobility\")",
-  "ok": false,
-  "detail": {
-   "q": 2,
-   "prompt": "Name a disadvantage of specialisation or the division of labour.",
-   "typed": "geographical immobility",
-   "countedAs": "Inflexibility",
-   "tier": 3,
-   "otherConcept": "occupational immobility"
-  }
- },
- {
-  "group": "Answer recognition: distinct concepts stay distinct",
   "name": "sweep of 15 concept pairs over all active prompts",
-  "ok": false,
-  "detail": {
-   "conflations": 1
-  }
+  "ok": true
  },
  {
   "group": "Answer recognition: historical revisions",
@@ -652,25 +581,8 @@
  },
  {
   "group": "Answer recognition: full-bank self-match sweep",
-  "name": "all 29371 active keys accepted",
-  "ok": false,
-  "detail": {
-   "count": 2,
-   "sample": [
-    {
-     "q": 168,
-     "key": "present bias rather than later",
-     "group": "Present bias",
-     "got": "miss"
-    },
-    {
-     "q": 168,
-     "key": "thinking optimism bias",
-     "group": "Optimism bias",
-     "got": "miss"
-    }
-   ]
-  }
+  "name": "all 29389 active keys accepted",
+  "ok": true
  },
  {
   "group": "Answer recognition: full-bank self-match sweep",
@@ -779,7 +691,7 @@
  },
  {
   "group": "Daily selection",
-  "name": "400 days: 7 unique prompts, 2/2/2 core + 1 wildcard",
+  "name": "1–31 Dec 2026 (V4.4 epoch): 7 unique prompts, 2/2/2 core + 1 wildcard",
   "ok": true
  },
  {
@@ -794,7 +706,7 @@
  },
  {
   "group": "Daily selection",
-  "name": "no prompt repeats within 10 days (min gap 3 days at [\"2026-12-07\",85])",
+  "name": "December 2026 (frozen V4.4 epoch): no prompt repeats within 10 days (min gap 3 days at [\"2026-12-07\",85])",
   "ok": false,
   "detail": [
    "2026-12-07",
@@ -876,6 +788,416 @@
  {
   "group": "Daily selection",
   "name": "all 7 events occur over 400 days",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q10 \"regular sugary cola\" → {\"sameAs\":\"sugary drinks\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q10 \"sugary cola\" → {\"sameAs\":\"sugary drinks\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q10 \"full sugar cola\" → {\"sameAs\":\"sugary drinks\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q10 \"fizzy drinks\" → {\"sameAs\":\"sugary drinks\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q10 \"sugar-free cola\" → no",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q10 \"zero sugar fizzy drinks\" → no",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q10 \"diet cola\" → no",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q1 \"fresh iar\" → {\"sameAs\":\"fresh air\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q1 \"fresh ari\" → {\"sameAs\":\"fresh air\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q1 \"sunlite\" → {\"sameAs\":\"sunlight\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q1 \"sunlgiht\" → {\"sameAs\":\"sunlight\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q1 \"sunhsine\" → {\"sameAs\":\"sunlight\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q1 \"compressed air\" → no",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q1 \"bottled water\" → no",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q61 \"microscope and slides\" → {\"sameAs\":\"microscope and microscope slides\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q61 \"slides and microscope\" → {\"sameAs\":\"microscope and microscope slides\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q61 \"printer and toner\" → ok",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q61 \"microscope and bananas\" → no",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q13 \"tax avoidance\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q13 \"tax evasion\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q13 \"tax avoidance\" → {\"notSameAs\":\"tax evasion\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q137 \"tax avoidance\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q137 \"tax evasion\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q137 \"tax avoidance\" → {\"notSameAs\":\"tax evasion\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q190 \"tax avoidance\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q190 \"tax evasion\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q190 \"tax avoidance\" → {\"notSameAs\":\"tax evasion\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q190 \"transfer pricing\" → {\"sameAs\":\"tax avoidance\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q422 \"tax avoidance\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q422 \"tax evasion\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q422 \"tax avoidance\" → {\"notSameAs\":\"tax evasion\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q160 \"interbank lending\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q160 \"interbank borrowing\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q160 \"interbank loan\" → {\"sameAs\":\"interbank lending\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q160 \"interbank borrowing\" → {\"notSameAs\":\"interbank loan\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q2 \"geographical immobility\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q2 \"occupational immobility\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q2 \"geographical immobility\" → {\"notSameAs\":\"occupational immobility\"}",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q168 \"present bias\" → ok",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q168 \"optimism bias\" → ok",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q13 \"tax evasion\" keeps its revision-5 tier (5)",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q13 \"tax avoidance\" keeps its revision-5 tier (5)",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q137 \"tax evasion\" keeps its revision-5 tier (5)",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q137 \"tax avoidance\" keeps its revision-5 tier (5)",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q190 \"tax evasion\" keeps its revision-5 tier (2)",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q190 \"tax avoidance\" keeps its revision-5 tier (2)",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q422 \"tax evasion\" keeps its revision-5 tier (3)",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q422 \"tax avoidance\" keeps its revision-5 tier (3)",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q160 \"interbank borrowing\" keeps its revision-5 tier (4)",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q160 \"interbank lending\" keeps its revision-5 tier (4)",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q2 \"geographical immobility\" keeps its revision-5 tier (3)",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q2 \"occupational immobility\" keeps its revision-5 tier (3)",
+  "ok": true
+ },
+ {
+  "group": "P1 bank revisions frozen",
+  "name": "bank revision 6 is current for Practice and starts in the Daily on 1 Jan 2027 (31 Dec stays on 5)",
+  "ok": true
+ },
+ {
+  "group": "P1-9 Daily rotation (from 1 Jan 2027)",
+  "name": "7 unique prompts a day: 1 Economic problem, 2 Markets, 2 Macro, 2 wildcards",
+  "ok": true
+ },
+ {
+  "group": "P1-9 Daily rotation (from 1 Jan 2027)",
+  "name": "from February 2027 no prompt repeats within 20 days (min gap 21 at [\"2027-02-03\",274])",
+  "ok": true
+ },
+ {
+  "group": "P1-9 Daily rotation (from 1 Jan 2027)",
+  "name": "switchover in January 2027: no prompt repeats within 14 days of its December showing (min gap 15 at [\"2027-01-02\",60])",
+  "ok": true
+ },
+ {
+  "group": "P1-9 Daily rotation (from 1 Jan 2027)",
+  "name": "typical (median) gap between repeats is at least 4 weeks (32 days)",
+  "ok": true
+ },
+ {
+  "group": "P1-9 Daily rotation (from 1 Jan 2027)",
+  "name": "every active prompt appears within the first year of the new rotation",
+  "ok": true
+ },
+ {
+  "group": "P1-9 Daily rotation (from 1 Jan 2027)",
+  "name": "no retired prompt and no prompt before its batch date",
+  "ok": true
+ },
+ {
+  "group": "Share text",
+  "name": "challenge line never quotes a prompt (all 387 active prompts as the best answer)",
+  "ok": true
+ },
+ {
+  "group": "P1 bank revisions frozen",
+  "name": "revision 35: every prompt, answer name, tier, slot and key identical to V4.7",
+  "ok": true
+ },
+ {
+  "group": "P1 bank revisions frozen",
+  "name": "revision 35: 150 probe answers judged exactly as V4.7 judged them",
+  "ok": true
+ },
+ {
+  "group": "P1 bank revisions frozen",
+  "name": "revision 4: every prompt, answer name, tier, slot and key identical to V4.7",
+  "ok": true
+ },
+ {
+  "group": "P1 bank revisions frozen",
+  "name": "revision 4: 150 probe answers judged exactly as V4.7 judged them",
+  "ok": true
+ },
+ {
+  "group": "P1 bank revisions frozen",
+  "name": "revision 5: every prompt, answer name, tier, slot and key identical to V4.7",
+  "ok": true
+ },
+ {
+  "group": "P1 bank revisions frozen",
+  "name": "revision 5: 150 probe answers judged exactly as V4.7 judged them",
+  "ok": true
+ },
+ {
+  "group": "P1-9 Daily rotation (from 1 Jan 2027)",
+  "name": "all 31 dates 1 Dec 2026 → 31 Dec 2026 identical to V4.7 (prompts, order, event, bank revision, number)",
+  "ok": true
+ },
+ {
+  "group": "P1-9 Daily rotation (from 1 Jan 2027)",
+  "name": "from 1 Jan 2027 only the prompts and bank change: events and Giffen numbers are as V4.7 scheduled them",
+  "ok": true
+ },
+ {
+  "group": "P1 search engines",
+  "name": "robots.txt allows crawling and names the sitemap",
+  "ok": true
+ },
+ {
+  "group": "P1 search engines",
+  "name": "sitemap has a lastmod date",
+  "ok": true
+ },
+ {
+  "group": "P1 search engines",
+  "name": "JSON-LD parses and keeps the WebSite entry",
+  "ok": true
+ },
+ {
+  "group": "P1 search engines",
+  "name": "JSON-LD VideoGame: name, url, description, genre, free offer, browser platform, en-GB, image",
+  "ok": true
+ },
+ {
+  "group": "P1 search engines",
+  "name": "title, description, canonical, Open Graph and Twitter tags kept",
+  "ok": true
+ },
+ {
+  "group": "P1 fonts",
+  "name": "unused Fira Sans fonts removed (74 KB of embedded font data gone)",
+  "ok": true
+ },
+ {
+  "group": "P1 fonts",
+  "name": "text renders in exactly the same fonts as V4.7",
+  "ok": true
+ },
+ {
+  "group": "P1 play-test",
+  "name": "How to play says the first accepted answer locks in",
+  "ok": true
+ },
+ {
+  "group": "P1 play-test",
+  "name": "ticker tape pauses during a timed prompt and runs on the home screen",
+  "ok": true
+ },
+ {
+  "group": "P1 screen-reader timer",
+  "name": "polite live region for the timer (the per-second counter stays silent)",
+  "ok": true
+ },
+ {
+  "group": "P1 screen-reader timer",
+  "name": "announces \"10 seconds left\" and \"5 seconds left\" only (not every second)",
+  "ok": true
+ },
+ {
+  "group": "P1 play-test",
+  "name": "a trophy banner never covers the closing score (390 px phone)",
+  "ok": true
+ },
+ {
+  "group": "P1 play-test",
+  "name": "results screen has no \"Bank revision / Response times\" debug line",
+  "ok": true
+ },
+ {
+  "group": "Console",
+  "name": "no page errors during the P1 UI checks",
   "ok": true
  },
  {
@@ -1195,7 +1517,7 @@
  },
  {
   "group": "P0-3 schedule frozen",
-  "name": "same Daily (prompts, order, event, bank revision) as deployed 4a8de0e for all 800 days 2026-12-01 → 2029-02-07",
+  "name": "same Daily (prompts, order, event, bank revision) as deployed 4a8de0e for all 31 days 2026-12-01 → 2026-12-31 (the new rotation starts 1 Jan 2027)",
   "ok": true
  },
  {
@@ -1386,13 +1708,7 @@
  {
   "group": "Share text",
   "name": "spoiler-free: no prompt text from today's set appears (brief §11 lists no challenge line)",
-  "ok": false,
-  "detail": {
-   "challengeLine": "I named a Free good on 'a factor that shifts long-run aggregate supply'. Can you beat 60?",
-   "promptLeak": [
-    "Name a factor that shifts long-run aggregate supply."
-   ]
-  }
+  "ok": true
  },
  {
   "group": "Share text",
@@ -1641,7 +1957,12 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 9c8d651 4.5 — players on a stale cached copy see the same puzzle",
+  "name": "2026-12-03: V4.4 reproduces the set served by 7fbf471 (4.7)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "future dailies (4–31 Dec) match the previous deployed version eacea71 4.6 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

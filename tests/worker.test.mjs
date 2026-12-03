@@ -135,7 +135,7 @@ test('CORS: other origins refused; preflight allowed for giffen-game.github.io o
 });
 test('length cap and bad input -> 400, no model call', async () => {
   const s = setup();
-  for (const b of [ask('a'.repeat(121)), ask(''), ask('x', { rev: 6 }), ask('x', { id: 'seven' }), ask(42), 'not json'])
+  for (const b of [ask('a'.repeat(121)), ask(''), ask('x', { rev: 7 }), ask('x', { id: 'seven' }), ask(42), 'not json'])
     eq((await s.send(b)).status, 400, JSON.stringify(b).slice(0, 30));
   eq((await s.send('x'.repeat(2000))).status, 413);
   eq(s.calls.length, 0);

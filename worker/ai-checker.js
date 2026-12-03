@@ -17,7 +17,7 @@
 
 const MODEL = 'claude-haiku-5-5';
 const VERDICTS = ['match', 'new', 'wrong', 'wrong_direction'];
-const REVS = [35, 4, 5], MAXC = 120, SHARDS = 16;
+const REVS = [35, 4, 5, 6], MAXC = 120, SHARDS = 16;
 const DEFAULTS = { DAILY_CAP: 220, BANK_URL: 'https://giffen-game.github.io/bank.json', ALLOWED_ORIGIN: 'https://giffen-game.github.io', TIMEOUT_MS: 8000, SYNC_MS: 2500, BANK_TTL_S: 120, RATE_PER_MIN: 12 };
 
 // Static instructions first, so prompt caching covers them (Haiku 5.5 caches prefixes of 512+ tokens).

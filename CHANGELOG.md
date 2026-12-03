@@ -1,5 +1,18 @@
 # Changelog
 
+## V4.8: P1 batch (bank revision 6, new Daily rotation from 1 Jan 2027)
+- Share text no longer names a prompt: the challenge line gives the topic ("I named a Giffen good in Macro and policy").
+- Bank revision 6 (Practice at once, Daily from 1 Jan 2027; revisions 35, 4 and 5 and every saved result unchanged, proved by tests):
+  - now accepted: "regular sugary cola", "sugary cola", "full sugar cola", "fizzy drinks" (q10); "fresh iar", "fresh ari", "sunlite" (q1); "microscope and slides" (q61); two swapped neighbouring letters count as one typo.
+  - split at the same tier: tax avoidance / tax evasion (q13, q137, q190, q422); interbank lending (asset) / interbank borrowing (liability, now "Borrowing from other banks") on q160; geographical / occupational immobility on q2.
+  - two q168 aliases that could never match removed.
+- Daily rotation from 1 Jan 2027 (new SCHEDULE epoch): 1 Economic problem, 2 Markets, 2 Macro, 2 wildcards, each drawn from the quarter of its topic that has waited longest. From Feb 2027 the shortest repeat is 21 days (typical 32); the January switchover is at least 15. Every date to 31 Dec 2026 is identical to V4.7; events and Giffen numbers never change.
+- Screen readers hear "10 seconds left" and "5 seconds left" (polite), not every second.
+- Results: trophy banner sits clear of the closing score; the "Bank revision · Response times" line is gone. Ticker pauses during a prompt. How to play says your first accepted answer locks in.
+- Removed ~75 KB of unused embedded Fira Sans fonts (no visual change: the same fonts render, checked by test).
+- robots.txt, sitemap lastmod, VideoGame structured data.
+- Worker accepts revision 6 (`REVS`); bank.json rebuilt. Redeploy `worker/ai-checker.js` before 1 Jan 2027 (until then Practice falls back to the local list only). Service-worker cache `giffen-static-v4-8-20261203`.
+
 ## V4.7: faster AI checks
 - The game waits up to 3 s for the checker (was 2 s).
 - Worker: parsed bank kept between calls, bank.json cached at the edge, KV read in parallel with the bank load, identical answers share one model call. A check that runs past 2.5 s still finishes in the background and stores its verdict for the next player. Same request and reply format, so V4.6 tabs keep working. Redeploy `worker/ai-checker.js` in Cloudflare.

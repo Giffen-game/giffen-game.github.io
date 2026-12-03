@@ -1,20 +1,11 @@
 
 ## For human review (not counted as failures)
-  - q61 "microscope and slides" → ok: also failed in V4.1
-  - q1 "sunlite" → {"sameAs":"sunlight"}: also failed in V4.1
-  - q1 "fresh iar" → {"sameAs":"fresh air"}: also failed in V4.1
-  - q10 "regular sugary cola" → ok: also failed in V4.1
-  - q160 "interbank loan" → no: also failed in V4.1
-  - q160 "interbank lending" → no: also failed in V4.1
-  - q2 [Name a disadvantage of specialisation or the division of labour.] "occupational immobility" and "geographical immobility" both count as "Inflexibility" (tier 3)
   - q6 [Name a factor that shifts the supply curve.] "tax evasion" and "tax avoidance" both count as "Indirect taxes" (tier 1)
   - q6 [Name a factor that shifts the supply curve.] "tax avoidance" and "tax evasion" both count as "Indirect taxes" (tier 1)
   - q8 [Name a type of market failure.] "geographical immobility" and "occupational immobility" both count as "Factor immobility" (tier 4)
   - q8 [Name a type of market failure.] "occupational immobility" and "geographical immobility" both count as "Factor immobility" (tier 4)
   - q9 [Name a government policy to correct a negative externality.] "tax evasion" and "tax avoidance" both count as "Indirect tax" (tier 1)
   - q9 [Name a government policy to correct a negative externality.] "tax avoidance" and "tax evasion" both count as "Indirect tax" (tier 1)
-  - q13 [Name a cause of government failure.] "tax evasion" and "tax avoidance" both count as "Tax evasion" (tier 5)
-  - q13 [Name a cause of government failure.] "tax avoidance" and "tax evasion" both count as "Tax evasion" (tier 5)
   - q31 [Name a factor that affects the supply of labour to an occupation.] "tax evasion" and "tax avoidance" both count as "Income tax" (tier 4)
   - q31 [Name a factor that affects the supply of labour to an occupation.] "tax avoidance" and "tax evasion" both count as "Income tax" (tier 4)
   - q32 [Name a cause of wage differentials.] "geographical immobility" and "occupational immobility" both count as "Immobility of labour" (tier 5)
@@ -37,12 +28,8 @@
   - q125 [Name a factor that shifts the aggregate demand curve.] "tax avoidance" and "tax evasion" both count as "Taxes" (tier 2)
   - q135 [Name a cause of unemployment.] "geographical immobility" and "occupational immobility" both count as "Immobility of labour" (tier 3)
   - q135 [Name a cause of unemployment.] "occupational immobility" and "geographical immobility" both count as "Immobility of labour" (tier 3)
-  - q137 [Name a reason government borrowing might rise.] "tax evasion" and "tax avoidance" both count as "Tax avoidance" (tier 5)
-  - q137 [Name a reason government borrowing might rise.] "tax avoidance" and "tax evasion" both count as "Tax avoidance" (tier 5)
   - q155 [Name a factor that affects a country's international competitiveness.] "tax evasion" and "tax avoidance" both count as "Tax rates" (tier 4)
   - q155 [Name a factor that affects a country's international competitiveness.] "tax avoidance" and "tax evasion" both count as "Tax rates" (tier 4)
-  - q190 [Name a cost of multinational companies in developing countries.] "tax evasion" and "tax avoidance" both count as "Tax avoidance" (tier 2)
-  - q190 [Name a cost of multinational companies in developing countries.] "tax avoidance" and "tax evasion" both count as "Tax avoidance" (tier 2)
   - q197 [Name a source of finance for development.] "tax evasion" and "tax avoidance" both count as "Tax revenue" (tier 3)
   - q197 [Name a source of finance for development.] "tax avoidance" and "tax evasion" both count as "Tax revenue" (tier 3)
   - q197 [Name a source of finance for development.] "amount of borrowing" and "cost of borrowing" both count as "Commercial bank loans" (tier 5)
@@ -55,29 +42,11 @@
   - q270 [Name a reason a market price could be slow to return to equilibrium.] "maximum price" and "minimum price" both count as "Price controls" (tier 3)
   - q305 [Name a reason an employer may have monopsony power.] "geographical immobility" and "occupational immobility" both count as "Limited mobility" (tier 1)
   - q305 [Name a reason an employer may have monopsony power.] "occupational immobility" and "geographical immobility" both count as "Limited mobility" (tier 1)
-  - q422 [Name a reason an informal economy may be large in a developing country.] "tax evasion" and "tax avoidance" both count as "Tax avoidance" (tier 3)
-  - q422 [Name a reason an informal economy may be large in a developing country.] "tax avoidance" and "tax evasion" both count as "Tax avoidance" (tier 3)
   - purpose sweep: 5 of 193 "answer + to <goal>" inputs are not recognised at all (recognition gap, P1)
 
-## Answer recognition: brief regression cases: 67/73 pass
-  KNOWN (P1-7 recognition gap) q61 "microscope and slides" → ok
-       {"id":61,"input":"microscope and slides","got":{"kind":"miss"}}
-  KNOWN (P1-7 recognition gap) q1 "sunlite" → {"sameAs":"sunlight"}
-       {"id":1,"input":"sunlite","got":{"kind":"miss"},"ref":{"kind":"hit","name":"Sunlight","tier":1,"idx":1}}
-  KNOWN (P1-7 recognition gap) q1 "fresh iar" → {"sameAs":"fresh air"}
-       {"id":1,"input":"fresh iar","got":{"kind":"miss"},"ref":{"kind":"hit","name":"Air","tier":1,"idx":0}}
-  KNOWN (P1-7 recognition gap) q10 "regular sugary cola" → ok
-       {"id":10,"input":"regular sugary cola","got":{"kind":"miss"}}
-  KNOWN (P1-8 brief/code mismatch) q160 "interbank loan" → no
-       {"id":160,"input":"interbank loan","got":{"kind":"hit","name":"Interbank loans","tier":4,"idx":8}}
-  KNOWN (P1-8 brief/code mismatch) q160 "interbank lending" → no
-       {"id":160,"input":"interbank lending","got":{"kind":"hit","name":"Interbank loans","tier":4,"idx":8}}
+## Answer recognition: brief regression cases: 74/74 pass
 
-## Answer recognition: distinct concepts stay distinct: 0/2 pass
-  KNOWN (P1-8 merged concepts) q2 "geographical immobility" is accepted as "Inflexibility" (a key for "occupational immobility")
-       {"q":2,"prompt":"Name a disadvantage of specialisation or the division of labour.","typed":"geographical immobility","countedAs":"Inflexibility","tier":3,"otherConcept":"occupational immobility"}
-  KNOWN (P1-8 merged concepts) sweep of 15 concept pairs over all active prompts
-       {"conflations":1}
+## Answer recognition: distinct concepts stay distinct: 1/1 pass
 
 ## Answer recognition: historical revisions: 2/2 pass
 
@@ -85,17 +54,33 @@
 
 ## P0-2 opposites cross-accepted: 10/10 pass
 
-## Answer recognition: full-bank self-match sweep: 3/4 pass
-  KNOWN (P2-19 two unreachable q168 keys) all 29371 active keys accepted
-       {"count":2,"sample":[{"q":168,"key":"present bias rather than later","group":"Present bias","got":"miss"},{"q":168,"key":"thinking optimism bias","group":"Optimism bias","got":"miss"}]}
+## Answer recognition: full-bank self-match sweep: 4/4 pass
 
 ## Scoring: 18/18 pass
 
 ## Daily selection: 5/7 pass
-  KNOWN (P1-9 repeats (needs a new epoch)) no prompt repeats within 10 days (min gap 3 days at ["2026-12-07",85])
+  KNOWN (frozen: already scheduled; the new rotation fixes it from 1 Jan 2027) December 2026 (frozen V4.4 epoch): no prompt repeats within 10 days (min gap 3 days at ["2026-12-07",85])
        ["2026-12-07",85]
-  KNOWN (P1-9 repeats (needs a new epoch)) no prompt repeats within the first 14 days (1–14 Dec)
+  KNOWN (frozen: already served or scheduled) no prompt repeats within the first 14 days (1–14 Dec)
        [["2026-12-01","2026-12-03",12],["2026-12-01","2026-12-06",60],["2026-12-04","2026-12-07",85],["2026-12-03","2026-12-07",83],["2026-12-01","2026-12-09",42],["2026-12-05","2026-12-09",84],["2026-12-01","2026-12-10",2],["2026-12-01","2026-12-11",15],["2026-12-05","2026-12-11",249],["2026-12-02","2026-12-12",3],["2026-12-02","2026-12-13",11],["2026-12-03","2026-12-13",133]]
+
+## P1 answers (bank revision 6): 52/52 pass
+
+## P1 bank revisions frozen: 7/7 pass
+
+## P1-9 Daily rotation (from 1 Jan 2027): 8/8 pass
+
+## Share text: 10/10 pass
+
+## P1 search engines: 5/5 pass
+
+## P1 fonts: 2/2 pass
+
+## P1 play-test: 4/4 pass
+
+## P1 screen-reader timer: 2/2 pass
+
+## Console: 3/3 pass
 
 ## AI checker: game side: 22/22 pass
 
@@ -113,15 +98,10 @@
 
 ## Daily flow: 8/8 pass
 
-## Share text: 8/9 pass
-  KNOWN (P1-5 share spoiler) spoiler-free: no prompt text from today's set appears (brief §11 lists no challenge line)
-       {"challengeLine":"I named a Free good on 'a factor that shifts long-run aggregate supply'. Can you beat 60?","promptLeak":["Name a factor that shifts long-run aggregate supply."]}
-
-## Console: 2/2 pass
-
 ## Save migration: 20/20 pass
 
-## Daily history across commits: 24/24 pass
+## Daily history across commits: 25/25 pass
 
-TOTAL 285/297 pass, 12 known open (audit P1/P2), 0 FAIL
-(49s)
+TOTAL 378/380 pass, 2 known open (audit P1/P2), 0 FAIL
+  now passing, remove from known-failures.json: sweep of 15 concept pairs over all active prompts
+(52s)

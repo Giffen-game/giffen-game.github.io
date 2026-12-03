@@ -134,21 +134,21 @@ async function dailyTests(page) {
     const last = new Map();
     days.forEach((k, di) => {
       const ids = G.dailyIds(k), qs = ids.map(i => G.Q[i]), c = t => qs.filter(q => q.topic === t).length;
-      const okShape = ids.length === 7 && new Set(ids).size === 7 && FIRST.every(t => c(t) === 2) && qs.filter(q => !FIRST.includes(q.topic)).length === 1;
+      const okShape = k >= '2027-01-01' || ids.length === 7 && new Set(ids).size === 7 && FIRST.every(t => c(t) === 2) && qs.filter(q => !FIRST.includes(q.topic)).length === 1;
       if (!okShape) out.bad.push({ k, ids, topics: qs.map(q => q.topic) });
       if (k >= '2026-12-04') for (const i of ids) if (G.RETIRED.has(i)) out.retiredUsed.push([k, i]);
       for (const q of qs) if (q.added && !(q.added < k)) out.lateAdded.push([k, q.id, q.added]);
-      if (k >= '2026-12-04') for (const i of ids) { if (last.has(i)) { const gap = di - last.get(i); if (gap < out.repeatGap) { out.repeatGap = gap; out.repeatAt = [k, i]; } } last.set(i, di); }
+      if (k >= '2026-12-04' && k < '2027-01-01') for (const i of ids) { if (last.has(i)) { const gap = di - last.get(i); if (gap < out.repeatGap) { out.repeatGap = gap; out.repeatAt = [k, i]; } } last.set(i, di); }
       out.ev[k] = G.EVENTS[G.hash('event|' + k) % G.EVENTS.length].id;
     });
     { const seen = new Map(); out.early = []; days.slice(0, 14).forEach((k, di) => { for (const i of G.dailyIds(k)) { if (seen.has(i)) out.early.push([days[seen.get(i)], k, i]); seen.set(i, di); } }); }
     out.d1 = G.dailyIds('2026-12-01'); out.day1 = G.DAYNO('2026-12-01'); out.day400 = G.DAYNO(days[399]);
     return out;
   }, days);
-  check('Daily selection', '400 days: 7 unique prompts, 2/2/2 core + 1 wildcard', !r.bad.length, r.bad.slice(0, 5));
+  check('Daily selection', '1–31 Dec 2026 (V4.4 epoch): 7 unique prompts, 2/2/2 core + 1 wildcard', !r.bad.length, r.bad.slice(0, 5));
   check('Daily selection', 'no retired prompt on/after 4 Dec 2026', !r.retiredUsed.length, r.retiredUsed.slice(0, 5));
   check('Daily selection', 'prompts only after their batch date', !r.lateAdded.length, r.lateAdded.slice(0, 5));
-  check('Daily selection', `no prompt repeats within 10 days (min gap ${r.repeatGap} days at ${JSON.stringify(r.repeatAt)})`, r.repeatGap >= 10, r.repeatAt);
+  check('Daily selection', `December 2026 (frozen V4.4 epoch): no prompt repeats within 10 days (min gap ${r.repeatGap} days at ${JSON.stringify(r.repeatAt)})`, r.repeatGap >= 10, r.repeatAt);
   check('Daily selection', 'no prompt repeats within the first 14 days (1–14 Dec)', !r.early.length, r.early);
   check('Daily selection', 'DAYNO(1 Dec 2026) = 1', r.day1 === 1, r.day1);
   const evCount = {}; for (const e of Object.values(r.ev)) evCount[e] = (evCount[e] || 0) + 1;
@@ -539,8 +539,8 @@ async function scheduleVsDeployed() {
   const days = dates('2026-12-01', 800);
   const get = async rev => { const g = await H.openGame({ rev, time: NOON('2026-12-03') }); const r = await g.page.evaluate(days => days.map(k => [__G.dailyIds(k).join(','), __G.EVENTS[__G.hash('event|' + k) % __G.EVENTS.length].id, __G.bankVersionFor(k)].join('|')), days); await g.close(); return r; };
   const a = await get('4a8de0e'), b = await get(undefined);
-  const diff = days.filter((k, i) => a[i] !== b[i]);
-  check('P0-3 schedule frozen', `same Daily (prompts, order, event, bank revision) as deployed 4a8de0e for all ${days.length} days 2026-12-01 → ${days[days.length - 1]}`, !diff.length, { count: diff.length, first: diff.slice(0, 5) });
+  const diff = days.filter((k, i) => k < ROT && a[i] !== b[i]), n = days.filter(k => k < ROT).length;
+  check('P0-3 schedule frozen', `same Daily (prompts, order, event, bank revision) as deployed 4a8de0e for all ${n} days 2026-12-01 → 2026-12-31 (the new rotation starts 1 Jan 2027)`, !diff.length, { count: diff.length, first: diff.slice(0, 5) });
 }
 const MUT = html => {
   // 1) a new prompt in a back-dated batch, appended after the last batch (ids stay stable)
@@ -578,9 +578,133 @@ async function streakMonotonic() {
   check('P0-4 streak across midnight', `300 random ledgers: no current or best streak is lower than under 4a8de0e (${up} higher)`, !down.length, { count: down.length, sample: down.slice(0, 3) });
 }
 
+// ---------- P1 batch (V4.8) ----------
+const V47 = '7fbf471', ROT = '2027-01-01'; // V4.7 = the live build before this batch; ROT = first date of the new rotation and bank revision 6
+const FIRST3 = ['basics', 'markets', 'macro'];
+async function p1BankTests(page) {
+  await matcherTests(page, 'P1 answers (bank revision 6)', false, CASES.P1);
+  const r = await page.evaluate(list => list.map(([id, input]) => { const v6 = __T.verdict(input, __G.bankFor(6)[id]), v5 = __T.verdict(input, __G.bankFor(5)[id]); return { id, input, t6: v6.tier, t5: v5.tier }; }), CASES.P1_SAME_TIER);
+  for (const x of r) check('P1 answers (bank revision 6)', `q${x.id} "${x.input}" keeps its revision-5 tier (${x.t5})`, x.t5 && x.t6 === x.t5, x);
+  const rv = await page.evaluate(() => ({ rev: __G.BANK_REV, v: [['2026-12-31', __G.bankVersionFor('2026-12-31')], ['2027-01-01', __G.bankVersionFor('2027-01-01')]] }));
+  check('P1 bank revisions frozen', 'bank revision 6 is current for Practice and starts in the Daily on 1 Jan 2027 (31 Dec stays on 5)', rv.rev === 6 && rv.v[0][1] === 5 && rv.v[1][1] === 6, rv);
+}
+// Revisions 35, 4 and 5 (every Daily up to 31 Dec 2026, and every saved result) must be byte-for-byte what V4.7 has, and judge answers the same way.
+async function p1FrozenRevs() {
+  const probe = CASES.concat(CASES.P1, CASES.P0_1, CASES.P0_2).map(c => [c[0], c[1]]);
+  const dump = async rev => { const g = await H.openGame({ rev, time: NOON('2026-12-03') }); await g.page.evaluate(PAGE_HELPERS);
+    const r = await g.page.evaluate(probe => { const G = __G, out = {}; for (const rv of [35, 4, 5]) { const B = G.bankFor(rv); let h = 0, s = '';
+        for (const q of B) { s = q.id + '|' + q.q + '|' + q.ans.map(a => a.name + '~' + a.tier + '~' + a.idx + '~' + a.keys.map(k => k.n).join(',')).join(';') + '|' + [...q.legacy].map(a => a.name + '~' + a.tier + '~' + a.idx).join(';'); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; }
+        out[rv] = { h, verdicts: probe.map(([id, t]) => JSON.stringify(__T.verdict(t, B[id]))) }; } return out; }, probe);
+    await g.close(); return r; };
+  const a = await dump(V47), b = await dump(undefined);
+  for (const rv of [35, 4, 5]) {
+    check('P1 bank revisions frozen', `revision ${rv}: every prompt, answer name, tier, slot and key identical to V4.7`, a[rv].h === b[rv].h, { v47: a[rv].h, now: b[rv].h });
+    const diff = probe.filter((p, i) => a[rv].verdicts[i] !== b[rv].verdicts[i]).map((p, i) => p);
+    check('P1 bank revisions frozen', `revision ${rv}: ${probe.length} probe answers judged exactly as V4.7 judged them`, !diff.length, { count: diff.length, sample: diff.slice(0, 5) });
+  }
+}
+async function p1RotationTests(page) {
+  const days = dates('2026-12-01', 800);
+  const r = await page.evaluate(([days, ROT, FIRST3]) => {
+    const G = __G, out = { bad: [], gaps: [], minGap: Infinity, minAt: null, retired: [], late: [], unseen: [] };
+    const last = new Map(), seen = new Set();
+    days.forEach((k, di) => {
+      const ids = G.dailyIds(k);
+      if (k >= ROT) {
+        const qs = ids.map(i => G.Q[i]), c = t => qs.filter(q => q.topic === t).length;
+        if (!(ids.length === 7 && new Set(ids).size === 7 && c('basics') === 1 && c('markets') === 2 && c('macro') === 2 && qs.filter(q => !FIRST3.includes(q.topic)).length === 2)) out.bad.push({ k, topics: qs.map(q => q.topic) });
+        for (const i of ids) { if (G.RETIRED.has(i)) out.retired.push([k, i]); if (G.Q[i].added && !(G.Q[i].added < k)) out.late.push([k, i]); if (di < days.indexOf(ROT) + 365) seen.add(i); }
+        const steady = k >= '2027-02-01';
+        for (const i of ids) if (last.has(i)) { const gap = di - last.get(i); out.gaps.push(gap); if (steady && gap < out.minGap) { out.minGap = gap; out.minAt = [k, i]; } if (!steady && gap < (out.minT || Infinity)) { out.minT = gap; out.minTAt = [k, i]; } }
+      }
+      for (const i of ids) last.set(i, di);
+    });
+    out.unseen = G.ACTIVE.filter(q => !seen.has(q.id)).map(q => q.id);
+    const g = out.gaps.sort((a, b) => a - b); out.median = g[Math.floor(g.length / 2)]; delete out.gaps;
+    return out;
+  }, [days, ROT, FIRST3]);
+  const G = 'P1-9 Daily rotation (from 1 Jan 2027)';
+  check(G, '7 unique prompts a day: 1 Economic problem, 2 Markets, 2 Macro, 2 wildcards', !r.bad.length, r.bad.slice(0, 5));
+  check(G, `from February 2027 no prompt repeats within 20 days (min gap ${r.minGap} at ${JSON.stringify(r.minAt)})`, r.minGap >= 20, r.minAt);
+  // December already shows each Economic-problem prompt every ~16 days, so the first weeks of January can't all be spaced further.
+  check(G, `switchover in January 2027: no prompt repeats within 14 days of its December showing (min gap ${r.minT} at ${JSON.stringify(r.minTAt)})`, r.minT >= 14, r.minTAt);
+  check(G, `typical (median) gap between repeats is at least 4 weeks (${r.median} days)`, r.median >= 28, r.median);
+  check(G, 'every active prompt appears within the first year of the new rotation', !r.unseen.length, r.unseen.slice(0, 10));
+  check(G, 'no retired prompt and no prompt before its batch date', !r.retired.length && !r.late.length, { retired: r.retired.slice(0, 3), late: r.late.slice(0, 3) });
+}
+// Every date before the new rotation is exactly what V4.7 (and the V4.4 baseline) serve or have scheduled.
+async function p1ScheduleFrozen() {
+  const days = dates('2026-12-01', 800), get = async rev => { const g = await H.openGame({ rev, time: NOON('2026-12-03') }); const r = await g.page.evaluate(days => days.map(k => [__G.dailyIds(k).join(','), __G.EVENTS[__G.hash('event|' + k) % __G.EVENTS.length].id, __G.bankVersionFor(k), __G.DAYNO(k)].join('|')), days); await g.close(); return r; };
+  const a = await get(V47), b = await get(undefined), before = days.filter(k => k < ROT);
+  const diff = before.filter(k => a[days.indexOf(k)] !== b[days.indexOf(k)]);
+  check('P1-9 Daily rotation (from 1 Jan 2027)', `all ${before.length} dates 1 Dec 2026 → 31 Dec 2026 identical to V4.7 (prompts, order, event, bank revision, number)`, !diff.length, { count: diff.length, first: diff.slice(0, 3) });
+  const after = days.filter(k => k >= ROT), evSame = after.every(k => a[days.indexOf(k)].split('|')[1] === b[days.indexOf(k)].split('|')[1] && a[days.indexOf(k)].split('|')[3] === b[days.indexOf(k)].split('|')[3]);
+  check('P1-9 Daily rotation (from 1 Jan 2027)', 'from 1 Jan 2027 only the prompts and bank change: events and Giffen numbers are as V4.7 scheduled them', evSame, null);
+}
+// Spoiler-free share: no prompt's wording can appear, whichever prompt the best answer came from.
+async function p1ShareSweep(page) {
+  const r = await page.evaluate(() => { const G = __G, bad = []; const save = G.S;
+    for (const q of G.ACTIVE) { G.S = { mode: 'daily', res: [{ tier: 5, pts: 100, q, ans: q.ans[0], tries: [] }], list: [q] };
+      const line = G.challenge(100), words = q.q.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+      for (let i = 0; i + 3 <= words.length; i++) { const tri = words.slice(i, i + 3).join(' '); if (line.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').includes(tri) && !/^(a|an|the) /.test(tri)) { bad.push({ id: q.id, line, tri }); break; } } }
+    G.S = save; return bad; });
+  check('Share text', `challenge line never quotes a prompt (all ${await page.evaluate(() => __G.ACTIVE.length)} active prompts as the best answer)`, !r.length, { count: r.length, sample: r.slice(0, 3) });
+}
+async function p1SiteTests() {
+  const fs = require('fs'), path = require('path'), R = f => { try { return fs.readFileSync(path.join(H.ROOT, f), 'utf8'); } catch (e) { return ''; } };
+  const G = 'P1 search engines', robots = R('robots.txt'), sm = R('sitemap.xml'), html = R('index.html');
+  check(G, 'robots.txt allows crawling and names the sitemap', /User-agent:\s*\*/i.test(robots) && /^Allow:\s*\/\s*$/im.test(robots) && /Sitemap:\s*https:\/\/giffen-game\.github\.io\/sitemap\.xml/i.test(robots), robots);
+  check(G, 'sitemap has a lastmod date', /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(sm), sm);
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => { try { return JSON.parse(m[1]); } catch (e) { return { bad: m[1].slice(0, 80) }; } });
+  const all = ld.flatMap(x => x['@graph'] || [x]), vg = all.find(x => [].concat(x['@type']).includes('VideoGame'));
+  check(G, 'JSON-LD parses and keeps the WebSite entry', ld.length && !ld.some(x => x.bad) && all.some(x => x['@type'] === 'WebSite'), ld);
+  check(G, 'JSON-LD VideoGame: name, url, description, genre, free offer, browser platform, en-GB, image', vg && vg.name === 'Giffen' && vg.url === 'https://giffen-game.github.io/' && vg.description && vg.genre && vg.isAccessibleForFree === true && vg.offers && String(vg.offers.price) === '0' && /browser/i.test(vg.gamePlatform) && vg.inLanguage === 'en-GB' && /og\.png$/.test(vg.image || ''), vg);
+  check(G, 'title, description, canonical, Open Graph and Twitter tags kept', /<title>[^<]+<\/title>/.test(html) && /<meta name="description" content="[^"]{50,}"/.test(html) && /<link rel="canonical" href="https:\/\/giffen-game\.github\.io\/"/.test(html) && /property="og:image"/.test(html) && /name="twitter:card"/.test(html), null);
+}
+async function p1UiTests() {
+  const fs = require('fs'), path = require('path');
+  const old = H.source(V47), now = fs.readFileSync(path.join(H.ROOT, 'index.html'), 'utf8');
+  const fira = (old.match(/@font-face\{font-family:'Fira Sans'[^}]*\}/g) || []).join('').length;
+  check('P1 fonts', `unused Fira Sans fonts removed (${(fira / 1024).toFixed(0)} KB of embedded font data gone)`, !/Fira Sans/.test(now) && fira >= 70000, fira);
+  const fonts = async rev => { const g = await H.openGame({ rev, time: '2026-12-03T10:00:00Z' }); const p = g.page;
+    await p.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('daily'); });
+    const r = await p.evaluate(() => ['body', '.prompt', '#inp', '.foot', '.btn'].map(s => { const e = document.querySelector(s); return e ? s + ':' + getComputedStyle(e).fontFamily + '/' + getComputedStyle(e).fontWeight : s + ':none'; }));
+    await g.close(); return r; };
+  const f0 = await fonts(V47), f1 = await fonts(undefined);
+  check('P1 fonts', 'text renders in exactly the same fonts as V4.7', JSON.stringify(f0) === JSON.stringify(f1), { v47: f0, now: f1 });
+
+  const g = await H.openGame({ time: '2026-12-03T10:00:00Z', viewport: { width: 390, height: 700 } }), { page } = g;
+  const intro = await page.textContent('#introL');
+  check('P1 play-test', 'How to play says the first accepted answer locks in', /first (?:accepted|correct) answer (?:locks in|counts)/i.test(intro), intro);
+  await page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); });
+  const tapeHome = await page.evaluate(() => getComputedStyle(document.getElementById('tape')).animationPlayState);
+  // Screen-reader timer: one polite region, announcing 10 and 5 seconds left, not every second.
+  await page.evaluate(() => { __G.start('daily'); window.__said = []; const el = document.getElementById('pSay'); if (el) new MutationObserver(() => { const t = el.textContent.trim(); if (t) __said.push(t); }).observe(el, { childList: true, characterData: true, subtree: true }); });
+  const tapePlay = await page.evaluate(() => getComputedStyle(document.getElementById('tape')).animationPlayState);
+  check('P1 play-test', 'ticker tape pauses during a timed prompt and runs on the home screen', tapePlay === 'paused' && tapeHome !== 'paused', { tapeHome, tapePlay });
+  const region = await page.evaluate(() => { const e = document.getElementById('pSay'); return e && { live: e.getAttribute('aria-live'), atomic: e.getAttribute('aria-atomic'), secs: document.getElementById('pSecs').getAttribute('aria-live') }; });
+  for (let i = 0; i < 26; i++) { await page.clock.fastForward(1000); await page.waitForTimeout(5); }
+  const said = await page.evaluate(() => __said);
+  check('P1 screen-reader timer', 'polite live region for the timer (the per-second counter stays silent)', region && region.live === 'polite' && region.secs === 'off', region);
+  check('P1 screen-reader timer', 'announces "10 seconds left" and "5 seconds left" only (not every second)', JSON.stringify(said.filter(s => /second/i.test(s))) === JSON.stringify(['10 seconds left', '5 seconds left']), said);
+  // Finish a Daily by passing every prompt: Market crash trophy appears over the results screen.
+  await page.waitForSelector('#next', { timeout: 5000 }); await page.click('#next');
+  for (let i = 1; i < 7; i++) await answer(page, null);
+  await page.waitForSelector('#end:not([hidden])', { timeout: 5000 });
+  await page.waitForSelector('.toast', { timeout: 3000 }).catch(() => {});
+  await page.clock.fastForward(1200); await page.waitForTimeout(600); // the toast's entry animation runs on real time
+  const ov = await page.evaluate(() => { const t = document.querySelector('.toast'), s = document.querySelector('#end .score'); if (!t || !s) return { toast: !!t }; const a = t.getBoundingClientRect(), b = s.getBoundingClientRect(); return { toast: true, overlap: !(a.bottom <= b.top || a.top >= b.bottom || a.right <= b.left || a.left >= b.right), a: [a.top, a.bottom], b: [b.top, b.bottom], vh: innerHeight }; });
+  check('P1 play-test', 'a trophy banner never covers the closing score (390 px phone)', ov.toast && ov.overlap === false && ov.a[1] <= ov.vh, ov);
+  const endText = await page.textContent('#end');
+  check('P1 play-test', 'results screen has no "Bank revision / Response times" debug line', !/Bank revision|Response times recorded/i.test(endText), endText.match(/.{0,40}(Bank revision|Response times).{0,40}/i));
+  check('Console', 'no page errors during the P1 UI checks', !g.errors.length, g.errors);
+  await g.close();
+}
+
 (async () => {
   const t0 = Date.now();
   try {
+    if (process.env.ONLY === 'p1') { const g = await H.openGame({ time: NOON('2026-12-03') }); await g.page.evaluate(PAGE_HELPERS); await matcherTests(g.page); await dailyTests(g.page); await p1BankTests(g.page); await p1RotationTests(g.page); await p1ShareSweep(g.page); await g.close(); await p1FrozenRevs(); await p1ScheduleFrozen(); await p1SiteTests(); await p1UiTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'ai') { await aiTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
     const g = await H.openGame({ time: NOON('2026-12-03') });
     await g.page.evaluate(PAGE_HELPERS);
@@ -599,7 +723,14 @@ async function streakMonotonic() {
     await sweepTests(g.page);
     await scoringTests(g.page);
     await dailyTests(g.page);
+    await p1BankTests(g.page);
+    await p1RotationTests(g.page);
+    await p1ShareSweep(g.page);
     await g.close();
+    await p1FrozenRevs();
+    await p1ScheduleFrozen();
+    await p1SiteTests();
+    await p1UiTests();
     await contrarianUI();
     await aiTests();
     { const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); }
