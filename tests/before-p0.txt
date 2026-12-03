@@ -1,0 +1,19 @@
+## Answer recognition: brief regression cases: 63/73 pass
+## Answer recognition: distinct concepts stay distinct: 0/4 pass
+## Answer recognition: historical revisions: 2/2 pass
+## P0-1 purpose clauses: 21/30 pass
+## P0-2 opposites cross-accepted: 7/66 pass
+## Answer recognition: full-bank self-match sweep: 3/4 pass
+## Scoring: 18/18 pass
+## Daily selection: 5/7 pass
+## P0-3 schedule frozen: 1/3 pass
+## P0-4 streak across midnight: 1/1 pass
+## Day rollover (Europe/London): 18/18 pass
+## Day rollover: in-app: 1/1 pass
+## Day rollover: streak: 1/2 pass
+## Daily flow: 8/8 pass
+## Share text: 8/9 pass
+## Console: 2/2 pass
+## Save migration: 20/20 pass
+## Daily history across commits: 20/21 pass
+TOTAL 199/289 pass, 90 fail

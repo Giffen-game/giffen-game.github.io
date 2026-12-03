@@ -202,77 +202,22 @@
  {
   "group": "Answer recognition: brief regression cases",
   "name": "q133 \"raise interest rates to reduce aggregate demand\" → {\"sameAs\":\"raise interest rates\"}",
-  "ok": false,
-  "detail": {
-   "id": 133,
-   "input": "raise interest rates to reduce aggregate demand",
-   "got": {
-    "kind": "way",
-    "name": "Raise interest rates"
-   },
-   "ref": {
-    "kind": "hit",
-    "name": "Raise interest rates",
-    "tier": 1,
-    "idx": 0
-   }
-  }
+  "ok": true
  },
  {
   "group": "Answer recognition: brief regression cases",
   "name": "q133 \"raise rates to reduce demand\" → {\"sameAs\":\"raise interest rates\"}",
-  "ok": false,
-  "detail": {
-   "id": 133,
-   "input": "raise rates to reduce demand",
-   "got": {
-    "kind": "miss"
-   },
-   "ref": {
-    "kind": "hit",
-    "name": "Raise interest rates",
-    "tier": 1,
-    "idx": 0
-   }
-  }
+  "ok": true
  },
  {
   "group": "Answer recognition: brief regression cases",
   "name": "q133 \"higher interest rates to cut aggregate demand\" → {\"sameAs\":\"raise interest rates\"}",
-  "ok": false,
-  "detail": {
-   "id": 133,
-   "input": "higher interest rates to cut aggregate demand",
-   "got": {
-    "kind": "way",
-    "name": "Raise interest rates"
-   },
-   "ref": {
-    "kind": "hit",
-    "name": "Raise interest rates",
-    "tier": 1,
-    "idx": 0
-   }
-  }
+  "ok": true
  },
  {
   "group": "Answer recognition: brief regression cases",
   "name": "q133 \"increase interest rates to reduce consumer spending\" → {\"sameAs\":\"raise interest rates\"}",
-  "ok": false,
-  "detail": {
-   "id": 133,
-   "input": "increase interest rates to reduce consumer spending",
-   "got": {
-    "kind": "way",
-    "name": "Raise interest rates"
-   },
-   "ref": {
-    "kind": "hit",
-    "name": "Raise interest rates",
-    "tier": 1,
-    "idx": 0
-   }
-  }
+  "ok": true
  },
  {
   "group": "Answer recognition: brief regression cases",
@@ -494,36 +439,10 @@
  },
  {
   "group": "Answer recognition: distinct concepts stay distinct",
-  "name": "q39 \"deflation\" is accepted as \"Low and stable inflation\" (a key for \"inflation\")",
-  "ok": false,
-  "detail": {
-   "q": 39,
-   "prompt": "Name a macroeconomic objective of the UK government.",
-   "typed": "deflation",
-   "countedAs": "Low and stable inflation",
-   "tier": 1,
-   "otherConcept": "inflation"
-  }
- },
- {
-  "group": "Answer recognition: distinct concepts stay distinct",
-  "name": "q130 \"inflation\" is accepted as \"Falling inflation\" (a key for \"deflation\")",
-  "ok": false,
-  "detail": {
-   "q": 130,
-   "prompt": "Name a sign that an economy is in recession.",
-   "typed": "inflation",
-   "countedAs": "Falling inflation",
-   "tier": 4,
-   "otherConcept": "deflation"
-  }
- },
- {
-  "group": "Answer recognition: distinct concepts stay distinct",
   "name": "sweep of 15 concept pairs over all active prompts",
   "ok": false,
   "detail": {
-   "conflations": 3
+   "conflations": 1
   }
  },
  {
@@ -534,6 +453,201 @@
  {
   "group": "Answer recognition: historical revisions",
   "name": "revision 4: all 8508 canonical names resolve at their own tier",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q133 \"raise interest rates to reduce aggregate demand\" → {\"sameAs\":\"raise interest rates\"}",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q133 \"higher interest rates to cut aggregate demand\" → {\"sameAs\":\"raise interest rates\"}",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q133 \"increase interest rates to reduce consumer spending\" → {\"sameAs\":\"raise interest rates\"}",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q133 \"raise interest rates to cut spending\" → {\"sameAs\":\"raise interest rates\"}",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q133 \"raise interest rates in order to reduce inflation\" → {\"sameAs\":\"raise interest rates\"}",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q133 \"contractionary fiscal policy to cut inflation\" → {\"sameAs\":\"contractionary fiscal policy\"}",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q133 \"cut interest rates to reduce inflation\" → no",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q133 \"raise interest rates to increase inflation\" → no",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q133 \"raise interest rates to stimulate demand\" → no",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q133 \"expansionary fiscal policy to reduce inflation\" → no",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q133 \"lower interest rates\" → no",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q73 \"depreciation\" → {\"sameAs\":\"devaluation\"}",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q73 \"depreciation to reduce the current account deficit\" → {\"sameAs\":\"devaluation\"}",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q73 \"devalue the currency to make exports cheaper\" → {\"sameAs\":\"devaluation\"}",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q73 \"appreciation\" → no",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q73 \"revalue the currency to reduce the deficit\" → no",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q73 \"devaluation to increase the current account deficit\" → no",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q134 \"expansionary fiscal policy\" → {\"tierMin\":1}",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q134 \"expansionary fiscal policy to increase demand\" → {\"sameAs\":\"expansionary fiscal policy\"}",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q134 \"cut interest rates to boost aggregate demand\" → {\"sameAs\":\"cut interest rates\"}",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q134 \"raise interest rates\" → no",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q134 \"contractionary fiscal policy\" → no",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q40 \"cut income tax to increase incentives to work\" → {\"sameAs\":\"cut income tax\"}",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q40 \"deregulation to increase competition\" → {\"sameAs\":\"deregulation\"}",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q40 \"raise income tax\" → no",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q49 \"higher interest rates to attract hot money\" → {\"sameAs\":\"higher interest rates\"}",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "q49 \"lower interest rates\" → no",
+  "ok": true
+ },
+ {
+  "group": "P0-2 opposites cross-accepted",
+  "name": "q130 \"inflation\" → no",
+  "ok": true
+ },
+ {
+  "group": "P0-2 opposites cross-accepted",
+  "name": "q130 \"rising inflation\" → no",
+  "ok": true
+ },
+ {
+  "group": "P0-2 opposites cross-accepted",
+  "name": "q130 \"high inflation\" → no",
+  "ok": true
+ },
+ {
+  "group": "P0-2 opposites cross-accepted",
+  "name": "q130 \"deflation\" → ok",
+  "ok": true
+ },
+ {
+  "group": "P0-2 opposites cross-accepted",
+  "name": "q130 \"falling inflation\" → ok",
+  "ok": true
+ },
+ {
+  "group": "P0-2 opposites cross-accepted",
+  "name": "q39 \"deflation\" → no",
+  "ok": true
+ },
+ {
+  "group": "P0-2 opposites cross-accepted",
+  "name": "q39 \"falling prices\" → no",
+  "ok": true
+ },
+ {
+  "group": "P0-2 opposites cross-accepted",
+  "name": "q39 \"low inflation\" → ok",
+  "ok": true
+ },
+ {
+  "group": "P0-2 opposites cross-accepted",
+  "name": "q39 \"low and stable inflation\" → ok",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "193 correct answers + the prompt's own goal never get \"wrong direction\" (Contrarian)",
+  "ok": true
+ },
+ {
+  "group": "P0-1 purpose clauses",
+  "name": "193 correct answers + the OPPOSITE goal never score",
+  "ok": true
+ },
+ {
+  "group": "P0-2 opposites cross-accepted",
+  "name": "sweep: no key with an opposite word swapped in scores as the same answer",
   "ok": true
  },
  {
@@ -765,6 +879,36 @@
   "ok": true
  },
  {
+  "group": "P0-1 purpose clauses",
+  "name": "typing a correct answer with its purpose scores and does not award Contrarian (UI)",
+  "ok": true
+ },
+ {
+  "group": "P0-3 schedule frozen",
+  "name": "same Daily (prompts, order, event, bank revision) as deployed 4a8de0e for all 800 days 2026-12-01 → 2029-02-07",
+  "ok": true
+ },
+ {
+  "group": "P0-3 schedule frozen",
+  "name": "adding a prompt, editing an answer and retiring prompts changes no scheduled date (no new epoch)",
+  "ok": true
+ },
+ {
+  "group": "P0-3 schedule frozen",
+  "name": "new epoch from 2027-03-01: every earlier date unchanged",
+  "ok": true
+ },
+ {
+  "group": "P0-3 schedule frozen",
+  "name": "new epoch: retired prompts never appear from its start, and the new prompt does",
+  "ok": true
+ },
+ {
+  "group": "P0-4 streak across midnight",
+  "name": "300 random ledgers: no current or best streak is lower than under 4a8de0e (229 higher)",
+  "ok": true
+ },
+ {
   "group": "Day rollover (Europe/London)",
   "name": "2026-12-03T23:30:00Z → 2026-12-03",
   "ok": true
@@ -862,17 +1006,7 @@
  {
   "group": "Day rollover: streak",
   "name": "a Daily started before midnight and finished just after it still counts toward the streak",
-  "ok": false,
-  "detail": {
-   "done": true,
-   "completed": "2026-12-04",
-   "streak": {
-    "days": [],
-    "current": 0,
-    "best": 0
-   },
-   "share": "Giffen #3 · Opening bell\nClosed at 80/800\n⬜⬜⬜⬜⬜⬜⬜\nGiffen goods: 0/7\nStreak: 0\nI named a Free good on 'a factor that shifts long-run aggregate supply'. Can you beat 80?\ngiffen-game.github.io"
-  }
+  "ok": true
  },
  {
   "group": "Day rollover: streak",

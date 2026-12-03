@@ -46,3 +46,25 @@ module.exports = [
 module.exports.DISTINCT = [['revenue','profit'],['income','wealth'],['costs','prices'],['tax avoidance','tax evasion'],['fiscal policy','monetary policy'],
  ['appreciation','depreciation'],['absolute advantage','comparative advantage'],['monopoly','monopsony'],['occupational immobility','geographical immobility'],
  ['cost of borrowing','amount of borrowing'],['inflation','deflation'],['exports','imports'],['subsidy','tax'],['surplus','deficit'],['maximum price','minimum price']];
+
+// P0-1: a correct instrument followed by a purpose clause must score as the instrument, never "wrong direction".
+module.exports.P0_1 = [
+ [133,'raise interest rates to reduce aggregate demand',{sameAs:'raise interest rates'}],[133,'higher interest rates to cut aggregate demand',{sameAs:'raise interest rates'}],
+ [133,'increase interest rates to reduce consumer spending',{sameAs:'raise interest rates'}],[133,'raise interest rates to cut spending',{sameAs:'raise interest rates'}],
+ [133,'raise interest rates in order to reduce inflation',{sameAs:'raise interest rates'}],[133,'contractionary fiscal policy to cut inflation',{sameAs:'contractionary fiscal policy'}],
+ [133,'cut interest rates to reduce inflation','no'],[133,'raise interest rates to increase inflation','no'],[133,'raise interest rates to stimulate demand','no'],
+ [133,'expansionary fiscal policy to reduce inflation','no'],[133,'lower interest rates','no'],
+ [73,'depreciation',{sameAs:'devaluation'}],[73,'depreciation to reduce the current account deficit',{sameAs:'devaluation'}],[73,'devalue the currency to make exports cheaper',{sameAs:'devaluation'}],
+ [73,'appreciation','no'],[73,'revalue the currency to reduce the deficit','no'],[73,'devaluation to increase the current account deficit','no'],
+ [134,'expansionary fiscal policy',{tierMin:1}],[134,'expansionary fiscal policy to increase demand',{sameAs:'expansionary fiscal policy'}],[134,'cut interest rates to boost aggregate demand',{sameAs:'cut interest rates'}],
+ [134,'raise interest rates','no'],[134,'contractionary fiscal policy','no'],
+ [40,'cut income tax to increase incentives to work',{sameAs:'cut income tax'}],[40,'deregulation to increase competition',{sameAs:'deregulation'}],[40,'raise income tax','no'],
+ [49,'higher interest rates to attract hot money',{sameAs:'higher interest rates'}],[49,'lower interest rates','no'],
+];
+// P0-2: opposites must not score as each other.
+module.exports.P0_2 = [
+ [130,'inflation','no'],[130,'rising inflation','no'],[130,'high inflation','no'],[130,'deflation','ok'],[130,'falling inflation','ok'],
+ [39,'deflation','no'],[39,'falling prices','no'],[39,'low inflation','ok'],[39,'low and stable inflation','ok'],
+];
+module.exports.OPPOSITES = [['inflation','deflation'],['inflationary','deflationary'],['surplus','deficit'],['appreciation','depreciation'],['appreciate','depreciate'],['expansionary','contractionary'],['employment','unemployment'],['equality','inequality']];
+module.exports.DIRWORDS = [['higher','lower'],['increase','decrease'],['rise','fall'],['raise','cut'],['more','less'],['rising','falling']];

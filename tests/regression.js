@@ -16,7 +16,7 @@ const PAGE_HELPERS = () => {
   };
 };
 
-async function matcherTests(page, label = 'Answer recognition: brief regression cases', only) {
+async function matcherTests(page, label = 'Answer recognition: brief regression cases', only, list = CASES) {
   const out = await page.evaluate(cases => {
     const G = __G, T = __T, rows = [];
     for (const [id, input, exp] of cases) {
@@ -25,13 +25,14 @@ async function matcherTests(page, label = 'Answer recognition: brief regression 
       if (exp === 'ok') ok = v.kind === 'hit';
       else if (exp === 'no') ok = v.kind !== 'hit';
       else if (exp === 'way') ok = v.kind === 'way';
+      else if (exp.tierMin != null) ok = v.kind === 'hit' && v.tier >= exp.tierMin;
       else if (exp.tier != null) ok = v.kind === 'hit' && v.tier === exp.tier;
       else if (exp.sameAs) { const r = T.verdict(exp.sameAs, q); ok = v.kind === 'hit' && r.kind === 'hit' && r.idx === v.idx; detail.ref = r; }
       else if (exp.notSameAs) { const r = T.verdict(exp.notSameAs, q); ok = !(v.kind === 'hit' && r.kind === 'hit' && r.idx === v.idx); detail.ref = r; }
       rows.push({ name: `q${id} "${input}" → ${typeof exp === 'string' ? exp : JSON.stringify(exp)}`, ok, detail });
     }
     return rows;
-  }, CASES);
+  }, list);
   if (only) return out;
   for (const r of out) check(label, r.name, r.ok, r.detail);
   return out;
@@ -385,6 +386,105 @@ async function migrationTests() {
   await g.close();
 }
 
+
+// ---------------- P0 tests ----------------
+const FLIP = { reduce: 'increase', increase: 'reduce', correct: 'worsen', improve: 'worsen', cut: 'raise', lower: 'raise', boost: 'reduce', raise: 'cut' };
+async function purposeSweep(page) {
+  const r = await page.evaluate(FLIP => {
+    const G = __G, T = __T, way = [], wrongHit = [], miss = []; let n = 0;
+    for (const q of G.ACTIVE) {
+      if (!q.dir) continue;
+      const m = q.q.match(/^Name an? (?:[\w-]+ )?(?:policy|way)\b.*?\bto (reduce|increase|correct|improve|cut|raise|boost|lower) (.+?)\.?$/i); if (!m) continue; const flip = !/^(?:correct|improve)$/i.test(m[1]);
+      const goal = m[1].toLowerCase() + ' ' + m[2], bad = FLIP[m[1].toLowerCase()] + ' ' + m[2];
+      for (const a of q.ans) {
+        n++;
+        const v = T.verdict(a.name + ' to ' + goal, q);
+        if (v.kind === 'way') way.push({ q: q.id, input: a.name + ' to ' + goal });
+        else if (v.kind !== 'hit') miss.push(q.id);
+        const w = flip ? T.verdict(a.name + ' to ' + bad, q) : { kind: 'skip' };
+        if (w.kind === 'hit') wrongHit.push({ q: q.id, input: a.name + ' to ' + bad, countedAs: w.name });
+      }
+    }
+    return { n, way, wrongHit, miss: miss.length };
+  }, FLIP);
+  check('P0-1 purpose clauses', `${r.n} correct answers + the prompt's own goal never get "wrong direction" (Contrarian)`, !r.way.length, { count: r.way.length, sample: r.way.slice(0, 12) });
+  check('P0-1 purpose clauses', `${r.n} correct answers + the OPPOSITE goal never score`, !r.wrongHit.length, { count: r.wrongHit.length, sample: r.wrongHit.slice(0, 12) });
+  REVIEW.push(`purpose sweep: ${r.miss} of ${r.n} "answer + to <goal>" inputs are not recognised at all (recognition gap, P1)`);
+}
+async function oppositeSweep(page) {
+  const r = await page.evaluate(({ OPP, DIR }) => {
+    const G = __G, T = __T, bad = [];
+    const sub = (s, a, b) => s.replace(new RegExp('\\b' + a + '\\b', 'g'), b);
+    for (const q of G.ACTIVE) {
+      const allKeys = new Set(q.ans.flatMap(a => a.keys.map(k => k.n)));
+      const pairs = q.dir ? OPP.concat(DIR) : OPP;
+      for (const a of q.ans) for (const k of a.keys) for (const [x, y] of pairs) for (const [p, o] of [[x, y], [y, x]]) {
+        if (!new RegExp('\\b' + p + '\\b').test(k.n)) continue;
+        const inp = sub(k.n, p, o), ni = G.norm(inp);
+        if (allKeys.has(ni) || allKeys.has(inp)) continue;
+        { const pi = G.parse(ni, false), sg = JSON.stringify(pi.sig); if (a.keys.some(k2 => k2.core === pi.core && JSON.stringify(k2.sig || {}) === sg)) continue; } // a listed wording means the same
+        const v = T.verdict(inp, q);
+        if (v.kind === 'hit' && v.idx === a.idx) bad.push({ q: q.id, prompt: q.q, key: k.n, typed: inp, countedAs: a.name, tier: a.tier });
+      }
+    }
+    return bad;
+  }, { OPP: CASES.OPPOSITES, DIR: CASES.DIRWORDS });
+  const seen = new Set();
+  for (const b of r) { const id = b.q + '|' + b.typed; if (seen.has(id)) continue; seen.add(id); check('P0-2 opposites cross-accepted', `q${b.q} "${b.typed}" scores as "${b.countedAs}" (key "${b.key}")`, false, b); }
+  check('P0-2 opposites cross-accepted', 'sweep: no key with an opposite word swapped in scores as the same answer', !r.length, { count: seen.size });
+}
+async function contrarianUI() {
+  const g = await H.openGame({ time: NOON('2026-12-03') });
+  const p = g.page;
+  await p.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('practice'); __G.S.list[__G.S.i] = __G.Q[133]; });
+  await p.fill('#inp', 'raise interest rates to reduce aggregate demand'); await p.press('#inp', 'Enter'); await p.clock.runFor(100);
+  const r = await p.evaluate(() => ({ contra: !!__G.store.trophies.contra, res: __G.S.res.map(x => x.tier), fb: document.getElementById('fb').textContent }));
+  check('P0-1 purpose clauses', 'typing a correct answer with its purpose scores and does not award Contrarian (UI)', !r.contra && r.res[0] > 0, r);
+  await g.close();
+}
+async function scheduleVsDeployed() {
+  const days = dates('2026-12-01', 800);
+  const get = async rev => { const g = await H.openGame({ rev, time: NOON('2026-12-03') }); const r = await g.page.evaluate(days => days.map(k => [__G.dailyIds(k).join(','), __G.EVENTS[__G.hash('event|' + k) % __G.EVENTS.length].id, __G.bankVersionFor(k)].join('|')), days); await g.close(); return r; };
+  const a = await get('4a8de0e'), b = await get(undefined);
+  const diff = days.filter((k, i) => a[i] !== b[i]);
+  check('P0-3 schedule frozen', `same Daily (prompts, order, event, bank revision) as deployed 4a8de0e for all ${days.length} days 2026-12-01 → ${days[days.length - 1]}`, !diff.length, { count: diff.length, first: diff.slice(0, 5) });
+}
+const MUT = html => {
+  // 1) a new prompt in a back-dated batch, appended after the last batch (ids stay stable)
+  html = html.replace('const RAW=BATCHES.flatMap(b=>', 'BATCHES.push({added:\'2026-12-02\',rows:[["basics","Name a test prompt.","Alpha","Beta","Gamma","Delta","Epsilon",0,0]]});\nconst RAW=BATCHES.flatMap(b=>');
+  // 2) an edited answer
+  html = html.replace('"Technology|technological progress', '"Tech|technological progress');
+  // 3) a retired prompt that is scheduled in the past and the future
+  html = html.replace('const RETIRED=new Set([', 'const RETIRED=new Set([12,127,');
+  return html;
+};
+async function scheduleMutation() {
+  const days = dates('2026-12-01', 500);
+  const ids = async mutate => { const g = await H.openGame({ time: NOON('2026-12-03'), mutate }); const r = await g.page.evaluate(days => ({ ids: days.map(k => __G.dailyIds(k).join(',')), newId: __G.Q.length - 1, epoch: typeof __G.epochFrom === 'function' ? __G.epochFrom('2027-03-01') : null }), days); await g.close(); return r; };
+  const base = await ids(), mut = await ids(MUT);
+  const changed = days.filter((k, i) => base.ids[i] !== mut.ids[i]);
+  check('P0-3 schedule frozen', 'adding a prompt, editing an answer and retiring prompts changes no scheduled date (no new epoch)', !changed.length, { count: changed.length, first: changed.slice(0, 5) });
+  if (!mut.epoch) { check('P0-3 schedule frozen', 'a new epoch with an explicit future start date applies the edits only from that date', false, 'no epochFrom()'); return; }
+  const withEpoch = html => MUT(html).replace('/*NEXT-EPOCH*/', ',' + mut.epoch + '/*NEXT-EPOCH*/');
+  const e = await ids(withEpoch);
+  const before = days.filter(k => k < '2027-03-01'), after = days.filter(k => k >= '2027-03-01');
+  const chBefore = before.filter(k => e.ids[days.indexOf(k)] !== base.ids[days.indexOf(k)]);
+  const usesRetired = after.filter(k => e.ids[days.indexOf(k)].split(',').some(i => i === '12' || i === '127'));
+  const newSeen = after.some(k => e.ids[days.indexOf(k)].split(',').includes(String(e.newId)));
+  check('P0-3 schedule frozen', 'new epoch from 2027-03-01: every earlier date unchanged', !chBefore.length, { count: chBefore.length, first: chBefore.slice(0, 5) });
+  check('P0-3 schedule frozen', 'new epoch: retired prompts never appear from its start, and the new prompt does', !usesRetired.length && newSeen, { usesRetired: usesRetired.slice(0, 3), newSeen });
+}
+async function streakMonotonic() {
+  const days = dates('2026-12-01', 20);
+  let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const ledgers = Array.from({ length: 300 }, () => Object.fromEntries(days.filter(() => rnd() < 0.85).map(k => { const c = [undefined, k, k, k, '+1', '+2'][Math.floor(rnd() * 6)]; return [k, { done: rnd() < 0.95, completed: c && c[0] === '+' ? c : c }]; })));
+  const run = async rev => { const g = await H.openGame({ rev, time: '2026-12-20T20:00:00Z' }); const r = await g.page.evaluate(ls => ls.map(l => { const d = {}; for (const [k, x] of Object.entries(l)) d[k] = { ...x, completed: x.completed && x.completed[0] === '+' ? __G.shiftKey(k, +x.completed[1]) : x.completed, ids: [1], res: [] }; __G.store.daily = d; const s = __G.streaks(); return [s.current, s.best]; }), ledgers); await g.close(); return r; };
+  const old = await run('4a8de0e'), now = await run(undefined);
+  const down = old.map((o, i) => [o, now[i]]).filter(([o, n]) => n[0] < o[0] || n[1] < o[1]);
+  const up = old.filter((o, i) => now[i][0] > o[0] || now[i][1] > o[1]).length;
+  check('P0-4 streak across midnight', `300 random ledgers: no current or best streak is lower than under 4a8de0e (${up} higher)`, !down.length, { count: down.length, sample: down.slice(0, 3) });
+}
+
 (async () => {
   const t0 = Date.now();
   try {
@@ -398,10 +498,18 @@ async function migrationTests() {
     now.forEach((r, i) => { if (!r.ok) REVIEW.push(`${r.name}: ${then[i].ok ? 'REGRESSION (passed in V4.1 ' + v41 + ')' : 'also failed in V4.1'}`); });
     await distinctTests(g.page);
     await historicalMatchTests(g.page);
+    await matcherTests(g.page, 'P0-1 purpose clauses', false, CASES.P0_1);
+    await matcherTests(g.page, 'P0-2 opposites cross-accepted', false, CASES.P0_2);
+    await purposeSweep(g.page);
+    await oppositeSweep(g.page);
     await sweepTests(g.page);
     await scoringTests(g.page);
     await dailyTests(g.page);
     await g.close();
+    await contrarianUI();
+    await scheduleVsDeployed();
+    await scheduleMutation();
+    await streakMonotonic();
     await timezoneTests();
     await inAppRollover();
     await midnightStraddle();
