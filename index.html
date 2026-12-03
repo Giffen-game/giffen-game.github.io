@@ -1522,6 +1522,268 @@ function legacyMatch(input,q){
   return whole}
 // Exact and curated answers always win. For open explanations, retain the original directional matcher,
 // but do not let a later explanatory clause override an opposite first clause.
+// V3.1: conservative semantic equivalence, independent of the saved answer IDs.
+// Only complete phrases are matched; unknown words are never dropped. Ambiguous keys abstain.
+const SEM_GROUPS=[
+ ['public expenditure','government spending','government expenditure','public spending','state spending'],
+ ['consumer spending','household spending','household consumption','consumption expenditure','consumer expenditure'],
+ ['production costs','cost of production','production expenses','costs of producing'],
+ ['borrowing costs','cost of borrowing','loan costs'],
+ ['interest rates','interest rate','rate of interest','rates of interest'],
+ ['exchange rate risk','currency risk','foreign exchange risk','fx risk'],
+ ['price level','general price level','overall price level'],
+ ['income inequality','inequality of income','unequal income distribution','income disparities'],
+ ['wealth inequality','inequality of wealth','wealth disparities'],
+ ['income distribution','distribution of income'],
+ ['market concentration','concentration of market share'],
+ ['economic growth','growth of the economy'],
+ ['labour force participation','workforce participation','economic activity rate','labour participation'],
+ ['labour productivity','worker productivity','output per worker'],
+ ['tax revenue','tax receipts','tax income','tax proceeds'],
+ ['public debt','government debt','national debt','sovereign debt'],
+ ['budget deficit','fiscal deficit','government budget deficit'],
+ ['current account deficit','deficit on the current account'],
+ ['current account surplus','surplus on the current account'],
+ ['trade deficit','deficit in trade'],['trade surplus','surplus in trade'],
+ ['foreign reserves','foreign exchange reserves','fx reserves','international reserves'],
+ ['foreign currency','overseas currency'],
+ ['trade barriers','barriers to trade','trade restrictions','restrictions on trade'],
+ ['barriers to entry','entry barriers','obstacles to entry','barriers to market entry'],
+ ['barriers to exit','exit barriers','obstacles to exit'],
+ ['market power','pricing power'],
+ ['price discrimination','differential pricing'],
+ ['bulk buying','buying in bulk','bulk purchasing','purchasing in bulk','volume purchasing'],
+ ['asymmetric information','information asymmetry','asymmetry of information'],
+ ['lack of information','insufficient information','inadequate information','shortage of information'],
+ ['lack of finance','insufficient finance','limited access to finance','difficulty accessing finance','lack of funding'],
+ ['lack of collateral','insufficient collateral','no collateral'],
+ ['credit constraints','borrowing constraints','borrowing restrictions','financial constraints on borrowing'],
+ ['labour shortages','shortage of workers','worker shortage','shortage of labour','shortage of staff','staff shortages'],
+ ['skills shortage','shortage of skills','lack of skilled workers','shortage of skilled labour'],
+ ['skills mismatch','mismatch of skills','mismatch between skills and jobs','skill mismatch'],
+ ['geographical immobility','geographic immobility','spatial immobility','lack of geographical mobility','inability to relocate'],
+ ['occupational immobility','lack of occupational mobility','inability to switch occupation'],
+ ['technological change','changes in technology','technological changes'],
+ ['transport costs','transportation costs','cost of transport','cost of transportation'],
+ ['shipping costs','freight costs','cost of shipping'],
+ ['energy costs','cost of energy','energy expenses'],
+ ['healthcare costs','cost of healthcare','medical costs','medical expenses','health care costs'],
+ ['healthcare spending','health spending','health expenditure','medical expenditure','health care spending'],
+ ['education spending','education expenditure','spending on education'],
+ ['infrastructure spending','infrastructure expenditure','spending on infrastructure'],
+ ['pension costs','cost of pensions','pension expenditure'],
+ ['school attendance','attendance at school'],
+ ['child mortality','death rate among children','child death rate'],
+ ['absenteeism','absence from work','worker absenteeism'],
+ ['brain drain','emigration of skilled workers','skilled worker emigration','loss of skilled workers through emigration'],
+ ['foreign ownership','overseas ownership'],
+ ['profit repatriation','repatriation of profits','profits sent abroad','profits returned overseas'],
+ ['food insecurity','lack of food security'],
+ ['food shortages','shortage of food'],
+ ['housing shortages','shortage of housing','lack of housing'],
+ ['water scarcity','water shortages','shortage of water','lack of water'],
+ ['food waste','wasted food'],
+ ['crop failure','failed harvest','harvest failure'],
+ ['natural disaster','natural catastrophe'],
+ ['supply chain disruption','disruption to supply chains','disrupted supply chains'],
+ ['long delivery times','long lead times','lengthy delivery times'],
+ ['stockouts','running out of stock','stock shortages'],
+ ['inventories','stock of goods','inventory stock'],
+ ['population growth','growth in population','growth of population','growing population'],
+ ['ageing population','aging population','population ageing','population aging'],
+ ['regional inequality','regional disparities','inequality between regions'],
+ ['financial inclusion','access to financial services'],
+ ['property rights','ownership rights'],
+ ['expropriation','asset seizure','confiscation of assets'],
+ ['tax evasion','illegal nonpayment of taxes','illegal avoidance of tax'],
+ ['capital flight','flight of capital','outflow of capital caused by fear'],
+ ['public procurement','government procurement'],
+ ['economies of scale','scale economies'],
+ ['diseconomies of scale','scale diseconomies'],
+ ['corporate social responsibility','csr'],
+ ['research and development','research & development'],
+ ['product differentiation','differentiation of products'],
+ ['price transparency','transparency of prices'],
+ ['unpaid housework','unpaid domestic work','unpaid household chores'],
+ ['unpaid childcare','unpaid child care','looking after children without pay'],
+ ['work experience','experience of working'],
+ ['lost leisure','foregone leisure','leisure time forgone','loss of leisure time'],
+ ['opportunity cost','value of next best alternative forgone','value of the next best alternative forgone'],
+ ['price ceiling','maximum price','price cap'],['price floor','minimum price'],
+ ['natural monopoly','monopoly due to economies of scale'],
+ ['public transport','mass transit'],['national defence','national defense','defence of the country'],
+ ['passive smoking','secondhand smoke','second hand smoke','secondhand smoking','inhaling second hand smoke'],
+ ['street lighting','street lights','street lamps','streetlights'],
+ ['flood defences','flood barriers','flood protection infrastructure'],
+ ['vaccination','immunisation','immunization'],
+ ['rainwater','rain water'],['seawater','sea water'],['sunlight','light from the sun'],
+ ['gross domestic product','gdp'],['consumer price index','cpi'],['retail price index','rpi'],
+ ['herfindahl hirschman index','hhi','herfindahl index'],
+ ['jobless growth','growth without job creation','growth without employment growth'],
+ ['declining industry','industrial decline','decline of industry'],
+ ['underemployment','insufficient working hours for willing workers'],
+ ['income tax','tax on income'],['corporation tax','corporate income tax','tax on corporate profits'],
+ ['inheritance tax','tax on inheritance'],['carbon tax','tax on carbon emissions'],
+ ['pollution permits','emissions permits','emission allowances'],
+ ['progressive taxation','progressive tax system'],
+ ['contractionary fiscal policy','restrictive fiscal policy','fiscal tightening'],
+ ['expansionary fiscal policy','expansive fiscal policy','fiscal loosening'],
+ ['contractionary monetary policy','restrictive monetary policy','monetary tightening'],
+ ['expansionary monetary policy','expansive monetary policy','monetary loosening'],
+ ['supply side policies','supply side reforms'],
+ ['consumer confidence','household confidence','confidence of consumers'],
+ ['business confidence','firm confidence','confidence of firms'],
+ ['advertising','advertising campaigns'],
+ ['inflation expectations','expected inflation','expectations of inflation'],
+ ['trade union','labour union','labor union'],
+ ['minimum order quantity','minimum quantity per order'],
+ ['food reserves','food stockpiles','strategic food stocks'],
+ ['currency conversion fees','foreign exchange conversion fees'],
+ ['forward contract','forward agreement'],
+ ['currency futures','foreign exchange futures','fx futures'],
+ ['currency options','foreign exchange options','fx options'],
+ ['currency swap','foreign exchange swap'],
+ ['natural hedge','natural hedging'],
+ ['imperfect factor mobility','limited factor mobility','lack of factor mobility'],
+ ['specialised resources','specialised factors of production','specialized resources'],
+ ['foregone consumption','forgone consumption','consumption forgone'],
+ ['foregone apprenticeship','forgone apprenticeship','apprenticeship forgone'],
+ ['private ownership','private property ownership'],['public ownership','state ownership','government ownership'],
+ ['diminishing marginal utility','declining marginal utility','falling marginal utility'],
+ ['capital equipment','capital machinery'],
+ ['stock exchange','securities exchange'],
+ ['loss of sovereignty','loss of national sovereignty','reduced national sovereignty'],
+ ['loss of monetary autonomy','loss of monetary independence','loss of independent monetary policy'],
+ ['herd behaviour','herding','herding behaviour','following the crowd'],
+ ['loss aversion','aversion to losses','fear of losses'],
+ ['status quo bias','preference for the status quo','bias towards the status quo'],
+ ['anchoring','anchoring bias','anchoring effect'],
+ ['confirmation bias','seeking evidence that confirms existing beliefs'],
+ ['choice overload','too many choices','excessive choice'],
+ ['decision fatigue','mental fatigue from making decisions'],
+ ['procrastination','putting decisions off','delaying decisions'],
+ ['altruism','selfless concern for others','concern for others welfare'],
+ ['reciprocity','returning favours','reciprocating cooperation'],
+ ['bounded rationality','limited rationality'],
+ ['cognitive limits','cognitive limitations','limits to cognitive ability'],
+ ['search costs','cost of searching for information','information search costs'],
+ ['selection bias','biased sample selection'],
+ ['randomised trial','randomized trial','randomised experiment','randomized experiment'],
+ ['automatic enrolment','auto enrolment','automatic enrollment','auto enrollment'],
+ ['pension auto enrolment','automatic pension enrolment'],
+ ['drip pricing','hidden charges revealed gradually'],
+ ['price anchoring','anchoring to a reference price'],
+ ['profit sharing','sharing profits'],
+ ['flexible hours','flexible working hours','flexible work schedule'],
+ ['remote work','teleworking'],
+ ['paid leave','paid time off'],
+ ['staff turnover','employee turnover','worker turnover','labour turnover'],
+ ['recruitment costs','hiring costs','cost of recruiting staff'],
+ ['occupational licensing','occupational licencing','licensing requirements for occupations'],
+ ['job insecurity','insecure employment','lack of job security'],
+ ['discouraged workers','workers who have given up looking for work'],
+ ['deindustrialisation','deindustrialization','decline of manufacturing'],
+ ['bankruptcy','going bankrupt'],
+ ['bank run','run on a bank'],
+ ['default risk','risk of default','risk of non repayment'],
+ ['credit risk','risk of credit losses'],
+ ['loan duration','loan term','length of loan'],
+ ['liquidity risk','risk of being unable to meet short term payments'],
+ ['cash reserves','cash buffers'],
+ ['interbank lending','lending between banks','bank to bank lending'],
+ ['interbank borrowing','borrowing from other banks'],
+ ['credit contraction','contraction of credit','contraction in lending'],
+ ['equity finance','equity financing','finance through issuing shares'],
+ ['share options','stock options'],
+ ['idiosyncratic risk','firm specific risk','unsystematic risk','diversifiable risk'],
+ ['systemic risk','risk of failure spreading through the financial system'],
+ ['portfolio diversification','spreading investments across assets'],
+ ['index fund','index tracker fund','tracker fund'],
+ ['bond yield','yield on bonds'],
+ ['financial contagion','contagion in financial markets'],
+ ['insurance excess','insurance deductible'],
+ ['money back guarantee','refund guarantee'],
+ ['warranty','product warranty'],
+ ['homogeneous goods','homogeneous products','identical products'],
+ ['vertical integration','vertical merger'],['horizontal integration','horizontal merger'],
+ ['franchise fees','franchising fees'],
+ ['fixed rate loans','fixed interest rate loans'],
+ ['time lags','delayed effects','time delays'],
+ ['liquidity trap','liquidity trap at low interest rates'],
+ ['capacity constraints','capacity limitations','limited productive capacity'],
+ ['spare capacity','unused productive capacity','idle productive capacity'],
+ ['capacity utilisation','capacity utilization'],
+ ['income elasticity of demand','yed'],['price elasticity of demand','ped'],['price elasticity of supply','pes'],
+ ['cross price elasticity of demand','xed'],
+ ['asymmetric shocks','asymmetrical shocks'],
+ ['currency depreciation','depreciation of the currency'],['currency appreciation','appreciation of the currency']
+];
+// Pair nouns only: these replacements are never applied to economic concepts in other prompts.
+const SEM_PAIR_GROUPS=[['mobile phone','cell phone','cellphone','smartphone','mobile','phone'],['petrol','gasoline'],['car','automobile','motor car'],['charger','charging adapter','power adapter'],['printer ink','printing ink','ink'],['toner','toner cartridge'],['pencil eraser','rubber eraser','eraser','rubber'],['film camera','analogue camera','analog camera'],['photographic film','camera film'],['washing machine','clothes washer'],['laundry detergent','washing powder','washing detergent','detergent'],['dishwasher','dishwashing machine'],['dishwasher tablets','dishwashing tablets','dishwasher detergent'],['television','tv set','tv'],['games console','gaming console','video game console','game console'],['video games','computer games','console games','game'],['tennis racket','tennis racquet'],['racket','racquet'],['football','soccer ball'],['bicycle','bike','pushbike'],['aeroplane','airplane','plane'],['coffee pod','coffee capsule'],['contact lens solution','contact lens cleaning fluid'],['razor blades','shaving blades'],['toothpaste','tooth paste'],['toothbrush','tooth brush'],['coca cola','coca-cola','coke'],['chips','french fries'],['corkscrew','cork screw'],['shoelaces','shoe laces'],['earphones','earbuds'],['laptop','notebook computer'],['paper clips','paperclips'],['sawdust','saw dust'],['wool','sheep wool'],['mutton','sheep meat'],['leather','animal hide'],['timber','lumber'],['natural gas','natural gas']];
+// Full, prompt-specific paraphrases for concepts that cannot safely be made global synonyms.
+const SEM_LOCAL={
+ 0:{'Larger labour force':['more people available to work','larger workforce','increase in the workforce'],'Discovery of natural resources':['new natural resources discovered','discovering new reserves'],'Higher productivity':['more output per input','greater output per unit of input']},
+ 4:{'Number of substitutes':['availability of alternatives','availability of substitute products','how many alternatives there are'],'Proportion of income spent':['share of income spent','percentage of income spent','fraction of budget spent'],'Time period':['time horizon','length of time consumers have to adjust']},
+ 5:{'Price of substitutes':['changes in prices of substitutes','change in the price of alternatives'],'Price of complements':['changes in prices of complementary goods','change in price of goods consumed together'],'Tastes and fashion':['changes in preferences','consumer preferences','changes in consumer tastes']},
+ 6:{'Costs of production':['input costs','cost of inputs','change in input costs'],'Number of firms':['number of suppliers','number of producers']},
+ 8:{'Information gaps':['imperfect information','information failure','incomplete information']},
+ 9:{'Tradable pollution permits':['cap and trade','tradable emission allowances','tradable emissions permits']},
+ 18:{'Car exhaust fumes':['vehicle exhaust emissions','exhaust emissions from cars','pollution from driving'],'Noise':['noise pollution from consumption']},
+ 19:{'Vaccination':['immunisation reduces disease transmission','vaccines reduce transmission to others','vaccinating reduces infection risk for others','herd immunity from vaccination','vaccines protect other people'],'Beekeeping':['bees pollinate other farmers crops','pollination of neighbouring crops'],'Education':['education leads to lower crime','schooling reduces crime','education benefits wider society']},
+ 21:{'Financial economies':['cheaper borrowing for large firms','access to cheaper finance for large firms'],'Managerial economies':['specialist management','specialist managers'],'Bulk buying':['discounts for large orders','bulk purchase discounts']},
+ 23:{'Revenue maximisation':['maximise sales revenue','maximise turnover','maximising turnover'],'Sales maximisation':['maximise sales volume','maximise quantity sold'],'Cost minimisation':['minimise costs','minimising costs'],'Profit satisficing':['satisfactory level of profit','making enough profit to satisfy shareholders']},
+ 39:{'Low unemployment':['high employment rate','low joblessness'],'Low and stable inflation':['price stability','stable low inflation'],'Economic growth':['growth in real gdp','increase in real gdp'],'Fairer income distribution':['more equal distribution of income','reduced income inequality']},
+ 133:{'Raise interest rates':['put up the policy rate','increase the central bank policy rate','raise the benchmark interest rate','make borrowing more expensive'],'Cut government spending':['reduce public expenditure','government spends less','cut state expenditure']},
+ 138:{'Less consumer spending':['households spend less','consumers cut spending','reduced household expenditure'],'More saving':['households save more','people put more money into savings'],'Less investment':['businesses invest less','firms cut investment'],'Less borrowing':['people take out fewer loans','households borrow less','lower demand for credit'],'Higher mortgage payments':['mortgage repayments rise','mortgage holders pay more'],'Borrowers worse off':['credit becomes more expensive','loans become more expensive','interest on loans rises']},
+ 219:{'Skills mismatch':['workers lack the skills employers need','skills do not match available jobs','workers have unsuitable skills'],'Geographical immobility':['workers are unable to move to another area','people cannot move to where jobs are','workers are unable to move to where jobs are','workers cannot move to find work'],'Occupational immobility':['workers cannot switch professions','workers cannot move between occupations','workers cannot enter a different occupation']},
+ 235:{'Lost wages':['forgone wages','foregone wages','wages forgone','earnings forgone','forgone earnings','income forgone from working','salary forgone by studying','wages you could have earned','earnings you would have received from working'],'Lost leisure':['less free time','sacrificed free time']},
+ 237:{'Resources not equally suited to all outputs':['resources are not equally productive in different uses','factors of production are not equally suited to producing both goods'],'Different worker skills':['workers have different skills','differences in worker skills']},
+ 251:{'Demand increases':['demand exceeds available supply due to a rise in demand'],'Supply decreases':['a fall in available supply']},
+ 254:{'Avoid stockouts':['prevent running out of stock','avoid running out of products']},
+ 414:{'Unequal distribution':['growth benefits only the rich','growth is concentrated among the wealthy'],'Jobless growth':['economic growth creates no additional jobs','gdp rises without more jobs']},
+ 418:{'Less disease':['reduced incidence of illness','fewer waterborne illnesses','fewer waterborne diseases'],'Lower child mortality':['fewer children die','reduced child deaths'],'Less time collecting water':['less time spent fetching water','less time fetching water']},
+ 427:{'Brain drain':['educated workers leave the country','skilled people move abroad','highly skilled people emigrate']}
+};
+// Canonicalise only complete phrases; preserve every unrecognised token, every number and every qualifier.
+const semCache=new WeakMap();let semRules=null,semPairRules=null,semVocabulary=null;
+function semWords(){if(!semVocabulary)semVocabulary=new Set(SEM_GROUPS.concat(SEM_PAIR_GROUPS).flatMap(g=>g.flatMap(v=>norm(v).split(' '))).concat(Object.values(SEM_LOCAL).flatMap(o=>Object.values(o).flatMap(a=>a.flatMap(v=>norm(v).split(' '))))));return semVocabulary}
+function semMake(groups){const rules=[];for(const [i,g] of groups.entries()){const v=[...new Set(g.map(v=>norm(v).replace(/\b(?:the|an) (?=[a-z])/g,'').trim()).filter(Boolean))];for(const s of v)rules.push([s.split(' '),'zzsem'+i]);}return rules.sort((a,b)=>b[0].length-a[0].length)}
+function semReplace(n,rules){const w=n.split(' '),out=[];for(let i=0;i<w.length;){const r=rules.find(([p])=>p.every((x,j)=>x===w[i+j]));if(r){out.push(r[1]);i+=r[0].length}else out.push(w[i++])}return out.join(' ')}
+// Only explicit change verbs are equated. Static low/high levels are kept distinct.
+const SEM_UP='increase|increased|increasing|rise|rising|rose|risen|raise|raised|raising|grow|growing|grew|grown';
+const SEM_DOWN='decrease|decreased|decreasing|fall|falling|fell|fallen|reduce|reduced|reducing|cut|cutting|decline|declining|declined|lower|lowered|lowering';
+function semDirection(n,q){if(q.pairs)return n;
+ const effect=/\b(?:effect|benefit|advantage|disadvantage|consequence|impact|cost|risk)\b/i.test(q.q)&&!/\b(?:type|measure|example)\b/i.test(q.q);
+ const change=(words,tag)=>{const lead=new RegExp('^(?:'+words+') (?:in |of |the )?(.+)$'),tail=new RegExp('^(.+?) (?:(?:is|are|has|have|will|would) )?(?:'+words+')$');const m=n.match(lead)||n.match(tail);if(m&&!/\b(?:and|or|but|not|without|no|from|to|than)\b/.test(m[1]))return tag+' '+m[1];return null};
+ return change(SEM_UP+(effect?'|higher|more|greater|larger':''),'zzup')||change(SEM_DOWN+(effect?'|less|fewer|smaller':''),'zzdown')||n;
+}
+function semCanon(n,q){if(!semRules){semRules=semMake(SEM_GROUPS);semPairRules=semMake(SEM_PAIR_GROUPS)}
+ if(q.pairs){const p=n.split(' and ');if(p.length!==2)return '';return p.map(x=>semReplace(x.replace(/^(?:a|an|the|its|their|his|her|our|your) /,''),semPairRules)).sort().join(' and ')}
+ // Harmless internal articles only, not content words; preserve possessive/negation and directional words.
+ n=n.replace(/\b(?:the|an) (?=[a-z])/g,'').replace(/\s+/g,' ').trim();
+ return semDirection(semReplace(n,semRules),q);
+}
+function semIndex(q){if(semCache.has(q))return semCache.get(q);const index=new Map(),local=SEM_LOCAL[q.id]||{};
+ const add=(n,a)=>{const k=semCanon(n,q);if(!k)return;const prev=index.get(k);if(!index.has(k))index.set(k,a);else if(prev!==a)index.set(k,null)};
+ for(const a of q.ans){for(const k of a.keys)add(k.n,a);for(const v of local[a.name]||[])add(norm(v),a)}
+ semCache.set(q,index);return index;
+}
+function semanticMatch(raw,n,q,allowTypo=false){if(/\bzz(?:sem\d+|up|down)\b/i.test(raw)||raw.length>240||/\b(?:but|however|whereas|although|unless|rather than|instead of|not true|false that)\b/i.test(raw))return null;
+ if(q.pairs&&/\bor\b|[;|\n]|\band\s*\/\s*or\b/i.test(raw))return null;
+ const idx=semIndex(q);let candidate=n;
+ if(q.pairs){candidate=qaNormal(raw.replace(/\s*[,/+&]\s*/g,' and ').replace(/\s+(?:with|plus)\s+/gi,' and '),q);if((candidate.match(/\band\b/g)||[]).length!==1)return null}
+ const key=semCanon(candidate,q);const a=idx.get(key);if(a)return {a,want:null};
+ // An ambiguous semantic key is never resolved by trying alternative spellings.
+ if(!allowTypo||idx.has(key))return null;
+ const w=candidate.split(' '),v=semWords(),unknown=w.map((x,i)=>[x,i]).filter(([x])=>x.length>=4&&!/\d/.test(x)&&!q.vocab.has(x)&&!known().has(x)&&!v.has(x));
+ // Only one unknown token, one edit, and a unique complete phrase may be repaired here.
+ if(unknown.length!==1)return null;
+ const [bad,i]=unknown[0];let owner=null;
+ for(const word of v){if(word.length<4||Math.abs(word.length-bad.length)>1||prefixAnt(bad,word)||ANTiSafe(bad,word)||realDiff(bad,word)||lev(bad,word)>1)continue;
+   const alt=w.slice();alt[i]=word;const k=semCanon(alt.join(' '),q),hit=idx.get(k);if(idx.has(k)&&!hit)return null;if(!hit)continue;if(owner&&owner!==hit)return null;owner=hit;}
+ return owner?{a:owner,want:null}:null;
+}
+
 function match(input,q){
   const raw=qaWrapper(input);
   // Never erase negation or contradiction before checking original words.
@@ -1529,11 +1791,13 @@ function match(input,q){
   if(q.id===219&&/\b(?:false that|not true that|but|however|although|whereas|and (?:they |workers |employees |people )?(?:are able|can|could))\b/.test(text))return null;
   if(q.id===133&&/\b(?:rais\w*|increas\w*|higher)\b.*\b(?:interest|bank|base)\s+rates?\b.*\b(?:increas\w*|rais\w*|boost\w*|stimulat\w*)\b.*\b(?:aggregate demand|inflation|consumer spending|consumption|investment|borrowing)\b/.test(text))return null;
   const n=qaNormal(raw,q);if(!n)return null;
-  if(q.pairs)return qaGuard(raw,q)?null:qaPair(raw,n,q);
+  if(q.pairs)return qaGuard(raw,q)?null:(qaPair(raw,n,q)||semanticMatch(raw,n,q,true));
   const exact=qaExact(n,q);if(exact)return exact;
   if(qaGuard(raw,q))return null;
+  const semantic=semanticMatch(raw,n,q);if(semantic)return semantic;
   if(/^[A-Z0-9]{2,5}$/.test(raw)||([218,230,199].includes(q.id)&&/^[a-z0-9]{2,5}$/i.test(raw)))return null;
   const typo=qaTypo(n,q);if(typo)return typo;
+  const semanticTypo=semanticMatch(raw,n,q,true);if(semanticTypo)return semanticTypo;
   const article=raw.replace(/^(?:an?|the)\s+/i,'');if(article!==raw){const an=qaNormal(article,q),alt=qaExact(an,q)||qaTypo(an,q);if(alt)return alt}
   if(q.id>=235||QA_STRICT.has(q.id)){
     // These examples can be described in natural sentences, but only explicitly listed descriptions or
