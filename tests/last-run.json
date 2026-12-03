@@ -910,7 +910,7 @@
  },
  {
   "group": "AI checker: game side",
-  "name": "timeout: after 2 s falls back to \"Not on the list\"",
+  "name": "timeout: after 3 s falls back to \"Not on the list\"",
   "ok": true
  },
  {
@@ -1161,6 +1161,36 @@
  {
   "group": "AI checker: Worker (mocked API)",
   "name": "admin log refuses when ADMIN_KEY is unset or short",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "cold start, slow bank: player gets \"unavailable\" within SYNC_MS; the check finishes in the background and the next player gets it cached",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "slow model past SYNC_MS: same, verdict stored for the next player",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "stored verdict is served while the bank is still loading (KV read runs in parallel)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "edge cache: a cold Worker reads the bank from caches.default, not from the site",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "bank loaded once for simultaneous first calls; identical answers share one model call",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V4.6 client compatible: same request and reply shapes",
   "ok": true
  },
  {
@@ -1606,7 +1636,12 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 3f50de9 4.5 — players on a stale cached copy see the same puzzle",
+  "name": "2026-12-03: V4.4 reproduces the set served by eacea71 (4.6)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 9c8d651 4.5 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

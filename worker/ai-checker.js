@@ -10,13 +10,15 @@
 //   DAILY_CAP        optional, model calls per UTC day (default 220: even at the worst-case $0.0003 a call that stays under the $2/month API limit; see docs/BRIEF.md)
 //   BANK_URL         optional, default https://giffen-game.github.io/bank.json
 //   ALLOWED_ORIGIN   optional, default https://giffen-game.github.io
+//   SYNC_MS          optional, how long the player waits before getting "unavailable" (default 2500; the game waits 3 s).
+//                    Past that the check still finishes in the background and its verdict is stored for the next player.
 //
 // Plain fetch, no SDK: the dashboard editor has no bundler, so the single-file Worker calls the Messages API directly.
 
 const MODEL = 'claude-haiku-5-5';
 const VERDICTS = ['match', 'new', 'wrong', 'wrong_direction'];
 const REVS = [35, 4, 5], MAXC = 120, SHARDS = 16;
-const DEFAULTS = { DAILY_CAP: 220, BANK_URL: 'https://giffen-game.github.io/bank.json', ALLOWED_ORIGIN: 'https://giffen-game.github.io', TIMEOUT_MS: 1800, RATE_PER_MIN: 12 };
+const DEFAULTS = { DAILY_CAP: 220, BANK_URL: 'https://giffen-game.github.io/bank.json', ALLOWED_ORIGIN: 'https://giffen-game.github.io', TIMEOUT_MS: 8000, SYNC_MS: 2500, BANK_TTL_S: 120, RATE_PER_MIN: 12 };
 
 // Static instructions first, so prompt caching covers them (Haiku 5.5 caches prefixes of 512+ tokens).
 const SYSTEM = `You are the answer checker for Giffen, a daily economics word game for A-level and first-year university students.
@@ -83,16 +85,39 @@ function validate(out, entry) {
 }
 
 // ---- bank (loaded from the live site; never from the browser) ----
-let BANK = null, BANK_AT = 0;
-function resetState() { BANK = null; BANK_AT = 0; HITS.clear(); }
-async function loadBank(env) {
-  if (BANK && Date.now() - BANK_AT < 600000) return BANK;
-  const r = await fetch(env.BANK_URL || DEFAULTS.BANK_URL, { cf: { cacheTtl: 300 } });
-  if (!r.ok) throw new Error('bank ' + r.status);
-  const j = await r.json(), idx = {};
+// Kept parsed in module scope, and cached at the edge (Cache API, short TTL) so a cold Worker skips GitHub.
+let BANK = null, BANK_AT = 0, BANK_P = null;
+const INFLIGHT = new Map();
+function resetState() { BANK = null; BANK_AT = 0; BANK_P = null; HITS.clear(); INFLIGHT.clear(); }
+function index(j) {
+  const idx = {};
   for (const rev of REVS) { idx[rev] = new Map(); for (const e of (j.revs && j.revs[rev]) || []) idx[rev].set(e.id, e); }
+  return idx;
+}
+async function fetchBank(env, fresh) {
+  const url = env.BANK_URL || DEFAULTS.BANK_URL, ttl = num(env.BANK_TTL_S, DEFAULTS.BANK_TTL_S);
+  const cache = typeof caches !== 'undefined' && caches.default, key = new Request(url + (url.includes('?') ? '&' : '?') + 'giffen-edge=1');
+  let r = !fresh && cache ? await cache.match(key).catch(() => null) : null;
+  if (!r) {
+    const g = await fetch(url, fresh ? { cache: 'no-store' } : {});
+    if (!g.ok) throw new Error('bank ' + g.status);
+    const body = await g.text();
+    r = new Response(body, { headers: { 'content-type': 'application/json', 'cache-control': `max-age=${ttl}` } });
+    if (cache) await cache.put(key, r.clone()).catch(() => {});
+  }
+  const idx = index(await r.json());
   BANK = idx; BANK_AT = Date.now();
-  return BANK;
+  return idx;
+}
+// Fresh copy: use it. Stale copy: use it and refresh in the background. None: load (one load shared by all requests).
+function loadBank(env, ctx, fresh) {
+  const ttl = num(env.BANK_TTL_S, DEFAULTS.BANK_TTL_S) * 1000;
+  const start = () => (BANK_P = BANK_P || fetchBank(env, fresh).finally(() => { BANK_P = null; }));
+  if (BANK && !fresh) {
+    if (Date.now() - BANK_AT > ttl) { const p = start().catch(() => {}); if (ctx && ctx.waitUntil) ctx.waitUntil(p); }
+    return Promise.resolve(BANK);
+  }
+  return start();
 }
 
 // ---- best-effort per-IP rate limit (per Worker instance; the daily cap is the hard limit) ----
@@ -114,7 +139,7 @@ function json(body, status, origin) {
 }
 
 async function callModel(env, entry, answer) {
-  const c = new AbortController(), t = setTimeout(() => c.abort(), num(env.TIMEOUT_MS, DEFAULTS.TIMEOUT_MS));
+  const c = new AbortController(), t = setTimeout(() => c.abort(), num(env.TIMEOUT_MS, DEFAULTS.TIMEOUT_MS)); // background-safe; the player's wait is SYNC_MS
   try {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST', signal: c.signal,
@@ -149,24 +174,44 @@ async function check(req, env, ctx, origin) {
   const a = b && typeof b.a === 'string' ? b.a.trim() : '';
   if (!REVS.includes(b && b.rev) || !Number.isInteger(b.id) || typeof b.h !== 'string' || b.h.length > 16 || !a || a.length > MAXC) return json({ error: 'bad request' }, 400, origin);
   if (limited(req.headers.get('cf-connecting-ip') || 'x', num(env.RATE_PER_MIN, DEFAULTS.RATE_PER_MIN))) return json({ verdict: 'unavailable', error: 'slow down' }, 429, origin);
-  let bank; try { bank = await loadBank(env); } catch (e) { return off(); }
-  const entry = bank[b.rev] && bank[b.rev].get(b.id);
-  if (!entry || entry.h !== b.h) return off(); // the page and the live list disagree (stale tab or new deploy)
   const n = norm(a), key = `v:${b.rev}:${b.id}:${b.h}:${n}`;
   if (!n || new TextEncoder().encode(key).length > 500) return off();
+  // The bank loads while KV is read. A stored verdict needs no bank: it was only stored after this exact
+  // revision, prompt and list hash had been checked against the trusted bank.
+  const bankP = loadBank(env, ctx);
+  bankP.catch(() => {});
   try {
     const hit = await env.VERDICTS.get(key, 'json');
     if (hit && VERDICTS.includes(hit.verdict)) return json({ verdict: hit.verdict, id: hit.id ?? null, cached: true }, 200, origin);
   } catch (e) { /* fall through to a fresh check */ }
-  try {
-    if ((await spent(env)) >= num(env.DAILY_CAP, DEFAULTS.DAILY_CAP)) return off();
-    await count(env); // if KV writes are used up for the day this throws, and the checker steps aside
-  } catch (e) { return off(); }
+  // One check per answer at a time in this Worker; if it outlasts SYNC_MS the player gets "unavailable"
+  // (today's game), and the check finishes in the background so the next player gets the verdict at once.
+  let work = INFLIGHT.get(key);
+  if (!work) {
+    work = fresh(env, ctx, b, a, key, bankP).catch(() => null).finally(() => INFLIGHT.delete(key));
+    INFLIGHT.set(key, work);
+  }
+  let timer;
+  const late = new Promise(r => { timer = setTimeout(() => r('late'), num(env.SYNC_MS, DEFAULTS.SYNC_MS)); });
+  const v = await Promise.race([work, late]);
+  clearTimeout(timer);
+  if (v === 'late') { if (ctx && ctx.waitUntil) ctx.waitUntil(work); return off(); }
+  return v ? json(v, 200, origin) : off();
+}
+
+async function fresh(env, ctx, b, a, key, bankP) {
+  let bank = await bankP;
+  let entry = bank[b.rev] && bank[b.rev].get(b.id);
+  if ((!entry || entry.h !== b.h) && Date.now() - BANK_AT > 30000) { // maybe a new deploy: reload once, bypassing the edge copy
+    bank = await loadBank(env, ctx, true); entry = bank[b.rev] && bank[b.rev].get(b.id);
+  }
+  if (!entry || entry.h !== b.h) return null; // the page and the live list disagree (stale tab, or a fake prompt)
+  if ((await spent(env)) >= num(env.DAILY_CAP, DEFAULTS.DAILY_CAP)) return null;
+  await count(env); // if KV writes are used up for the day this throws, and the checker steps aside
   const v = await callModel(env, entry, a);
-  if (!v) return off();
-  const save = env.VERDICTS.put(key, JSON.stringify(v), { expirationTtl: 15552000, metadata: { v: v.verdict, id: v.id, a: a.slice(0, MAXC), t: Date.now() } }).catch(() => {});
-  if (ctx && ctx.waitUntil) ctx.waitUntil(save); else await save;
-  return json(v, 200, origin);
+  if (!v) return null;
+  await env.VERDICTS.put(key, JSON.stringify(v), { expirationTtl: 15552000, metadata: { v: v.verdict, id: v.id, a: a.slice(0, MAXC), t: Date.now() } }).catch(() => {});
+  return v;
 }
 
 // Accepted "match" and "new" verdicts, for folding into the static list (with the owner's OK).

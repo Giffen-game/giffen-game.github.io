@@ -99,7 +99,7 @@
 
 ## AI checker: game side: 22/22 pass
 
-## AI checker: Worker (mocked API): 34/34 pass
+## AI checker: Worker (mocked API): 40/40 pass
 
 ## P0-3 schedule frozen: 4/4 pass
 
@@ -121,7 +121,7 @@
 
 ## Save migration: 20/20 pass
 
-## Daily history across commits: 23/23 pass
+## Daily history across commits: 24/24 pass
 
-TOTAL 278/290 pass, 12 known open (audit P1/P2), 0 FAIL
-(41s)
+TOTAL 285/297 pass, 12 known open (audit P1/P2), 0 FAIL
+(49s)

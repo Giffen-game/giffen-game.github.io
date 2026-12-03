@@ -21,14 +21,17 @@ function kv({ failPut = false } = {}) {
 }
 
 // model: function(body) -> {verdict,id} | Response | 'hang'
-function setup({ model = () => ({ verdict: 'wrong', id: null }), env = {}, kvOpts } = {}) {
-  M.resetState();
-  const calls = [];
+// A stand-in for the Cloudflare edge cache (caches.default), shared across simulated cold starts.
+const EDGE = new Map();
+globalThis.caches = { default: { async match(k) { const r = EDGE.get(k.url); return r ? r.clone() : undefined; }, async put(k, r) { EDGE.set(k.url, r.clone()); } } };
+function setup({ model = () => ({ verdict: 'wrong', id: null }), env = {}, kvOpts, bank = () => null, keepEdge = false, kvStore } = {}) {
+  M.resetState(); if (!keepEdge) EDGE.clear();
+  const calls = [], bankFetches = [];
   globalThis.fetch = async (url, init = {}) => {
-    if (String(url) === BANK_URL) return new Response(JSON.stringify(BANK));
+    if (String(url) === BANK_URL) { bankFetches.push(init); const d = bank(); if (d === 'hang') return new Promise(() => {}); if (d) await new Promise(r => setTimeout(r, d)); return new Response(JSON.stringify(BANK)); }
     if (String(url).startsWith('https://api.anthropic.com/')) {
       const body = JSON.parse(init.body); calls.push({ body, headers: init.headers });
-      const out = model(body);
+      const out = await model(body);
       if (out === 'hang') return new Promise((_, rej) => init.signal.addEventListener('abort', () => rej(new Error('aborted'))));
       if (out instanceof Response) return out;
       const text = typeof out === 'string' ? out : JSON.stringify(out);
@@ -36,15 +39,17 @@ function setup({ model = () => ({ verdict: 'wrong', id: null }), env = {}, kvOpt
     }
     throw new Error('unexpected fetch ' + url);
   };
-  const e = { ANTHROPIC_API_KEY: 'test-key', ADMIN_KEY: 'admin-key-0123456789', BANK_URL, VERDICTS: kv(kvOpts), ...env };
+  const e = { ANTHROPIC_API_KEY: 'test-key', ADMIN_KEY: 'admin-key-0123456789', BANK_URL, VERDICTS: kvStore || kv(kvOpts), ...env };
   const waits = [];
   const send = async (body, { origin = ORIGIN, method = 'POST', path = '/check', headers = {} } = {}) => {
+    const t0 = Date.now();
     const r = await W.fetch(new Request('https://w.test' + path, { method, headers: { origin, 'content-type': 'application/json', 'cf-connecting-ip': '1.2.3.4', ...headers }, body: method === 'POST' ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined }), e, { waitUntil: p => waits.push(p) });
+    const ms = Date.now() - t0;
     await Promise.all(waits);
     let j = null; try { j = await r.clone().json(); } catch (x) {}
-    return { status: r.status, j, r };
+    return { status: r.status, j, r, ms };
   };
-  return { send, calls, env: e };
+  return { send, calls, env: e, bankFetches };
 }
 const ask = (a, x = {}) => ({ rev: 5, id: 7, h: 'abc', a, ...x });
 
@@ -169,6 +174,41 @@ test('admin log: key required; returns only accepted match/new verdicts', async 
 test('admin log refuses when ADMIN_KEY is unset or short', async () => {
   const s = setup({ env: { ADMIN_KEY: 'short' } });
   eq((await s.send(null, { method: 'GET', path: '/log', headers: { authorization: 'Bearer short' } })).status, 401);
+});
+
+// ---- V4.7: fast first call after idle ----
+test('cold start, slow bank: player gets "unavailable" within SYNC_MS; the check finishes in the background and the next player gets it cached', async () => {
+  const s = setup({ model: () => ({ verdict: 'match', id: 1 }), bank: () => 600, env: { SYNC_MS: '200' } });
+  const r1 = await s.send(ask('the cost of rival goods'));
+  eq(r1.j, { verdict: 'unavailable' }); if (r1.ms > 450) throw new Error('waited ' + r1.ms);
+  const r2 = await s.send(ask('the cost of rival goods'));
+  eq([r2.j, s.calls.length], [{ verdict: 'match', id: 1, cached: true }, 1]);
+});
+test('slow model past SYNC_MS: same, verdict stored for the next player', async () => {
+  const s = setup({ model: () => new Promise(r => setTimeout(() => r(new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: '{"verdict":"new","id":null}' }] }))), 400)), env: { SYNC_MS: '150' } });
+  eq((await s.send(ask('expected future prices'))).j, { verdict: 'unavailable' });
+  eq((await s.send(ask('expected future prices'))).j, { verdict: 'new', id: null, cached: true });
+});
+test('stored verdict is served while the bank is still loading (KV read runs in parallel)', async () => {
+  const store = kv(), s1 = setup({ model: () => ({ verdict: 'match', id: 0 }), kvStore: store });
+  await s1.send(ask('household income'));
+  const s2 = setup({ bank: () => 'hang', kvStore: store }), r = await s2.send(ask('household income'));
+  eq(r.j, { verdict: 'match', id: 0, cached: true }); if (r.ms > 300) throw new Error('waited ' + r.ms);
+});
+test('edge cache: a cold Worker reads the bank from caches.default, not from the site', async () => {
+  const s1 = setup(); await s1.send(ask('answer one'));
+  const s2 = setup({ keepEdge: true }); await s2.send(ask('answer two'));
+  eq([s1.bankFetches.length, s2.bankFetches.length], [1, 0]);
+});
+test('bank loaded once for simultaneous first calls; identical answers share one model call', async () => {
+  const s = setup({ model: () => ({ verdict: 'wrong', id: null }), bank: () => 100 });
+  const rs = await Promise.all([s.send(ask('same answer')), s.send(ask('same answer')), s.send(ask('other answer'))]);
+  eq([s.bankFetches.length, s.calls.length, rs.map(r => r.j.verdict)], [1, 2, ['wrong', 'wrong', 'wrong']]);
+});
+test('V4.6 client compatible: same request and reply shapes', async () => {
+  const s = setup({ model: () => ({ verdict: 'match', id: 2 }) });
+  const r = await s.send({ rev: 5, id: 7, h: 'abc', a: 'personal preferences' });
+  eq(Object.keys(r.j).sort(), ['id', 'verdict']);
 });
 
 export async function run() {

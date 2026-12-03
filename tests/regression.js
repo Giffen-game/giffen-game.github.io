@@ -478,14 +478,14 @@ async function aiTests() {
   { const g = await aiGame(null); await g.page.evaluate(() => __G.start('daily'));
     await typeIn(g.page, 'zzqx made up answer'); await g.page.waitForFunction(() => !__G.S.checking); await g.page.clock.runFor(100); const s = await st(g.page);
     check(G, 'Worker unreachable: "Not on the list", guess kept as rejected, no score', s.fb === 'Not on the list' && s.tries.length === 1 && !s.res.length, s); await g.close(); }
-  // 4. Timeout: "Checking…", clock paused, then today's behaviour after 2 s
+  // 4. Timeout: "Checking…", clock paused, then today's behaviour after 3 s
   { const g = await aiGame(() => 'hang'); await g.page.evaluate(() => __G.start('daily'));
     const before = (await st(g.page)).secs;
     await typeIn(g.page, 'zzqx slow answer'); await g.page.clock.runFor(50); const mid = await st(g.page);
-    await g.page.clock.runFor(1500); const mid2 = await st(g.page);
+    await g.page.clock.runFor(2500); const mid2 = await st(g.page);
     await g.page.clock.runFor(700); await g.page.waitForFunction(() => !__G.S.checking); await g.page.clock.runFor(100); const after = await st(g.page);
     check(G, 'timeout: shows "Checking…" and holds the clock while waiting', mid.fb === 'Checking…' && mid.checking && mid2.secs === mid.secs, { before, mid, mid2 });
-    check(G, 'timeout: after 2 s falls back to "Not on the list"', after.fb === 'Not on the list' && !after.res.length && after.tries.length === 1, after);
+    check(G, 'timeout: after 3 s falls back to "Not on the list"', after.fb === 'Not on the list' && !after.res.length && after.tries.length === 1, after);
     await g.close(); }
   // 5. match: scored at the listed answer's tier; no HFT for a fast AI-accepted answer; check time excluded from ms
   { let k = -1; const g = await aiGame(async () => { await new Promise(r => setTimeout(r, 1200)); return { verdict: 'match', id: k }; });

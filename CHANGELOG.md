@@ -1,5 +1,10 @@
 # Changelog
 
+## V4.7: faster AI checks
+- The game waits up to 3 s for the checker (was 2 s).
+- Worker: parsed bank kept between calls, bank.json cached at the edge, KV read in parallel with the bank load, identical answers share one model call. A check that runs past 2.5 s still finishes in the background and stores its verdict for the next player. Same request and reply format, so V4.6 tabs keep working. Redeploy `worker/ai-checker.js` in Cloudflare.
+- Service-worker cache `giffen-static-v4-7-20261203`.
+
 ## V4.6: AI answer checker switched on (Daily, Archive, Practice, Margin Call)
 - Hybrid checker: guesses the local matcher rejects can be sent to a Cloudflare Worker (`worker/ai-checker.js`) that asks Claude Haiku 5.5 for match / new / wrong / wrong_direction. Off until `AI_URL` is set; setup in `SETUP-AI-CHECKER.md`, design in `docs/BRIEF.md` section 16.
 - While checking: "Checking…", clock paused, pause left out of response times; at most 3 checks per prompt; any failure behaves exactly as before.

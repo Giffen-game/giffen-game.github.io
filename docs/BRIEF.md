@@ -1,5 +1,5 @@
 GIFFEN — COMPLETE PROJECT AND TECHNICAL CONTEXT FOR AN LLM
-Reference build: V4.6 / answer-bank revision 5. V4.5 is live on main since 3 December 2026; V4.6 (AI answer checker switched on) waits on branch claude/ai-checker for the creator's merge
+Reference build: V4.7 / answer-bank revision 5, live on main (V4.6 switched the AI answer checker on; V4.7 makes its first call after idle fast)
 Prepared: 3 December 2026
 Website: https://giffen-game.github.io/
 Public repository: https://github.com/Giffen-game/giffen-game.github.io
@@ -291,7 +291,7 @@ Remaining limitations include unrecognised valid specialist terms or natural exp
 
 16. AI ANSWER CHECKER: GOALS AND DESIGN (V4.6, SWITCHED ON)
 
-Status. The creator completed SETUP-AI-CHECKER.md on 3 December 2026 (Worker https://giffen-checker.giffen-game.workers.dev, KV giffen-verdicts bound as VERDICTS, API spend limit $2/month). V4.6 sets AI_URL to the Worker's /check address for every mode. It is live only once the creator has merged claude/ai-checker to main. To switch it off: set the Worker variable KILL=1 (instant), or set AI_URL='' in index.html.
+Status. The creator completed SETUP-AI-CHECKER.md on 3 December 2026 (Worker https://giffen-checker.giffen-game.workers.dev, KV giffen-verdicts bound as VERDICTS, API spend limit $2/month). V4.6 sets AI_URL to the Worker's /check address for every mode. It has been live since the V4.6 merge on 3 December 2026. To switch it off: set the Worker variable KILL=1 (instant), or set AI_URL='' in index.html.
 
 Goal. Players keep typing correct answers that the static list does not recognise, however many are added. The checker makes recognition effectively open-ended without giving up the static list's speed, determinism or scoring authority. It is still a game, not a revision tool: the checker must be fast, quiet and fair, and must never feel like an exam marker.
 
@@ -321,7 +321,7 @@ Design (decided by the creator):
 5. Player experience.
    - While checking, the answer box shows "Checking…", input is held, and the clock is paused. The pause is added back to the deadline, the response-time record and the saved resume timestamp, so it never costs or earns time.
    - At most 3 checks per prompt, so junk guesses can't be used to stall the clock.
-   - On a 2-second timeout, being offline, any HTTP error, an invalid reply, "unavailable", or the kill switch ("off"), the guess is treated exactly as today: "Not on the list", kept in the rejected list, free.
+   - On a 3-second timeout (2 s before V4.7), being offline, any HTTP error, an invalid reply, "unavailable", or the kill switch ("off"), the guess is treated exactly as today: "Not on the list", kept in the rejected list, free.
    - A reply that arrives after a pass, a new prompt or a mode change is ignored.
 6. Trophies. No trophy can come from an AI verdict:
    - "wrong_direction" from the checker never awards Contrarian, which still needs the local matcher's proof;
@@ -354,10 +354,21 @@ Design (decided by the creator):
 10. Privacy. When AI_URL is set, the footer sentence changes automatically to say that an unrecognised answer is sent, with only the prompt number, to an answer checker. Nothing else from the save or the player is sent; Cloudflare necessarily sees the IP address for the rate limit.
 11. Staged rollout. AI_MODES in index.html lists the modes that use the checker (default: daily, archive, practice, weak). The brief's earlier advice, to start in Practice only, is one edit away.
 
-Latency (estimated; not measured against the real API, because no key is available to the developer):
-- cached verdict: about 50–150 ms (Worker + KV read);
-- fresh check: typically about 0.5–1 s (Haiku with thinking off, about 1,000 input tokens mostly cached, about 15 output tokens);
-- worst case: the game gives up at 2.0 s, and the Worker stops waiting for the model at 1.8 s, so the player never waits more than about 2 s, with the clock paused throughout.
+Latency (measured by the creator from the live origin on 3 December 2026, V4.6):
+- cached verdict: 55–106 ms;
+- fresh check: 1.1–1.9 s;
+- first call after the Worker had been idle: 2.8 s, which hit V4.6's 2 s client limit and returned "unavailable" (cold start plus loading bank.json).
+
+V4.7 changes:
+- The game now waits 3 s (AI_WAIT).
+- The Worker:
+  - keeps the parsed bank in module scope;
+  - caches bank.json at the edge (Cache API, 120 s TTL; one load is shared by simultaneous requests, and a stale copy is used while it refreshes in the background);
+  - reads KV in parallel with loading the bank (a stored verdict needs no bank);
+  - shares one model call between identical simultaneous answers.
+- Anything that outlasts SYNC_MS (default 2.5 s) returns "unavailable" to that player, but finishes in the background (ctx.waitUntil, model timeout 8 s) and stores its verdict, so the next player gets it in about 0.1 s.
+- If a prompt's hash disagrees with a bank copy more than 30 s old, the Worker reloads the bank once, bypassing the edge cache, to pick up a new deploy.
+- The request and reply format is unchanged, so V4.6 tabs keep working.
 
 Tests:
 - tests/worker.test.mjs: 34 Worker unit tests with a mocked API, KV and bank, including injection attempts.
