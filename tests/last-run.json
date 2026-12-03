@@ -1051,6 +1051,11 @@
   "ok": true
  },
  {
+  "group": "P1 answers (bank revision 6)",
+  "name": "53 re-rated long-named answers: new tier in revision 6, typing the name scores it, still 10 points in revision 5",
+  "ok": true
+ },
+ {
   "group": "P1 bank revisions frozen",
   "name": "bank revision 6 is current for Practice and starts in the Daily on 1 Jan 2027 (31 Dec stays on 5)",
   "ok": true
@@ -1962,7 +1967,12 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version eacea71 4.6 — players on a stale cached copy see the same puzzle",
+  "name": "2026-12-03: V4.4 reproduces the set served by 3a17b24 (4.8)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 7fbf471 4.7 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

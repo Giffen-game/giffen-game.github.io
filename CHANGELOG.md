@@ -6,6 +6,7 @@
   - now accepted: "regular sugary cola", "sugary cola", "full sugar cola", "fizzy drinks" (q10); "fresh iar", "fresh ari", "sunlite" (q1); "microscope and slides" (q61); two swapped neighbouring letters count as one typo.
   - split at the same tier: tax avoidance / tax evasion (q13, q137, q190, q422); interbank lending (asset) / interbank borrowing (liability, now "Borrowing from other banks") on q160; geographical / occupational immobility on q2.
   - two q168 aliases that could never match removed.
+  - 53 long-named answers that paid 10 re-rated by rarity (25 → Normal, 14 → Luxury, 12 → Veblen, 2 → Giffen); 47 that are the textbook idea in more words stay at 10. Flagged, not changed: q26 "UK online search advertising" (near-monopoly, not oligopoly), q272 "Shortage of rental housing" (a symptom, not a cause).
 - Daily rotation from 1 Jan 2027 (new SCHEDULE epoch): 1 Economic problem, 2 Markets, 2 Macro, 2 wildcards, each drawn from the quarter of its topic that has waited longest. From Feb 2027 the shortest repeat is 21 days (typical 32); the January switchover is at least 15. Every date to 31 Dec 2026 is identical to V4.7; events and Giffen numbers never change.
 - Screen readers hear "10 seconds left" and "5 seconds left" (polite), not every second.
 - Results: trophy banner sits clear of the closing score; the "Bank revision · Response times" line is gone. Ticker pauses during a prompt. How to play says your first accepted answer locks in.

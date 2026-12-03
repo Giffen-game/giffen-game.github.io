@@ -64,7 +64,7 @@
   KNOWN (frozen: already served or scheduled) no prompt repeats within the first 14 days (1–14 Dec)
        [["2026-12-01","2026-12-03",12],["2026-12-01","2026-12-06",60],["2026-12-04","2026-12-07",85],["2026-12-03","2026-12-07",83],["2026-12-01","2026-12-09",42],["2026-12-05","2026-12-09",84],["2026-12-01","2026-12-10",2],["2026-12-01","2026-12-11",15],["2026-12-05","2026-12-11",249],["2026-12-02","2026-12-12",3],["2026-12-02","2026-12-13",11],["2026-12-03","2026-12-13",133]]
 
-## P1 answers (bank revision 6): 52/52 pass
+## P1 answers (bank revision 6): 53/53 pass
 
 ## P1 bank revisions frozen: 7/7 pass
 
@@ -100,8 +100,7 @@
 
 ## Save migration: 20/20 pass
 
-## Daily history across commits: 25/25 pass
+## Daily history across commits: 26/26 pass
 
-TOTAL 378/380 pass, 2 known open (audit P1/P2), 0 FAIL
-  now passing, remove from known-failures.json: sweep of 15 concept pairs over all active prompts
+TOTAL 380/382 pass, 2 known open (audit P1/P2), 0 FAIL
 (52s)
