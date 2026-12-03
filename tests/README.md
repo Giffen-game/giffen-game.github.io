@@ -10,3 +10,9 @@ Uses the preinstalled Playwright and Chromium; no npm install needed. It loads t
 - Output: a summary on stdout plus `tests/last-run.json`. Exits 1 if anything fails.
 
 The history checks need full git history (`git fetch --depth=200 origin main`).
+
+## AI answer checker
+- `node tests/worker.test.mjs`: Worker unit tests (mocked Anthropic API, KV and bank; no network), including prompt-injection attempts. Also run by `regression.js`.
+- `regression.js` group "AI checker: game side": off by default, Worker unreachable, 2 s timeout, each verdict, trophies, saves, footer, `AI_MODES`, and `bank.json` sync. The Worker is always mocked or unreachable.
+- `ONLY=ai node tests/regression.js` runs just the AI checks.
+- After editing the bank: `node tools/build-bank.js`.

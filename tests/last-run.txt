@@ -97,6 +97,10 @@
   KNOWN (P1-9 repeats (needs a new epoch)) no prompt repeats within the first 14 days (1–14 Dec)
        [["2026-12-01","2026-12-03",12],["2026-12-01","2026-12-06",60],["2026-12-04","2026-12-07",85],["2026-12-03","2026-12-07",83],["2026-12-01","2026-12-09",42],["2026-12-05","2026-12-09",84],["2026-12-01","2026-12-10",2],["2026-12-01","2026-12-11",15],["2026-12-05","2026-12-11",249],["2026-12-02","2026-12-12",3],["2026-12-02","2026-12-13",11],["2026-12-03","2026-12-13",133]]
 
+## AI checker: game side: 22/22 pass
+
+## AI checker: Worker (mocked API): 34/34 pass
+
 ## P0-3 schedule frozen: 4/4 pass
 
 ## P0-4 streak across midnight: 1/1 pass
@@ -119,5 +123,5 @@
 
 ## Daily history across commits: 22/22 pass
 
-TOTAL 221/233 pass, 12 known open (audit P1/P2), 0 FAIL
-(31s)
+TOTAL 277/289 pass, 12 known open (audit P1/P2), 0 FAIL
+(44s)

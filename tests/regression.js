@@ -442,6 +442,98 @@ async function contrarianUI() {
   check('P0-1 purpose clauses', 'typing a correct answer with its purpose scores and does not award Contrarian (UI)', !r.contra && r.res[0] > 0, r);
   await g.close();
 }
+
+// ---- AI answer checker (client side). The Worker is always mocked or unreachable here. ----
+const AI_ON = h => h.replace("const AI_URL=''", "const AI_URL='https://ai.test/check'");
+async function aiGame(reply, opts = {}) {
+  const g = await H.openGame({ time: NOON('2026-12-03'), mutate: AI_ON, ...opts });
+  g.hits = [];
+  if (reply) await g.page.route('https://ai.test/**', async route => {
+    g.hits.push(JSON.parse(route.request().postData() || '{}'));
+    const r = await reply(route, g.hits.length);
+    if (r !== 'hang') await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(r) });
+  });
+  await g.page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); });
+  return g;
+}
+const st = p => p.evaluate(() => ({ fb: document.getElementById('fb').textContent, res: __G.S.res.map(r => ({ t: r.tier, aiv: r.aiv, name: r.ans && r.ans.name, ms: r.ms })), tries: __G.S.tries, troph: Object.keys(__G.store.trophies || {}), secs: document.getElementById('pSecs').textContent, checking: !!__G.S.checking }));
+async function typeIn(p, t) { await p.fill('#inp', t); await p.press('#inp', 'Enter'); }
+async function aiTests() {
+  const G = 'AI checker: game side';
+  // 1. bank.json in sync with index.html
+  { const g = await H.openGame({ rev: 'WORK' }); const fresh = await require('../tools/build-bank').build(g.page);
+    let disk = ''; try { disk = require('fs').readFileSync(require('../tools/build-bank').OUT, 'utf8'); } catch (e) {}
+    check(G, 'bank.json matches index.html (run node tools/build-bank.js after editing the bank)', fresh === disk, { fresh: fresh.length, disk: disk.length });
+    const off = await g.page.evaluate(() => __G.AI_URL);
+    check(G, 'shipped index.html has the checker OFF (AI_URL empty)', off === '', off);
+    await g.close(); }
+  // 2. Off: no request leaves the page; rejection is immediate
+  { const g = await H.openGame({ time: NOON('2026-12-03') }), ext = [];
+    g.page.on('request', r => { if (!r.url().startsWith('http://giffen.test/')) ext.push(r.url()); });
+    await g.page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('daily'); });
+    await typeIn(g.page, 'zzqx made up answer'); await g.page.clock.runFor(100); const s = await st(g.page);
+    check(G, 'checker off: unrecognised answer says "Not on the list" at once and makes no network request', s.fb === 'Not on the list' && !ext.length, { s, ext }); await g.close(); }
+  // 3. On but Worker unreachable (harness answers 404): same as today
+  { const g = await aiGame(null); await g.page.evaluate(() => __G.start('daily'));
+    await typeIn(g.page, 'zzqx made up answer'); await g.page.waitForFunction(() => !__G.S.checking); await g.page.clock.runFor(100); const s = await st(g.page);
+    check(G, 'Worker unreachable: "Not on the list", guess kept as rejected, no score', s.fb === 'Not on the list' && s.tries.length === 1 && !s.res.length, s); await g.close(); }
+  // 4. Timeout: "Checking…", clock paused, then today's behaviour after 2 s
+  { const g = await aiGame(() => 'hang'); await g.page.evaluate(() => __G.start('daily'));
+    const before = (await st(g.page)).secs;
+    await typeIn(g.page, 'zzqx slow answer'); await g.page.clock.runFor(50); const mid = await st(g.page);
+    await g.page.clock.runFor(1500); const mid2 = await st(g.page);
+    await g.page.clock.runFor(700); await g.page.waitForFunction(() => !__G.S.checking); await g.page.clock.runFor(100); const after = await st(g.page);
+    check(G, 'timeout: shows "Checking…" and holds the clock while waiting', mid.fb === 'Checking…' && mid.checking && mid2.secs === mid.secs, { before, mid, mid2 });
+    check(G, 'timeout: after 2 s falls back to "Not on the list"', after.fb === 'Not on the list' && !after.res.length && after.tries.length === 1, after);
+    await g.close(); }
+  // 5. match: scored at the listed answer's tier; no HFT for a fast AI-accepted answer; check time excluded from ms
+  { let k = -1; const g = await aiGame(async () => { await new Promise(r => setTimeout(r, 1200)); return { verdict: 'match', id: k }; });
+    k = await g.page.evaluate(() => { __G.start('daily'); const q = __G.S.list[0]; return q.ans.reduce((b, a, i) => a.tier > q.ans[b].tier ? i : b, 0); });
+    const want = await g.page.evaluate(k => __G.S.list[0].ans[k], k);
+    await typeIn(g.page, 'zzqx reworded answer'); await g.page.waitForFunction(() => __G.S.res.length === 1, null, { timeout: 4000 }); const s = await st(g.page);
+    check(G, 'match: scores the listed answer at its tier', s.res[0].t === want.tier && s.res[0].name === want.name && s.res[0].aiv, { s, want });
+    check(G, 'match: no High-Frequency Trader (or any prompt trophy) from an AI verdict', !s.troph.includes('hft'), s.troph);
+    check(G, 'match: check time is left out of the recorded response time', s.res[0].ms < 1000, s.res[0].ms);
+    check(G, 'request carries only rev, prompt id, list hash and the answer', JSON.stringify(Object.keys(g.hits[0]).sort()) === '["a","h","id","rev"]', g.hits[0]);
+    await g.close(); }
+  // 6. new: lowest tier, saved, survives a reload and save validation
+  { const g = await aiGame(() => ({ verdict: 'new', id: null }));
+    await g.page.evaluate(() => __G.start('daily'));
+    await typeIn(g.page, 'zzqx brand new idea'); await g.page.waitForFunction(() => __G.S.res.length === 1); const s = await st(g.page);
+    check(G, 'new: scores at the lowest tier under the player\'s own words', s.res[0].t === 1 && s.res[0].name === 'zzqx brand new idea', s);
+    await g.page.reload(); await g.page.waitForFunction(() => window.__G && window.__G.Q);
+    const r = await g.page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('daily'); return { res: __G.S.res.map(x => ({ t: x.tier, n: x.ans && x.ans.name, aiv: x.aiv })), issues: __G.recoveryIssues, valid: __G.validateSave(JSON.parse(localStorage.getItem('giffen-v1'))), rep: __G.repairSave(JSON.parse(localStorage.getItem('giffen-v1'))) }; });
+    const rr = r.rep && (r.rep.store || r.rep).daily && (r.rep.store || r.rep).daily['2026-12-03'];
+    check(G, 'new: survives reload, passes save validation and repair', r.res[0] && r.res[0].t === 1 && r.res[0].n === 'zzqx brand new idea' && r.res[0].aiv && r.valid !== false && (!r.issues || !r.issues.length), { r: { ...r, rep: undefined }, rr: rr && rr.res && rr.res[0] });
+    await g.close(); }
+  // 7. wrong_direction: message, never Contrarian
+  { const g = await aiGame(() => ({ verdict: 'wrong_direction', id: 0 }));
+    await g.page.evaluate(() => __G.start('daily'));
+    await typeIn(g.page, 'zzqx backwards answer'); await g.page.waitForFunction(() => !__G.S.checking && __G.S.tries.length === 1); await g.page.clock.runFor(100); const s = await st(g.page);
+    check(G, 'wrong_direction: "Right idea, wrong direction", no Contrarian trophy, prompt stays open', s.fb === 'Right idea, wrong direction' && !s.troph.includes('contra') && !s.res.length && s.tries[0].aw, s);
+    await g.close(); }
+  // 8. wrong, off, bad replies, and the per-prompt cap
+  for (const [label, reply] of [['wrong', { verdict: 'wrong', id: null }], ['kill switch (off)', { verdict: 'off' }], ['unavailable', { verdict: 'unavailable' }], ['id not on this prompt', { verdict: 'match', id: 999 }], ['unknown verdict', { verdict: 'correct', id: 0 }]]) {
+    const g = await aiGame(() => reply); await g.page.evaluate(() => __G.start('daily'));
+    await typeIn(g.page, 'zzqx answer'); await g.page.waitForFunction(() => !__G.S.checking && __G.S.tries.length === 1); await g.page.clock.runFor(100); const s = await st(g.page);
+    check(G, `${label}: behaves as today ("Not on the list", no score)`, s.fb === 'Not on the list' && !s.res.length, s); await g.close(); }
+  { const g = await aiGame(() => ({ verdict: 'wrong', id: null })); await g.page.evaluate(() => __G.start('daily'));
+    for (let i = 0; i < 5; i++) { await typeIn(g.page, 'zzqx try ' + i); await g.page.waitForFunction(n => !__G.S.checking && __G.S.tries.length === n, i + 1); }
+    check(G, 'at most 3 checks per prompt (no stalling the clock with junk guesses)', g.hits.length === 3, g.hits.length); await g.close(); }
+  // 10. Footer privacy line follows the switch; AI_MODES limits where the checker runs
+  { const g0 = await H.openGame({ time: NOON('2026-12-03') }), g1 = await aiGame(() => ({ verdict: 'wrong', id: null }));
+    const t0 = await g0.page.textContent('#privNote'), t1 = await g1.page.textContent('#privNote');
+    check(G, 'footer keeps "nothing is sent" while off, and says what is sent when on', /nothing is sent unless you email us/.test(t0) && /sent, with only the prompt number, to an answer checker/.test(t1), { t0, t1 });
+    await g0.close(); await g1.close(); }
+  { const g = await aiGame(() => ({ verdict: 'new', id: null }), { mutate: h => AI_ON(h).replace("AI_MODES=['daily','archive','practice','weak']", "AI_MODES=['practice']") });
+    await g.page.evaluate(() => __G.start('daily')); await typeIn(g.page, 'zzqx daily answer'); await g.page.clock.runFor(100);
+    const d = g.hits.length; await g.page.evaluate(() => __G.start('practice')); await typeIn(g.page, 'zzqx practice answer'); await g.page.waitForFunction(() => __G.S.res.length === 1);
+    check(G, 'AI_MODES: Practice-only rollout leaves the Daily untouched', d === 0 && g.hits.length === 1, { d, hits: g.hits.length }); await g.close(); }
+  // 9. Locally recognised and locally wrong-way answers never reach the checker
+  { const g = await aiGame(() => ({ verdict: 'wrong', id: null })); await g.page.evaluate(() => __G.start('daily'));
+    await answer(g.page, await validFor(g.page), { next: false }); await g.page.waitForFunction(() => __G.S.res.length === 1);
+    check(G, 'a listed answer is scored locally without calling the checker', g.hits.length === 0, g.hits.length); await g.close(); }
+}
 async function scheduleVsDeployed() {
   const days = dates('2026-12-01', 800);
   const get = async rev => { const g = await H.openGame({ rev, time: NOON('2026-12-03') }); const r = await g.page.evaluate(days => days.map(k => [__G.dailyIds(k).join(','), __G.EVENTS[__G.hash('event|' + k) % __G.EVENTS.length].id, __G.bankVersionFor(k)].join('|')), days); await g.close(); return r; };
@@ -488,6 +580,7 @@ async function streakMonotonic() {
 (async () => {
   const t0 = Date.now();
   try {
+    if (process.env.ONLY === 'ai') { await aiTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
     const g = await H.openGame({ time: NOON('2026-12-03') });
     await g.page.evaluate(PAGE_HELPERS);
     const now = await matcherTests(g.page);
@@ -507,6 +600,8 @@ async function streakMonotonic() {
     await dailyTests(g.page);
     await g.close();
     await contrarianUI();
+    await aiTests();
+    { const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); }
     await scheduleVsDeployed();
     await scheduleMutation();
     await streakMonotonic();
@@ -516,7 +611,7 @@ async function streakMonotonic() {
     await flowTests();
     await migrationTests();
     await historyTests();
-  } catch (e) { check('Harness', 'suite ran to completion', false, String(e.stack || e)); }
+  } catch (e) { if (e !== 'ONLY') check('Harness', 'suite ran to completion', false, String(e.stack || e)); }
   await H.closeAll();
   if (REVIEW.length) { console.log('\n## For human review (not counted as failures)'); for (const l of REVIEW) console.log('  - ' + l); }
   const fails = H.report(require('path').join(__dirname, 'last-run.json'));

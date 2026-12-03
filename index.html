@@ -493,7 +493,7 @@ button.btn,button.tab,button.link,button.tog small,.px,.px16,.px24,.px32{font-fa
   </div>
 </section>
 </main>
-<footer class="foot"><p class="v4-version">GIFFEN V4.5 · BANK REVISION 5</p><p>A fan-made game about A-level economics. No accounts and nothing collected: your scores stay in your browser, and nothing is sent unless you email us. Valid specialist examples beyond the syllabus can score where the prompt permits them. Not affiliated with any exam board.</p><p><a class="mlink" id="footMail" href="mailto:giffen.game@gmail.com">Report a problem</a></p></footer>
+<footer class="foot"><p class="v4-version">GIFFEN V4.5 · BANK REVISION 5</p><p>A fan-made game about A-level economics. <span id="privNote">No accounts and nothing collected: your scores stay in your browser, and nothing is sent unless you email us.</span> Valid specialist examples beyond the syllabus can score where the prompt permits them. Not affiliated with any exam board.</p><p><a class="mlink" id="footMail" href="mailto:giffen.game@gmail.com">Report a problem</a></p></footer>
 <dialog class="v4-building-dialog" id="buildingDialog" aria-labelledby="buildingTitle"><h2 id="buildingTitle"></h2><canvas id="buildingPortrait" aria-hidden="true"></canvas><p id="buildingDescription"></p><p id="buildingDate" class="note"></p><button class="btn" type="button" id="buildingClose">Close</button></dialog>
 <dialog class="intro" id="intro" aria-labelledby="introH">
   <h2 class="ph" id="introH">How to play</h2>
@@ -2215,9 +2215,9 @@ function repairSave(input){
    if(!validDateKey(date)||!isPlain(d)){issue(key+' record');continue}const rev=[35,4,5].includes(d.revision)?d.revision:bankVersionFor(date),bank=bankFor(rev);
    const oldIds=Array.isArray(d.ids)?d.ids:Array.isArray(d.res)?d.res.map(r=>r?.id):[];
    if(!oldIds.length||oldIds.length>ROUND||new Set(oldIds).size!==oldIds.length||oldIds.some(id=>!safeInt(id,0,bank.length-1))){issue(key+' IDs');continue}
-   const validTry=t=>isPlain(t)&&typeof t.i==='string'&&t.i.length<=120&&(!t.w||isPlain(t.w)&&typeof t.w.name==='string'&&safeInt(t.w.tier,0,5)&&Object.hasOwn(NEED,t.w.ax)&&Number.isFinite(t.w.s));const tries=a=>{if(a==null)return [];if(!Array.isArray(a)){issue(key+' guesses');return []}if(a.some(t=>!validTry(t))||a.length>500)issue(key+' guesses');return a.filter(validTry).slice(0,500).map(t=>({i:t.i,...(t.ap?{ap:1}:{}),...(isPlain(t.w)&&typeof t.w.name==='string'&&safeInt(t.w.tier,0,5)&&typeof t.w.ax==='string'&&Number.isFinite(t.w.s)?{w:{name:t.w.name.slice(0,200),tier:t.w.tier,ax:t.w.ax,s:t.w.s}}:{})}))};
+   const validTry=t=>isPlain(t)&&typeof t.i==='string'&&t.i.length<=120&&(!t.w||isPlain(t.w)&&typeof t.w.name==='string'&&safeInt(t.w.tier,0,5)&&Object.hasOwn(NEED,t.w.ax)&&Number.isFinite(t.w.s));const tries=a=>{if(a==null)return [];if(!Array.isArray(a)){issue(key+' guesses');return []}if(a.some(t=>!validTry(t))||a.length>500)issue(key+' guesses');return a.filter(validTry).slice(0,500).map(t=>({i:t.i,...(t.ap?{ap:1}:{}),...(t.aw?{aw:1}:{}),...(isPlain(t.w)&&typeof t.w.name==='string'&&safeInt(t.w.tier,0,5)&&typeof t.w.ax==='string'&&Number.isFinite(t.w.s)?{w:{name:t.w.name.slice(0,200),tier:t.w.tier,ax:t.w.ax,s:t.w.s}}:{})}))};
    const rows=Array.isArray(d.res)?d.res:[],res=[];
-   for(let i=0;i<rows.length&&i<oldIds.length;i++){const r=rows[i];if(!isPlain(r)||r.id!==oldIds[i]||!safeInt(r.t,0,5)||!safeInt(r.a,-1,10000)||typeof r.i!=='string'||r.i.length>120||(r.p!=null&&!safeInt(r.p,0,300))){issue(key+' answers');break}if(r.t&&r.a<0&&!r.ap){issue(key+' answer slot');break}const rr={id:r.id,i:r.i,a:r.a,n:typeof r.n==='string'?r.n.slice(0,500):'',t:r.t,ap:!!r.ap,to:!!r.to,lg:!!r.lg};if(r.p!=null)rr.p=r.p;if(r.tr!=null)rr.tr=tries(r.tr);if(r.w&&isPlain(r.w)&&typeof r.w.name==='string'&&safeInt(r.w.tier,0,5)&&Object.hasOwn(NEED,r.w.ax)&&Number.isFinite(r.w.s))rr.w={name:r.w.name,tier:r.w.tier,ax:r.w.ax,s:r.w.s};if(Number.isFinite(r.ms)&&r.ms>=0&&r.ms<=86400000)rr.ms=r.ms;res.push(rr)}
+   for(let i=0;i<rows.length&&i<oldIds.length;i++){const r=rows[i];if(!isPlain(r)||r.id!==oldIds[i]||!safeInt(r.t,0,5)||!safeInt(r.a,-1,10000)||typeof r.i!=='string'||r.i.length>120||(r.p!=null&&!safeInt(r.p,0,300))){issue(key+' answers');break}if(r.t&&r.a<0&&!r.ap&&!r.ai){issue(key+' answer slot');break}const rr={id:r.id,i:r.i,a:r.a,n:typeof r.n==='string'?r.n.slice(0,500):'',t:r.t,ap:!!r.ap,to:!!r.to,lg:!!r.lg};if(r.ai&&r.t&&(r.a>=0||r.t===1))rr.ai=1;if(r.p!=null)rr.p=r.p;if(r.tr!=null)rr.tr=tries(r.tr);if(r.w&&isPlain(r.w)&&typeof r.w.name==='string'&&safeInt(r.w.tier,0,5)&&Object.hasOwn(NEED,r.w.ax)&&Number.isFinite(r.w.s))rr.w={name:r.w.name,tier:r.w.tier,ax:r.w.ax,s:r.w.s};if(Number.isFinite(r.ms)&&r.ms>=0&&r.ms<=86400000)rr.ms=r.ms;res.push(rr)}
    const ev=['bull','bell','recession','windfall','floor','qe','rush'].includes(d.ev)?d.ev:null;
    if(d.ev!=null&&!ev)issue(key+' event');const complete=res.length===oldIds.length,record={ids:oldIds,res,revision:rev,done:complete&&!!(d.done||d.completed||date===ldnKey()),ev};if(d.revision!=null&&![35,4,5].includes(d.revision))issue(key+' revision');if(d.completed!=null&&!validDateKey(d.completed))issue(key+' completion date');if(d.done&&!complete)issue(key+' incomplete result');
    if(d.score!=null&&!safeInt(d.score,0,2100))issue(key+' score');if(d.max!=null&&!safeInt(d.max,1,2100))issue(key+' maximum');if(safeInt(d.score,0,2100))record.score=d.score;if(complete&&res.every(r=>safeInt(r.p,0,300)))record.score=res.reduce((a,r)=>a+r.p,0);if(safeInt(d.max,1,2100))record.max=d.max;
@@ -2293,12 +2293,12 @@ function dailyIds(k){const e=epochFor(k),P=epochPool(e),n=DAYNO(k)-DAYNO(e.from)
   const picks=FIRST.flatMap(tp=>walk(bank.filter(q=>q.topic===tp),n*2,2,e.tag+tp)).concat(walk(wild,n,1,e.tag+'wild'));
   return shuffle(picks,rng(hash('giffen|order|'+k))).map(q=>q.id)}
 // A finished prompt: i = the guess that counted (or the first appealed guess), tr = rejected guesses {i, w = wrong-way details, ap = appealed}.
-const pack=r=>{const o={id:r.q.id,i:r.input,a:r.ans?r.ans.idx:-1,n:r.ans?r.ans.name:'',t:r.tier,ap:r.ap,to:r.timeout,p:r.pts};if(Number.isFinite(r.ms))o.ms=r.ms;if(r.tries.length)o.tr=r.tries;if(r.legacy)o.lg=1;return o};
+const pack=r=>{const o={id:r.q.id,i:r.input,a:r.ans?r.ans.idx:-1,n:r.ans?r.ans.name:'',t:r.tier,ap:r.ap,to:r.timeout,p:r.pts};if(Number.isFinite(r.ms))o.ms=r.ms;if(r.tries.length)o.tr=r.tries;if(r.aiv)o.ai=1;if(r.legacy)o.lg=1;return o};
 // New appeals score nothing in either mode; historical practice appeals retain their saved scores.
 // Prompts saved before round 10 had one guess; a 0 there becomes a one-item rejected list (lg marks the old one-guess rule).
 function unpack(x,ev,i,n,revision=4){const q=bankFor(revision)[x.id];let input=x.i||'',tries=x.tr||[],legacy=!!x.lg;
   if(!x.tr&&!x.t&&input){tries=[Object.assign({i:input},x.w?{w:x.w}:{},x.ap?{ap:1}:{})];legacy=true;if(!x.ap)input=''}
-  const slot=x.a>=0?q.slots.get(x.a):null,old=x.a>=0?q.legacy[x.a]:null;const ans=x.a>=0?(slot&&(!x.n||slot.name===x.n)&&slot.tier===x.t?slot:{name:x.n||old?.name||slot?.name||input,tier:x.t,idx:x.a}):x.ap&&x.t?{name:x.n,tier:2,idx:-1}:null;return{q,input,ans,tier:x.t,pts:Number.isFinite(x.p)?x.p:evPts(ev,x.t,i,n),ap:!!x.ap,timeout:!!x.to,tries,legacy,ms:Number.isFinite(x.ms)?x.ms:null}}
+  const slot=x.a>=0?q.slots.get(x.a):null,old=x.a>=0?q.legacy[x.a]:null;const ans=x.a>=0?(slot&&(!x.n||slot.name===x.n)&&slot.tier===x.t?slot:{name:x.n||old?.name||slot?.name||input,tier:x.t,idx:x.a}):x.ai&&x.t?{name:x.n||input,tier:x.t,idx:-1,ai:1}:x.ap&&x.t?{name:x.n,tier:2,idx:-1}:null;return{q,input,ans,tier:x.t,pts:Number.isFinite(x.p)?x.p:evPts(ev,x.t,i,n),ap:!!x.ap,aiv:!!(x.ai&&x.t),timeout:!!x.to,tries,legacy,ms:Number.isFinite(x.ms)?x.ms:null}}
 
 /* ---------- pixel sprites ---------- */
 function sprite(name,s,cls=''){
@@ -2740,7 +2740,7 @@ function ask(){
   const tick=()=>{const left=Math.max(0,Math.min((S.deadline-Date.now())/1000,S.lim-(performance.now()-S.t0)/1000)),sec=Math.ceil(left);
     if(sec!==last){last=sec;$('pSecs').textContent=String(sec).padStart(2,'0');$('pSecs').classList.toggle('low',sec<=5);segs(sec);if(sec<=5&&sec>0){SFX.tick();if(!hot){hot=true;setHand('tap')}}}
     if(left<=0){guess(S.draft,true);return}S.raf=requestAnimationFrame(tick)};
-  tick()}
+  S.tick=tick;tick()}
 
 function persist(){if(!dated())return;const d=currentRecord();if(!d)return;d.res=S.res.map(pack);d.at=null;delete d.tr;if(S.res.length===S.list.length){d.completed=d.completed||ldnKey();d.done=true;d.score=S.res.reduce((a,r)=>a+r.pts,0);d.max=d.max||evMax(S.ev,S.list)}save()}
 
@@ -2749,12 +2749,12 @@ const MAXC=120;
 const same=s=>s.toLowerCase().replace(/\s+/g,' ').trim();
 const needShort=w=>{const t=needText(w);return t[0].toLowerCase()+t.slice(1).replace(/, not .*$/,'')};
 function say(t,c){const f=$('fb');f.className='fb'+(c?' '+c:'');f.textContent='';if(t)requestAnimationFrame(()=>{f.textContent=t})}
-function renderTried(hl){const u=$('tried');u.hidden=!S.tries.length;u.innerHTML=S.tries.map((x,k)=>`<li class="${x.w?'way':''}${k===hl?' hl':''}"><s>${esc(x.i)}</s>${x.w?'<span class="sr"> (wrong way)</span>':''}</li>`).join('')}
+function renderTried(hl){const u=$('tried');u.hidden=!S.tries.length;u.innerHTML=S.tries.map((x,k)=>`<li class="${x.w||x.aw?'way':''}${k===hl?' hl':''}"><s>${esc(x.i)}</s>${x.w?'<span class="sr"> (wrong way)</span>':''}</li>`).join('')}
 function retype(){const i=$('inp');i.focus({preventScroll:true});i.select();try{i.setSelectionRange(0,i.value.length)}catch(e){}}
 function shake(){if(RM.matches)return;const f=$('field');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}
 function deadlineReached(){return S.timed&&S.deadline!=null&&(Date.now()>=S.deadline||performance.now()-S.t0>=S.lim*1000)}
 function guess(text,timeout){
-  if(S.revealed||writeBlocked)return;
+  if(S.revealed||writeBlocked||S.checking)return;
   if(S.timed&&S.deadline!=null&&deadlineReached()){text=S.draft||'';timeout=true;}
   const input=text.trim(),q=S.list[S.i];
   if(!input){if(timeout)settle(null,'timeout');else retype();return}
@@ -2764,24 +2764,57 @@ function guess(text,timeout){
   if(k>=0){if(timeout)return settle(null,'timeout');say('Already tried','rep');renderTried(k);retype();return}
   const m=match(input,q);
   if(m&&!m.want)return settle({input,m},timeout?'timeout':'hit');
+  if(!m&&!timeout&&aiOn(q))return aiGuess(input,q);
   const w=m&&m.want?{ax:m.want.ax,s:m.want.s,name:m.a.name,tier:m.a.tier}:null;
   S.tries.push(w?{i:input,w}:{i:input});if(dated())save();
   if(S.mode!=='archive'&&w&&award('contra')){store.held=(store.held||[]).concat('contra');save()}
   if(timeout)return settle(null,'timeout');
   renderTried();say(w?`Right idea, wrong direction: ${needShort(w)}`:'Not on the list',w?'way':'miss');shake();SFX.no();retype()}
 
+// AI answer checker (built V4.5, OFF until AI_URL is set). Only guesses the local matcher rejects
+// outright are sent; the clock pauses while checking and the pause is left out of response times.
+// Any timeout, error, offline state or kill switch gives exactly today's "Not on the list".
+const AI_URL='',AI_MODES=['daily','archive','practice','weak'],AI_WAIT=2000,AI_MAX=3,AI_V=['match','new','wrong','wrong_direction'];
+const aiSig=q=>hash(JSON.stringify([q.q,q.ans.map(a=>[a.name,a.tier])])).toString(36);
+const aiOn=q=>!!AI_URL&&!!q&&AI_MODES.includes(S.mode)&&(S.aiI!==S.i?(S.aiI=S.i,S.aiN=0,true):S.aiN<AI_MAX)&&navigator.onLine!==false&&typeof fetch==='function'&&typeof AbortController==='function';
+// When the checker is on, the footer says what leaves the browser.
+if(AI_URL){const p=document.getElementById('privNote');if(p)p.textContent='No accounts. Your scores stay in your browser. An answer the game doesn\u2019t recognise is sent, with only the prompt number, to an answer checker; accepted new answers may be added to the list. Nothing else is sent unless you email us.'}
+async function aiCheck(q,input){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),AI_WAIT);
+  try{const r=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},signal:c.signal,
+      body:JSON.stringify({rev:q.revision,id:q.id,h:aiSig(q),a:input})});
+    if(!r.ok)return null;const v=await r.json();
+    if(!v||!AI_V.includes(v.verdict))return null;
+    if((v.verdict==='match'||v.verdict==='wrong_direction')&&!(Number.isInteger(v.id)&&q.ans[v.id]))return null;
+    return v}catch(e){return null}finally{clearTimeout(t)}}
+async function aiGuess(input,q){
+  const s0=S,i=S.i,w0=Date.now(),p0=performance.now();S.aiN++;S.checking=true;cancelAnimationFrame(S.raf);
+  const inp=$('inp');inp.readOnly=true;say('Checking…','chk');
+  const v=await aiCheck(q,input);
+  const dw=Date.now()-w0,dp=performance.now()-p0;s0.checking=false;inp.readOnly=false;
+  if(S!==s0||S.i!==i||S.revealed)return;
+  S.startedAt+=dw;S.t0+=dp;if(S.deadline!=null)S.deadline+=dw;
+  if(dated()){const d=currentRecord();if(d&&d.at){d.at+=dw;save()}}
+  const t=v&&v.verdict;
+  if(t==='match')return settle({input,m:{a:q.ans[v.id]},ai:1},'hit');
+  if(t==='new')return settle({input,m:{a:{name:input,tier:1,idx:-1,ai:1}},ai:1},'hit');
+  // The checker can say "wrong way round" but can't earn Contrarian: that needs the local matcher's proof.
+  S.tries.push(t==='wrong_direction'?{i:input,aw:1}:{i:input});if(dated())save();
+  renderTried();say(t==='wrong_direction'?'Right idea, wrong direction':'Not on the list',t==='wrong_direction'?'way':'miss');shake();SFX.no();retype();
+  if(S.timed&&S.tick)S.tick()}
+
 // The first guess that counts locks in; a pass or the clock running out with no valid guess scores 0.
 function settle(hit,how){
-  if(S.revealed||writeBlocked)return;S.revealed=true;cancelAnimationFrame(S.raf);
+  if(S.revealed||writeBlocked||S.checking)return;S.revealed=true;cancelAnimationFrame(S.raf);
   const el=(performance.now()-S.t0)/1000,q=S.list[S.i],t=hit?hit.m.a.tier:0,pts=evPts(S.ev,t,S.i,S.list.length);
-  S.res.push({q,input:hit?hit.input:'',ans:hit?hit.m.a:null,tier:t,pts,ap:false,timeout:!hit&&how==='timeout',tries:S.tries,legacy:false,ms:Math.max(0,Math.min(86400000,Math.round(Date.now()-(S.startedAt||Date.now()))))});
+  S.res.push({q,input:hit?hit.input:'',ans:hit?hit.m.a:null,tier:t,pts,ap:false,aiv:!!(hit&&hit.ai),timeout:!hit&&how==='timeout',tries:S.tries,legacy:false,ms:Math.max(0,Math.min(86400000,Math.round(Date.now()-(S.startedAt||Date.now()))))});
   if(S.mode!=='archive'){rec(q.id,TIERS[t].p);store.life+=pts;for(let j=1;j<=rankOf(store.life);j++)if(!store.buildDates[j]&&j>store.rank)store.buildDates[j]=ldnKey();}if(dated())persist();else save();reveal(true);if(S.mode==='archive')return;
   // Trophies won mid-prompt (Contrarian) wait until the prompt ends, so nothing covers the answer box while the clock runs.
   // They're kept in the save, so a refresh mid-prompt doesn't lose the toast.
-  const won=store.held||[];delete store.held;save();
-  if(t===5&&S.timed&&how==='hit'&&S.lim-el<3&&award('swan'))won.push('swan');
-  if(t&&S.timed&&el<=3&&award('hft'))won.push('hft');
-  if(t&&S.tries.length>=10&&award('discovery'))won.push('discovery');
+  const won=store.held||[];delete store.held;save();const ai=!!(hit&&hit.ai);
+  if(!ai&&t===5&&S.timed&&how==='hit'&&S.lim-el<3&&award('swan'))won.push('swan');
+  if(!ai&&t&&S.timed&&el<=3&&award('hft'))won.push('hft');
+  if(!ai&&t&&S.tries.length>=10&&award('discovery'))won.push('discovery');
   won.forEach(showTrophy);if(S.mode==='daily'&&S.res.length===S.list.length)sessionAwards()}
 
 function allAnswers(q,hit,short){
@@ -2854,9 +2887,9 @@ function finish(){
   if(S.mode==='archive'){PENDING=[];return end(true)}
   if(S.mode!=='daily'){store.history.push({m:S.mode,date:ldnKey(),score:total,max:evMax(S.ev,S.list),tiers:S.res.map(r=>r.tier),tries:S.res.reduce((a,r)=>a+r.tries.length,0),topics:S.res.map(r=>({topic:r.q.topic,tier:r.tier}))});store.history=store.history.slice(-500);save()}
   sessionAwards();end(true)}
-function sessionAwards(){if(S.awardsDone||S.mode==='archive')return;S.awardsDone=true;const total=S.res.reduce((s,r)=>s+r.pts,0),n=S.res.length,c=k=>S.res.filter(r=>r.tier===k).length;PENDING=[];const tr=(id,cond)=>{if(cond&&award(id))PENDING.push(id)};
+function sessionAwards(){if(S.awardsDone||S.mode==='archive')return;S.awardsDone=true;const RS=S.res.map(r=>r.aiv?{...r,tier:0,pts:0,ans:null}:r),total=RS.reduce((s,r)=>s+r.pts,0),n=RS.length,c=k=>RS.filter(r=>r.tier===k).length;PENDING=[];const tr=(id,cond)=>{if(cond&&award(id))PENDING.push(id)};
   tr('giffen',c(5)>=3);tr('veblen',c(4)>=3);
-  tr('perfect',n>=5&&S.res.every(r=>r.ans&&r.tier>0&&!r.ap&&!(r.tries&&r.tries.length)));tr('crash',n>=5&&S.res.every(r=>!r.pts));tr('free',n>=5&&S.res.every(r=>r.tier===1));
+  tr('perfect',n>=5&&RS.every(r=>r.ans&&r.tier>0&&!r.ap&&!(r.tries&&r.tries.length)));tr('crash',n>=5&&S.res.every(r=>!r.pts));tr('free',n>=5&&RS.every(r=>r.tier===1));
   tr('bull',total*700>=400*Math.max(1,sessionMax()));tr('longrun',Object.values(store.daily).filter(d=>d.done).length>=7);const st=streaks(),coverage=ACTIVE.filter(q=>exposure(q).n).length;tr('streak14',st.best>=14);tr('streak30',st.best>=30);tr('coverage100',coverage>=100);tr('coverage300',coverage>=300);tr('career80k',store.life>=80000);}
 
 function showSaved(date=DK,mode='daily'){const d=(mode==='archive'?store.archive:store.daily)[date];if(!d?.done)return;const ev=evById(d.ev);S={mode,dk:date,i:0,revision:d.revision||bankVersionFor(date),list:d.ids.map(id=>bankFor(d.revision||bankVersionFor(date))[id]),timed:true,revealed:false,ev,lim:LIM};S.res=d.res.map((x,i)=>unpack(x,ev,i,S.list.length,S.revision));PENDING=[];end(false)}
@@ -2871,7 +2904,7 @@ function end(fresh){
   chart($('eChart'),false);$('fallback').innerHTML='';if(fresh)SFX.bell();
   const dly=dated();$('share').hidden=!dly;$('share').textContent='Share';$('copy').classList.toggle('alt',dly);$('copy').classList.toggle('small',dly);$('eNext').hidden=S.mode!=='daily';tickNext();
   $('review').innerHTML=S.res.map(r=>{
-    const dsp=disputed(r),n=r.tries.length,tried=r.tries.map(x=>`<s>${esc(x.i)}</s>${x.w?' <span class="ap">wrong way</span>':''}${x.ap?' <span class="ap">appealed</span>':''}`).join(', ');
+    const dsp=disputed(r),n=r.tries.length,tried=r.tries.map(x=>`<s>${esc(x.i)}</s>${x.w||x.aw?' <span class="ap">wrong way</span>':''}${x.ap?' <span class="ap">appealed</span>':''}`).join(', ');
     let shown;
     if(r.tier)shown=`${esc(r.input)}${r.ap?' <span class="ap">appealed</span>':norm(r.ans.name)!==norm(r.input)?` <span class="ap">counted as ${esc(r.ans.name)}</span>`:''}${n&&!r.ap?` <span class="ap">after ${n} rejected</span>`:''}`;
     else if(n)shown=tried+(r.legacy?'':` <span class="ap">${r.timeout?'out of time':'passed'}</span>`);
@@ -2960,7 +2993,7 @@ function validateSaveLegacy(o){const plain=x=>x&&typeof x==='object'&&!Array.isA
  if(o.appeals!=null&&(!Array.isArray(o.appeals)||o.appeals.some(x=>!plain(x)||typeof x.a!=='string'||typeof x.d!=='string'||!integer(x.id,0,Q.length-1))))return false;
  if(o.held!=null&&(!Array.isArray(o.held)||o.held.some(id=>!TROPHIES.some(t=>t[0]===id))))return false;
  if(o.trophies!=null&&(!plain(o.trophies)||Object.keys(o.trophies).some(id=>!TROPHIES.some(t=>t[0]===id))))return false;return true}
-function validateSave(o){if(!validateSaveLegacy(o))return false;const r=repairSave(o);if(r.issues.length)return false;if(o.revision!=null&&![35,4,5].includes(o.revision))return false;for(const k of ['daily','archive'])for(const d of Object.values(o[k]||{})){if(d.revision!=null&&![35,4,5].includes(d.revision))return false;if(d.completed!=null&&!validDateKey(d.completed))return false;if(d.done&&d.res.length!==d.ids.length)return false;if(d.res.some(x=>x.t>0&&x.a<0&&!x.ap))return false}if(o.settings!=null&&(!isPlain(o.settings)||Object.entries(o.settings).some(([k,v])=>!Object.hasOwn(v4Settings(o.settings),k)||v4Settings(o.settings)[k]!==v)))return false;return true}
+function validateSave(o){if(!validateSaveLegacy(o))return false;const r=repairSave(o);if(r.issues.length)return false;if(o.revision!=null&&![35,4,5].includes(o.revision))return false;for(const k of ['daily','archive'])for(const d of Object.values(o[k]||{})){if(d.revision!=null&&![35,4,5].includes(d.revision))return false;if(d.completed!=null&&!validDateKey(d.completed))return false;if(d.done&&d.res.length!==d.ids.length)return false;if(d.res.some(x=>x.t>0&&x.a<0&&!x.ap&&!x.ai))return false}if(o.settings!=null&&(!isPlain(o.settings)||Object.entries(o.settings).some(([k,v])=>!Object.hasOwn(v4Settings(o.settings),k)||v4Settings(o.settings)[k]!==v)))return false;return true}
 async function importProgress(){const input=$('saveFile'),f=input.files?.[0];if(!f)return;try{if(f.size>8*1024*1024)throw Error('Backup too large');const o=JSON.parse(await f.text()),d=o.format==='giffen-save'&&o.version===1?o.data:null;if(!validateSave(d))throw Error('Invalid or incompatible Giffen save');if(!confirm('Replace current local progress with this backup? Export your current progress first if needed.'))return;if(!writeReady||writeBlocked)throw Error('Another tab owns this save');const before=store;store=repairSave(d).data;if(!save()){store=before;throw Error('Could not write the backup to browser storage')}location.reload()}catch(e){$('backupStatus').textContent=e.message}finally{input.value=''}}
 let installPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});window.addEventListener('appinstalled',()=>{installPrompt=null;if($('backupStatus'))$('backupStatus').textContent='Giffen installed.'});async function installGame(){if(installPrompt){await installPrompt.prompt();installPrompt=null}else $('backupStatus').textContent='Use your browser menu → Install app or Add to Home Screen (if available).'}
 if('serviceWorker'in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('/sw.js').catch(()=>{});
