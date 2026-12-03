@@ -1,0 +1,1209 @@
+[
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q61 \"cars and petrol\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q61 \"petrol and cars\" → {\"sameAs\":\"cars and petrol\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q61 \"a car and its petrol\" → {\"sameAs\":\"cars and petrol\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q61 \"automobile and gasoline\" → {\"sameAs\":\"cars and petrol\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q61 \"cars and petorl\" → {\"sameAs\":\"cars and petrol\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q61 \"cars & petrol\" → {\"sameAs\":\"cars and petrol\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q61 \"cars with petrol\" → {\"sameAs\":\"cars and petrol\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q61 \"cars, petrol\" → {\"sameAs\":\"cars and petrol\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q61 \"printer and toner\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q61 \"microscope and slides\" → ok",
+  "ok": false,
+  "detail": {
+   "id": 61,
+   "input": "microscope and slides",
+   "got": {
+    "kind": "miss"
+   }
+  }
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q61 \"cars and bananas\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q61 \"cars or petrol\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q61 \"cars and petrol and bananas\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q61 \"film camera and photographic film\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q61 \"digital camera and photographic film\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q1 \"sunlight\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q1 \"fresh air\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q1 \"sunlite\" → {\"sameAs\":\"sunlight\"}",
+  "ok": false,
+  "detail": {
+   "id": 1,
+   "input": "sunlite",
+   "got": {
+    "kind": "miss"
+   },
+   "ref": {
+    "kind": "hit",
+    "name": "Sunlight",
+    "tier": 1,
+    "idx": 1
+   }
+  }
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q1 \"fresh iar\" → {\"sameAs\":\"fresh air\"}",
+  "ok": false,
+  "detail": {
+   "id": 1,
+   "input": "fresh iar",
+   "got": {
+    "kind": "miss"
+   },
+   "ref": {
+    "kind": "hit",
+    "name": "Air",
+    "tier": 1,
+    "idx": 0
+   }
+  }
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q1 \"oxygen tank\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q1 \"compressed air\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q1 \"bottled water\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q1 \"air conditioning\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q10 \"cigarettes\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q10 \"regular sugary cola\" → ok",
+  "ok": false,
+  "detail": {
+   "id": 10,
+   "input": "regular sugary cola",
+   "got": {
+    "kind": "miss"
+   }
+  }
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q10 \"alcohol-free beer\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q10 \"sugar-free cola\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q19 \"vaccines reduce disease transmission\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q19 \"vaccines increase disease transmission\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q19 \"education causes pollution\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q133 \"raise interest rates\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q133 \"hike rates\" → {\"sameAs\":\"raise interest rates\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q133 \"raise interest rates to reduce aggregate demand\" → {\"sameAs\":\"raise interest rates\"}",
+  "ok": false,
+  "detail": {
+   "id": 133,
+   "input": "raise interest rates to reduce aggregate demand",
+   "got": {
+    "kind": "way",
+    "name": "Raise interest rates"
+   },
+   "ref": {
+    "kind": "hit",
+    "name": "Raise interest rates",
+    "tier": 1,
+    "idx": 0
+   }
+  }
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q133 \"raise rates to reduce demand\" → {\"sameAs\":\"raise interest rates\"}",
+  "ok": false,
+  "detail": {
+   "id": 133,
+   "input": "raise rates to reduce demand",
+   "got": {
+    "kind": "miss"
+   },
+   "ref": {
+    "kind": "hit",
+    "name": "Raise interest rates",
+    "tier": 1,
+    "idx": 0
+   }
+  }
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q133 \"higher interest rates to cut aggregate demand\" → {\"sameAs\":\"raise interest rates\"}",
+  "ok": false,
+  "detail": {
+   "id": 133,
+   "input": "higher interest rates to cut aggregate demand",
+   "got": {
+    "kind": "way",
+    "name": "Raise interest rates"
+   },
+   "ref": {
+    "kind": "hit",
+    "name": "Raise interest rates",
+    "tier": 1,
+    "idx": 0
+   }
+  }
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q133 \"increase interest rates to reduce consumer spending\" → {\"sameAs\":\"raise interest rates\"}",
+  "ok": false,
+  "detail": {
+   "id": 133,
+   "input": "increase interest rates to reduce consumer spending",
+   "got": {
+    "kind": "way",
+    "name": "Raise interest rates"
+   },
+   "ref": {
+    "kind": "hit",
+    "name": "Raise interest rates",
+    "tier": 1,
+    "idx": 0
+   }
+  }
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q133 \"lower interest rates\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q133 \"cut interest rates to reduce inflation\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q133 \"raise interest rates to stimulate demand\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q138 \"increased borrowing costs\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q138 \"reduced borrowing\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q138 \"increased borrowing\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q138 \"increased borrowing\" → {\"notSameAs\":\"increased borrowing costs\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q138 \"reduced borrowing\" → {\"notSameAs\":\"increased borrowing costs\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q219 \"geographical immobility\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q219 \"geographic immobility of labour\" → {\"sameAs\":\"geographical immobility\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q219 \"workers unable to relocate\" → {\"sameAs\":\"geographical immobility\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q219 \"workers cannot relocate but actually can\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q33 \"occupational immobility\" → {\"notSameAs\":\"geographical immobility\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q199 \"Palma ratio\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q199 \"90/10 ratio\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q199 \"Palma ratio\" → {\"notSameAs\":\"90/10 ratio\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q199 \"Gini coefficient\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q199 \"Gini coefficient\" → {\"notSameAs\":\"Palma ratio\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q199 \"20/20 ratio\" → {\"notSameAs\":\"90/10 ratio\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q199 \"90/11 ratio\" → {\"notSameAs\":\"90/10 ratio\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q162 \"mortgage\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q162 \"Lombard loan\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q162 \"Lombard lending\" → {\"sameAs\":\"Lombard loan\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q162 \"securities-backed loan\" → {\"sameAs\":\"Lombard loan\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q162 \"lombard laon\" → {\"sameAs\":\"Lombard loan\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q162 \"lombrd loan\" → {\"sameAs\":\"Lombard loan\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q162 \"Lombard bond\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q162 \"Lombard bank\" → no",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q160 \"interbank loan\" → no",
+  "ok": false,
+  "detail": {
+   "id": 160,
+   "input": "interbank loan",
+   "got": {
+    "kind": "hit",
+    "name": "Interbank loans",
+    "tier": 4,
+    "idx": 8
+   }
+  }
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q160 \"interbank lending\" → no",
+  "ok": false,
+  "detail": {
+   "id": 160,
+   "input": "interbank lending",
+   "got": {
+    "kind": "hit",
+    "name": "Interbank loans",
+    "tier": 4,
+    "idx": 8
+   }
+  }
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q230 \"CR4\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q230 \"four-firm concentration ratio\" → {\"sameAs\":\"CR4\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q230 \"Herfindahl-Hirschman Index\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q230 \"CR4\" → {\"notSameAs\":\"Herfindahl-Hirschman Index\"}",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q54 \"labour\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q54 \"enterprise\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: brief regression cases",
+  "name": "q54 \"rent\" → ok",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: distinct concepts stay distinct",
+  "name": "q2 \"geographical immobility\" is accepted as \"Inflexibility\" (a key for \"occupational immobility\")",
+  "ok": false,
+  "detail": {
+   "q": 2,
+   "prompt": "Name a disadvantage of specialisation or the division of labour.",
+   "typed": "geographical immobility",
+   "countedAs": "Inflexibility",
+   "tier": 3,
+   "otherConcept": "occupational immobility"
+  }
+ },
+ {
+  "group": "Answer recognition: distinct concepts stay distinct",
+  "name": "q39 \"deflation\" is accepted as \"Low and stable inflation\" (a key for \"inflation\")",
+  "ok": false,
+  "detail": {
+   "q": 39,
+   "prompt": "Name a macroeconomic objective of the UK government.",
+   "typed": "deflation",
+   "countedAs": "Low and stable inflation",
+   "tier": 1,
+   "otherConcept": "inflation"
+  }
+ },
+ {
+  "group": "Answer recognition: distinct concepts stay distinct",
+  "name": "q130 \"inflation\" is accepted as \"Falling inflation\" (a key for \"deflation\")",
+  "ok": false,
+  "detail": {
+   "q": 130,
+   "prompt": "Name a sign that an economy is in recession.",
+   "typed": "inflation",
+   "countedAs": "Falling inflation",
+   "tier": 4,
+   "otherConcept": "deflation"
+  }
+ },
+ {
+  "group": "Answer recognition: distinct concepts stay distinct",
+  "name": "sweep of 15 concept pairs over all active prompts",
+  "ok": false,
+  "detail": {
+   "conflations": 3
+  }
+ },
+ {
+  "group": "Answer recognition: historical revisions",
+  "name": "revision 35: all 8506 canonical names resolve at their own tier",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: historical revisions",
+  "name": "revision 4: all 8508 canonical names resolve at their own tier",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: full-bank self-match sweep",
+  "name": "all 29371 active keys accepted",
+  "ok": false,
+  "detail": {
+   "count": 2,
+   "sample": [
+    {
+     "q": 168,
+     "key": "present bias rather than later",
+     "group": "Present bias",
+     "got": "miss"
+    },
+    {
+     "q": 168,
+     "key": "thinking optimism bias",
+     "group": "Optimism bias",
+     "got": "miss"
+    }
+   ]
+  }
+ },
+ {
+  "group": "Answer recognition: full-bank self-match sweep",
+  "name": "no key resolves to a group with a different tier",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: full-bank self-match sweep",
+  "name": "no key resolves to a different group (same tier)",
+  "ok": true
+ },
+ {
+  "group": "Answer recognition: full-bank self-match sweep",
+  "name": "no normalised key shared by two groups",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "tier points are 0/10/25/45/70/100",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "7×Giffen ceiling under none = 700",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "7×Giffen ceiling under bull = 800",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "7×Giffen ceiling under bell = 800",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "7×Giffen ceiling under recession = 1050",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "7×Giffen ceiling under windfall = 490",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "7×Giffen ceiling under floor = 700",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "7×Giffen ceiling under qe = 770",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "7×Giffen ceiling under rush = 700",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "bull: only last prompt doubles",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "bell: only first prompt doubles",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "recession: Free 0, Giffen 150, others unchanged",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "windfall caps at 70",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "floor: scoring tiers ≥25, miss = 0",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "qe: +10 on scoring answers, miss = 0",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "rush: no scoring change",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "q54 (factors of production) has a top tier below Giffen and max reflects it",
+  "ok": true
+ },
+ {
+  "group": "Scoring",
+  "name": "daily max is computed from actual prompts",
+  "ok": true
+ },
+ {
+  "group": "Daily selection",
+  "name": "400 days: 7 unique prompts, 2/2/2 core + 1 wildcard",
+  "ok": true
+ },
+ {
+  "group": "Daily selection",
+  "name": "no retired prompt on/after 4 Dec 2026",
+  "ok": true
+ },
+ {
+  "group": "Daily selection",
+  "name": "prompts only after their batch date",
+  "ok": true
+ },
+ {
+  "group": "Daily selection",
+  "name": "no prompt repeats within 10 days (min gap 3 days at [\"2026-12-07\",85])",
+  "ok": false,
+  "detail": [
+   "2026-12-07",
+   85
+  ]
+ },
+ {
+  "group": "Daily selection",
+  "name": "no prompt repeats within the first 14 days (1–14 Dec)",
+  "ok": false,
+  "detail": [
+   [
+    "2026-12-01",
+    "2026-12-03",
+    12
+   ],
+   [
+    "2026-12-01",
+    "2026-12-06",
+    60
+   ],
+   [
+    "2026-12-04",
+    "2026-12-07",
+    85
+   ],
+   [
+    "2026-12-03",
+    "2026-12-07",
+    83
+   ],
+   [
+    "2026-12-01",
+    "2026-12-09",
+    42
+   ],
+   [
+    "2026-12-05",
+    "2026-12-09",
+    84
+   ],
+   [
+    "2026-12-01",
+    "2026-12-10",
+    2
+   ],
+   [
+    "2026-12-01",
+    "2026-12-11",
+    15
+   ],
+   [
+    "2026-12-05",
+    "2026-12-11",
+    249
+   ],
+   [
+    "2026-12-02",
+    "2026-12-12",
+    3
+   ],
+   [
+    "2026-12-02",
+    "2026-12-13",
+    11
+   ],
+   [
+    "2026-12-03",
+    "2026-12-13",
+    133
+   ]
+  ]
+ },
+ {
+  "group": "Daily selection",
+  "name": "DAYNO(1 Dec 2026) = 1",
+  "ok": true
+ },
+ {
+  "group": "Daily selection",
+  "name": "all 7 events occur over 400 days",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "2026-12-03T23:30:00Z → 2026-12-03",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "2026-12-04T00:30:00Z → 2026-12-04",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "2027-06-30T23:30:00Z → 2027-07-01",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "2027-03-28T00:30:00Z → 2027-03-28",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "2027-03-28T01:30:00Z → 2027-03-28",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "2027-10-30T23:30:00Z → 2027-10-31",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "2027-10-31T00:30:00Z → 2027-10-31",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "2027-10-31T01:30:00Z → 2027-10-31",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "nextMidnight #0 = 2026-12-04T00:00:00.000Z (DST-aware, ±1s)",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "nextMidnight #1 = 2027-03-28T00:00:00.000Z (DST-aware, ±1s)",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "nextMidnight #2 = 2027-03-28T23:00:00.000Z (DST-aware, ±1s)",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "nextMidnight #3 = 2027-10-30T23:00:00.000Z (DST-aware, ±1s)",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "nextMidnight #4 = 2027-11-01T00:00:00.000Z (DST-aware, ±1s)",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "nextMidnight #5 = 2027-07-01T23:00:00.000Z (DST-aware, ±1s)",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "Europe/London: same London keys, same puzzle, DK = 2026-12-03",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "America/Los_Angeles: same London keys, same puzzle, DK = 2026-12-03",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "Asia/Tokyo: same London keys, same puzzle, DK = 2026-12-03",
+  "ok": true
+ },
+ {
+  "group": "Day rollover (Europe/London)",
+  "name": "Pacific/Kiritimati: same London keys, same puzzle, DK = 2026-12-03",
+  "ok": true
+ },
+ {
+  "group": "Day rollover: in-app",
+  "name": "home screen rolls from \"Giffen #3\" to the next number after midnight (got \"Giffen #4\")",
+  "ok": true
+ },
+ {
+  "group": "Day rollover: streak",
+  "name": "a Daily started before midnight and finished just after it still counts toward the streak",
+  "ok": false,
+  "detail": {
+   "done": true,
+   "completed": "2026-12-04",
+   "streak": {
+    "days": [],
+    "current": 0,
+    "best": 0
+   },
+   "share": "Giffen #3 · Opening bell\nClosed at 80/800\n⬜⬜⬜⬜⬜⬜⬜\nGiffen goods: 0/7\nStreak: 0\nI named a Free good on 'a factor that shifts long-run aggregate supply'. Can you beat 80?\ngiffen-game.github.io"
+  }
+ },
+ {
+  "group": "Day rollover: streak",
+  "name": "Daily settled before midnight keeps its streak when viewed after midnight",
+  "ok": true
+ },
+ {
+  "group": "Daily flow",
+  "name": "refresh resumes the same prompt with its timer still running and rejected guesses kept",
+  "ok": true
+ },
+ {
+  "group": "Daily flow",
+  "name": "draft typed before the deadline is auto-submitted and scores",
+  "ok": true
+ },
+ {
+  "group": "Daily flow",
+  "name": "empty box at timeout scores 0 (timeout)",
+  "ok": true
+ },
+ {
+  "group": "Daily flow",
+  "name": "late guess after settlement is ignored",
+  "ok": true
+ },
+ {
+  "group": "Daily flow",
+  "name": "a list of guesses is turned away (\"One answer at a time\")",
+  "ok": true
+ },
+ {
+  "group": "Daily flow",
+  "name": "saved score equals sum of per-prompt points and equals lifetime points",
+  "ok": true
+ },
+ {
+  "group": "Share text",
+  "name": "header \"Giffen #3 · <event>\"",
+  "ok": true
+ },
+ {
+  "group": "Share text",
+  "name": "score line \"Closed at X/MAX\"",
+  "ok": true
+ },
+ {
+  "group": "Share text",
+  "name": "one square per prompt in tier colours",
+  "ok": true
+ },
+ {
+  "group": "Share text",
+  "name": "Giffen goods count and streak",
+  "ok": true
+ },
+ {
+  "group": "Share text",
+  "name": "ends with site link",
+  "ok": true
+ },
+ {
+  "group": "Share text",
+  "name": "no submitted answer or accepted answer name appears",
+  "ok": true
+ },
+ {
+  "group": "Share text",
+  "name": "spoiler-free: no prompt text from today's set appears (brief §11 lists no challenge line)",
+  "ok": false,
+  "detail": {
+   "challengeLine": "I named a Free good on 'a factor that shifts long-run aggregate supply'. Can you beat 60?",
+   "promptLeak": [
+    "Name a factor that shifts long-run aggregate supply."
+   ]
+  }
+ },
+ {
+  "group": "Share text",
+  "name": "an appealed zero shows ⬛",
+  "ok": true
+ },
+ {
+  "group": "Daily flow",
+  "name": "reopening a finished Daily shows the saved result, no replay",
+  "ok": true
+ },
+ {
+  "group": "Share text",
+  "name": "archive: \"(archive)\" header and no streak line",
+  "ok": true
+ },
+ {
+  "group": "Daily flow",
+  "name": "archive round awards no lifetime points",
+  "ok": true
+ },
+ {
+  "group": "Console",
+  "name": "no page errors during a full Daily + archive",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "oldest commit cf13cf1 via scarcity-v1: no repair issues reported",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "oldest commit cf13cf1 via scarcity-v1: lifetime points preserved (110)",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "oldest commit cf13cf1 via scarcity-v1: daily score preserved (70)",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "oldest commit cf13cf1 via scarcity-v1: per-prompt answer slots, names, tiers and points preserved",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "oldest commit cf13cf1 via scarcity-v1: results re-render with the original names/tiers",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "oldest commit cf13cf1 via scarcity-v1: practice history and trophies preserved",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "oldest commit cf13cf1 via scarcity-v1: streak preserved",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "oldest commit cf13cf1 via scarcity-v1: scarcity-v1 migrated once, old key left untouched",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "V4.1 fd71677: no repair issues reported",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "V4.1 fd71677: lifetime points preserved (120)",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "V4.1 fd71677: daily score preserved (80)",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "V4.1 fd71677: per-prompt answer slots, names, tiers and points preserved",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "V4.1 fd71677: results re-render with the original names/tiers",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "V4.1 fd71677: practice history and trophies preserved",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "V4.1 fd71677: streak preserved",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "repairSave is a no-op on a healthy V4.4 save",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "a damaged record is dropped/flagged but other dailies and lifetime points survive",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "an explicit saved bank revision takes precedence over the date registry",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "validateSave accepts the current store (backup export/import)",
+  "ok": true
+ },
+ {
+  "group": "Save migration",
+  "name": "unreadable JSON is preserved to giffen-recovery-v4 and the game boots",
+  "ok": true
+ },
+ {
+  "group": "Console",
+  "name": "no page errors booting with a corrupt save",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-02: V4.4 reproduces the set served by cf13cf1 (pre-4)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-02: V4.4 reproduces the set served by b6917c1 (pre-4)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-02: V4.4 reproduces the set served by be85383 (pre-4)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-02: V4.4 reproduces the set served by 292a9a2 (pre-4)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-02: V4.4 reproduces the set served by 4ac9ab6 (pre-4)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-02: V4.4 reproduces the set served by 2b6c385 (pre-4)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-02: V4.4 reproduces the set served by d8bd37f (pre-4)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-02: V4.4 reproduces the set served by c0df86b (pre-4)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-03: V4.4 reproduces the set served by c0df86b (pre-4)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-03: V4.4 reproduces the set served by 5369942 (pre-4)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-03: V4.4 reproduces the set served by 4328c73 (pre-4)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-03: V4.4 reproduces the set served by 6a8c1c9 (pre-4)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-03: V4.4 reproduces the set served by aa77b84 (pre-4)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-03: V4.4 reproduces the set served by 78bf93a (pre-4)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-03: V4.4 reproduces the set served by b569450 (pre-4)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-03: V4.4 reproduces the set served by fd71677 (4.1)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-03: V4.4 reproduces the set served by 4f4d662 (4.1)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-03: V4.4 reproduces the set served by e3c08f0 (4.2)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-03: V4.4 reproduces the set served by 589300d (4.3)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "2026-12-03: V4.4 reproduces the set served by 4a8de0e (4.4)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 589300d 4.3 — players on a stale cached copy see the same puzzle",
+  "ok": false,
+  "detail": {
+   "cf13cf1 pre-4": 28,
+   "b6917c1 pre-4": 28,
+   "be85383 pre-4": 28,
+   "292a9a2 pre-4": 28,
+   "4ac9ab6 pre-4": 28,
+   "2b6c385 pre-4": 28,
+   "d8bd37f pre-4": 28,
+   "c0df86b pre-4": 28,
+   "5369942 pre-4": 28,
+   "4328c73 pre-4": 28,
+   "6a8c1c9 pre-4": 28,
+   "aa77b84 pre-4": 28,
+   "78bf93a pre-4": 28,
+   "b569450 pre-4": 28,
+   "fd71677 4.1": 28,
+   "4f4d662 4.1": 28,
+   "e3c08f0 4.2": 28,
+   "589300d 4.3": 28,
+   "4a8de0e 4.4": 0
+  }
+ }
+]

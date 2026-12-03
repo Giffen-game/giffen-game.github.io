@@ -1,0 +1,144 @@
+
+## For human review (not counted as failures)
+  - q61 "microscope and slides" → ok: also failed in V4.1
+  - q1 "sunlite" → {"sameAs":"sunlight"}: also failed in V4.1
+  - q1 "fresh iar" → {"sameAs":"fresh air"}: also failed in V4.1
+  - q10 "regular sugary cola" → ok: also failed in V4.1
+  - q133 "raise interest rates to reduce aggregate demand" → {"sameAs":"raise interest rates"}: REGRESSION (passed in V4.1 fd71677)
+  - q133 "raise rates to reduce demand" → {"sameAs":"raise interest rates"}: also failed in V4.1
+  - q133 "higher interest rates to cut aggregate demand" → {"sameAs":"raise interest rates"}: REGRESSION (passed in V4.1 fd71677)
+  - q133 "increase interest rates to reduce consumer spending" → {"sameAs":"raise interest rates"}: REGRESSION (passed in V4.1 fd71677)
+  - q160 "interbank loan" → no: also failed in V4.1
+  - q160 "interbank lending" → no: also failed in V4.1
+  - q2 [Name a disadvantage of specialisation or the division of labour.] "occupational immobility" and "geographical immobility" both count as "Inflexibility" (tier 3)
+  - q6 [Name a factor that shifts the supply curve.] "tax evasion" and "tax avoidance" both count as "Indirect taxes" (tier 1)
+  - q6 [Name a factor that shifts the supply curve.] "tax avoidance" and "tax evasion" both count as "Indirect taxes" (tier 1)
+  - q8 [Name a type of market failure.] "geographical immobility" and "occupational immobility" both count as "Factor immobility" (tier 4)
+  - q8 [Name a type of market failure.] "occupational immobility" and "geographical immobility" both count as "Factor immobility" (tier 4)
+  - q9 [Name a government policy to correct a negative externality.] "tax evasion" and "tax avoidance" both count as "Indirect tax" (tier 1)
+  - q9 [Name a government policy to correct a negative externality.] "tax avoidance" and "tax evasion" both count as "Indirect tax" (tier 1)
+  - q13 [Name a cause of government failure.] "tax evasion" and "tax avoidance" both count as "Tax evasion" (tier 5)
+  - q13 [Name a cause of government failure.] "tax avoidance" and "tax evasion" both count as "Tax evasion" (tier 5)
+  - q31 [Name a factor that affects the supply of labour to an occupation.] "tax evasion" and "tax avoidance" both count as "Income tax" (tier 4)
+  - q31 [Name a factor that affects the supply of labour to an occupation.] "tax avoidance" and "tax evasion" both count as "Income tax" (tier 4)
+  - q32 [Name a cause of wage differentials.] "geographical immobility" and "occupational immobility" both count as "Immobility of labour" (tier 5)
+  - q32 [Name a cause of wage differentials.] "occupational immobility" and "geographical immobility" both count as "Immobility of labour" (tier 5)
+  - q35 [Name a determinant of investment by firms.] "tax evasion" and "tax avoidance" both count as "Corporation tax" (tier 2)
+  - q35 [Name a determinant of investment by firms.] "tax avoidance" and "tax evasion" both count as "Corporation tax" (tier 2)
+  - q35 [Name a determinant of investment by firms.] "deflation" and "inflation" both count as "Inflation" (tier 5)
+  - q35 [Name a determinant of investment by firms.] "inflation" and "deflation" both count as "Inflation" (tier 5)
+  - q39 [Name a macroeconomic objective of the UK government.] "inflation" and "deflation" both count as "Low and stable inflation" (tier 1)
+  - q47 [Name a benefit of free trade.] "comparative advantage" and "absolute advantage" both count as "Specialisation" (tier 2)
+  - q47 [Name a benefit of free trade.] "absolute advantage" and "comparative advantage" both count as "Specialisation" (tier 2)
+  - q58 [Name an advantage of specialisation or the division of labour.] "comparative advantage" and "absolute advantage" both count as "Comparative advantage" (tier 5)
+  - q58 [Name an advantage of specialisation or the division of labour.] "absolute advantage" and "comparative advantage" both count as "Comparative advantage" (tier 5)
+  - q65 [Name a disadvantage of using an indirect tax to correct a negative externality.] "tax evasion" and "tax avoidance" both count as "Black markets" (tier 2)
+  - q65 [Name a disadvantage of using an indirect tax to correct a negative externality.] "tax avoidance" and "tax evasion" both count as "Black markets" (tier 2)
+  - q68 [Name a cause of labour market failure.] "geographical immobility" and "occupational immobility" both count as "Immobility of labour" (tier 1)
+  - q68 [Name a cause of labour market failure.] "occupational immobility" and "geographical immobility" both count as "Immobility of labour" (tier 1)
+  - q76 [Name a role of financial markets in the economy.] "amount of borrowing" and "cost of borrowing" both count as "Lending" (tier 1)
+  - q76 [Name a role of financial markets in the economy.] "cost of borrowing" and "amount of borrowing" both count as "Lending" (tier 1)
+  - q95 [Name a way to reduce consumption of a demerit good.] "tax evasion" and "tax avoidance" both count as "Higher taxes" (tier 1)
+  - q95 [Name a way to reduce consumption of a demerit good.] "tax avoidance" and "tax evasion" both count as "Higher taxes" (tier 1)
+  - q125 [Name a factor that shifts the aggregate demand curve.] "tax evasion" and "tax avoidance" both count as "Taxes" (tier 2)
+  - q125 [Name a factor that shifts the aggregate demand curve.] "tax avoidance" and "tax evasion" both count as "Taxes" (tier 2)
+  - q130 [Name a sign that an economy is in recession.] "deflation" and "inflation" both count as "Falling inflation" (tier 4)
+  - q135 [Name a cause of unemployment.] "geographical immobility" and "occupational immobility" both count as "Immobility of labour" (tier 3)
+  - q135 [Name a cause of unemployment.] "occupational immobility" and "geographical immobility" both count as "Immobility of labour" (tier 3)
+  - q137 [Name a reason government borrowing might rise.] "tax evasion" and "tax avoidance" both count as "Tax avoidance" (tier 5)
+  - q137 [Name a reason government borrowing might rise.] "tax avoidance" and "tax evasion" both count as "Tax avoidance" (tier 5)
+  - q155 [Name a factor that affects a country's international competitiveness.] "tax evasion" and "tax avoidance" both count as "Tax rates" (tier 4)
+  - q155 [Name a factor that affects a country's international competitiveness.] "tax avoidance" and "tax evasion" both count as "Tax rates" (tier 4)
+  - q155 [Name a factor that affects a country's international competitiveness.] "deflation" and "inflation" both count as "Inflation" (tier 2)
+  - q155 [Name a factor that affects a country's international competitiveness.] "inflation" and "deflation" both count as "Inflation" (tier 2)
+  - q165 [Name a factor that affects the interest rate a bank charges on a loan.] "deflation" and "inflation" both count as "Inflation expectations" (tier 4)
+  - q165 [Name a factor that affects the interest rate a bank charges on a loan.] "inflation" and "deflation" both count as "Inflation expectations" (tier 4)
+  - q190 [Name a cost of multinational companies in developing countries.] "tax evasion" and "tax avoidance" both count as "Tax avoidance" (tier 2)
+  - q190 [Name a cost of multinational companies in developing countries.] "tax avoidance" and "tax evasion" both count as "Tax avoidance" (tier 2)
+  - q197 [Name a source of finance for development.] "tax evasion" and "tax avoidance" both count as "Tax revenue" (tier 3)
+  - q197 [Name a source of finance for development.] "tax avoidance" and "tax evasion" both count as "Tax revenue" (tier 3)
+  - q197 [Name a source of finance for development.] "amount of borrowing" and "cost of borrowing" both count as "Commercial bank loans" (tier 5)
+  - q197 [Name a source of finance for development.] "cost of borrowing" and "amount of borrowing" both count as "Commercial bank loans" (tier 5)
+  - q221 [Name a cause of capital flight.] "tax evasion" and "tax avoidance" both count as "High taxation on capital" (tier 4)
+  - q221 [Name a cause of capital flight.] "tax avoidance" and "tax evasion" both count as "High taxation on capital" (tier 4)
+  - q232 [Name a determinant of household saving.] "tax evasion" and "tax avoidance" both count as "Tax treatment of savings" (tier 4)
+  - q232 [Name a determinant of household saving.] "tax avoidance" and "tax evasion" both count as "Tax treatment of savings" (tier 4)
+  - q232 [Name a determinant of household saving.] "deflation" and "inflation" both count as "Expected inflation" (tier 2)
+  - q232 [Name a determinant of household saving.] "inflation" and "deflation" both count as "Expected inflation" (tier 2)
+  - q270 [Name a reason a market price could be slow to return to equilibrium.] "minimum price" and "maximum price" both count as "Price controls" (tier 3)
+  - q270 [Name a reason a market price could be slow to return to equilibrium.] "maximum price" and "minimum price" both count as "Price controls" (tier 3)
+  - q305 [Name a reason an employer may have monopsony power.] "geographical immobility" and "occupational immobility" both count as "Limited mobility" (tier 1)
+  - q305 [Name a reason an employer may have monopsony power.] "occupational immobility" and "geographical immobility" both count as "Limited mobility" (tier 1)
+  - q422 [Name a reason an informal economy may be large in a developing country.] "tax evasion" and "tax avoidance" both count as "Tax avoidance" (tier 3)
+  - q422 [Name a reason an informal economy may be large in a developing country.] "tax avoidance" and "tax evasion" both count as "Tax avoidance" (tier 3)
+
+## Answer recognition: brief regression cases: 63/73 pass
+  FAIL q61 "microscope and slides" → ok
+       {"id":61,"input":"microscope and slides","got":{"kind":"miss"}}
+  FAIL q1 "sunlite" → {"sameAs":"sunlight"}
+       {"id":1,"input":"sunlite","got":{"kind":"miss"},"ref":{"kind":"hit","name":"Sunlight","tier":1,"idx":1}}
+  FAIL q1 "fresh iar" → {"sameAs":"fresh air"}
+       {"id":1,"input":"fresh iar","got":{"kind":"miss"},"ref":{"kind":"hit","name":"Air","tier":1,"idx":0}}
+  FAIL q10 "regular sugary cola" → ok
+       {"id":10,"input":"regular sugary cola","got":{"kind":"miss"}}
+  FAIL q133 "raise interest rates to reduce aggregate demand" → {"sameAs":"raise interest rates"}
+       {"id":133,"input":"raise interest rates to reduce aggregate demand","got":{"kind":"way","name":"Raise interest rates"},"ref":{"kind":"hit","name":"Raise interest rates","tier":1,"idx":0}}
+  FAIL q133 "raise rates to reduce demand" → {"sameAs":"raise interest rates"}
+       {"id":133,"input":"raise rates to reduce demand","got":{"kind":"miss"},"ref":{"kind":"hit","name":"Raise interest rates","tier":1,"idx":0}}
+  FAIL q133 "higher interest rates to cut aggregate demand" → {"sameAs":"raise interest rates"}
+       {"id":133,"input":"higher interest rates to cut aggregate demand","got":{"kind":"way","name":"Raise interest rates"},"ref":{"kind":"hit","name":"Raise interest rates","tier":1,"idx":0}}
+  FAIL q133 "increase interest rates to reduce consumer spending" → {"sameAs":"raise interest rates"}
+       {"id":133,"input":"increase interest rates to reduce consumer spending","got":{"kind":"way","name":"Raise interest rates"},"ref":{"kind":"hit","name":"Raise interest rates","tier":1,"idx":0}}
+  FAIL q160 "interbank loan" → no
+       {"id":160,"input":"interbank loan","got":{"kind":"hit","name":"Interbank loans","tier":4,"idx":8}}
+  FAIL q160 "interbank lending" → no
+       {"id":160,"input":"interbank lending","got":{"kind":"hit","name":"Interbank loans","tier":4,"idx":8}}
+
+## Answer recognition: distinct concepts stay distinct: 0/4 pass
+  FAIL q2 "geographical immobility" is accepted as "Inflexibility" (a key for "occupational immobility")
+       {"q":2,"prompt":"Name a disadvantage of specialisation or the division of labour.","typed":"geographical immobility","countedAs":"Inflexibility","tier":3,"otherConcept":"occupational immobility"}
+  FAIL q39 "deflation" is accepted as "Low and stable inflation" (a key for "inflation")
+       {"q":39,"prompt":"Name a macroeconomic objective of the UK government.","typed":"deflation","countedAs":"Low and stable inflation","tier":1,"otherConcept":"inflation"}
+  FAIL q130 "inflation" is accepted as "Falling inflation" (a key for "deflation")
+       {"q":130,"prompt":"Name a sign that an economy is in recession.","typed":"inflation","countedAs":"Falling inflation","tier":4,"otherConcept":"deflation"}
+  FAIL sweep of 15 concept pairs over all active prompts
+       {"conflations":3}
+
+## Answer recognition: historical revisions: 2/2 pass
+
+## Answer recognition: full-bank self-match sweep: 3/4 pass
+  FAIL all 29371 active keys accepted
+       {"count":2,"sample":[{"q":168,"key":"present bias rather than later","group":"Present bias","got":"miss"},{"q":168,"key":"thinking optimism bias","group":"Optimism bias","got":"miss"}]}
+
+## Scoring: 18/18 pass
+
+## Daily selection: 5/7 pass
+  FAIL no prompt repeats within 10 days (min gap 3 days at ["2026-12-07",85])
+       ["2026-12-07",85]
+  FAIL no prompt repeats within the first 14 days (1–14 Dec)
+       [["2026-12-01","2026-12-03",12],["2026-12-01","2026-12-06",60],["2026-12-04","2026-12-07",85],["2026-12-03","2026-12-07",83],["2026-12-01","2026-12-09",42],["2026-12-05","2026-12-09",84],["2026-12-01","2026-12-10",2],["2026-12-01","2026-12-11",15],["2026-12-05","2026-12-11",249],["2026-12-02","2026-12-12",3],["2026-12-02","2026-12-13",11],["2026-12-03","2026-12-13",133]]
+
+## Day rollover (Europe/London): 18/18 pass
+
+## Day rollover: in-app: 1/1 pass
+
+## Day rollover: streak: 1/2 pass
+  FAIL a Daily started before midnight and finished just after it still counts toward the streak
+       {"done":true,"completed":"2026-12-04","streak":{"days":[],"current":0,"best":0},"share":"Giffen #3 · Opening bell\nClosed at 80/800\n⬜⬜⬜⬜⬜⬜⬜\nGiffen goods: 0/7\nStreak: 0\nI named a Free good on 'a factor that shifts long-run aggregate supply'. Can you beat 80?\ngiffen-game.github.io"}
+
+## Daily flow: 8/8 pass
+
+## Share text: 8/9 pass
+  FAIL spoiler-free: no prompt text from today's set appears (brief §11 lists no challenge line)
+       {"challengeLine":"I named a Free good on 'a factor that shifts long-run aggregate supply'. Can you beat 60?","promptLeak":["Name a factor that shifts long-run aggregate supply."]}
+
+## Console: 2/2 pass
+
+## Save migration: 20/20 pass
+
+## Daily history across commits: 20/21 pass
+  FAIL future dailies (4–31 Dec) match the previous deployed version 589300d 4.3 — players on a stale cached copy see the same puzzle
+       {"cf13cf1 pre-4":28,"b6917c1 pre-4":28,"be85383 pre-4":28,"292a9a2 pre-4":28,"4ac9ab6 pre-4":28,"2b6c385 pre-4":28,"d8bd37f pre-4":28,"c0df86b pre-4":28,"5369942 pre-4":28,"4328c73 pre-4":28,"6a8c1c9 pre-4":28,"aa77b84 pre-4":28,"78bf93a pre-4":28,"b569450 pre-4":28,"fd71677 4.1":28,"4f4d662 4.1":28,"e3c08f0 4.2":28,"589300d 4.3":28,"4a8de0e 4.4":0}
+
+TOTAL 169/189 pass, 20 fail
+(25s)

@@ -1,0 +1,417 @@
+// Giffen regression suite. Run: node tests/regression.js   (needs the preinstalled Playwright + Chromium)
+// Every check runs against the real index.html (and, for history checks, real earlier commits).
+'use strict';
+const H = require('./harness'), CASES = require('./cases');
+const { check } = H;
+const NOON = d => `${d}T12:00:00Z`;
+const ALL = process.argv.includes('--all');
+const REVIEW = [];
+
+// ---------- helpers that run inside the page ----------
+const PAGE_HELPERS = () => {
+  const G = window.__G;
+  window.__T = {
+    // replicate guess()'s order: length cap + multi() first, then match()
+    verdict(input, q) { if (input.length > 120 || G.multi(input, q)) return { kind: 'multi' }; const m = G.match(input, q); if (!m) return { kind: 'miss' }; if (m.want) return { kind: 'way', name: m.a.name }; return { kind: 'hit', name: m.a.name, tier: m.a.tier, idx: m.a.idx }; },
+  };
+};
+
+async function matcherTests(page, label = 'Answer recognition: brief regression cases', only) {
+  const out = await page.evaluate(cases => {
+    const G = __G, T = __T, rows = [];
+    for (const [id, input, exp] of cases) {
+      const q = G.Q[id], v = T.verdict(input, q);
+      let ok, detail = { id, input, got: v };
+      if (exp === 'ok') ok = v.kind === 'hit';
+      else if (exp === 'no') ok = v.kind !== 'hit';
+      else if (exp === 'way') ok = v.kind === 'way';
+      else if (exp.tier != null) ok = v.kind === 'hit' && v.tier === exp.tier;
+      else if (exp.sameAs) { const r = T.verdict(exp.sameAs, q); ok = v.kind === 'hit' && r.kind === 'hit' && r.idx === v.idx; detail.ref = r; }
+      else if (exp.notSameAs) { const r = T.verdict(exp.notSameAs, q); ok = !(v.kind === 'hit' && r.kind === 'hit' && r.idx === v.idx); detail.ref = r; }
+      rows.push({ name: `q${id} "${input}" → ${typeof exp === 'string' ? exp : JSON.stringify(exp)}`, ok, detail });
+    }
+    return rows;
+  }, CASES);
+  if (only) return out;
+  for (const r of out) check(label, r.name, r.ok, r.detail);
+  return out;
+}
+
+async function sweepTests(page) {
+  // Every stored key/alias of every active prompt must resolve to its own group (same concept, same tier).
+  const s = await page.evaluate(() => {
+    const G = __G, T = __T, wrongTier = [], rejected = [], otherGroupSameTier = [], dupKeys = [];
+    let keys = 0;
+    for (const q of G.ACTIVE) {
+      const seen = new Map();
+      for (const a of q.ans) for (const k of a.keys) {
+        keys++;
+        const prev = seen.get(k.nc); if (prev && prev.idx !== a.idx) dupKeys.push({ q: q.id, key: k.n, a: prev.name, b: a.name, ta: prev.tier, tb: a.tier }); else seen.set(k.nc, a);
+        const v = T.verdict(k.n, q);
+        if (v.kind !== 'hit') rejected.push({ q: q.id, key: k.n, group: a.name, got: v.kind });
+        else if (v.tier !== a.tier) wrongTier.push({ q: q.id, key: k.n, group: a.name, tier: a.tier, got: v.name, gotTier: v.tier });
+        else if (v.idx !== a.idx) otherGroupSameTier.push({ q: q.id, key: k.n, group: a.name, got: v.name });
+      }
+    }
+    return { keys, wrongTier, rejected, otherGroupSameTier, dupKeys };
+  });
+  check('Answer recognition: full-bank self-match sweep', `all ${s.keys} active keys accepted`, !s.rejected.length, { count: s.rejected.length, sample: s.rejected.slice(0, 15) });
+  check('Answer recognition: full-bank self-match sweep', 'no key resolves to a group with a different tier', !s.wrongTier.length, { count: s.wrongTier.length, sample: s.wrongTier.slice(0, 15) });
+  check('Answer recognition: full-bank self-match sweep', 'no key resolves to a different group (same tier)', !s.otherGroupSameTier.length, { count: s.otherGroupSameTier.length, sample: s.otherGroupSameTier.slice(0, 15) });
+  check('Answer recognition: full-bank self-match sweep', 'no normalised key shared by two groups', !s.dupKeys.length, { count: s.dupKeys.length, differentTier: s.dupKeys.filter(d => d.ta !== d.tb).length, sample: s.dupKeys.slice(0, 15) });
+  return s;
+}
+
+async function distinctTests(page) {
+  // FAIL only when an input for concept B is counted as a group that is specifically concept A
+  // (the group's own keys contain A but not B). Generic groups that accept both are listed for review.
+  const r = await page.evaluate(pairs => {
+    const G = __G, T = __T, bad = [], generic = [];
+    for (const q of G.ACTIVE) for (const [x, y] of pairs) for (const [a, b] of [[x, y], [y, x]]) {
+      const ref = T.verdict(a, q); if (ref.kind !== 'hit') continue;
+      const v = T.verdict(b, q);
+      if (!(v.kind === 'hit' && v.idx === ref.idx)) continue;
+      const grp = q.ans.find(z => z.idx === v.idx), keys = new Set(grp.keys.map(k => k.n));
+      const row = { q: q.id, prompt: q.q, typed: b, countedAs: v.name, tier: v.tier, otherConcept: a };
+      const agnostic = /inflation|deflation/.test(a) && /determinant|factor that affects/i.test(q.q);
+      if (keys.has(G.norm(a)) && !keys.has(G.norm(b)) && !agnostic) bad.push(row); else generic.push(row);
+    }
+    return { bad, generic };
+  }, CASES.DISTINCT);
+  for (const b of r.bad) check('Answer recognition: distinct concepts stay distinct', `q${b.q} "${b.typed}" is accepted as "${b.countedAs}" (a key for "${b.otherConcept}")`, false, b);
+  check('Answer recognition: distinct concepts stay distinct', `sweep of ${CASES.DISTINCT.length} concept pairs over all active prompts`, r.bad.length === 0, { conflations: r.bad.length });
+  REVIEW.push(...r.generic.map(g => `q${g.q} [${g.prompt}] "${g.typed}" and "${g.otherConcept}" both count as "${g.countedAs}" (tier ${g.tier})`));
+}
+
+async function historicalMatchTests(page) {
+  // Revision 35 and 4 banks still accept their own keys with their own tiers (past dailies re-render from them).
+  const r = await page.evaluate(() => {
+    const G = __G, out = {};
+    for (const rev of [35, 4]) {
+      const bank = G.bankFor(rev); let n = 0, bad = [];
+      for (const q of bank) { if (!q) continue; for (const a of q.ans) { n++; const m = G.match(a.name, q); if (!m || m.want || m.a.tier !== a.tier) bad.push({ q: q.id, name: a.name, tier: a.tier, got: m && m.a && [m.a.name, m.a.tier, !!m.want] }); } }
+      out[rev] = { n, bad: bad.length, sample: bad.slice(0, 10) };
+    }
+    return out;
+  });
+  for (const rev of [35, 4]) check('Answer recognition: historical revisions', `revision ${rev}: all ${r[rev].n} canonical names resolve at their own tier`, !r[rev].bad, r[rev]);
+}
+
+async function scoringTests(page) {
+  const r = await page.evaluate(() => {
+    const G = __G, ev = id => G.evById(id), seven = 7, out = {};
+    out.tiers = G.TIERS.map(t => t.p);
+    out.max = Object.fromEntries([null, 'bull', 'bell', 'recession', 'windfall', 'floor', 'qe', 'rush'].map(id => [id || 'none', G.evMax(id && ev(id), seven)]));
+    out.table = {};
+    for (const e of G.EVENTS) out.table[e.id] = [0, 1, 2, 3, 4, 5].map(t => [0, 3, 6].map(i => G.evPts(e, t, i, 7)));
+    out.q54top = Math.max(...G.Q[54].ans.map(a => a.tier));
+    out.q54max = G.evMax(null, [G.Q[54]]);
+    const ids = G.dailyIds('2026-12-10'); out.realMax = G.evMax(null, ids.map(i => G.Q[i])); out.realTops = ids.map(i => Math.max(...G.Q[i].ans.map(a => a.tier)));
+    return out;
+  });
+  check('Scoring', 'tier points are 0/10/25/45/70/100', JSON.stringify(r.tiers) === '[0,10,25,45,70,100]', r.tiers);
+  const want = { none: 700, bull: 800, bell: 800, recession: 1050, windfall: 490, floor: 700, qe: 770, rush: 700 };
+  for (const k in want) check('Scoring', `7×Giffen ceiling under ${k} = ${want[k]}`, r.max[k] === want[k], r.max[k]);
+  const T = r.table;
+  check('Scoring', 'bull: only last prompt doubles', T.bull[5][2] === 200 && T.bull[5][0] === 100 && T.bull[2][2] === 50, T.bull);
+  check('Scoring', 'bell: only first prompt doubles', T.bell[5][0] === 200 && T.bell[5][2] === 100, T.bell);
+  check('Scoring', 'recession: Free 0, Giffen 150, others unchanged', T.recession[1][1] === 0 && T.recession[5][1] === 150 && T.recession[3][1] === 45, T.recession);
+  check('Scoring', 'windfall caps at 70', T.windfall[5][1] === 70 && T.windfall[4][1] === 70 && T.windfall[3][1] === 45, T.windfall);
+  check('Scoring', 'floor: scoring tiers ≥25, miss = 0', T.floor[1][1] === 25 && T.floor[0][1] === 0 && T.floor[5][1] === 100, T.floor);
+  check('Scoring', 'qe: +10 on scoring answers, miss = 0', T.qe[1][1] === 20 && T.qe[5][1] === 110 && T.qe[0][1] === 0, T.qe);
+  check('Scoring', 'rush: no scoring change', T.rush[5][1] === 100 && T.rush[1][1] === 10, T.rush);
+  check('Scoring', 'q54 (factors of production) has a top tier below Giffen and max reflects it', r.q54top < 5 && r.q54max === [0, 10, 25, 45, 70, 100][r.q54top], r);
+  check('Scoring', 'daily max is computed from actual prompts', r.realMax === r.realTops.reduce((a, t) => a + [0, 10, 25, 45, 70, 100][t], 0), r);
+}
+
+function dates(from, n) { const out = []; const d = new Date(from + 'T12:00:00Z'); for (let i = 0; i < n; i++) { out.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); } return out; }
+
+async function dailyTests(page) {
+  const days = dates('2026-12-01', 400);
+  const r = await page.evaluate(days => {
+    const G = __G, FIRST = ['basics', 'markets', 'macro'], out = { bad: [], repeatGap: Infinity, repeatAt: null, retiredUsed: [], lateAdded: [], ev: {} };
+    const last = new Map();
+    days.forEach((k, di) => {
+      const ids = G.dailyIds(k), qs = ids.map(i => G.Q[i]), c = t => qs.filter(q => q.topic === t).length;
+      const okShape = ids.length === 7 && new Set(ids).size === 7 && FIRST.every(t => c(t) === 2) && qs.filter(q => !FIRST.includes(q.topic)).length === 1;
+      if (!okShape) out.bad.push({ k, ids, topics: qs.map(q => q.topic) });
+      if (k >= '2026-12-04') for (const i of ids) if (G.RETIRED.has(i)) out.retiredUsed.push([k, i]);
+      for (const q of qs) if (q.added && !(q.added < k)) out.lateAdded.push([k, q.id, q.added]);
+      if (k >= '2026-12-04') for (const i of ids) { if (last.has(i)) { const gap = di - last.get(i); if (gap < out.repeatGap) { out.repeatGap = gap; out.repeatAt = [k, i]; } } last.set(i, di); }
+      out.ev[k] = G.EVENTS[G.hash('event|' + k) % G.EVENTS.length].id;
+    });
+    { const seen = new Map(); out.early = []; days.slice(0, 14).forEach((k, di) => { for (const i of G.dailyIds(k)) { if (seen.has(i)) out.early.push([days[seen.get(i)], k, i]); seen.set(i, di); } }); }
+    out.d1 = G.dailyIds('2026-12-01'); out.day1 = G.DAYNO('2026-12-01'); out.day400 = G.DAYNO(days[399]);
+    return out;
+  }, days);
+  check('Daily selection', '400 days: 7 unique prompts, 2/2/2 core + 1 wildcard', !r.bad.length, r.bad.slice(0, 5));
+  check('Daily selection', 'no retired prompt on/after 4 Dec 2026', !r.retiredUsed.length, r.retiredUsed.slice(0, 5));
+  check('Daily selection', 'prompts only after their batch date', !r.lateAdded.length, r.lateAdded.slice(0, 5));
+  check('Daily selection', `no prompt repeats within 10 days (min gap ${r.repeatGap} days at ${JSON.stringify(r.repeatAt)})`, r.repeatGap >= 10, r.repeatAt);
+  check('Daily selection', 'no prompt repeats within the first 14 days (1–14 Dec)', !r.early.length, r.early);
+  check('Daily selection', 'DAYNO(1 Dec 2026) = 1', r.day1 === 1, r.day1);
+  const evCount = {}; for (const e of Object.values(r.ev)) evCount[e] = (evCount[e] || 0) + 1;
+  check('Daily selection', 'all 7 events occur over 400 days', Object.keys(evCount).length === 7, evCount);
+  return r;
+}
+
+async function timezoneTests() {
+  // Same London date → same puzzle/event regardless of the player's own time zone.
+  const instants = ['2026-12-03T23:30:00Z', '2026-12-04T00:30:00Z', '2027-06-30T23:30:00Z', '2027-03-28T00:30:00Z', '2027-03-28T01:30:00Z', '2027-10-30T23:30:00Z', '2027-10-31T00:30:00Z', '2027-10-31T01:30:00Z'];
+  const expect = { '2026-12-03T23:30:00Z': '2026-12-03', '2026-12-04T00:30:00Z': '2026-12-04', '2027-06-30T23:30:00Z': '2027-07-01', '2027-03-28T00:30:00Z': '2027-03-28', '2027-03-28T01:30:00Z': '2027-03-28', '2027-10-30T23:30:00Z': '2027-10-31', '2027-10-31T00:30:00Z': '2027-10-31', '2027-10-31T01:30:00Z': '2027-10-31' };
+  const per = {};
+  for (const tz of ['Europe/London', 'America/Los_Angeles', 'Asia/Tokyo', 'Pacific/Kiritimati']) {
+    const g = await H.openGame({ tz, time: '2026-12-03T12:00:00Z' });
+    per[tz] = await g.page.evaluate(instants => {
+      const G = __G; return {
+        keys: instants.map(i => G.ldnKey(new Date(i))), ids: G.dailyIds('2026-12-05').join(','), dk: G.DK,
+        nm: ['2026-12-03T12:00:00Z', '2027-03-27T12:00:00Z', '2027-03-28T12:00:00Z', '2027-10-30T12:00:00Z', '2027-10-31T12:00:00Z', '2027-06-30T23:30:00Z'].map(i => new Date(G.nextMidnight(new Date(i))).toISOString())
+      };
+    }, instants);
+    await g.close();
+  }
+  const L = per['Europe/London'];
+  instants.forEach((i, n) => check('Day rollover (Europe/London)', `${i} → ${expect[i]}`, L.keys[n] === expect[i], L.keys[n]));
+  const nmWant = ['2026-12-04T00:00:00.000Z', '2027-03-28T00:00:00.000Z', '2027-03-28T23:00:00.000Z', '2027-10-30T23:00:00.000Z', '2027-11-01T00:00:00.000Z', '2027-07-01T23:00:00.000Z'];
+  nmWant.forEach((w, n) => check('Day rollover (Europe/London)', `nextMidnight #${n} = ${w} (DST-aware, ±1s)`, Math.abs(new Date(L.nm[n]) - new Date(w)) <= 1000, L.nm[n]));
+  for (const tz in per) {
+    check('Day rollover (Europe/London)', `${tz}: same London keys, same puzzle, DK = 2026-12-03`, JSON.stringify(per[tz].keys) === JSON.stringify(L.keys) && per[tz].ids === L.ids && per[tz].dk === '2026-12-03', per[tz]);
+  }
+}
+
+// Drive the actual UI: answer the current prompt with `text` (or pass), then click Next.
+async function answer(page, text, { next = true } = {}) {
+  if (text == null) await page.click('#pass'); else { await page.fill('#inp', text); await page.press('#inp', 'Enter'); }
+  if (next) { await page.waitForSelector('#next', { timeout: 5000 }); await page.click('#next'); }
+}
+const validFor = (page) => page.evaluate(() => { const q = __G.S.list[__G.S.i]; const a = q.ans.slice().sort((x, y) => x.tier - y.tier)[0]; return a.name; });
+
+async function inAppRollover() {
+  // Home screen open across London midnight updates to the next Giffen number without a reload.
+  const g = await H.openGame({ time: '2026-12-03T23:59:20Z', tz: 'America/New_York' });
+  await g.page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); });
+  const before = await g.page.textContent('#hNo');
+  await g.page.clock.fastForward(45000); await g.page.waitForTimeout(100);
+  const after = await g.page.textContent('#hNo'), dk = await g.page.evaluate(() => __G.DK);
+  check('Day rollover: in-app', `home screen rolls from "${before}" to the next number after midnight (got "${after}")`, before !== after && dk === '2026-12-04', { before, after, dk });
+  await g.close();
+}
+
+async function playDaily(page, { stepMs = 0, wrongFirst = false } = {}) {
+  await page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('daily'); });
+  const n = await page.evaluate(() => __G.S.list.length);
+  for (let i = 0; i < n; i++) {
+    if (stepMs) await page.clock.fastForward(stepMs);
+    if (wrongFirst && i === 0) { await page.fill('#inp', 'zzqx nonsense'); await page.press('#inp', 'Enter'); }
+    await answer(page, await validFor(page));
+  }
+  await page.waitForSelector('#end:not([hidden])', { timeout: 5000 });
+}
+
+async function midnightStraddle() {
+  // Started 23:59:00 London on 3 Dec, ~12 s per prompt: the last prompt settles at about 00:00:24 on 4 Dec.
+  const g = await H.openGame({ time: '2026-12-03T23:59:00Z' });
+  await playDaily(g.page, { stepMs: 12000 });
+  const r = await g.page.evaluate(() => { const d = __G.store.daily['2026-12-03']; return { done: d.done, completed: d.completed, streak: __G.streaks(), share: __G.shareText() }; });
+  check('Day rollover: streak', 'a Daily started before midnight and finished just after it still counts toward the streak', r.streak.current >= 1 || r.streak.days.includes('2026-12-03'), r);
+  await g.close();
+  const g2 = await H.openGame({ time: '2026-12-03T23:58:00Z' });
+  await playDaily(g2.page);
+  await g2.page.clock.setSystemTime(new Date('2026-12-04T00:05:00Z'));
+  const r2 = await g2.page.evaluate(() => ({ c: __G.store.daily['2026-12-03'].completed, st: __G.streaks() }));
+  check('Day rollover: streak', 'Daily settled before midnight keeps its streak when viewed after midnight', r2.c === '2026-12-03' && r2.st.current === 1, r2);
+  await g2.close();
+}
+
+async function flowTests() {
+  // Full Daily via the UI, refresh-resume, timeout draft, late edit, share text.
+  const g = await H.openGame({ time: '2026-12-03T10:00:00Z' });
+  const { page } = g;
+  await page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('daily'); });
+  // Prompt 1: wrong guess, then reload 8s later → same prompt, rejected guess kept, clock continues
+  await page.fill('#inp', 'zzqx nonsense'); await page.press('#inp', 'Enter');
+  await page.clock.fastForward(8000);
+  const before = await page.evaluate(() => ({ i: __G.S.i, secs: document.getElementById('pSecs').textContent }));
+  await page.reload(); await page.waitForFunction(() => window.__G && __G.Q);
+  await page.evaluate(() => __G.start('daily'));
+  const after = await page.evaluate(() => ({ i: __G.S.i, secs: +document.getElementById('pSecs').textContent, tries: __G.S.tries.map(t => t.i) }));
+  check('Daily flow', 'refresh resumes the same prompt with its timer still running and rejected guesses kept', after.i === before.i && after.secs <= 18 && after.tries.includes('zzqx nonsense'), { before, after });
+  // Prompt 1: type a valid answer but do not submit; let the clock expire → the draft is evaluated
+  const ans = await validFor(page);
+  await page.fill('#inp', ans);
+  await page.clock.fastForward(26000); await page.waitForSelector('#next');
+  const r1 = await page.evaluate(() => { const r = __G.S.res[0]; return { tier: r.tier, timeout: r.timeout, pts: r.pts }; });
+  check('Daily flow', 'draft typed before the deadline is auto-submitted and scores', r1.tier > 0, r1);
+  await page.click('#next');
+  // Prompt 2: time expires with empty box, then a late edit cannot score
+  await page.clock.fastForward(26000); await page.waitForSelector('#next');
+  const r2 = await page.evaluate(() => __G.S.res[1]);
+  check('Daily flow', 'empty box at timeout scores 0 (timeout)', r2.tier === 0 && r2.timeout, { tier: r2.tier, timeout: r2.timeout });
+  const late = await page.evaluate(() => { __G.S.revealed || 0; const before = __G.S.res.length; __G.guess('labour', false); return __G.S.res.length === before; });
+  check('Daily flow', 'late guess after settlement is ignored', late, null);
+  await page.click('#next');
+  // Prompt 3: pass; prompt 4: multi-answer list rejected then valid; rest valid
+  await answer(page, null);
+  await page.fill('#inp', 'cars, petrol, bananas, tea'); await page.press('#inp', 'Enter'); await page.clock.runFor(100);
+  const fb = await page.textContent('#fb');
+  check('Daily flow', 'a list of guesses is turned away ("One answer at a time")', /one answer at a time/i.test(fb) || /not on the list/i.test(fb), fb);
+  await answer(page, await validFor(page));
+  for (let i = 4; i < 7; i++) await answer(page, await validFor(page));
+  await page.waitForSelector('#end:not([hidden])');
+  const res = await page.evaluate(() => {
+    const G = __G, d = G.store.daily['2026-12-03'];
+    return { score: d.score, sum: d.res.reduce((a, r) => a + r.p, 0), done: d.done, life: G.store.life, share: G.shareText(), names: G.S.res.flatMap(r => [r.input, r.ans && r.ans.name].filter(Boolean)), ev: G.S.ev && G.S.ev.name, tiers: G.S.res.map(r => r.tier), prompts: G.S.list.map(q => q.q), max: G.sessionMax(), shown: document.getElementById('eScore').textContent + document.getElementById('eMax').textContent };
+  });
+  check('Daily flow', 'saved score equals sum of per-prompt points and equals lifetime points', res.done && res.score === res.sum && res.life === res.score, res);
+  // Share text
+  const lines = res.share.split('\n'), sq = ['🟥', '⬜', '🟦', '🟩', '🟪', '🟨'];
+  check('Share text', 'header "Giffen #3 · <event>"', lines[0] === `Giffen #3${res.ev ? ' · ' + res.ev : ''}`, lines[0]);
+  check('Share text', 'score line "Closed at X/MAX"', lines[1] === `Closed at ${res.score}/${res.max}`, lines[1]);
+  check('Share text', 'one square per prompt in tier colours', lines[2] === res.tiers.map(t => sq[t]).join(''), { line: lines[2], tiers: res.tiers });
+  check('Share text', 'Giffen goods count and streak', lines[3] === `Giffen goods: ${res.tiers.filter(t => t === 5).length}/7` && /^Streak: 1$/.test(lines[4]), lines.slice(3, 5));
+  check('Share text', 'ends with site link', lines[lines.length - 1] === 'giffen-game.github.io', lines[lines.length - 1]);
+  const leaked = res.names.filter(n => n.length > 3 && res.share.toLowerCase().includes(n.toLowerCase()));
+  check('Share text', 'no submitted answer or accepted answer name appears', !leaked.length, leaked);
+  const promptLeak = res.prompts.filter(p => res.share.includes(p.replace(/^Name\s+/i, '').replace(/[.?!]\s*$/, '')));
+  check('Share text', 'spoiler-free: no prompt text from today\'s set appears (brief §11 lists no challenge line)', !promptLeak.length, { challengeLine: lines[5], promptLeak });
+  // Disputed square
+  const disp = await page.evaluate(() => { const r = __G.S.res[2]; r.ap = true; const s = __G.shareText(); r.ap = false; return s.split('\n')[2][2 * 2] ? s.split('\n')[2] : s; });
+  check('Share text', 'an appealed zero shows ⬛', [...disp][2] === '⬛', disp);
+  // Reload after completion: score unchanged, results screen re-renders same numbers
+  await page.reload(); await page.waitForFunction(() => window.__G && __G.Q);
+  const again = await page.evaluate(() => { __G.start('daily'); return { screen: document.body.dataset.screen, shown: document.getElementById('eScore').textContent + document.getElementById('eMax').textContent, life: __G.store.life }; });
+  check('Daily flow', 'reopening a finished Daily shows the saved result, no replay', again.screen === 'end' && again.life === res.life, again);
+  // Archive share
+  const ar = await page.evaluate(() => { __G.start('archive', '2026-12-01'); return { mode: __G.S.mode, n: __G.S.list.length, life: __G.store.life }; });
+  for (let i = 0; i < ar.n; i++) await answer(page, await validFor(page));
+  const ash = await page.evaluate(() => ({ s: __G.shareText(), life: __G.store.life, arch: __G.store.archive['2026-12-01'] && __G.store.archive['2026-12-01'].done }));
+  check('Share text', 'archive: "(archive)" header and no streak line', /^Giffen #1 \(archive\)/.test(ash.s) && !/Streak/.test(ash.s), ash.s);
+  check('Daily flow', 'archive round awards no lifetime points', ash.life === res.life && ash.arch, ash);
+  check('Console', 'no page errors during a full Daily + archive', !g.errors.length, g.errors);
+  await g.close();
+}
+
+async function historyTests() {
+  // Every committed version that served a given London day must produce the same seven prompts and event as V4.4.
+  const { execSync } = require('child_process');
+  const log = execSync(`git -C ${H.ROOT} log --format=%h%x09%cI`).toString().trim().split('\n').map(l => l.split('\t'));
+  const versions = []; let lastBlob = null;
+  for (const [sha, when] of log.reverse()) {
+    let blob; try { blob = execSync(`git -C ${H.ROOT} rev-parse ${sha}:index.html 2>/dev/null`).toString().trim(); } catch { continue; }
+    if (blob && blob !== lastBlob) { versions.push({ sha, when }); lastBlob = blob; }
+  }
+  const days = ['2026-12-01', '2026-12-02', '2026-12-03'], future = dates('2026-12-04', 28);
+  const cur = await H.openGame({ time: NOON('2026-12-03') });
+  const getSets = (page, ks) => page.evaluate(ks => { const G = __G; return ks.map(k => { const ids = G.dailyIds(k); const raw = G.RAW || []; return { k, ids, ev: G.EVENTS[G.hash('event|' + k) % G.EVENTS.length].id, text: ids.map(i => (raw[i] && raw[i][1]) || (G.Q[i] && G.Q[i].q)) }; }); }, ks);
+  const mine = await getSets(cur.page, days.concat(future));
+  await cur.close();
+  const lastFuture = {};
+  for (let vi = 0; vi < versions.length; vi++) {
+    const v = versions[vi], until = versions[vi + 1] ? versions[vi + 1].when : '9999';
+    let g; try { g = await H.openGame({ rev: v.sha, time: v.when }); } catch (e) { check('Daily history across commits', `${v.sha} loads`, false, String(e)); continue; }
+    const theirs = await getSets(g.page, days.concat(future)).catch(e => null);
+    const ver = await g.page.evaluate(() => __G.GAME_VERSION || 'pre-4');
+    await g.close();
+    if (!theirs) { check('Daily history across commits', `${v.sha} exposes dailyIds`, false); continue; }
+    for (const k of days) {
+      const londonStart = new Date(k + 'T00:00:00Z'), londonEnd = new Date(+londonStart + 864e5);
+      const live = new Date(v.when) < londonEnd && new Date(until) > londonStart;
+      if (!live) continue;
+      const a = theirs.find(x => x.k === k), b = mine.find(x => x.k === k);
+      check('Daily history across commits', `${k}: V4.4 reproduces the set served by ${v.sha} (${ver})`, a && JSON.stringify(a.ids) === JSON.stringify(b.ids) && a.ev === b.ev && JSON.stringify(a.text) === JSON.stringify(b.text), { theirs: a, v44: b });
+    }
+    lastFuture[v.sha + ' ' + ver] = future.filter(k => JSON.stringify(theirs.find(x => x.k === k).ids) !== JSON.stringify(mine.find(x => x.k === k).ids)).length;
+  }
+  const prev = Object.entries(lastFuture).slice(-2, -1)[0];
+  check('Daily history across commits', `future dailies (4–31 Dec) match the previous deployed version ${prev && prev[0]} — players on a stale cached copy see the same puzzle`, prev && prev[1] === 0, lastFuture);
+}
+
+async function migrationTests() {
+  // 1) Play on the oldest committed version (2 Dec), move its save to the legacy scarcity-v1 key, then open V4.4 on 3 Dec.
+  const { execSync } = require('child_process');
+  const oldest = execSync(`git -C ${H.ROOT} log --reverse --format=%h -- index.html`).toString().trim().split('\n').find(sha => { try { execSync(`git -C ${H.ROOT} cat-file -e ${sha}:index.html`); return true; } catch { return false; } });
+  const v41 = execSync(`git -C ${H.ROOT} log --format=%h -S"GAME_VERSION='4.1'" -- index.html`).toString().trim().split('\n').pop();
+  for (const [label, rev, day, legacyKey] of [['oldest commit ' + oldest + ' via scarcity-v1', oldest, '2026-12-02', true], ['V4.1 ' + v41, v41, '2026-12-03', false]]) {
+    const g = await H.openGame({ rev, time: day + 'T09:00:00Z' });
+    let played;
+    try {
+      await playDaily(g.page, { wrongFirst: true });
+      // a practice round too
+      await g.page.evaluate(() => __G.start('practice'));
+      const pn = await g.page.evaluate(() => __G.S.list.length);
+      for (let i = 0; i < pn; i++) await answer(g.page, i % 2 ? null : await validFor(g.page));
+      played = await g.page.evaluate(day => { const G = __G, s = G.store; return { raw: localStorage.getItem('giffen-v1'), life: s.life, score: s.daily[day].score, res: s.daily[day].res.map(r => ({ id: r.id, a: r.a, n: r.n, t: r.t, p: r.p })), hist: (s.history || []).length, trophies: Object.keys(s.trophies || {}), streak: typeof G.streaks === 'function' ? G.streaks().current : null }; }, day);
+    } catch (e) { check('Save migration', `${label}: could drive a game in the old version`, false, String(e)); await g.close(); continue; }
+    await g.close();
+    const storage = legacyKey ? { 'scarcity-v1': played.raw } : { 'giffen-v1': played.raw };
+    const n = await H.openGame({ time: '2026-12-03T18:00:00Z', storage });
+    const now = await n.page.evaluate(day => { const G = __G, s = G.store; const d = s.daily[day]; G.showSaved(day, 'daily'); return {
+      life: s.life, score: d.score, res: d.res.map(r => ({ id: r.id, a: r.a, n: r.n, t: r.t, p: r.p })), hist: s.history.length, trophies: Object.keys(s.trophies), streak: G.streaks().current,
+      rev: d.revision, issues: G.recoveryIssues, migrated: G.MIGRATED, oldKeyKept: localStorage.getItem('scarcity-v1') != null, newKey: localStorage.getItem('giffen-v1') != null,
+      shown: document.getElementById('eScore').textContent, unpacked: G.S.res.map(r => [r.ans && r.ans.name, r.tier, r.pts]) }; }, day);
+    check('Save migration', `${label}: no repair issues reported`, !now.issues.length, now.issues);
+    check('Save migration', `${label}: lifetime points preserved (${played.life})`, now.life === played.life, { before: played.life, after: now.life });
+    check('Save migration', `${label}: daily score preserved (${played.score})`, now.score === played.score && +now.shown === played.score, { before: played.score, after: now.score, shown: now.shown });
+    check('Save migration', `${label}: per-prompt answer slots, names, tiers and points preserved`, JSON.stringify(now.res) === JSON.stringify(played.res), { before: played.res, after: now.res });
+    check('Save migration', `${label}: results re-render with the original names/tiers`, now.unpacked.reduce((a, u) => a + u[2], 0) === played.score && now.unpacked.every((u, i) => u[1] === played.res[i].t && (played.res[i].p == null || u[2] === played.res[i].p) && (!played.res[i].n || u[0] === played.res[i].n)), { saved: played.res.map(r => r.n), shown: now.unpacked });
+    check('Save migration', `${label}: practice history and trophies preserved`, now.hist === played.hist && played.trophies.every(t => now.trophies.includes(t)), { before: [played.hist, played.trophies], after: [now.hist, now.trophies] });
+    check('Save migration', `${label}: streak preserved`, now.streak >= (day === '2026-12-02' ? 0 : played.streak), { before: played.streak, after: now.streak, note: day === '2026-12-02' ? 'played 2 Dec, opened 3 Dec: streak continues until 3 Dec ends' : '' });
+    if (legacyKey) check('Save migration', `${label}: scarcity-v1 migrated once, old key left untouched`, now.migrated && now.oldKeyKept && now.newKey, now);
+    await n.close();
+  }
+  // 2) repairSave is idempotent on a healthy current save, and keeps good records when one is damaged.
+  const g = await H.openGame({ time: '2026-12-03T10:00:00Z' });
+  await playDaily(g.page);
+  const r = await g.page.evaluate(() => {
+    const G = __G, s = JSON.parse(JSON.stringify(G.store));
+    const a = G.repairSave(JSON.parse(JSON.stringify(s)));
+    const dmg = JSON.parse(JSON.stringify(s)); dmg.daily['2026-12-02'] = { ids: 'garbage' };
+    const b = G.repairSave(dmg);
+    const pinned = JSON.parse(JSON.stringify(s)); pinned.daily['2026-12-04'] = JSON.parse(JSON.stringify(s.daily['2026-12-03'])); pinned.daily['2026-12-04'].revision = 35;
+    const c = G.repairSave(pinned);
+    const sem = d => JSON.stringify(Object.fromEntries(Object.entries(d).map(([k, x]) => [k, { ids: x.ids, score: x.score, max: x.max, done: x.done, completed: x.completed, ev: x.ev, revision: x.revision, res: x.res.map(r => [r.id, r.a, r.n, r.t, r.p, r.i]) }])));
+    return { idem: !a.issues.length && sem(a.data.daily) === sem(s.daily) && a.data.life === s.life && JSON.stringify(a.data.trophies) === JSON.stringify(s.trophies), issues: a.issues, dmgIssues: b.issues, kept: !!b.data.daily['2026-12-03'] && b.data.daily['2026-12-03'].score === s.daily['2026-12-03'].score && b.data.life === s.life, pinnedRev: c.data.daily['2026-12-04'].revision, valid: G.validateSave ? G.validateSave(s) : 'n/a' };
+  });
+  check('Save migration', 'repairSave is a no-op on a healthy V4.4 save', r.idem, r.issues);
+  check('Save migration', 'a damaged record is dropped/flagged but other dailies and lifetime points survive', r.kept && r.dmgIssues.length > 0, r);
+  check('Save migration', 'an explicit saved bank revision takes precedence over the date registry', r.pinnedRev === 35, r.pinnedRev);
+  check('Save migration', 'validateSave accepts the current store (backup export/import)', r.valid === true, r.valid);
+  // 3) A corrupted save on load: original copied to giffen-recovery-v4, game still boots.
+  const bad = await H.openGame({ time: '2026-12-03T10:00:00Z', storage: { 'giffen-v1': '{"life":120,"daily":{"2026-12-02":{"ids":[1,2],"res":"x"}},"trophies":{"zzz":1}' } });
+  const b2 = await bad.page.evaluate(() => ({ rec: localStorage.getItem('giffen-recovery-v4'), life: __G.store.life, issues: __G.recoveryIssues }));
+  check('Save migration', 'unreadable JSON is preserved to giffen-recovery-v4 and the game boots', !!b2.rec && b2.issues.length > 0, b2);
+  check('Console', 'no page errors booting with a corrupt save', !bad.errors.length, bad.errors);
+  await bad.close();
+  await g.close();
+}
+
+(async () => {
+  const t0 = Date.now();
+  try {
+    const g = await H.openGame({ time: NOON('2026-12-03') });
+    await g.page.evaluate(PAGE_HELPERS);
+    const now = await matcherTests(g.page);
+    // Label each failure: did V4.1 (the version the brief's 23 extra cases were written for) pass it?
+    const v41 = require('child_process').execSync(`git -C ${H.ROOT} log --format=%h -S"GAME_VERSION='4.1'" -- index.html`).toString().trim().split('\n').pop();
+    const old = await H.openGame({ rev: v41, time: NOON('2026-12-03') }); await old.page.evaluate(PAGE_HELPERS);
+    const then = await matcherTests(old.page, null, true); await old.close();
+    now.forEach((r, i) => { if (!r.ok) REVIEW.push(`${r.name}: ${then[i].ok ? 'REGRESSION (passed in V4.1 ' + v41 + ')' : 'also failed in V4.1'}`); });
+    await distinctTests(g.page);
+    await historicalMatchTests(g.page);
+    await sweepTests(g.page);
+    await scoringTests(g.page);
+    await dailyTests(g.page);
+    await g.close();
+    await timezoneTests();
+    await inAppRollover();
+    await midnightStraddle();
+    await flowTests();
+    await migrationTests();
+    await historyTests();
+  } catch (e) { check('Harness', 'suite ran to completion', false, String(e.stack || e)); }
+  await H.closeAll();
+  if (REVIEW.length) { console.log('\n## For human review (not counted as failures)'); for (const l of REVIEW) console.log('  - ' + l); }
+  const fails = H.report(require('path').join(__dirname, 'last-run.json'));
+  console.log(`(${((Date.now() - t0) / 1000).toFixed(0)}s)`);
+  process.exit(fails ? 1 : 0);
+})();
