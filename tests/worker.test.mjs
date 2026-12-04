@@ -9,7 +9,12 @@ const ORIGIN = 'https://giffen-game.github.io', BANK_URL = 'https://bank.test/ba
 const BANK = { version: 't', revs: { 5: [
   { id: 7, q: 'Name a determinant of demand.', h: 'abc', ans: [['Income', 1], ['Price of substitutes', 2], ['Tastes', 1]] },
   { id: 8, q: 'Name a way to reduce inflation.', h: 'def', ans: [['Raise interest rates', 1], ['Cut government spending', 2]] },
-], 4: [], 35: [] } };
+  { id: 121, q: 'Name a reason a firm might pay above the market wage.', h: 'w121', ans: [['Efficiency wages', 1], ['Attract better workers', 1], ['Reduce labour turnover', 2]] },
+  { id: 325, q: "Name a reason banks assess a borrower's creditworthiness.", h: 'c325', ans: [['Default risk', 1], ['Collateral', 2]] },
+], 4: [
+  { id: 85, q: 'Name a disadvantage of a free market economy.', h: 'f85', ans: [['Inequality', 1], ['Market failure', 1], ['Exploitation of workers', 2]] },
+  { id: 224, q: 'Name an example of a common-access resource that is rival and difficult to exclude users from.', h: 'r224', ans: [['Ocean fisheries', 1], ['Forests', 1]], no: ['playgrounds', 'playground'] },
+], 35: [] } };
 
 function kv({ failPut = false } = {}) {
   const m = new Map();
@@ -211,9 +216,45 @@ test('V4.6 client compatible: same request and reply shapes', async () => {
   eq(Object.keys(r.j).sort(), ['id', 'verdict']);
 });
 
+// V4.9: rewordings and examples of a listed answer are "match", never "new".
+test('instructions: an example or rewording of a listed answer is match, with both reported cases as worked examples', async () => {
+  for (const t of ['incentive skilled workers', 'Attract better workers', 'no maternity leave', 'Exploitation of workers']) if (!M.SYSTEM.includes(t)) throw new Error('missing ' + t);
+  if (!/"match" also covers an example[^.]*of ONE listed answer/.test(M.SYSTEM)) throw new Error('no example-of-a-listed-answer rule');
+  if (!/before (?:choosing|answering) "new"/i.test(M.SYSTEM)) throw new Error('no check-every-listed-answer rule before "new"');
+});
+for (const [x, want, name] of [[{ rev: 5, id: 121, h: 'w121', a: 'incentive skilled workers' }, 1, 'Attract better workers'], [{ rev: 4, id: 85, h: 'f85', a: 'no maternity leave' }, 2, 'Exploitation of workers']])
+  test(`"${x.a}" (rev ${x.rev} id ${x.id}): the model sees "${name}" in the list, and its match is returned and cached`, async () => {
+    const s = setup({ model: b => (b.messages[0].content.includes(`${want}. ${name}`) ? { verdict: 'match', id: want } : { verdict: 'new', id: null }) });
+    eq((await s.send(x)).j, { verdict: 'match', id: want });
+    eq((await s.send(x)).j, { verdict: 'match', id: want, cached: true });
+  });
+// V4.9: typos never change a verdict. The game sends its autocorrected text (c) with the original (a).
+test('typo: the corrected text is judged and keys the cache, so "securoty" gets the verdict "security" got', async () => {
+  const s = setup({ model: b => (/"answer":"security"/.test(b.messages[0].content) ? { verdict: 'match', id: 1 } : { verdict: 'wrong', id: null }) });
+  eq((await s.send({ rev: 5, id: 325, h: 'c325', a: 'security' })).j, { verdict: 'match', id: 1 });
+  eq((await s.send({ rev: 5, id: 325, h: 'c325', a: 'securoty', c: 'security' })).j, { verdict: 'match', id: 1, cached: true });
+  eq(s.calls.length, 1, 'model calls');
+});
+test('typo: the model sees both the corrected answer and what the player typed', async () => {
+  const s = setup({ model: () => ({ verdict: 'match', id: 1 }) });
+  await s.send({ rev: 5, id: 325, h: 'c325', a: 'securoty', c: 'security' });
+  const u = s.calls[0].body.messages[0].content;
+  if (!u.includes('"answer":"security"') || !u.includes('"typed":"securoty"')) throw new Error(u);
+});
+test('typo: a corrected text over 120 characters is a bad request', async () => {
+  const s = setup(); eq((await s.send({ rev: 5, id: 325, h: 'c325', a: 'x', c: 'y'.repeat(121) })).status, 400);
+});
+// V4.9: answers the creator has ruled out are "wrong" without a model call, even over a stored "new".
+test('blocked answer: "playgrounds" on rev 4 id 224 is wrong, with no model call, even when KV holds "new"', async () => {
+  const store = kv(); const s = setup({ model: () => ({ verdict: 'new', id: null }), kvStore: store });
+  await store.put('v:4:224:r224:playgrounds', JSON.stringify({ verdict: 'new', id: null }));
+  eq((await s.send({ rev: 4, id: 224, h: 'r224', a: 'Playgrounds' })).j, { verdict: 'wrong', id: null });
+  eq((await s.send({ rev: 4, id: 224, h: 'r224', a: 'playground!' })).j, { verdict: 'wrong', id: null });
+  eq(s.calls.length, 0, 'model calls');
+});
 export async function run() {
   const out = [], realFetch = globalThis.fetch;
-  for (const t of T) { try { await t.fn(); out.push({ name: t.name, ok: true }); } catch (e) { out.push({ name: t.name, ok: false, detail: String(e.message || e) }); } }
+  for (const t of T) { if (process.env.WDEBUG) console.log("..", t.name); try { await t.fn(); out.push({ name: t.name, ok: true }); } catch (e) { out.push({ name: t.name, ok: false, detail: String(e.message || e) }); } }
   globalThis.fetch = realFetch;
   return out;
 }

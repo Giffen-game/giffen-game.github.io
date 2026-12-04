@@ -581,7 +581,7 @@
  },
  {
   "group": "Answer recognition: full-bank self-match sweep",
-  "name": "all 29389 active keys accepted",
+  "name": "all 29406 active keys accepted",
   "ok": true
  },
  {
@@ -1061,6 +1061,71 @@
   "ok": true
  },
  {
+  "group": "V4.9 answers (bank revision 6)",
+  "name": "q271 \"crude oil\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V4.9 answers (bank revision 6)",
+  "name": "q271 \"crude oil\" → {\"notSameAs\":\"petrol\"}",
+  "ok": true
+ },
+ {
+  "group": "V4.9 answers (bank revision 6)",
+  "name": "q271 \"police equipment\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V4.9 answers (bank revision 6)",
+  "name": "q271 \"batons\" → {\"sameAs\":\"police equipment\"}",
+  "ok": true
+ },
+ {
+  "group": "V4.9 answers (bank revision 6)",
+  "name": "q271 \"oil\" → {\"sameAs\":\"petrol\"}",
+  "ok": true
+ },
+ {
+  "group": "V4.9 answers (bank revision 6)",
+  "name": "q12 \"parks\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V4.9 answers (bank revision 6)",
+  "name": "q12 \"public parks\" → {\"sameAs\":\"parks\"}",
+  "ok": true
+ },
+ {
+  "group": "V4.9 answers (bank revision 6)",
+  "name": "q362 \"incentives\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V4.9 answers (bank revision 6)",
+  "name": "q121 \"incentive skilled workers\" → {\"sameAs\":\"attract better workers\"}",
+  "ok": true
+ },
+ {
+  "group": "V4.9 answers (bank revision 6)",
+  "name": "q85 \"no maternity leave\" → {\"sameAs\":\"exploitation of workers\"}",
+  "ok": true
+ },
+ {
+  "group": "V4.9 answers (bank revision 6)",
+  "name": "q224 \"playgrounds\" → no",
+  "ok": true
+ },
+ {
+  "group": "V4.9 answers (bank revision 6)",
+  "name": "q98 \"playgrounds\" → no",
+  "ok": true
+ },
+ {
+  "group": "V4.9 answers (bank revision 6)",
+  "name": "every revision-6 addition, alias and split found its answer (V6_MISS empty)",
+  "ok": true
+ },
+ {
   "group": "P1-9 Daily rotation (from 1 Jan 2027)",
   "name": "7 unique prompts a day: 1 Economic problem, 2 Markets, 2 Macro, 2 wildcards",
   "ok": true
@@ -1257,7 +1322,7 @@
  },
  {
   "group": "AI checker: game side",
-  "name": "request carries only rev, prompt id, list hash and the answer",
+  "name": "request carries only rev, prompt id, list hash, the answer and (if it changed) its spelling correction",
   "ok": true
  },
  {
@@ -1268,6 +1333,56 @@
  {
   "group": "AI checker: game side",
   "name": "new: survives reload, passes save validation and repair",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "new (V4.9): from 5 Dec 2026 the Daily scores it at Luxury (tier 3, 45 points before events) under the player's words",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "new (V4.9): no trophy from a Luxury-tier AI answer",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "new (V4.9): the 4 Dec Daily (released mid-day) keeps the old rule (tier 1); Practice switches at once (tier 3)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "new (V4.9): a Luxury-tier AI answer passes save validation and repair after reload",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "new (V4.9): a 3 Dec AI answer saved at tier 1 is still tier 1 (and the same points) after the switch",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "typo (V4.9): \"securoty\" is corrected to \"security\" before any AI call; unknown nonsense is left alone",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "typo (V4.9): the checker gets the corrected text with the original ({a:\"securoty\", c:\"security\"})",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "typo (V4.9): \"innvation\" is corrected and scored locally as Innovation, with no AI call",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "\"playgrounds\" on the common-access prompts (224, 98): no AI call, \"Not on the list\", no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "bank.json lists \"playgrounds\" as ruled out on 224 (every revision) and 98, for the Worker",
   "ok": true
  },
  {
@@ -1518,6 +1633,41 @@
  {
   "group": "AI checker: Worker (mocked API)",
   "name": "V4.6 client compatible: same request and reply shapes",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "instructions: an example or rewording of a listed answer is match, with both reported cases as worked examples",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "\"incentive skilled workers\" (rev 5 id 121): the model sees \"Attract better workers\" in the list, and its match is returned and cached",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "\"no maternity leave\" (rev 4 id 85): the model sees \"Exploitation of workers\" in the list, and its match is returned and cached",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "typo: the corrected text is judged and keys the cache, so \"securoty\" gets the verdict \"security\" got",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "typo: the model sees both the corrected answer and what the player typed",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "typo: a corrected text over 120 characters is a bad request",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "blocked answer: \"playgrounds\" on rev 4 id 224 is wrong, with no model call, even when KV holds \"new\"",
   "ok": true
  },
  {
@@ -1972,7 +2122,12 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 7fbf471 4.7 — players on a stale cached copy see the same puzzle",
+  "name": "2026-12-03: V4.4 reproduces the set served by 8fffe7f (4.8)",
+  "ok": true
+ },
+ {
+  "group": "Daily history across commits",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 3a17b24 4.8 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

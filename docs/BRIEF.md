@@ -1,5 +1,5 @@
 GIFFEN — COMPLETE PROJECT AND TECHNICAL CONTEXT FOR AN LLM
-Reference build: V4.8 / answer-bank revision 6 (branch; V4.7 / revision 5 is live on main). V4.8 adds bank revision 6 and a new Daily rotation, both from 1 Jan 2027; see CHANGELOG.md
+Reference build: V4.9 / answer-bank revision 6 (branch; V4.8 is live on main). V4.8 adds bank revision 6 and a new Daily rotation, both from 1 Jan 2027; see CHANGELOG.md
 Prepared: 3 December 2026
 Website: https://giffen-game.github.io/
 Public repository: https://github.com/Giffen-game/giffen-game.github.io
@@ -299,20 +299,23 @@ Goal. Players keep typing correct answers that the static list does not recognis
 Design (decided by the creator):
 1. Local matcher first, unchanged. Only a guess that the local matcher rejects outright is sent. That means no match at all; a local "wrong direction" verdict is never sent. Listed answers stay instant and are never re-judged.
 2. Worker (worker/ai-checker.js). A Cloudflare Worker on the free plan holds the Anthropic API key (as a secret, never in the repository or the page). It calls claude-haiku-5-5 through plain fetch; there is no SDK, because the dashboard editor has no bundler.
+   - V4.9 instructions: an example or rewording of a listed answer is "match", and every listed answer must be checked before "new".
    - Request settings: thinking disabled, output_config.effort "low", max_tokens 64.
    - Output: structured JSON fixed by a schema, {verdict: match|new|wrong|wrong_direction, id: integer|null}.
    - The static instructions (about 800 tokens) come first in the system prompt with cache_control, so prompt caching applies. Haiku 5.5's minimum cacheable prefix is 512 tokens.
    - Temperature: Haiku 5.5 rejects any non-default temperature/top_p/top_k with an error, so the Worker sends none. Consistency instead comes from structured output, low effort and, above all, the shared verdict cache (point 4).
    - Verdict meanings:
      - "match": a rewording of listed answer id, scored at that answer's official tier.
-     - "new": correct but unlisted, scored at the lowest tier (tier 1, 10 points) under the player's own words, and logged for the creator's review.
+     - "new": correct but unlisted, scored under the player's own words and logged for the creator's review. Since V4.9 it pays the Luxury tier (tier 3, 45 points) in Practice and Margin Call, and in dated rounds from AI_LUX_FROM (5 Dec 2026); earlier dated rounds keep tier 1. Saved results are never re-scored.
      - "wrong_direction": shown as "Right idea, wrong direction".
      - "wrong": "Not on the list".
-3. Trusted bank only. The Worker never trusts answer lists sent by the browser; a fake list would poison the shared cache. It loads bank.json from the live site, which tools/build-bank.js generates from index.html (revisions 35, 4 and 5). The browser sends only {rev, id, h, a}:
+3. Trusted bank only. The Worker never trusts answer lists sent by the browser; a fake list would poison the shared cache. It loads bank.json from the live site, which tools/build-bank.js generates from index.html (revisions 35, 4 and 5). The browser sends only {rev, id, h, a, c}:
    - rev: the bank revision;
    - id: the prompt id;
    - h: a short hash of that prompt's text, answer names and tiers;
-   - a: the answer.
+   - a: the answer as typed;
+   - c (V4.9, optional): the spelling-corrected answer (aiFix: each unknown word of 4+ letters becomes the one bank word within one typo, two for 8+ letters). The corrected text is tried on the local list first; if sent, the Worker judges it and keys the cache on it, so a typo never changes a verdict. The model sees both.
+   - Ruled-out answers (AI_BLOCK in index.html, exported to bank.json as "no") are never sent, and the Worker returns "wrong" for them even over a stored verdict. V4.9: "playgrounds" on 224 and 98.
 
    If h disagrees with the Worker's copy, for example a stale tab after a bank edit, the Worker returns "unavailable" and the game behaves as today. A regression test fails if bank.json is out of date: run node tools/build-bank.js after every bank edit.
 4. Shared verdict cache. Cloudflare KV, keyed by revision + prompt id + list hash + normalised answer (case, spacing and punctuation folded). Everyone gets the same verdict for the same answer, which keeps the Daily fair, and repeats cost nothing.

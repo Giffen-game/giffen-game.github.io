@@ -231,6 +231,7 @@ async function flowTests() {
   await page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('daily'); });
   // Prompt 1: wrong guess, then reload 8s later → same prompt, rejected guess kept, clock continues
   await page.fill('#inp', 'zzqx nonsense'); await page.press('#inp', 'Enter');
+  await page.waitForFunction(() => !__G.S.checking); // the (unavailable) answer check pauses the clock until it replies
   await page.clock.fastForward(8000);
   const before = await page.evaluate(() => ({ i: __G.S.i, secs: document.getElementById('pSecs').textContent }));
   await page.reload(); await page.waitForFunction(() => window.__G && __G.Q);
@@ -495,7 +496,7 @@ async function aiTests() {
     check(G, 'match: scores the listed answer at its tier', s.res[0].t === want.tier && s.res[0].name === want.name && s.res[0].aiv, { s, want });
     check(G, 'match: no High-Frequency Trader (or any prompt trophy) from an AI verdict', !s.troph.includes('hft'), s.troph);
     check(G, 'match: check time is left out of the recorded response time', s.res[0].ms < 1000, s.res[0].ms);
-    check(G, 'request carries only rev, prompt id, list hash and the answer', JSON.stringify(Object.keys(g.hits[0]).sort()) === '["a","h","id","rev"]', g.hits[0]);
+    check(G, 'request carries only rev, prompt id, list hash, the answer and (if it changed) its spelling correction', Object.keys(g.hits[0]).every(k => ['a', 'c', 'h', 'id', 'rev'].includes(k)) && ['a', 'h', 'id', 'rev'].every(k => k in g.hits[0]), g.hits[0]);
     await g.close(); }
   // 6. new: lowest tier, saved, survives a reload and save validation
   { const g = await aiGame(() => ({ verdict: 'new', id: null }));
@@ -506,6 +507,50 @@ async function aiTests() {
     const r = await g.page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('daily'); return { res: __G.S.res.map(x => ({ t: x.tier, n: x.ans && x.ans.name, aiv: x.aiv })), issues: __G.recoveryIssues, valid: __G.validateSave(JSON.parse(localStorage.getItem('giffen-v1'))), rep: __G.repairSave(JSON.parse(localStorage.getItem('giffen-v1'))) }; });
     const rr = r.rep && (r.rep.store || r.rep).daily && (r.rep.store || r.rep).daily['2026-12-03'];
     check(G, 'new: survives reload, passes save validation and repair', r.res[0] && r.res[0].t === 1 && r.res[0].n === 'zzqx brand new idea' && r.res[0].aiv && r.valid !== false && (!r.issues || !r.issues.length), { r: { ...r, rep: undefined }, rr: rr && rr.res && rr.res[0] });
+    await g.close(); }
+  // 6b (V4.9). "new" pays Luxury (45): Practice at once, dated rounds from AI_LUX_FROM (5 Dec 2026); saved results keep their tier; no trophy.
+  { const newAt = async (time, mode, q) => { const g = await aiGame(() => ({ verdict: 'new', id: null }), { time });
+      const t0 = await g.page.evaluate(([mode, q]) => { __G.start(mode); if (q != null) __G.S.list[__G.S.i] = __G.Q[q]; return Object.keys(__G.store.trophies || {}); }, [mode, q]);
+      await typeIn(g.page, 'zzqx brand new idea'); await g.page.waitForFunction(() => __G.S.res.length === 1); const s = await st(g.page); await g.close(); return { s, t0 }; };
+    const lux = await g0(); async function g0() { return newAt(NOON('2026-12-05'), 'daily'); }
+    check(G, 'new (V4.9): from 5 Dec 2026 the Daily scores it at Luxury (tier 3, 45 points before events) under the player\'s words', lux.s.res[0].t === 3 && lux.s.res[0].aiv && lux.s.res[0].name === 'zzqx brand new idea', lux.s);
+    check(G, 'new (V4.9): no trophy from a Luxury-tier AI answer', JSON.stringify(lux.s.troph) === JSON.stringify(lux.t0), { before: lux.t0, after: lux.s.troph });
+    const d4 = await newAt(NOON('2026-12-04'), 'daily'), p4 = await newAt(NOON('2026-12-04'), 'practice');
+    check(G, 'new (V4.9): the 4 Dec Daily (released mid-day) keeps the old rule (tier 1); Practice switches at once (tier 3)', d4.s.res[0].t === 1 && p4.s.res[0].t === 3, { daily: d4.s.res[0], practice: p4.s.res[0] });
+    // A Luxury-tier AI answer survives reload, validation and repair; a 3 Dec tier-1 AI answer is never re-scored.
+    const g = await aiGame(() => ({ verdict: 'new', id: null }), { time: NOON('2026-12-05') });
+    await g.page.evaluate(() => __G.start('daily')); await typeIn(g.page, 'zzqx brand new idea'); await g.page.waitForFunction(() => __G.S.res.length === 1);
+    await g.page.reload(); await g.page.waitForFunction(() => window.__G && window.__G.Q);
+    const r = await g.page.evaluate(() => { const o = JSON.parse(localStorage.getItem('giffen-v1')), rep = __G.repairSave(JSON.parse(localStorage.getItem('giffen-v1'))); return { valid: __G.validateSave(o), issues: rep.issues || [], x: o.daily['2026-12-05'].res[0] }; });
+    check(G, 'new (V4.9): a Luxury-tier AI answer passes save validation and repair after reload', r.valid !== false && !r.issues.length && r.x.t === 3 && r.x.ai, r);
+    await g.close();
+    const old = await aiGame(() => ({ verdict: 'new', id: null }), { time: NOON('2026-12-03') });
+    await old.page.evaluate(() => __G.start('daily')); await typeIn(old.page, 'zzqx brand new idea'); await old.page.waitForFunction(() => __G.S.res.length === 1);
+    const saved = await old.page.evaluate(() => localStorage.getItem('giffen-v1')); await old.close();
+    const later = await aiGame(null, { time: NOON('2026-12-06'), storage: { 'giffen-v1': saved } });
+    const kept = await later.page.evaluate(() => ({ t: __G.store.daily['2026-12-03'].res[0].t, life: __G.store.life }));
+    check(G, 'new (V4.9): a 3 Dec AI answer saved at tier 1 is still tier 1 (and the same points) after the switch', kept.t === 1 && kept.life === JSON.parse(saved).life, kept);
+    await later.close(); }
+  // 6c (V4.9). Typos: local correction first, then the corrected text is sent with the original.
+  { const g = await aiGame(() => ({ verdict: 'wrong', id: null }), { time: NOON('2026-12-04') });
+    const fx = await g.page.evaluate(() => [__G.aiFix('securoty'), __G.aiFix('Securoty risk'), __G.aiFix('zzqx')]);
+    check(G, 'typo (V4.9): "securoty" is corrected to "security" before any AI call; unknown nonsense is left alone', fx[0] === 'security' && fx[1] === 'security risk' && fx[2] === 'zzqx', fx);
+    await g.page.evaluate(() => { __G.start('practice'); __G.S.list[__G.S.i] = __G.Q[325]; });
+    await typeIn(g.page, 'securoty'); await g.page.waitForFunction(() => document.getElementById('fb').textContent === 'Not on the list');
+    check(G, 'typo (V4.9): the checker gets the corrected text with the original ({a:"securoty", c:"security"})', g.hits.length === 1 && g.hits[0].a === 'securoty' && g.hits[0].c === 'security', g.hits);
+    // A typo of a listed answer that the corrected text matches scores locally, with no AI call.
+    const loc = await g.page.evaluate(() => __G.match('innvation', __G.Q[0]) ? null : { typo: 'innvation', name: 'Innovation', q: 0 }); // a typo the local matcher alone misses
+    if (loc) { await g.page.evaluate(() => { __G.start('practice'); __G.S.list[__G.S.i] = __G.Q[0]; }); const n0 = g.hits.length; await typeIn(g.page, loc.typo); await g.page.waitForFunction(() => __G.S.res.length === 1);
+      const s = await st(g.page); check(G, `typo (V4.9): "${loc.typo}" is corrected and scored locally as ${loc.name}, with no AI call`, g.hits.length === n0 && s.res[0].name === loc.name && !s.res[0].aiv, { s, hits: g.hits.length - n0 }); }
+    else check(G, 'typo (V4.9): "innvation" is still missed by the local matcher alone (test premise)', false, null);
+    await g.close(); }
+  // 6d (V4.9). Ruled-out answers never reach the checker, and bank.json tells the Worker.
+  { const g = await aiGame(() => ({ verdict: 'new', id: null }), { time: NOON('2026-12-04') });
+    await g.page.evaluate(() => { __G.start('daily'); __G.S.list[__G.S.i] = __G.bankFor(5)[224]; });
+    await typeIn(g.page, 'Playgrounds'); await g.page.waitForFunction(() => document.getElementById('fb').textContent === 'Not on the list');
+    const s = await st(g.page), bank = JSON.parse(require('fs').readFileSync(require('../tools/build-bank').OUT, 'utf8'));
+    check(G, '"playgrounds" on the common-access prompts (224, 98): no AI call, "Not on the list", no score', g.hits.length === 0 && !s.res.length, { hits: g.hits, s });
+    check(G, 'bank.json lists "playgrounds" as ruled out on 224 (every revision) and 98, for the Worker', ['35', '4', '5', '6'].every(r => (bank.revs[r].find(e => e.id === 224) || {}).no) && (bank.revs['6'].find(e => e.id === 98) || {}).no, null);
     await g.close(); }
   // 7. wrong_direction: message, never Contrarian
   { const g = await aiGame(() => ({ verdict: 'wrong_direction', id: 0 }));
@@ -726,6 +771,8 @@ async function p1UiTests() {
     await scoringTests(g.page);
     await dailyTests(g.page);
     await p1BankTests(g.page);
+    await matcherTests(g.page, 'V4.9 answers (bank revision 6)', false, CASES.AIV49);
+    check('V4.9 answers (bank revision 6)', 'every revision-6 addition, alias and split found its answer (V6_MISS empty)', !(await g.page.evaluate(() => __G.V6_MISS.length)), await g.page.evaluate(() => __G.V6_MISS));
     await p1RotationTests(g.page);
     await p1ShareSweep(g.page);
     await g.close();

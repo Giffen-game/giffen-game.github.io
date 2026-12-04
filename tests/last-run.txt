@@ -68,6 +68,8 @@
 
 ## P1 bank revisions frozen: 7/7 pass
 
+## V4.9 answers (bank revision 6): 13/13 pass
+
 ## P1-9 Daily rotation (from 1 Jan 2027): 8/8 pass
 
 ## Share text: 10/10 pass
@@ -82,9 +84,9 @@
 
 ## Console: 3/3 pass
 
-## AI checker: game side: 22/22 pass
+## AI checker: game side: 32/32 pass
 
-## AI checker: Worker (mocked API): 40/40 pass
+## AI checker: Worker (mocked API): 47/47 pass
 
 ## P0-3 schedule frozen: 4/4 pass
 
@@ -100,7 +102,7 @@
 
 ## Save migration: 20/20 pass
 
-## Daily history across commits: 26/26 pass
+## Daily history across commits: 27/27 pass
 
-TOTAL 380/382 pass, 2 known open (audit P1/P2), 0 FAIL
-(52s)
+TOTAL 411/413 pass, 2 known open (audit P1/P2), 0 FAIL
+(55s)

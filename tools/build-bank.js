@@ -9,7 +9,7 @@ const OUT = path.join(__dirname, '..', 'bank.json');
 async function build(page) {
   const b = await page.evaluate(() => {
     const G = window.__G, out = { version: G.GAME_VERSION, revs: {} };
-    for (const rev of [35, 4, 5, 6]) out.revs[rev] = G.bankFor(rev).map(q => ({ id: q.id, q: q.q, h: G.aiSig(q), ans: q.ans.map(a => [a.name, a.tier]) }));
+    for (const rev of [35, 4, 5, 6]) out.revs[rev] = G.bankFor(rev).map(q => Object.assign({ id: q.id, q: q.q, h: G.aiSig(q), ans: q.ans.map(a => [a.name, a.tier]) }, G.AI_BLOCK[q.id] ? { no: G.AI_BLOCK[q.id] } : {}));
     return out;
   });
   return JSON.stringify(b) + '\n';

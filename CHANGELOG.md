@@ -1,5 +1,13 @@
 # Changelog
 
+## V4.9: AI checker review
+- An AI "new" verdict (correct but unlisted) now pays the Luxury tier (45 points), not Free good (10): Practice and Margin Call at once, Daily and Archive from 5 Dec 2026 (`AI_LUX_FROM`, the first London midnight after release). Saved results keep their tier; still flagged for review; no trophies.
+- Typos never change a verdict: before any AI call the guess is spelling-corrected against the bank's words ("securoty" → "security"), tried on the local list, then sent as `c` with the original `a`. The Worker judges and caches the corrected text.
+- Worker instructions: rewordings and examples of a listed answer are "match", never "new" (worked examples: "incentive skilled workers" → Attract better workers; "no maternity leave" → Exploitation of workers). The model also sees what the player typed.
+- Ruled-out answers: "playgrounds" on the common-access prompts (224, 98) is never sent, and bank.json's `no` list makes the Worker answer "wrong" even over a stored verdict.
+- Bank revision 6 (Practice now, Daily from 1 Jan 2027): Crude oil (Luxury) and Police equipment/batons (Free good) on q271; Parks on q12; Incentives on q362; listed spellings "incentive skilled workers" (q121) and "no maternity leave" (q85).
+- Redeploy `worker/ai-checker.js` before merging (it still accepts V4.8 requests). Service-worker cache `giffen-static-v4-9-20261204`.
+
 ## V4.8: P1 batch (bank revision 6, new Daily rotation from 1 Jan 2027)
 - Share text no longer names a prompt: the challenge line gives the topic ("I named a Giffen good in Macro and policy").
 - Bank revision 6 (Practice at once, Daily from 1 Jan 2027; revisions 35, 4 and 5 and every saved result unchanged, proved by tests):
