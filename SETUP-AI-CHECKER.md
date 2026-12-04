@@ -84,3 +84,13 @@ Menu names on these sites change from time to time. If a button has a slightly d
 - **The game says "Not on the list" for everything, as before.** That is the safe fallback. Check that `KILL` isn't set, that you haven't hit the daily cap, and that your Anthropic credit hasn't run out.
 - **You think a key has leaked.** Delete it in platform.claude.com (API keys) and create a new one. Then in Cloudflare, edit the `ANTHROPIC_API_KEY` secret and deploy.
 - **Free-plan limits.** Cloudflare's free plan allows 100,000 requests and 1,000 storage writes a day. The checker uses at most 2 writes per AI call (220 calls = 440 writes). If the write limit is ever hit, the checker steps aside until midnight UTC and the game works exactly as today.
+
+## Daily completion counts (V5.1)
+
+1. Workers & Pages → Analytics Engine → create a dataset named `giffen_dailies` (or let the binding create it).
+2. Worker `giffen-checker` → Settings → Bindings → Add → Analytics Engine: variable name `STATS`, dataset `giffen_dailies`.
+3. Settings → Variables and secrets: add a plain variable `CF_ACCOUNT_ID` = your account ID (shown on the Workers overview page).
+4. My Profile → API Tokens → Create token → custom: permission Account → Account Analytics → Read, for this account only. Add it to the Worker as a **secret** named `CF_API_TOKEN` (never paste it in chat).
+5. Redeploy `worker/ai-checker.js` from the branch, then merge.
+
+Read the counts: `curl -H "Authorization: Bearer YOUR_ADMIN_KEY" https://giffen-checker.giffen-game.workers.dev/stats`. Analytics Engine keeps 3 months; counts are best effort (anyone can send a date, rate-limited per IP), and new data can take a minute to appear.

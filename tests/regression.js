@@ -596,7 +596,7 @@ async function aiTests() {
   // 10. Footer privacy line follows the switch; AI_MODES limits where the checker runs
   { const g0 = await H.openGame({ time: NOON('2026-12-03'), mutate: AI_OFF }), g1 = await aiGame(() => ({ verdict: 'wrong', id: null }));
     const t0 = await g0.page.textContent('#privNote'), t1 = await g1.page.textContent('#privNote');
-    check(G, 'footer keeps "nothing is sent" while off, and says what is sent when on', /nothing is sent unless you email us/.test(t0) && /sent, with only the prompt number, to an answer checker/.test(t1), { t0, t1 });
+    check(G, 'footer: anonymous Cloudflare visit counts always; with the checker on it also says what the checker and the Daily count send', [t0, t1].every(t => /Cloudflare Web Analytics/.test(t) && /no cookies/i.test(t) && /Nothing else is sent unless you email us/.test(t)) && !/answer checker/.test(t0) && /sent, with only the prompt number, to an answer checker/.test(t1) && /only (?:its|the) date/.test(t1), { t0, t1 });
     await g0.close(); await g1.close(); }
   { const g = await aiGame(() => ({ verdict: 'new', id: null }), { mutate: h => AI_ON(h).replace("AI_MODES=['daily','archive','practice','weak']", "AI_MODES=['practice']") });
     await g.page.evaluate(() => __G.start('daily')); await typeIn(g.page, 'zzqx daily answer'); await g.page.clock.runFor(100);
@@ -775,11 +775,46 @@ async function p1UiTests() {
   await g.close();
 }
 
+// ---------- V5.1 visitor stats ----------
+const BEACON = `<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "32e869d854e34d539ce921b8ebeeb46a"}'></script>`;
+async function statsTests() {
+  const G = 'Visitor stats (V5.1)', fs = require('fs'), path = require('path');
+  const html = fs.readFileSync(path.join(H.ROOT, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(H.ROOT, 'sw.js'), 'utf8');
+  check(G, 'Cloudflare Web Analytics snippet appears exactly once, verbatim, just before </body>', html.split(BEACON).length === 2 && /^\s*<\/body>/.test(html.slice(html.indexOf(BEACON) + BEACON.length)), null);
+  check(G, 'service worker leaves cross-origin requests (the beacon) to the browser and never caches them', /url\.origin!==self\.location\.origin\)return/.test(sw.replace(/\s/g, '')) && !/cloudflareinsights/.test(sw), null);
+  // The beacon loads (stubbed) with no console errors; the completion ping goes once per device per Daily.
+  const run = async ({ time = NOON('2026-12-05'), mode = 'daily', reply = () => ({ ok: true }), storage, mutate = AI_ON } = {}) => {
+    const g = await H.openGame({ time, mutate, storage }); g.done = []; g.beacon = 0;
+    await g.page.route('https://static.cloudflareinsights.com/**', r => { g.beacon++; return r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }); });
+    await g.page.route('https://ai.test/**', async r => { const u = new URL(r.request().url()); if (u.pathname === '/done') { g.done.push({ body: r.request().postData(), type: r.request().headers()['content-type'] }); const x = reply(); return r.fulfill({ status: x === 404 ? 404 : 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(x) }); } return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"verdict":"wrong","id":null}' }); });
+    await g.page.reload(); await g.page.waitForFunction(() => window.__G && __G.Q);
+    await g.page.evaluate(m => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start(m); }, mode);
+    const n = await g.page.evaluate(() => __G.S.list.length); for (let i = 0; i < n; i++) await answer(g.page, null);
+    await g.page.waitForSelector('#end:not([hidden])'); await g.page.waitForTimeout(300);
+    g.saved = await g.page.evaluate(() => JSON.stringify(Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)]))));
+    return g; };
+  const a = await run();
+  check(G, 'finishing a Daily sends one anonymous completion: only {"d": London date}, plain text (no preflight)', a.done.length === 1 && a.done[0].body === '{"d":"2026-12-05"}' && /^text\/plain/.test(a.done[0].type), a.done);
+  check(G, 'the page loads the analytics beacon without console errors', a.beacon >= 1 && !a.errors.length, { beacon: a.beacon, errors: a.errors });
+  await a.page.reload(); await a.page.waitForFunction(() => window.__G && __G.Q); await a.page.waitForTimeout(300);
+  check(G, 'not sent again after a reload (once per device per Daily)', a.done.length === 1, a.done.length); await a.close();
+  const p = await run({ mode: 'practice' }); check(G, 'Practice rounds send nothing', p.done.length === 0, p.done); await p.close();
+  const off = await run({ mutate: AI_OFF }); check(G, 'with the Worker switched off (AI_URL empty) nothing is sent', off.done.length === 0, off.done); await off.close();
+  // A failed send (old Worker: 404) is retried on the next load, then stops once accepted.
+  const f = await run({ reply: () => 404 }); const st = JSON.parse(f.saved); await f.close();
+  const f2 = await H.openGame({ time: '2026-12-05T18:00:00Z', mutate: AI_ON, storage: st }); f2.done = [];
+  await f2.page.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+  await f2.page.route('https://ai.test/**', r => { f2.done.push(r.request().postData()); return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }); });
+  await f2.page.reload(); await f2.page.waitForFunction(() => window.__G && __G.Q); await f2.page.waitForTimeout(300);
+  check(G, 'a completion the Worker did not accept is retried on the next visit (same day or the next)', f2.done.length === 1 && f2.done[0] === '{"d":"2026-12-05"}', f2.done);
+  await f2.close();
+}
+
 (async () => {
   const t0 = Date.now();
   try {
     if (process.env.ONLY === 'p1') { const g = await H.openGame({ time: NOON('2026-12-03') }); await g.page.evaluate(PAGE_HELPERS); await matcherTests(g.page); await dailyTests(g.page); await p1BankTests(g.page); await p1RotationTests(g.page); await p1ShareSweep(g.page); await g.close(); await p1FrozenRevs(); await p1ScheduleFrozen(); await p1SiteTests(); await p1UiTests(); throw 'ONLY'; }
-    if (process.env.ONLY === 'ai') { await aiTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
+    if (process.env.ONLY === 'ai') { await aiTests(); await statsTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
     const g = await H.openGame({ time: NOON('2026-12-03') });
     await g.page.evaluate(PAGE_HELPERS);
     const now = await matcherTests(g.page);
@@ -809,6 +844,7 @@ async function p1UiTests() {
     await p1UiTests();
     await contrarianUI();
     await aiTests();
+    await statsTests();
     { const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); }
     await scheduleVsDeployed();
     await scheduleMutation();

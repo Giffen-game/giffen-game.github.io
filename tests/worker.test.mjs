@@ -252,6 +252,53 @@ test('blocked answer: "playgrounds" on rev 4 id 224 is wrong, with no model call
   eq((await s.send({ rev: 4, id: 224, h: 'r224', a: 'playground!' })).j, { verdict: 'wrong', id: null });
   eq(s.calls.length, 0, 'model calls');
 });
+// V5.1: anonymous count of completed Dailies (Workers Analytics Engine; never KV, so the verdict cache keeps its writes).
+function ae() { const pts = []; return { pts, writeDataPoint(p) { pts.push(p); } }; }
+const today = () => new Date().toISOString().slice(0, 10);
+const done = (s, body, o) => s.send(body, { path: '/done', ...o });
+test('done: one Analytics Engine data point (date only), no KV write, nothing about the player', async () => {
+  const A = ae(), store = kv(), s = setup({ env: { STATS: A }, kvStore: store });
+  const r = await done(s, { d: today() });
+  eq([r.status, r.j], [200, { ok: true }]);
+  eq(A.pts, [{ blobs: ['done', today()], doubles: [1], indexes: [today()] }]);
+  eq(store.puts, 0, 'KV writes'); eq(s.calls.length, 0, 'model calls');
+});
+test('done: plain-text body is accepted (no CORS preflight from the game)', async () => {
+  const A = ae(), s = setup({ env: { STATS: A } });
+  const r = await W.fetch(new Request('https://w.test/done', { method: 'POST', headers: { origin: ORIGIN, 'content-type': 'text/plain', 'cf-connecting-ip': '1.2.3.5' }, body: JSON.stringify({ d: today() }) }), s.env);
+  eq([r.status, r.headers.get('access-control-allow-origin'), A.pts.length], [200, ORIGIN, 1]);
+});
+test('done: bad or far-off dates, extra fields and other origins are refused and write nothing', async () => {
+  const A = ae(), s = setup({ env: { STATS: A } });
+  for (const b of [{ d: '2026-13-01' }, { d: 'today' }, { d: '2020-01-01' }, { d: '2099-01-01' }, { d: today(), id: 7 }, {}, 'not json'])
+    if ((await done(s, b)).status !== 400) throw new Error('accepted ' + JSON.stringify(b));
+  eq((await done(s, { d: today() }, { origin: 'https://evil.test' })).status, 403);
+  eq(A.pts.length, 0);
+});
+test('done: without the Analytics Engine binding it answers {ok:false} and still writes no KV', async () => {
+  const store = kv(), s = setup({ kvStore: store });
+  eq((await done(s, { d: today() })).j, { ok: false }); eq(store.puts, 0);
+});
+test('done: per-IP rate limit applies', async () => {
+  const A = ae(), s = setup({ env: { STATS: A, RATE_PER_MIN: 3 } });
+  for (let i = 0; i < 5; i++) await done(s, { d: today() });
+  eq(A.pts.length, 3);
+});
+test('stats: needs ADMIN_KEY; returns completions per London day from the Analytics Engine SQL API', async () => {
+  const s = setup({ env: { CF_ACCOUNT_ID: 'acc123', CF_API_TOKEN: 'tok456' } }), sql = [];
+  const f0 = globalThis.fetch;
+  globalThis.fetch = async (url, init = {}) => { if (String(url).startsWith('https://api.cloudflare.com/')) { sql.push({ url: String(url), auth: init.headers.authorization, body: init.body }); return new Response(JSON.stringify({ data: [{ day: '2026-12-05', n: '41' }, { day: '2026-12-06', n: 57 }] })); } return f0(url, init); };
+  eq((await s.send(null, { method: 'GET', path: '/stats' })).status, 401);
+  const r = await s.send(null, { method: 'GET', path: '/stats', headers: { authorization: 'Bearer admin-key-0123456789' } });
+  eq(r.j, { days: [{ day: '2026-12-05', completed: 41 }, { day: '2026-12-06', completed: 57 }] });
+  eq([sql.length, sql[0].url, sql[0].auth], [1, 'https://api.cloudflare.com/client/v4/accounts/acc123/analytics_engine/sql', 'Bearer tok456']);
+  if (!/FROM giffen_dailies/.test(sql[0].body) || !/blob1 = 'done'/.test(sql[0].body) || !/_sample_interval/.test(sql[0].body)) throw new Error(sql[0].body);
+  globalThis.fetch = f0;
+});
+test('stats: without the account settings it says what is missing (no secrets echoed)', async () => {
+  const s = setup(); const r = await s.send(null, { method: 'GET', path: '/stats', headers: { authorization: 'Bearer admin-key-0123456789' } });
+  eq([r.status, r.j], [503, { error: 'set CF_ACCOUNT_ID and the CF_API_TOKEN secret' }]);
+});
 export async function run() {
   const out = [], realFetch = globalThis.fetch;
   for (const t of T) { if (process.env.WDEBUG) console.log("..", t.name); try { await t.fn(); out.push({ name: t.name, ok: true }); } catch (e) { out.push({ name: t.name, ok: false, detail: String(e.message || e) }); } }

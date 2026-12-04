@@ -1,5 +1,11 @@
 # Changelog
 
+## V5.1: visitor stats
+- Cloudflare Web Analytics (cookieless) beacon before `</body>`. The service worker already leaves cross-origin requests alone, so offline play is unaffected (the beacon just doesn't load).
+- Anonymous count of completed Dailies: once per device per Daily the game POSTs `{"d": London date}` (plain text, no preflight) to the Worker's `/done`; marked sent only when accepted, retried on a later visit otherwise (today's and yesterday's Daily). Nothing else: no id, score, answers or stored IP.
+- Worker: `/done` writes one Workers Analytics Engine data point (free plan, no KV writes, so the verdict cache keeps its 1,000 a day); `GET /stats` (Bearer ADMIN_KEY) returns completions per day for the last 92 days via the Analytics Engine SQL API. Setup in SETUP-AI-CHECKER.md, "Daily completion counts".
+- Footer privacy line now names Cloudflare Web Analytics and the completion count. Service-worker cache `giffen-static-v5-1-20261204`.
+
 ## V5.0: text in the box at 0 is a final guess
 - When the clock hits 0 with text in the answer box, it is judged like any other guess: local list, spelling correction, then the AI checker (clock already stopped; the 3-checks-per-prompt limit doesn't apply to it). It scores normally with a response time of the full limit; "Out of time" only if the box is empty or the guess is wrong (a wrong one is kept as a rejected guess).
 - Practice and Margin Call at once; Daily and Archive from 5 Dec 2026 (`FINAL_FROM`). Before that, as V4.9: only a listed answer scores at 0. Saved results are never re-scored.

@@ -226,6 +226,37 @@ async function fresh(env, ctx, b, a, key, bankP, typed) {
   return v;
 }
 
+// ---- anonymous count of completed Dailies (V5.1) ----
+// The game sends {d: London date} once per device per Daily. One Workers Analytics Engine data point per completion
+// (free plan: 100,000 a day); no KV write, so the verdict cache keeps its 1,000. Nothing about the player is stored:
+// no id, no answers, no IP (the IP is only used, in memory, for the rate limit). Counts are best effort, not proof.
+const DAY_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+async function done(req, env, origin) {
+  const raw = await req.text();
+  let b; try { b = JSON.parse(raw); } catch (e) { b = null; }
+  const d = b && typeof b === 'object' && Object.keys(b).length === 1 && typeof b.d === 'string' ? b.d : '';
+  const now = Date.now(), near = k => Math.abs(Date.parse(k + 'T12:00:00Z') - now) <= 2 * 86400000;
+  if (raw.length > 64 || !DAY_RE.test(d) || !near(d)) return json({ error: 'bad request' }, 400, origin);
+  if (limited(req.headers.get('cf-connecting-ip') || 'x', num(env.RATE_PER_MIN, DEFAULTS.RATE_PER_MIN))) return json({ ok: false, error: 'slow down' }, 429, origin);
+  if (!env.STATS || typeof env.STATS.writeDataPoint !== 'function') return json({ ok: false }, 200, origin);
+  try { env.STATS.writeDataPoint({ blobs: ['done', d], doubles: [1], indexes: [d] }); } catch (e) { return json({ ok: false }, 200, origin); }
+  return json({ ok: true }, 200, origin);
+}
+// GET /stats with "Authorization: Bearer ADMIN_KEY": completed Dailies per London day (Analytics Engine keeps 3 months).
+// Reading needs the account id (variable CF_ACCOUNT_ID) and an API token with Account Analytics: Read (secret CF_API_TOKEN).
+async function stats(req, env) {
+  const auth = req.headers.get('authorization') || '';
+  if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 16 || !safeEq(auth, 'Bearer ' + env.ADMIN_KEY)) return json({ error: 'unauthorised' }, 401);
+  if (!env.CF_ACCOUNT_ID || !env.CF_API_TOKEN) return json({ error: 'set CF_ACCOUNT_ID and the CF_API_TOKEN secret' }, 503);
+  const q = "SELECT blob2 AS day, SUM(_sample_interval) AS n FROM giffen_dailies WHERE blob1 = 'done' AND timestamp > NOW() - INTERVAL '92' DAY GROUP BY day ORDER BY day";
+  try {
+    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/analytics_engine/sql`, { method: 'POST', headers: { authorization: 'Bearer ' + env.CF_API_TOKEN }, body: q });
+    if (!r.ok) return json({ error: 'analytics query failed', status: r.status }, 502);
+    const j = await r.json();
+    return json({ days: (j.data || []).map(x => ({ day: String(x.day), completed: Math.round(Number(x.n) || 0) })) }, 200);
+  } catch (e) { return json({ error: 'analytics query failed' }, 502); }
+}
+
 // Accepted "match" and "new" verdicts, for folding into the static list (with the owner's OK).
 async function log(req, env) {
   const auth = req.headers.get('authorization') || '';
@@ -244,10 +275,12 @@ export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url), allowed = env.ALLOWED_ORIGIN || DEFAULTS.ALLOWED_ORIGIN, origin = req.headers.get('origin');
     if (u.pathname === '/log' && req.method === 'GET') return log(req, env);
-    if (u.pathname !== '/check') return json({ error: 'not found' }, 404);
+    if (u.pathname === '/stats' && req.method === 'GET') return stats(req, env);
+    if (u.pathname !== '/check' && u.pathname !== '/done') return json({ error: 'not found' }, 404);
     if (origin !== allowed) return json({ error: 'forbidden' }, 403);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-origin': allowed, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'Origin' } });
     if (req.method !== 'POST') return json({ error: 'method' }, 405, allowed);
+    if (u.pathname === '/done') return done(req, env, allowed);
     try { return await check(req, env, ctx, allowed); } catch (e) { return json({ verdict: 'unavailable' }, 200, allowed); }
   },
 };

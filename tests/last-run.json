@@ -1462,7 +1462,7 @@
  },
  {
   "group": "AI checker: game side",
-  "name": "footer keeps \"nothing is sent\" while off, and says what is sent when on",
+  "name": "footer: anonymous Cloudflare visit counts always; with the checker on it also says what the checker and the Daily count send",
   "ok": true
  },
  {
@@ -1473,6 +1473,46 @@
  {
   "group": "AI checker: game side",
   "name": "a listed answer is scored locally without calling the checker",
+  "ok": true
+ },
+ {
+  "group": "Visitor stats (V5.1)",
+  "name": "Cloudflare Web Analytics snippet appears exactly once, verbatim, just before </body>",
+  "ok": true
+ },
+ {
+  "group": "Visitor stats (V5.1)",
+  "name": "service worker leaves cross-origin requests (the beacon) to the browser and never caches them",
+  "ok": true
+ },
+ {
+  "group": "Visitor stats (V5.1)",
+  "name": "finishing a Daily sends one anonymous completion: only {\"d\": London date}, plain text (no preflight)",
+  "ok": true
+ },
+ {
+  "group": "Visitor stats (V5.1)",
+  "name": "the page loads the analytics beacon without console errors",
+  "ok": true
+ },
+ {
+  "group": "Visitor stats (V5.1)",
+  "name": "not sent again after a reload (once per device per Daily)",
+  "ok": true
+ },
+ {
+  "group": "Visitor stats (V5.1)",
+  "name": "Practice rounds send nothing",
+  "ok": true
+ },
+ {
+  "group": "Visitor stats (V5.1)",
+  "name": "with the Worker switched off (AI_URL empty) nothing is sent",
+  "ok": true
+ },
+ {
+  "group": "Visitor stats (V5.1)",
+  "name": "a completion the Worker did not accept is retried on the next visit (same day or the next)",
   "ok": true
  },
  {
@@ -1708,6 +1748,41 @@
  {
   "group": "AI checker: Worker (mocked API)",
   "name": "blocked answer: \"playgrounds\" on rev 4 id 224 is wrong, with no model call, even when KV holds \"new\"",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "done: one Analytics Engine data point (date only), no KV write, nothing about the player",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "done: plain-text body is accepted (no CORS preflight from the game)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "done: bad or far-off dates, extra fields and other origins are refused and write nothing",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "done: without the Analytics Engine binding it answers {ok:false} and still writes no KV",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "done: per-IP rate limit applies",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "stats: needs ADMIN_KEY; returns completions per London day from the Analytics Engine SQL API",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "stats: without the account settings it says what is missing (no secrets echoed)",
   "ok": true
  },
  {
@@ -2167,7 +2242,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 8fffe7f 4.8 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version b1be628 4.9 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

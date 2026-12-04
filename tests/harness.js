@@ -34,6 +34,8 @@ async function openGame(opts = {}) {
     const u = new URL(route.request().url());
     if (u.pathname === '/' || u.pathname === '/index.html') return route.fulfill({ status: 200, contentType: 'text/html', body: html });
     // The real AI checker Worker is never called from tests: it answers as it does when switched off or at its cap.
+    // Cloudflare Web Analytics beacon: an empty script, so no test ever reaches the network.
+    if (u.hostname === 'static.cloudflareinsights.com') return route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
     if (u.hostname.endsWith('.workers.dev')) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"verdict":"unavailable"}' });
     const f = path.join(ROOT, u.pathname);
     if (u.hostname === 'giffen.test' && fs.existsSync(f) && fs.statSync(f).isFile()) return route.fulfill({ path: f });
