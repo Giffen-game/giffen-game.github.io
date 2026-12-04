@@ -1516,6 +1516,66 @@
   "ok": true
  },
  {
+  "group": "Stats page (V5.2)",
+  "name": "stats.html exists, noindex, kept out of the sitemap, robots.txt, the game and the service-worker cache",
+  "ok": true
+ },
+ {
+  "group": "Stats page (V5.2)",
+  "name": "the key is never written to localStorage or put in a URL (source check)",
+  "ok": true
+ },
+ {
+  "group": "Stats page (V5.2)",
+  "name": "asks for the key in a password box and sends nothing before it is entered",
+  "ok": true
+ },
+ {
+  "group": "Stats page (V5.2)",
+  "name": "a wrong key gives a friendly message and no data",
+  "ok": true
+ },
+ {
+  "group": "Stats page (V5.2)",
+  "name": "the key goes only in the Authorization header, to /stats and /traffic; not in any URL or localStorage, kept in sessionStorage",
+  "ok": true
+ },
+ {
+  "group": "Stats page (V5.2)",
+  "name": "table: one row per London day for the last 30 days (21 Nov to 20 Dec), completions, visits, page views; 0 where none",
+  "ok": true
+ },
+ {
+  "group": "Stats page (V5.2)",
+  "name": "two labelled charts (completions; visits and page views), every bar with a hover title",
+  "ok": true
+ },
+ {
+  "group": "Stats page (V5.2)",
+  "name": "reloading in the same tab reloads the data from sessionStorage without retyping",
+  "ok": true
+ },
+ {
+  "group": "Stats page (V5.2)",
+  "name": "\"Forget key\" clears it from the tab and hides the data",
+  "ok": true
+ },
+ {
+  "group": "Stats page (V5.2)",
+  "name": "no console errors on the stats page (apart from the browser noting the wrong-key 401)",
+  "ok": true
+ },
+ {
+  "group": "Stats page (V5.2)",
+  "name": "after too many wrong keys the page says so and when to try again",
+  "ok": true
+ },
+ {
+  "group": "Stats page (V5.2)",
+  "name": "if Cloudflare refuses the visitor query, completions still show and the page names the error and the permission to check",
+  "ok": true
+ },
+ {
   "group": "AI checker: Worker (mocked API)",
   "name": "request: haiku 5.5, thinking off, effort low, 64 max_tokens, enum JSON schema, no temperature, system first and cached",
   "ok": true
@@ -1783,6 +1843,26 @@
  {
   "group": "AI checker: Worker (mocked API)",
   "name": "stats: without the account settings it says what is missing (no secrets echoed)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "traffic: needs ADMIN_KEY; asks Cloudflare GraphQL for Web Analytics of giffen-game.github.io and sums visits and page views per London day",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "traffic: a Cloudflare permission error is passed on in words (so the page can say what to change)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "stats page CORS: the site may call /stats and /traffic with an Authorization header; other origins may not",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "failed keys: 5 wrong keys from one address lock it out for 15 minutes (even the right key gets 429); others are unaffected",
   "ok": true
  },
  {
@@ -2242,7 +2322,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version b1be628 4.9 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 138b8b1 5.0 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

@@ -1,5 +1,5 @@
 GIFFEN — COMPLETE PROJECT AND TECHNICAL CONTEXT FOR AN LLM
-Reference build: V5.1 / answer-bank revision 6 (branch; V5.0 is live on main). V4.8 adds bank revision 6 and a new Daily rotation, both from 1 Jan 2027; see CHANGELOG.md
+Reference build: V5.1 game + V5.2 stats page (branch; V5.1 is live on main). V4.8 adds bank revision 6 and a new Daily rotation, both from 1 Jan 2027; see CHANGELOG.md
 Prepared: 3 December 2026
 Website: https://giffen-game.github.io/
 Public repository: https://github.com/Giffen-game/giffen-game.github.io
@@ -356,6 +356,7 @@ Design (decided by the creator):
    - GET /log with "Authorization: Bearer ADMIN_KEY" returns the "match" and "new" verdicts (?verdicts=wrong,wrong_direction for the others). The admin key must be at least 16 characters.
    - Answers are folded into the static list only with the creator's OK, in a new dated bank revision as section 8 requires. Folding them in also changes the list hash, so old cached verdicts for that prompt simply expire (180 days).
 12. Visitor stats (V5.1). Cloudflare Web Analytics (cookieless beacon, token in index.html). Completed Dailies: the game POSTs {d: London date} once per device per Daily to the Worker's /done (localStorage giffen-done-v1 records accepted dates; unaccepted ones are retried on a later visit). The Worker writes one Workers Analytics Engine data point (binding STATS, dataset giffen_dailies; free plan 100,000 writes a day) and never KV. GET /stats (Bearer ADMIN_KEY) reads per-day counts through the SQL API (variable CF_ACCOUNT_ID, secret CF_API_TOKEN with Account Analytics: Read). No ids, answers or IPs are stored.
+13. Stats page (V5.2). stats.html (noindex, robots Disallow, unlinked) shows completions (/stats) and Web Analytics visits and page views (/traffic: GraphQL rumPageloadEventsAdaptiveGroups filtered by requestHost, summed into London days) for 30 days. The admin key is kept in sessionStorage and sent only as Authorization: Bearer. /stats and /traffic answer CORS for the site origin; 5 wrong keys per IP lock all admin endpoints for 15 minutes (per-instance memory).
 10. Privacy. When AI_URL is set, the footer sentence changes automatically to say that an unrecognised answer is sent, with only the prompt number, to an answer checker. Nothing else from the save or the player is sent; Cloudflare necessarily sees the IP address for the rate limit.
 11. Staged rollout. AI_MODES in index.html lists the modes that use the checker (default: daily, archive, practice, weak). The brief's earlier advice, to start in Practice only, is one edit away.
 

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#090b0e">
+<link rel="icon" type="image/png" href="/favicon.png">
+<title>Giffen · stats</title>
+<style>
+@font-face{font-family:Bourse;src:url(data:font/ttf;base64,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AAARNSEVBTUzFQc1MxUHNSEVBTUzFQc1MxUHNTMVAnH9j319fX0B9P4MfX19fX0C7n19fX19fX19fX19fX19fX19fX19AAALAAAAAAJxA2sAAwAHAAsADwATABcAGwAfACMAJwArAAATNSEVBTUzFSE1MxUFNTMVBzUzFTM1IRUFNTMVITUzFQU1MxUhNTMVBTUhFX0Bd/4MfQF3ff2PfX19fQF3/Y99AXd9/Y99AXd9/gwB9ALufX19fX19fX19fX19fX19fX19fX19fX19fX19fQAADQAAAAACcQNrAAMABwALAA8AEwAXABsAHwAjACcAKwAvADMAABE1MxUhNTMVBTUzFSE1MxUFNTMVITUzFQU1IRUFNTMVITUzFQU1MxUhNTMVBTUzFSE1MxV9AXd9/Y99AXd9/Y99AXd9/Y8Ccf2PfQF3ff2PfQF3ff2PfQF3fQLufX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX0ABwAAAAABdwNrAAMABwALAA8AEwAXABsAABE1IRUHNTMVBzUzFQc1MxUHNTMVBzUzFQc1IRUBd/p9fX19fX19fX36AXcC7n19fX19fX19fX19fX19fX19fX19AAAJAAAAAAJxA2sAAwAHAAsADwATABcAGwAfACMAABM1IRUHNTMVBzUzFQc1MxUFNTMVMzUzFQU1MxUzNTMVBTUzFfoBd/p9fX19ff4Mffp9/gx9+n3+ifoC7n19fX19fX19fX19fX19fX19fX19fX19fQANAAAAAAJxA2sAAwAHAAsADwATABcAGwAfACMAJwArAC8AMwAAETUzFSE1MxUFNTMVMzUzFQU1MxUzNTMVBTUzFQc1MxUzNTMVBTUzFTM1MxUFNTMVITUzFX0Bd339j336ff4MfX19/on6+n19ff6Jffp9/gx9AXd9Au59fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fQAHAAAAAAJxA2sAAwAHAAsADwATABcAGwAAETUzFQc1MxUHNTMVBzUzFQc1MxUHNTMVBzUhFX19fX19fX19fX19fQJxAu59fX19fX19fX19fX19fX19fX19fQAQAAAAAAJxA2sAAwAHAAsADwATABcAGwAfACMAJwArAC8AMwA3ADsAPwAAETUzFSE1MxUFNTMVMzUzFQU1MxUzNTMVMzUzFQU1MxUzNTMVMzUzFQU1MxUhNTMVBTUzFSE1MxUFNTMVITUzFX0Bd339j/p9+v2PfX19fX39j319fX19/Y99AXd9/Y99AXd9/Y99AXd9Au59fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fQAADwAAAAACcQNrAAMABwALAA8AEwAXABsAHwAjACcAKwAvADMANwA7AAARNTMVITUzFQU1MxUhNTMVBTUzFTM1MxUFNTMVMzUzFTM1MxUFNTMVMzUzFQU1MxUhNTMVBTUzFSE1MxV9AXd9/Y99AXd9/Y/6+n39j319fX19/Y99+vr9j30Bd339j30Bd30C7n19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fQAADAAAAAACcQNrAAMABwALAA8AEwAXABsAHwAjACcAKwAvAAATNSEVBTUzFSE1MxUFNTMVITUzFQU1MxUhNTMVBTUzFSE1MxUFNTMVITUzFQU1IRV9AXf+DH0Bd339j30Bd339j30Bd339j30Bd339j30Bd33+DAF3Au59fX19fX19fX19fX19fX19fX19fX19fX19fX19fX0AAAkAAAAAAnEDawADAAcACwAPABMAFwAbAB8AIwAAETUhFQU1MxUhNTMVBTUzFSE1MxUFNSEVBTUzFQc1MxUHNTMVAfT+DH0Bd339j30Bd339jwH0/gx9fX19fQLufX19fX19fX19fX19fX19fX19fX19fX19AAAOAAAAAAJxA2sAAwAHAAsADwATABcAGwAfACMAJwArAC8AMwA3AAATNSEVBTUzFSE1MxUFNTMVITUzFQU1MxUhNTMVBTUzFTM1MxUzNTMVBTUzFTM1MxUFNTMVMzUzFX0Bd/4MfQF3ff2PfQF3ff2PfQF3ff2PfX19fX39j336ff6J+n19Au59fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19AAwAAAAAAnEDawADAAcACwAPABMAFwAbAB8AIwAnACsALwAAETUhFQU1MxUhNTMVBTUzFSE1MxUFNSEVBTUzFTM1MxUFNTMVMzUzFQU1MxUhNTMVAfT+DH0Bd339j30Bd339jwH0/gx9fX3+iX36ff4MfQF3fQLufX19fX19fX19fX19fX19fX19fX19fX19fX19fX19AAcAAAAAAnEDawADAAcACwAPABMAFwAbAAATNSEVBTUzFQc1MxUVNSEVFTUzFQc1MxUFNSEVfQH0/Y99fX0Bd319ff2PAfQC7n19fX19fX19fX19fX19fX19fX19AAAHAAAAAAJxA2sAAwAHAAsADwATABcAGwAAETUhFQU1MxUHNTMVBzUzFQc1MxUHNTMVBzUzFQJx/ol9fX19fX19fX19fQLufX19fX19fX19fX19fX19fX19fX0AAA0AAAAAAnEDawADAAcACwAPABMAFwAbAB8AIwAnACsALwAzAAARNTMVITUzFQU1MxUhNTMVBTUzFSE1MxUFNTMVITUzFQU1MxUhNTMVBTUzFSE1MxUFNSEVfQF3ff2PfQF3ff2PfQF3ff2PfQF3ff2PfQF3ff2PfQF3ff4MAXcC7n19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19AA0AAAAAAnEDawADAAcACwAPABMAFwAbAB8AIwAnACsALwAzAAARNTMVITUzFQU1MxUhNTMVBTUzFSE1MxUFNTMVITUzFQU1MxUhNTMVBTUzFTM1MxUHNTMVfQF3ff2PfQF3ff2PfQF3ff2PfQF3ff2PfQF3ff4MfX19+n0C7n19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19AAARAAAAAAJxA2sAAwAHAAsADwATABcAGwAfACMAJwArAC8AMwA3ADsAPwBDAAARNTMVITUzFQU1MxUhNTMVBTUzFSE1MxUFNTMVMzUzFTM1MxUFNTMVMzUzFTM1MxUFNTMVMzUzFTM1MxUFNTMVMzUzFX0Bd339j30Bd339j30Bd339j319fX19/Y99fX19ff2PfX19fX3+DH19fQLufX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fQANAAAAAAJxA2sAAwAHAAsADwATABcAGwAfACMAJwArAC8AMwAAETUzFSE1MxUFNTMVITUzFQU1MxUzNTMVBzUzFQc1MxUzNTMVBTUzFSE1MxUFNTMVITUzFX0Bd339j30Bd33+DH19ffp9+n19ff4MfQF3ff2PfQF3fQLufX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX0AAAoAAAAAAnEDawADAAcACwAPABMAFwAbAB8AIwAnAAARNTMVITUzFQU1MxUhNTMVBTUzFTM1MxUHNTMVBzUzFQc1MxUHNTMVfQF3ff2PfQF3ff4MfX19+n19fX19fX0C7n19fX19fX19fX19fX19fX19fX19fX19fX19AAAHAAAAAAJxA2sAAwAHAAsADwATABcAGwAAETUhFQc1MxUHNTMVBzUzFQc1MxUHNTMVBzUhFQJxfX36ffp9+n36fX0CcQLufX19fX19fX19fX19fX19fX19fX0AAA0AAAAAAnEDawADAAcACwAPABMAFwAbAB8AIwAnACsALwAzAAATNSEVBTUzFSE1MxUFNTMVMzUzFQU1MxUzNTMVMzUzFQU1MxUzNTMVBTUzFSE1MxUFNSEVfQF3/gx9AXd9/Y99+vr9j319fX19/Y/6+n39j30Bd33+DAF3Au59fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19fQAHAH0AAAH0A2sAAwAHAAsADwATABcAGwAAEzUzFQc1MxUHNTMVBzUzFQc1MxUHNTMVBzUhFfp9+vp9fX19fX19ffoBdwLufX19fX19fX19fX19fX19fX19fX0AAAgAAAAAAnEDawADAAcACwAPABMAFwAbAB8AABM1IRUFNTMVITUzFQc1MxUHNTMVBzUzFQc1MxUHNSEVfQF3/gx9AXd9fX36ffp9+n36AnEC7n19fX19fX19fX19fX19fX19fX19fX0ABwAAAAACcQNrAAMABwALAA8AEwAXABsAABE1IRUVNTMVBzUzFQU1IRUVNTMVBzUzFQU1IRUB9H19ff4MAXd9fX39jwH0Au59fX19fX19fX19fX19fX19fX19fQAJAAAAAAJxA2sAAwAHAAsADwATABcAGwAfACMAAAE1MxUHNTMVBTUzFTM1MxUFNTMVMzUzFQU1IRUHNTMVBzUzFQF3ffr6/ol9fX3+DH36ff4MAnH6fX19Au59fX19fX19fX19fX19fX19fX19fX19fX0AAAgAAAAAAnEDawADAAcACwAPABMAFwAbAB8AABE1IRUFNTMVBzUhFRU1MxUHNTMVBTUzFSE1MxUFNSEVAnH9j319AfR9fX39j30Bd33+DAF3Au59fX19fX19fX19fX19fX19fX19fX19AAAJAAAAAAJxA2sAAwAHAAsADwATABcAGwAfACMAABM1IRUFNTMVBzUzFQc1IRUFNTMVITUzFQU1MxUhNTMVBTUhFX0Bd/4MfX19fQH0/gx9AXd9/Y99AXd9/gwBdwLufX19fX19fX19fX19fX19fX19fX19fX19AAAHAAAAAAJxA2sAAwAHAAsADwATABcAGwAAETUhFQc1MxUHNTMVBzUzFQc1MxUHNTMVBzUzFQJxfX36ffp9+n19fX19Au59fX19fX19fX19fX19fX19fX19fQALAAAAAAJxA2sAAwAHAAsADwATABcAGwAfACMAJwArAAATNSEVBTUzFSE1MxUFNTMVITUzFQU1IRUFNTMVITUzFQU1MxUhNTMVBTUhFX0Bd/4MfQF3ff2PfQF3ff4MAXf+DH0Bd339j30Bd33+DAF3Au59fX19fX19fX19fX19fX19fX19fX19fX19fX19AAAJAAAAAAJxA2sAAwAHAAsADwATABcAGwAfACMAABM1IRUFNTMVITUzFQU1MxUhNTMVBTUhFQc1MxUHNTMVBTUhFX0Bd/4MfQF3ff2PfQF3ff4MAfR9fX19/gwBdwLufX19fX19fX19fX19fX19fX19fX19fX19AAABAAAAAAB9AH0AAwAAMTUzFX19fQAAAwAA/4MA+gD6AAMABwALAAA3NTMVBzUzFQc1MxV9fX19+n19fX19fX19fX0AAAIAAAB9AH0CcQADAAcAABE1MxUDNTMVfX19AfR9ff6JfX0AAAQAAP+DAPoCcQADAAcACwAPAAATNTMVAzUzFQc1MxUHNTMVfX19fX19+n0B9H19/ol9fX19fX19fQAGAAAAAAB9A2sAAwAHAAsADwATABcAABE1MxUHNTMVBzUzFQc1MxUHNTMVBzUzFX19fX19fX19fX19Au59fX19fX19fX19fX19ffp9fQAHAAAAAAJxA2sAAwAHAAsADwATABcAGwAAEzUhFQU1MxUhNTMVBzUzFQc1MxUHNTMVBzUzFX0Bd/4MfQF3fX19+n36fX19Au59fX19fX19fX19fX19fX19+n19AAIAAAJxAH0DawADAAcAABE1MxUHNTMVfX19Au59fX19fQAEAAACcQF3A2sAAwAHAAsADwAAETUzFTM1MxUFNTMVMzUzFX19ff6JfX19Au59fX19fX19fX0AAAEAAAF3AfQB9AADAAARNSEVAfQBd319AAUAAAB9AnEC7gADAAcACwAPABMAABM1MxUHNTMVBTUhFQU1MxUHNTMV+n19ff6JAnH+iX19fQJxfX19fX19fX19fX19fX0AAAIAAAD6AfQCcQADAAcAABE1IRUFNSEVAfT+DAH0AfR9ffp9fQAABwAAAAACcQNrAAMABwALAA8AEwAXABsAAAE1MxUHNTMVBzUzFQc1MxUHNTMVBzUzFQc1MxUB9H19ffp9+n36ffp9fX0C7n19fX19fX19fX19fX19fX19fX19AAALAAAAAAJxA2sAAwAHAAsADwATABcAGwAfACMAJwArAAARNTMVMzUzFQU1MxUzNTMVBzUzFQc1MxUHNTMVBzUzFTM1MxUFNTMVMzUzFfr6ff2P+vp9+n36ffp9+n36+v2Pffr6Au59fX19fX19fX19fX19fX19fX19fX19fX19fX19AAAIAAAAAAJxA2sAAwAHAAsADwATABcAGwAfAAATNTMVBTUzFTM1MxUFNTMVBzUhFQU1MxUHNTMVBzUhFfr6/ol9+n3+DH36AfT+iX19ffoCcQLufX19fX19fX19fX19fX19fX19fX19fQAACQAAAAACcQNrAAMABwALAA8AEwAXABsAHwAjAAATNTMVBzUhFQU1MxUzNTMVBzUhFQc1MxUzNTMVBTUhFQc1MxX6ffoB9P2PfX19+gF3+n19ff2PAfT6fQLufX19fX19fX19fX19fX19fX19fX19fX19AAAHAAAAAAD6A2sAAwAHAAsADwATABcAGwAAEzUzFQc1MxUHNTMVBzUzFQc1MxUHNTMVFTUzFX19+n19fX19fX19fX0C7n19fX19fX19fX19fX19fX19fX19AAAHAAAAAAD6A2sAAwAHAAsADwATABcAGwAAETUzFRU1MxUHNTMVBzUzFQc1MxUHNTMVBzUzFX19fX19fX19fX36fQLufX19fX19fX19fX19fX19fX19fX0ABwAAAAAA+gNrAAMABwALAA8AEwAXABsAABE1MxUHNTMVBzUzFQc1MxUHNTMVBzUzFQc1MxX6+n19fX19fX19fX36Au59fX19fX19fX19fX19fX19fX19fQAABwAAAAAA+gNrAAMABwALAA8AEwAXABsAABE1MxUHNTMVBzUzFQc1MxUHNTMVBzUzFQc1MxX6fX19fX19fX19ffr6Au59fX19fX19fX19fX19fX19fX19fQAADQAAAAACcQNrAAMABwALAA8AEwAXABsAHwAjACcAKwAvADMAABM1MxUFNTMVMzUzFQU1MxUzNTMVBzUzFQc1MxUzNTMVMzUzFQU1MxUzNTMVBTUzFTM1MxV9+v6Jffp9/gx9fX36ffp9fX19ff2Pffp9/on6fX0C7n19fX19fX19fX19fX19fX19fX19fX19fX19fX19fX19AAwAAAAAAnEDawADAAcACwAPABMAFwAbAB8AIwAnACsALwAAEzUzFTM1MxUFNTMVMzUzFQU1IRUFNTMVMzUzFQU1IRUFNTMVMzUzFQU1MxUzNTMVfX19ff6JfX19/gwCcf4MfX19/gwCcf4MfX19/ol9fX0C7n19fX19fX19fX19fX19fX19fX19fX19fX19fX19fQAJAAAAfQJxAu4AAwAHAAsADwATABcAGwAfACMAABE1MxUzNTMVMzUzFQU1IRUFNSEVBTUhFQU1MxUzNTMVMzUzFX19fX19/gwBd/4MAnH+DAF3/gx9fX19fQJxfX19fX19fX19fX19fX19fX19fX19fQAHAAAAAAH0A2sAAwAHAAsADwATABcAGwAAATUzFQc1MxUHNTMVBzUzFRU1MxUVNTMVFTUzFQF3ffp9+n36fX19fQLufX19fX19fX19fX19fX19fX19fX0ABwAAAAAB9ANrAAMABwALAA8AEwAXABsAABE1MxUVNTMVFTUzFRU1MxUHNTMVBzUzFQc1MxV9fX19+n36ffp9Au59fX19fX19fX19fX19fX19fX19fQABAAAAAAJxAH0AAwAAMTUhFQJxfX0ABAAAAPoDawLuAAMABwALAA8AAAE1MxUHNSEVBTUhFQU1IRUBd336AXf+DAJx/RIDawJxfX19fX19fX19fX0AAAQAAAD6A2sC7gADAAcACwAPAAARNSEVBTUhFQU1IRUHNTMVA2v9EgJx/gwBd/p9AnF9fX19fX19fX19fQAABQB9AH0B9ALuAAMABwALAA8AEwAAEzUzFQc1MxUHNSEVBTUzFQc1MxV9fX36+gF3/on6+n0CcX19fX19fX19fX19fX19AAUAAAB9AnEC7gADAAcACwAPABMAABM1MxUHNSEVBTUhFQU1IRUHNTMV+n36AXf+DAJx/gwBd/p9AnF9fX19fX19fX19fX19fQAAAwAAAPoBdwJxAAMABwALAAARNSEVBTUhFQU1IRUBd/6JAXf+iQF3AfR9fX19fX19fQAJAAAAfQJxAu4AAwAHAAsADwATABcAGwAfACMAABE1MxUhNTMVBTUzFTM1MxUHNTMVBzUzFTM1MxUFNTMVITUzFX0Bd33+DH19ffp9+n19ff4MfQF3fQJxfX19fX19fX19fX19fX19fX19fX19fQAABQAAAH0CcQLuAAMABwALAA8AEwAAATUzFRU1MxUFNSEVBzUzFQc1MxUBd319/Y8CcX19+n0CcX19fX19fX19fX19fX19AAEAAAF3AH0B9AADAAARNTMVfQF3fX0AAAwAAAAAAnEDawADAAcACwAPABMAFwAbAB8AIwAnACsALwAAEzUhFQU1MxUhNTMVBTUzFTM1IRUFNTMVMzUzFTM1MxUFNTMVMzUhFQU1MxUVNSEVfQF3/gx9AXd9/Y99fQF3/Y99fX19ff2PfX0Bd/2PfQF3Au59fX19fX19fX19fX19fX19fX19fX19fX19fX19fX0AAAAABAA2AAEAAAAAAAEABgAAAAEAAAAAAAIABwAGAAMAAQQJAAEADAANAAMAAQQJAAIADgAZQm91cnNlUmVndWxhcgBCAG8AdQByAHMAZQBSAGUAZwB1AGwAYQByAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAASAAAAAMBAgEDAQQBBQEGAQcBCAEJAQoBCwEMAQ0BDgEPARABEQESARMBFAEVARYBFwEYARkBGgEbARwBHQEeAR8BIAEhASIBIwEkASUBJgEnASgBKQEqASsBLAEtAS4BLwEwATEBMgEzATQBNQE2ATcBOAE5AToBOwE8AT0BPgE/AUABQQFCAUMBRAFFAUYBRwd1bmkwMDQxB3VuaTAwNDIHdW5pMDA0Mwd1bmkwMDQ0B3VuaTAwNDUHdW5pMDA0Ngd1bmkwMDQ3B3VuaTAwNDgHdW5pMDA0OQd1bmkwMDRBB3VuaTAwNEIHdW5pMDA0Qwd1bmkwMDREB3VuaTAwNEUHdW5pMDA0Rgd1bmkwMDUwB3VuaTAwNTEHdW5pMDA1Mgd1bmkwMDUzB3VuaTAwNTQHdW5pMDA1NQd1bmkwMDU2B3VuaTAwNTcHdW5pMDA1OAd1bmkwMDU5B3VuaTAwNUEHdW5pMDAzMAd1bmkwMDMxB3VuaTAwMzIHdW5pMDAzMwd1bmkwMDM0B3VuaTAwMzUHdW5pMDAzNgd1bmkwMDM3B3VuaTAwMzgHdW5pMDAzOQd1bmkwMDJFB3VuaTAwMkMHdW5pMDAzQQd1bmkwMDNCB3VuaTAwMjEHdW5pMDAzRgd1bmkwMDI3B3VuaTAwMjIHdW5pMDAyRAd1bmkwMDJCB3VuaTAwM0QHdW5pMDAyRgd1bmkwMDI1B3VuaTAwQTMHdW5pMDAyNAd1bmkwMDI4B3VuaTAwMjkHdW5pMDA1Qgd1bmkwMDVEB3VuaTAwMjYHdW5pMDAyMwd1bmkwMDJBB3VuaTAwM0MHdW5pMDAzRQd1bmkwMDVGB3VuaTI1QjIHdW5pMjVCQwd1bmkyNUI2B3VuaTI1QzYHdW5pMjVBQQd1bmkwMEQ3B3VuaTIxOTIHdW5pMDBCNwd1bmkwMDQwAAA=) format('truetype');font-display:block}
+:root{--bg:#090b0e;--panel:#10141a;--line:#2a333f;--amber:#ffb000;--cream:#f3ecd9;--muted:#9aa5b1;--red:#ff5a4f;--green:#39d353;
+--px:Bourse,ui-monospace,monospace;--tx:ui-monospace,"Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono","Courier New",monospace;
+--s1:#c98a30;--s2:#3a9cd0;--grid:#1c242f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--cream);font:16px/1.5 var(--tx);background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 1px,transparent 1px 3px)}
+main{max-width:960px;margin:0 auto;padding:24px 16px 48px}
+h1{font:28px/1.2 var(--px);letter-spacing:.08em;color:var(--amber);margin:0 0 4px;text-shadow:0 0 8px rgba(255,176,0,.35)}
+h2{font:18px/1.3 var(--px);letter-spacing:.06em;color:var(--amber);margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 20px}
+.panel{background:var(--panel);border:2px solid var(--line);padding:16px 18px 18px;margin:0 0 18px;box-shadow:inset 0 0 0 2px #080c12}
+label{display:block;font:14px/1.3 var(--px);letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1;min-width:220px;min-height:48px;background:#0c0f14;border:2px solid var(--line);color:var(--cream);font:16px var(--tx);padding:0 12px;border-radius:0}
+input:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-color:var(--amber)}
+button{min-height:48px;padding:0 18px;background:var(--amber);color:#120d00;border:0;font:16px/1 var(--px);letter-spacing:.06em;cursor:pointer;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25)}
+button.alt{background:transparent;color:var(--muted);border:2px solid var(--line);box-shadow:none}
+button:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+#msg{min-height:1.5em;margin:10px 0 0;color:var(--red)}
+#msg:empty{display:none}
+.note{color:var(--muted);font-size:14px;margin:8px 0 0}
+.warn{color:var(--amber)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:0 0 18px}
+.tile{background:var(--panel);border:2px solid var(--line);padding:12px 14px}
+.tile b{display:block;font:30px/1.1 var(--px);color:var(--cream);letter-spacing:.04em}
+.tile span{color:var(--muted);font-size:14px}
+svg{display:block;width:100%;height:auto}
+svg text{font:11px var(--tx);fill:var(--muted)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin:0 0 8px;color:var(--muted);font-size:14px}
+.legend i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:middle;border-radius:2px}
+.legend i.ln{height:3px;border-radius:0}
+.bar:hover,.bar:focus{opacity:.8}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+th{font:13px var(--px);letter-spacing:.06em;color:var(--muted);font-weight:normal}
+tbody tr:last-child td{color:var(--amber)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><div><h1>GIFFEN · STATS</h1><p class="sub">Last 30 days, by London day. Only for the game's owner.</p></div>
+<button class="alt" id="forget" type="button" hidden>Forget key</button></div>
+
+<form class="panel" id="login" autocomplete="off">
+  <label for="key">Admin key</label>
+  <div class="row"><input id="key" type="password" autocomplete="off" spellcheck="false" required><button type="submit">Show stats</button></div>
+  <p class="note">The key stays in this tab only and is cleared when you close it.</p>
+  <p id="msg" role="alert"></p>
+</form>
+
+<section id="data" hidden aria-live="polite">
+  <div class="tiles">
+    <div class="tile"><b id="tDone">0</b><span>Dailies completed</span></div>
+    <div class="tile"><b id="tVisits">0</b><span>Visits</span></div>
+    <div class="tile"><b id="tViews">0</b><span>Page views</span></div>
+  </div>
+  <div class="panel"><h2>Daily completions</h2><div id="chart1"></div>
+    <p class="note">One per device per Daily, counted when it finishes.</p></div>
+  <div class="panel"><h2>Visits and page views</h2>
+    <div class="legend"><span><i style="background:var(--s2)"></i>Page views</span><span><i class="ln" style="background:var(--s1)"></i>Visits</span></div>
+    <div id="chart2"></div>
+    <p class="note" id="trafficNote">From Cloudflare Web Analytics (cookieless). A visit is one browsing session; the last day is still filling in.</p></div>
+  <div class="panel"><h2>By day</h2>
+    <table id="table"><thead><tr><th scope="col">Day</th><th scope="col">Completed Dailies</th><th scope="col">Visits</th><th scope="col">Page views</th></tr></thead><tbody></tbody></table></div>
+</section>
+</main>
+<script>
+{
+const WORKER='https://giffen-checker.giffen-game.workers.dev',SKEY='giffen-admin-key',DAYS=30;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// The key lives only in this tab's sessionStorage and only ever travels in the Authorization header.
+const getKey=()=>{try{return sessionStorage.getItem(SKEY)||''}catch(e){return ''}};
+const setKey=k=>{try{k?sessionStorage.setItem(SKEY,k):sessionStorage.removeItem(SKEY)}catch(e){}};
+const LDN=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'});
+function lastDays(){const today=LDN.format(new Date()),d=new Date(today+'T12:00:00Z'),out=[];for(let i=DAYS-1;i>=0;i--){const x=new Date(d);x.setUTCDate(d.getUTCDate()-i);out.push(x.toISOString().slice(0,10))}return out}
+const label=k=>new Date(k+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+const short=k=>new Date(k+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const fmt=n=>Number(n).toLocaleString('en-GB');
+function say(t){$('msg').textContent=t}
+function hideData(){$('data').hidden=true;$('table').tBodies[0].innerHTML='';$('chart1').innerHTML='';$('chart2').innerHTML='';$('forget').hidden=true;$('login').hidden=false}
+async function get(path,key){const r=await fetch(WORKER+path,{headers:{authorization:'Bearer '+key},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});let j=null;try{j=await r.json()}catch(e){}return{status:r.status,j}}
+// A bar chart (optionally with a line series on the same axis). Values: [{k, v, w?}], one per day.
+function chart(rows,{name,barName,lineName,barColor,lineColor}){
+  const W=900,H=240,L=44,R=10,T=10,B=28,pw=W-L-R,ph=H-T-B,n=rows.length,step=pw/n,bw=Math.max(4,step-4);
+  const max=Math.max(1,...rows.map(r=>Math.max(r.v,r.w||0))),nice=(()=>{const p=Math.pow(10,Math.floor(Math.log10(max))),m=max/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p})();
+  const y=v=>T+ph-(v/nice)*ph;let g='';
+  for(const t of [0,nice/2,nice]){g+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)" stroke-width="1"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${fmt(Math.round(t))}</text>`}
+  rows.forEach((r,i)=>{const x=L+i*step+(step-bw)/2,h=Math.max(r.v?2:0,(r.v/nice)*ph),tip=`${label(r.k)}: ${fmt(r.v)} ${barName}${lineName?`, ${fmt(r.w||0)} ${lineName}`:''}`;
+    g+=`<rect class="bar" x="${x}" y="${T+ph-h}" width="${bw}" height="${h}" rx="2" fill="${barColor}" tabindex="-1"><title>${esc(tip)}</title></rect>`;
+    g+=`<rect x="${L+i*step}" y="${T}" width="${step}" height="${ph}" fill="transparent"><title>${esc(tip)}</title></rect>`;
+    if(i%5===4||i===n-1)g+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle">${esc(short(r.k))}</text>`});
+  if(lineName){const pts=rows.map((r,i)=>`${L+i*step+step/2},${y(r.w||0)}`);g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${lineColor}" stroke-width="2" stroke-linejoin="round"/>`;
+    rows.forEach((r,i)=>{g+=`<circle cx="${L+i*step+step/2}" cy="${y(r.w||0)}" r="4" fill="${lineColor}" stroke="var(--panel)" stroke-width="2"><title>${esc(label(r.k)+': '+fmt(r.w||0)+' '+lineName)}</title></circle>`})}
+  return`<svg role="img" aria-label="${esc(name)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}</svg>`}
+async function load(){
+  const key=getKey();if(!key)return hideData();
+  say('');$('login').querySelector('button').disabled=true;
+  let s,t;try{[s,t]=await Promise.all([get('/stats',key),get('/traffic',key)])}catch(e){$('login').querySelector('button').disabled=false;hideData();return say('Couldn’t reach the stats service. Check your connection and try again.')}
+  $('login').querySelector('button').disabled=false;
+  if(s.status===429||t.status===429){setKey('');hideData();const m=(s.j&&s.j.retryAfterMinutes)||(t.j&&t.j.retryAfterMinutes)||15;return say(`Too many wrong keys from this connection. Try again in ${m} minutes.`)}
+  if(s.status===401||t.status===401){setKey('');hideData();$('key').value='';$('key').focus();return say('That key didn’t match. Check it (it’s the ADMIN_KEY secret on the Worker) and try again.')}
+  if(s.status!==200&&t.status!==200){hideData();return say('The stats service answered with an error ('+s.status+'). Try again in a minute.')}
+  const days=lastDays(),done=new Map(((s.j&&s.j.days)||[]).map(x=>[x.day,x.completed])),tr=new Map(((t.j&&t.j.days)||[]).map(x=>[x.day,x]));
+  const rows=days.map(k=>({k,done:done.get(k)||0,visits:(tr.get(k)||{}).visits||0,views:(tr.get(k)||{}).views||0}));
+  $('tDone').textContent=fmt(rows.reduce((a,r)=>a+r.done,0));$('tVisits').textContent=fmt(rows.reduce((a,r)=>a+r.visits,0));$('tViews').textContent=fmt(rows.reduce((a,r)=>a+r.views,0));
+  $('chart1').innerHTML=chart(rows.map(r=>({k:r.k,v:r.done})),{name:'Daily completions per London day, last 30 days',barName:'completed',barColor:'var(--s1)'});
+  $('chart2').innerHTML=chart(rows.map(r=>({k:r.k,v:r.views,w:r.visits})),{name:'Website visits (line) and page views (bars) per London day, last 30 days',barName:'page views',lineName:'visits',barColor:'var(--s2)',lineColor:'var(--s1)'});
+  $('table').tBodies[0].innerHTML=rows.map(r=>`<tr><td>${esc(label(r.k))}</td><td>${fmt(r.done)}</td><td>${fmt(r.visits)}</td><td>${fmt(r.views)}</td></tr>`).join('');
+  const note=$('trafficNote');
+  if(t.status!==200){note.className='note warn';note.textContent=s.status===200?`Visitor numbers are unavailable: Cloudflare said “${(t.j&&t.j.detail)||t.status}”. Check that the CF_API_TOKEN token has Account → Account Analytics → Read for this account, and that Web Analytics is set up for giffen-game.github.io.`:''}
+  else{note.className='note';note.textContent='From Cloudflare Web Analytics (cookieless). A visit is one browsing session; today is still filling in.'}
+  if(s.status!==200)say('Completion counts are unavailable right now ('+((s.j&&s.j.error)||s.status)+').');
+  $('data').hidden=false;$('forget').hidden=false;$('login').hidden=true}
+$('login').addEventListener('submit',e=>{e.preventDefault();const k=$('key').value.trim();if(!k)return;setKey(k);$('key').value='';load()});
+$('forget').addEventListener('click',()=>{setKey('');hideData();say('');$('key').focus()});
+if(getKey())load();
+}
+</script>
+</body>
+</html>

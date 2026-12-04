@@ -94,3 +94,7 @@ Menu names on these sites change from time to time. If a button has a slightly d
 5. Redeploy `worker/ai-checker.js` from the branch, then merge.
 
 Read the counts: `curl -H "Authorization: Bearer YOUR_ADMIN_KEY" https://giffen-checker.giffen-game.workers.dev/stats`. Analytics Engine keeps 3 months; counts are best effort (anyone can send a date, rate-limited per IP), and new data can take a minute to appear.
+
+## Stats page (V5.2)
+
+Open https://giffen-game.github.io/stats.html and enter your ADMIN_KEY. It stays in that tab only. Visitor numbers use the same CF_API_TOKEN (Account Analytics: Read). If the page says Cloudflare refused the visitor query, edit that token so it has Account → Account Analytics → Read for the account that owns the Web Analytics site giffen-game.github.io. Five wrong keys lock the page out for 15 minutes.

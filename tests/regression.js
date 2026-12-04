@@ -810,11 +810,58 @@ async function statsTests() {
   await f2.close();
 }
 
+// ---------- V5.2 stats page ----------
+async function statsPageTests() {
+  const G = 'Stats page (V5.2)', fs = require('fs'), path = require('path'), R = f => { try { return fs.readFileSync(path.join(H.ROOT, f), 'utf8'); } catch (e) { return ''; } };
+  const page0 = R('stats.html'), idx = R('index.html');
+  check(G, 'stats.html exists, noindex, kept out of the sitemap, robots.txt, the game and the service-worker cache', !!page0 && /<meta name="robots" content="noindex, ?nofollow">/.test(page0) && !/stats/.test(R('sitemap.xml')) && /^Disallow:\s*\/stats\.html\s*$/m.test(R('robots.txt')) && !/stats\.html/.test(idx) && !/stats/.test(R('sw.js')), null);
+  check(G, 'the key is never written to localStorage or put in a URL (source check)', !!page0 && !/localStorage/.test(page0) && !/[?&#]key=/i.test(page0) && /sessionStorage/.test(page0), null);
+  const KEY = 'admin-key-0123456789', today = '2026-12-20';
+  const open = async ({ stats = 'ok', traffic = 'ok' } = {}) => {
+    const g = await H.openGame({ time: '2026-12-20T12:00:00Z' }); g.reqs = [];
+    await g.page.route('https://giffen-checker.giffen-game.workers.dev/**', async r => {
+      const u = new URL(r.request().url()), auth = r.request().headers().authorization || ''; g.reqs.push({ url: r.request().url(), auth });
+      const send = (status, body) => r.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
+      if (stats === 'locked') return send(429, { error: 'locked', retryAfterMinutes: 15 });
+      if (auth !== 'Bearer ' + KEY) return send(401, { error: 'unauthorised' });
+      if (u.pathname === '/stats') return send(200, { days: [{ day: '2026-12-05', completed: 41 }, { day: today, completed: 12 }, { day: '2026-10-01', completed: 99 }] });
+      if (u.pathname === '/traffic') return traffic === 'denied' ? send(502, { error: 'cloudflare', detail: 'not authorized for that account' }) : send(200, { days: [{ day: '2026-12-05', visits: 60, views: 150 }, { day: today, visits: 20, views: 31 }] });
+      return send(404, {});
+    });
+    await g.page.goto('http://giffen.test/stats.html'); return g; };
+  const login = async (g, k) => { await g.page.fill('#key', k); await g.page.press('#key', 'Enter'); await g.page.waitForTimeout(300); };
+  const g = await open();
+  check(G, 'asks for the key in a password box and sends nothing before it is entered', (await g.page.getAttribute('#key', 'type')) === 'password' && !g.reqs.length, g.reqs);
+  await login(g, 'wrong-key-000000000');
+  const msg = await g.page.textContent('[role=alert]').catch(() => '');
+  check(G, 'a wrong key gives a friendly message and no data', /didn.t match|not right|wrong key/i.test(msg) && !(await g.page.$('#table tbody tr')), msg);
+  await login(g, KEY);
+  const st = await g.page.evaluate(k => ({ url: location.href, ls: Object.keys(localStorage).filter(x => (localStorage.getItem(x) || '').includes(k) || x.includes(k)).length, ss: Object.keys(sessionStorage).map(x => sessionStorage.getItem(x)) }), KEY);
+  const ok = g.reqs.filter(r => r.auth === 'Bearer ' + KEY);
+  check(G, 'the key goes only in the Authorization header, to /stats and /traffic; not in any URL or localStorage, kept in sessionStorage', ok.some(r => r.url.endsWith('/stats')) && ok.some(r => r.url.endsWith('/traffic')) && g.reqs.every(r => !r.url.includes(KEY)) && !st.url.includes(KEY) && st.ls === 0 && st.ss.includes(KEY), { reqs: g.reqs, st });
+  const rows = await g.page.$$eval('#table tbody tr', trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
+  const r5 = rows.find(r => r[0].includes('5 Dec')), rT = rows[rows.length - 1];
+  check(G, 'table: one row per London day for the last 30 days (21 Nov to 20 Dec), completions, visits, page views; 0 where none', rows.length === 30 && /21 Nov/.test(rows[0][0]) && /20 Dec/.test(rT[0]) && r5 && r5.slice(1).join() === '41,60,150' && rT.slice(1).join() === '12,20,31' && rows.filter(r => r.slice(1).join() === '0,0,0').length === 28, { first: rows[0], r5, last: rT, n: rows.length });
+  const charts = await g.page.$$eval('svg[role=img]', ss => ss.map(s => ({ label: s.getAttribute('aria-label'), bars: s.querySelectorAll('rect.bar').length, titles: s.querySelectorAll('title').length })));
+  check(G, 'two labelled charts (completions; visits and page views), every bar with a hover title', charts.length === 2 && charts.every(c => c.label && c.bars >= 30 && c.titles >= 30) && /complet/i.test(charts[0].label) && /visit/i.test(charts[1].label) && /page view/i.test(charts[1].label), charts);
+  const n0 = g.reqs.length; await g.page.reload(); await g.page.waitForTimeout(400);
+  check(G, 'reloading in the same tab reloads the data from sessionStorage without retyping', g.reqs.length > n0 && (await g.page.$$('#table tbody tr')).length === 30, g.reqs.length - n0);
+  await g.page.click('#forget'); const after = await g.page.evaluate(() => sessionStorage.length);
+  check(G, '"Forget key" clears it from the tab and hides the data', after === 0 && !(await g.page.$('#table tbody tr')), after);
+  const errs = g.errors.filter(e => !/status of 401/.test(e)); // the browser logs the wrong-key 401 itself
+  check(G, 'no console errors on the stats page (apart from the browser noting the wrong-key 401)', !errs.length, errs); await g.close();
+  const l = await open({ stats: 'locked' }); await login(l, KEY); const lm = await l.page.textContent('[role=alert]').catch(() => '');
+  check(G, 'after too many wrong keys the page says so and when to try again', /too many/i.test(lm) && /15 minutes/.test(lm), lm); await l.close();
+  const d = await open({ traffic: 'denied' }); await login(d, KEY); const dm = await d.page.textContent('#trafficNote').catch(() => '');
+  const drows = await d.page.$$('#table tbody tr');
+  check(G, 'if Cloudflare refuses the visitor query, completions still show and the page names the error and the permission to check', drows.length === 30 && /not authorized for that account/.test(dm) && /Account Analytics/.test(dm), dm); await d.close();
+}
+
 (async () => {
   const t0 = Date.now();
   try {
     if (process.env.ONLY === 'p1') { const g = await H.openGame({ time: NOON('2026-12-03') }); await g.page.evaluate(PAGE_HELPERS); await matcherTests(g.page); await dailyTests(g.page); await p1BankTests(g.page); await p1RotationTests(g.page); await p1ShareSweep(g.page); await g.close(); await p1FrozenRevs(); await p1ScheduleFrozen(); await p1SiteTests(); await p1UiTests(); throw 'ONLY'; }
-    if (process.env.ONLY === 'ai') { await aiTests(); await statsTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
+    if (process.env.ONLY === 'ai') { await aiTests(); await statsTests(); await statsPageTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
     const g = await H.openGame({ time: NOON('2026-12-03') });
     await g.page.evaluate(PAGE_HELPERS);
     const now = await matcherTests(g.page);
@@ -845,6 +892,7 @@ async function statsTests() {
     await contrarianUI();
     await aiTests();
     await statsTests();
+    await statsPageTests();
     { const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); }
     await scheduleVsDeployed();
     await scheduleMutation();

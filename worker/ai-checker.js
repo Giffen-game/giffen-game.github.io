@@ -91,7 +91,7 @@ function validate(out, entry) {
 // Kept parsed in module scope, and cached at the edge (Cache API, short TTL) so a cold Worker skips GitHub.
 let BANK = null, BANK_AT = 0, BANK_P = null;
 const INFLIGHT = new Map();
-function resetState() { BANK = null; BANK_AT = 0; BANK_P = null; HITS.clear(); INFLIGHT.clear(); }
+function resetState() { BANK = null; BANK_AT = 0; BANK_P = null; HITS.clear(); INFLIGHT.clear(); FAILS.clear(); }
 function index(j) {
   const idx = {};
   for (const rev of REVS) { idx[rev] = new Map(); for (const e of (j.revs && j.revs[rev]) || []) idx[rev].set(e.id, e); }
@@ -244,17 +244,45 @@ async function done(req, env, origin) {
 }
 // GET /stats with "Authorization: Bearer ADMIN_KEY": completed Dailies per London day (Analytics Engine keeps 3 months).
 // Reading needs the account id (variable CF_ACCOUNT_ID) and an API token with Account Analytics: Read (secret CF_API_TOKEN).
-async function stats(req, env) {
+// Failed-key lockout (V5.2): 5 wrong keys from one address in 15 minutes lock that address out of every admin endpoint
+// for 15 minutes. Best effort: kept in this Worker instance's memory (no KV writes).
+const FAILS = new Map(), FAIL_MAX = 5, FAIL_MS = 15 * 60000;
+function admin(req, env, cors) {
+  const ip = req.headers.get('cf-connecting-ip') || 'x', now = Date.now(), f = FAILS.get(ip);
+  if (f && f.until > now) return json({ error: 'locked', retryAfterMinutes: Math.ceil((f.until - now) / 60000) }, 429, cors);
   const auth = req.headers.get('authorization') || '';
-  if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 16 || !safeEq(auth, 'Bearer ' + env.ADMIN_KEY)) return json({ error: 'unauthorised' }, 401);
-  if (!env.CF_ACCOUNT_ID || !env.CF_API_TOKEN) return json({ error: 'set CF_ACCOUNT_ID and the CF_API_TOKEN secret' }, 503);
+  if (env.ADMIN_KEY && env.ADMIN_KEY.length >= 16 && safeEq(auth, 'Bearer ' + env.ADMIN_KEY)) { FAILS.delete(ip); return null; }
+  const g = f && now - f.first < FAIL_MS ? f : { n: 0, first: now, until: 0 };
+  g.n++; if (g.n >= FAIL_MAX) g.until = now + FAIL_MS; FAILS.set(ip, g); if (FAILS.size > 5000) FAILS.clear();
+  return json({ error: 'unauthorised' }, 401, cors);
+}
+async function stats(req, env, cors) {
+  if (!env.CF_ACCOUNT_ID || !env.CF_API_TOKEN) return json({ error: 'set CF_ACCOUNT_ID and the CF_API_TOKEN secret' }, 503, cors);
   const q = "SELECT blob2 AS day, SUM(_sample_interval) AS n FROM giffen_dailies WHERE blob1 = 'done' AND timestamp > NOW() - INTERVAL '92' DAY GROUP BY day ORDER BY day";
   try {
     const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/analytics_engine/sql`, { method: 'POST', headers: { authorization: 'Bearer ' + env.CF_API_TOKEN }, body: q });
-    if (!r.ok) return json({ error: 'analytics query failed', status: r.status }, 502);
+    if (!r.ok) return json({ error: 'analytics query failed', status: r.status }, 502, cors);
     const j = await r.json();
-    return json({ days: (j.data || []).map(x => ({ day: String(x.day), completed: Math.round(Number(x.n) || 0) })) }, 200);
-  } catch (e) { return json({ error: 'analytics query failed' }, 502); }
+    return json({ days: (j.data || []).map(x => ({ day: String(x.day), completed: Math.round(Number(x.n) || 0) })) }, 200, cors);
+  } catch (e) { return json({ error: 'analytics query failed' }, 502, cors); }
+}
+// GET /traffic: Cloudflare Web Analytics for the site, last 31 days, as visits and page views per London day.
+// Uses the same CF_API_TOKEN (Account Analytics: Read) through the GraphQL API; hourly rows are summed into London days.
+const TRAFFIC_Q = `query($account: String!, $since: Time!, $until: Time!, $host: String!) { viewer { accounts(filter: { accountTag: $account }) {
+  rows: rumPageloadEventsAdaptiveGroups(limit: 1000, filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host }) { count sum { visits } dimensions { datetimeHour } } } } }`;
+const LONDON = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' });
+async function traffic(req, env, cors) {
+  if (!env.CF_ACCOUNT_ID || !env.CF_API_TOKEN) return json({ error: 'set CF_ACCOUNT_ID and the CF_API_TOKEN secret' }, 503, cors);
+  const until = new Date(), since = new Date(until.getTime() - 31 * 86400000);
+  try {
+    const r = await fetch('https://api.cloudflare.com/client/v4/graphql', { method: 'POST', headers: { authorization: 'Bearer ' + env.CF_API_TOKEN, 'content-type': 'application/json' },
+      body: JSON.stringify({ query: TRAFFIC_Q, variables: { account: env.CF_ACCOUNT_ID, since: since.toISOString(), until: until.toISOString(), host: env.SITE_HOST || 'giffen-game.github.io' } }) });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || (j.errors && j.errors.length) || !j.data) return json({ error: 'cloudflare', detail: String((j && j.errors && j.errors[0] && j.errors[0].message) || 'HTTP ' + r.status).slice(0, 300) }, 502, cors);
+    const by = new Map();
+    for (const x of ((j.data.viewer.accounts[0] || {}).rows || [])) { const d = LONDON.format(new Date(x.dimensions.datetimeHour)), o = by.get(d) || { day: d, visits: 0, views: 0 }; o.visits += Number(x.sum && x.sum.visits) || 0; o.views += Number(x.count) || 0; by.set(d, o); }
+    return json({ days: [...by.values()].sort((a, b) => (a.day < b.day ? -1 : 1)) }, 200, cors);
+  } catch (e) { return json({ error: 'cloudflare', detail: 'request failed' }, 502, cors); }
 }
 
 // Accepted "match" and "new" verdicts, for folding into the static list (with the owner's OK).
@@ -274,8 +302,16 @@ function safeEq(a, b) { if (a.length !== b.length) return false; let d = 0; for 
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url), allowed = env.ALLOWED_ORIGIN || DEFAULTS.ALLOWED_ORIGIN, origin = req.headers.get('origin');
-    if (u.pathname === '/log' && req.method === 'GET') return log(req, env);
-    if (u.pathname === '/stats' && req.method === 'GET') return stats(req, env);
+    // Admin endpoints. The stats page (stats.html on the site) calls /stats and /traffic from the browser, so they answer
+    // CORS for the site's origin only; /log stays curl-only. Every one needs ADMIN_KEY and shares the failed-key lockout.
+    if (['/log', '/stats', '/traffic'].includes(u.pathname)) {
+      const cors = u.pathname !== '/log' && origin === allowed ? allowed : null;
+      if (req.method === 'OPTIONS') return cors ? new Response(null, { status: 204, headers: { 'access-control-allow-origin': allowed, 'access-control-allow-methods': 'GET', 'access-control-allow-headers': 'authorization', 'access-control-max-age': '86400', vary: 'Origin' } }) : json({ error: 'forbidden' }, 403);
+      if (req.method !== 'GET') return json({ error: 'method' }, 405, cors);
+      const denied = admin(req, env, cors); if (denied) return denied;
+      if (u.pathname === '/log') return log(req, env);
+      return u.pathname === '/stats' ? stats(req, env, cors) : traffic(req, env, cors);
+    }
     if (u.pathname !== '/check' && u.pathname !== '/done') return json({ error: 'not found' }, 404);
     if (origin !== allowed) return json({ error: 'forbidden' }, 403);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-origin': allowed, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'Origin' } });

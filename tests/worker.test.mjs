@@ -299,6 +299,46 @@ test('stats: without the account settings it says what is missing (no secrets ec
   const s = setup(); const r = await s.send(null, { method: 'GET', path: '/stats', headers: { authorization: 'Bearer admin-key-0123456789' } });
   eq([r.status, r.j], [503, { error: 'set CF_ACCOUNT_ID and the CF_API_TOKEN secret' }]);
 });
+// V5.2: the stats page (stats.html on the site) reads /stats and /traffic from the browser with the admin key.
+const ADMIN = { authorization: 'Bearer admin-key-0123456789' };
+function gql(handler) { const f0 = globalThis.fetch, calls = []; globalThis.fetch = async (url, init = {}) => { if (String(url) === 'https://api.cloudflare.com/client/v4/graphql') { const b = JSON.parse(init.body); calls.push({ auth: init.headers.authorization, b }); return new Response(JSON.stringify(handler(b))); } return f0(url, init); }; return { calls, restore: () => { globalThis.fetch = f0; } }; }
+test('traffic: needs ADMIN_KEY; asks Cloudflare GraphQL for Web Analytics of giffen-game.github.io and sums visits and page views per London day', async () => {
+  const s = setup({ env: { CF_ACCOUNT_ID: 'acc123', CF_API_TOKEN: 'tok456' } });
+  const G = gql(() => ({ data: { viewer: { accounts: [{ rows: [
+    { count: 10, sum: { visits: 4 }, dimensions: { datetimeHour: '2026-12-05T10:00:00Z' } },
+    { count: 5, sum: { visits: 2 }, dimensions: { datetimeHour: '2026-12-05T23:00:00Z' } },
+    { count: 7, sum: { visits: 3 }, dimensions: { datetimeHour: '2026-07-01T23:00:00Z' } }] }] } } }));
+  eq((await s.send(null, { method: 'GET', path: '/traffic' })).status, 401);
+  const r = await s.send(null, { method: 'GET', path: '/traffic', headers: ADMIN }); G.restore();
+  eq(r.j, { days: [{ day: '2026-07-02', visits: 3, views: 7 }, { day: '2026-12-05', visits: 6, views: 15 }] });
+  const q = G.calls[0];
+  eq([G.calls.length, q.auth, q.b.variables.account, q.b.variables.host], [1, 'Bearer tok456', 'acc123', 'giffen-game.github.io']);
+  if (!/rumPageloadEventsAdaptiveGroups/.test(q.b.query) || !/requestHost/.test(q.b.query) || !/datetimeHour/.test(q.b.query)) throw new Error(q.b.query);
+  if (Date.parse(q.b.variables.until) - Date.parse(q.b.variables.since) > 32 * 86400000) throw new Error('more than ~31 days asked');
+});
+test('traffic: a Cloudflare permission error is passed on in words (so the page can say what to change)', async () => {
+  const s = setup({ env: { CF_ACCOUNT_ID: 'acc123', CF_API_TOKEN: 'tok456' } });
+  const G = gql(() => ({ data: null, errors: [{ message: 'not authorized for that account' }] }));
+  const r = await s.send(null, { method: 'GET', path: '/traffic', headers: ADMIN }); G.restore();
+  eq([r.status, r.j], [502, { error: 'cloudflare', detail: 'not authorized for that account' }]);
+});
+test('stats page CORS: the site may call /stats and /traffic with an Authorization header; other origins may not', async () => {
+  const s = setup();
+  const pre = await s.send(null, { method: 'OPTIONS', path: '/stats', headers: { 'access-control-request-method': 'GET', 'access-control-request-headers': 'authorization' } });
+  eq([pre.status, pre.r.headers.get('access-control-allow-origin'), /authorization/i.test(pre.r.headers.get('access-control-allow-headers') || '')], [204, ORIGIN, true]);
+  eq((await s.send(null, { method: 'OPTIONS', path: '/traffic', origin: 'https://evil.test' })).status, 403);
+  const r = await s.send(null, { method: 'GET', path: '/stats', headers: ADMIN });
+  eq(r.r.headers.get('access-control-allow-origin'), ORIGIN);
+});
+test('failed keys: 5 wrong keys from one address lock it out for 15 minutes (even the right key gets 429); others are unaffected', async () => {
+  const s = setup({ env: { CF_ACCOUNT_ID: 'acc123', CF_API_TOKEN: 'tok456' } }), bad = { authorization: 'Bearer wrong-key-000000000' };
+  for (let i = 0; i < 5; i++) eq((await s.send(null, { method: 'GET', path: '/stats', headers: bad })).status, 401);
+  eq((await s.send(null, { method: 'GET', path: '/stats', headers: ADMIN })).status, 429);
+  eq((await s.send(null, { method: 'GET', path: '/log', headers: ADMIN })).status, 429);
+  const G = gql(() => ({ data: { viewer: { accounts: [{ rows: [] }] } } }));
+  const other = await s.send(null, { method: 'GET', path: '/traffic', headers: { ...ADMIN, 'cf-connecting-ip': '9.9.9.9' } }); G.restore();
+  eq(other.status, 200);
+});
 export async function run() {
   const out = [], realFetch = globalThis.fetch;
   for (const t of T) { if (process.env.WDEBUG) console.log("..", t.name); try { await t.fn(); out.push({ name: t.name, ok: true }); } catch (e) { out.push({ name: t.name, ok: false, detail: String(e.message || e) }); } }

@@ -88,7 +88,9 @@
 
 ## Visitor stats (V5.1): 8/8 pass
 
-## AI checker: Worker (mocked API): 54/54 pass
+## Stats page (V5.2): 12/12 pass
+
+## AI checker: Worker (mocked API): 58/58 pass
 
 ## P0-3 schedule frozen: 4/4 pass
 
@@ -106,5 +108,5 @@
 
 ## Daily history across commits: 27/27 pass
 
-TOTAL 434/436 pass, 2 known open (audit P1/P2), 0 FAIL
-(66s)
+TOTAL 450/452 pass, 2 known open (audit P1/P2), 0 FAIL
+(69s)

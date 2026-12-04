@@ -1,5 +1,9 @@
 # Changelog
 
+## V5.2: owner stats page (site extra; the game itself is unchanged)
+- `stats.html` (noindex, `Disallow` in robots.txt, not in the sitemap, the game or the service-worker cache): enter ADMIN_KEY once per tab (sessionStorage only, sent only in the Authorization header) to see Daily completions and Cloudflare Web Analytics visits and page views for the last 30 London days, as two charts and a table.
+- Worker: `GET /traffic` (Web Analytics through the GraphQL API with the existing CF_API_TOKEN, summed into London days); `/stats` and `/traffic` answer CORS for the site only; 5 wrong keys from one address lock every admin endpoint for 15 minutes (in memory, no KV). Redeploy `worker/ai-checker.js` before merging.
+
 ## V5.1: visitor stats
 - Cloudflare Web Analytics (cookieless) beacon before `</body>`. The service worker already leaves cross-origin requests alone, so offline play is unaffected (the beacon just doesn't load).
 - Anonymous count of completed Dailies: once per device per Daily the game POSTs `{"d": London date}` (plain text, no preflight) to the Worker's `/done`; marked sent only when accepted, retried on a later visit otherwise (today's and yesterday's Daily). Nothing else: no id, score, answers or stored IP.
