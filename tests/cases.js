@@ -118,6 +118,7 @@ module.exports.AIV54 = [
  [231,'microfinance',{tier:3}],[231,'microloan market',{sameAs:'microfinance'}],
  [82,'yachts',{tier:3}],[82,'yacht',{sameAs:'yachts'}],
  [126,'immigration',{tier:1}],[260,'ulez',{tier:1}],[260,'low emission zones',{sameAs:'ulez'}],[260,'ultra low emission zone',{sameAs:'ulez'}],
+ [90,'rare gemstones',{tier:3}],[90,'aquamarine',{sameAs:'rare gemstones'}],[90,'sapphires',{sameAs:'rare gemstones'}],[90,'emeralds',{sameAs:'rare gemstones'}],[90,'rubies',{sameAs:'rare gemstones'}],[90,'diamonds',{notSameAs:'rare gemstones'}],[360,'bulk deals','no'],
  [271,'semiconductor foundry',{sameAs:'semiconductor fabrication equipment'}],[319,'use as medium of exchange',{sameAs:'daily purchases'}],
  [85,'unable to implement monetary policy','no'],[111,'less competition','no'],[14,'ovens','no'],[257,'barter','no'],[154,'fca','no'],
 ];
