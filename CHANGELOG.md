@@ -1,5 +1,11 @@
 # Changelog
 
+## V5.3: AI checker review 2 ("new" was too generous)
+- Ruled out (never sent; the Worker answers "wrong" over any stored KV verdict, every revision): "efficient resource allocation" and "sustainable growth" on q86, "banking" on q271, "exchange fees" on q403, "building infrastructure" on q409.
+- Bank revision 6 (Practice now, Daily from 1 Jan 2027; revisions 35, 4, 5 and saved results unchanged): "review bombing" listed as Review manipulation (q358), "herd trading" as Stock market bubbles (q179), new answer Larger consumer base at tier 1 (Free good) on q426.
+- Worker instructions: "new" only for a specific, A-level-accurate answer to this exact prompt that isn't a rewording, example or narrower case of a listed answer; vague, generic, cost-not-risk, inverse, misconception or loosely related is "wrong"; when in doubt, "wrong". Every reviewed case is a worked example and a mocked unit test. Same request, reply, caching and limits.
+- Redeploy `worker/ai-checker.js` before merging. Service-worker cache `giffen-static-v5-3-20261204`.
+
 ## V5.2: owner stats page (site extra; the game itself is unchanged)
 - `stats.html` (noindex, `Disallow` in robots.txt, not in the sitemap, the game or the service-worker cache): enter ADMIN_KEY once per tab (sessionStorage only, sent only in the Authorization header) to see Daily completions and Cloudflare Web Analytics visits and page views for the last 30 London days, as two charts and a table.
 - Worker: `GET /traffic` (Web Analytics through the GraphQL API with the existing CF_API_TOKEN, summed into London days); `/stats` and `/traffic` answer CORS for the site only; 5 wrong keys from one address lock every admin endpoint for 15 minutes (in memory, no KV). Redeploy `worker/ai-checker.js` before merging.

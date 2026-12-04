@@ -14,6 +14,13 @@ const BANK = { version: 't', revs: { 5: [
 ], 4: [
   { id: 85, q: 'Name a disadvantage of a free market economy.', h: 'f85', ans: [['Inequality', 1], ['Market failure', 1], ['Exploitation of workers', 2]] },
   { id: 224, q: 'Name an example of a common-access resource that is rival and difficult to exclude users from.', h: 'r224', ans: [['Ocean fisheries', 1], ['Forests', 1]], no: ['playgrounds', 'playground'] },
+], 6: [
+  { id: 86, q: 'Name an advantage of a planned economy.', h: 'p86', ans: [['Equality', 1], ['Full employment', 1], ['Long-term planning', 3]], no: ['efficient resource allocation', 'sustainable growth'] },
+  { id: 271, q: 'Name a good or service with derived demand.', h: 'd271', ans: [['Construction labour', 1], ['Petrol', 1], ['Freight transport', 3]], no: ['banking'] },
+  { id: 403, q: 'Name a risk of borrowing in a foreign currency.', h: 'x403', ans: [['Exchange rate depreciation', 1], ['Currency risk', 1], ['Higher debt repayments', 2]], no: ['exchange fees'] },
+  { id: 409, q: "Name a factor that could improve a country's terms of trade.", h: 't409', ans: [['Higher export prices', 1], ['Lower import prices', 1], ['Improved export quality', 2]], no: ['building infrastructure'] },
+  { id: 358, q: 'Name a potential source of bias in consumer online reviews.', h: 'b358', ans: [['Fake reviews', 1], ['Selection bias', 1], ['Review manipulation', 3]] },
+  { id: 179, q: 'Name an example of herd behaviour.', h: 'h179', ans: [['Bank runs', 1], ['Stock market bubbles', 1], ['Panic buying', 2]] },
 ], 35: [] } };
 
 function kv({ failPut = false } = {}) {
@@ -250,6 +257,63 @@ test('blocked answer: "playgrounds" on rev 4 id 224 is wrong, with no model call
   await store.put('v:4:224:r224:playgrounds', JSON.stringify({ verdict: 'new', id: null }));
   eq((await s.send({ rev: 4, id: 224, h: 'r224', a: 'Playgrounds' })).j, { verdict: 'wrong', id: null });
   eq((await s.send({ rev: 4, id: 224, h: 'r224', a: 'playground!' })).j, { verdict: 'wrong', id: null });
+  eq(s.calls.length, 0, 'model calls');
+});
+// V5.3: "new" only for a specific, A-level-accurate answer to this exact prompt that is not a rewording, example or narrower
+// case of a listed answer; vague, generic, cost-not-risk, inverse, misconception or loosely related answers are "wrong".
+const V53 = [
+  // [request, verdict the instructions call for, listed id or null]
+  [{ rev: 6, id: 86, h: 'p86', a: 'efficient resource allocation' }, 'wrong', null],
+  [{ rev: 6, id: 86, h: 'p86', a: 'sustainable growth' }, 'wrong', null],
+  [{ rev: 6, id: 271, h: 'd271', a: 'banking' }, 'wrong', null],
+  [{ rev: 6, id: 403, h: 'x403', a: 'exchange fees' }, 'wrong', null],
+  [{ rev: 6, id: 409, h: 't409', a: 'building infrastructure' }, 'wrong', null],
+  [{ rev: 6, id: 358, h: 'b358', a: 'review bombing' }, 'match', 2],
+  [{ rev: 6, id: 179, h: 'h179', a: 'herd trading' }, 'match', 1],
+  [{ rev: 5, id: 121, h: 'w121', a: 'incentive skilled workers' }, 'match', 1],
+  [{ rev: 4, id: 85, h: 'f85', a: 'no maternity leave' }, 'match', 2],
+];
+test('instructions (V5.3): "new" is tightened, and "when in doubt" means "wrong"', async () => {
+  const S = M.SYSTEM;
+  for (const [re, what] of [[/specific/i, 'specific'], [/economically accurate at A-level/i, 'A-level accuracy'], [/this exact prompt/i, 'this exact prompt'],
+    [/not a rewording, example or narrower case of (?:a|any) listed answer/i, 'not a rewording/example/narrower case'],
+    [/vague/i, 'vague'], [/generic/i, 'generic'], [/cost rather than a risk/i, 'cost rather than a risk'], [/inverse/i, 'inverse'], [/misconception/i, 'misconception'], [/loosely related/i, 'loosely related'],
+    [/when in doubt, (?:return|answer) "wrong"/i, 'when in doubt, wrong']]) if (!re.test(S)) throw new Error('instructions lack: ' + what);
+  if (/Use this sparingly/.test(S) && !/When in doubt/i.test(S)) throw new Error('old rule only');
+});
+test('instructions (V5.3): every reviewed case is a worked example with its verdict', async () => {
+  for (const [x, v] of V53) { const line = M.SYSTEM.split('\n').find(l => l.includes(`"${x.a}"`)); if (!line || !line.includes(v)) throw new Error(`no worked example "${x.a}" -> ${v}`); }
+});
+test('instructions (V5.3): still cached first in the system prompt; output format, effort and max_tokens unchanged', async () => {
+  const s = setup(); await s.send(ask('something else'));
+  const b = s.calls[0].body;
+  eq([b.system.length, b.system[0].cache_control, b.max_tokens, b.output_config.effort, b.thinking], [1, { type: 'ephemeral' }, 64, 'low', { type: 'disabled' }]);
+  eq(M.SCHEMA.properties.verdict.enum, ['match', 'new', 'wrong', 'wrong_direction']);
+});
+// A mocked model that follows the instructions: it gives the worked example's verdict only if the system prompt holds it, else the old generous "new".
+const follows = x => b => { const line = b.system[0].text.split('\n').find(l => l.includes(`"${x.a}"`)); const v = V53.find(r => r[0].a === x.a);
+  return line && line.includes(v[1]) ? { verdict: v[1], id: v[2] } : { verdict: 'new', id: null }; };
+for (const [x, v, id] of V53) {
+  test(`V5.3 mocked: "${x.a}" (rev ${x.rev} id ${x.id}) -> ${v}${id ? ' ' + id : ''}, and never "new"`, async () => {
+    const s = setup({ model: follows(x) });
+    const r = (await s.send(x)).j;
+    eq(r, { verdict: v, id }); if (r.verdict === 'new') throw new Error('new');
+  });
+}
+// Unblocked rewordings of the ruled-out cases reach the model; one that follows the worked examples says "wrong", and that is cached.
+for (const [x, a] of [[V53[0][0], 'efficient allocation of resources'], [V53[1][0], 'sustainable economic growth'], [V53[2][0], 'banking services'], [V53[3][0], 'currency exchange fees'], [V53[4][0], 'infrastructure investment']])
+  test(`V5.3 mocked: "${a}" on ${x.id} reaches the model and, following the "${x.a}" example, is wrong (cached)`, async () => {
+    const s = setup({ model: b => (b.system[0].text.split('\n').some(l => l.includes(`"${x.a}"`) && /wrong/.test(l)) ? { verdict: 'wrong', id: null } : { verdict: 'new', id: null }) });
+    eq((await s.send({ ...x, a })).j, { verdict: 'wrong', id: null });
+    eq((await s.send({ ...x, a })).j, { verdict: 'wrong', id: null, cached: true });
+    eq(s.calls.length, 1, 'model calls');
+  });
+// Blocked answers override any verdict already stored in KV, in every revision of the prompt, with no model call.
+for (const [x] of V53.slice(0, 5)) test(`V5.3 blocked: "${x.a}" on ${x.id} is wrong over a stored "new", with no model call`, async () => {
+  const store = kv(); const s = setup({ model: () => ({ verdict: 'new', id: null }), kvStore: store });
+  await store.put(`v:${x.rev}:${x.id}:${x.h}:${M.norm(x.a)}`, JSON.stringify({ verdict: 'new', id: null }));
+  eq((await s.send(x)).j, { verdict: 'wrong', id: null });
+  eq((await s.send({ ...x, a: x.a.toUpperCase() + '.' })).j, { verdict: 'wrong', id: null });
   eq(s.calls.length, 0, 'model calls');
 });
 // V5.1: anonymous count of completed Dailies (Workers Analytics Engine; never KV, so the verdict cache keeps its writes).

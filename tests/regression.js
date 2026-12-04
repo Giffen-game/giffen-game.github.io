@@ -550,6 +550,11 @@ async function aiTests() {
     await typeIn(g.page, 'Playgrounds'); await g.page.waitForFunction(() => document.getElementById('fb').textContent === 'Not on the list');
     const s = await st(g.page), bank = JSON.parse(require('fs').readFileSync(require('../tools/build-bank').OUT, 'utf8'));
     check(G, '"playgrounds" on the common-access prompts (224, 98): no AI call, "Not on the list", no score', g.hits.length === 0 && !s.res.length, { hits: g.hits, s });
+    for (const [id, a] of CASES.AI_BLOCKED.slice(2)) { const n0 = g.hits.length;
+      await g.page.evaluate(id => { __G.start('practice'); __G.S.list[__G.S.i] = __G.Q[id]; }, id);
+      await typeIn(g.page, a); await g.page.waitForFunction(() => document.getElementById('fb').textContent === 'Not on the list');
+      const s2 = await st(g.page); check(G, `V5.3: "${a}" on ${id} is ruled out: no AI call, no score`, g.hits.length === n0 && !s2.res.length, { hits: g.hits.slice(n0), s2 });
+      check(G, `V5.3: bank.json lists "${a}" as ruled out on ${id} in every revision`, ['35', '4', '5', '6'].every(r => ((bank.revs[r].find(e => e.id === id) || {}).no || []).includes(a)), null); }
     check(G, 'bank.json lists "playgrounds" as ruled out on 224 (every revision) and 98, for the Worker', ['35', '4', '5', '6'].every(r => (bank.revs[r].find(e => e.id === 224) || {}).no) && (bank.revs['6'].find(e => e.id === 98) || {}).no, null);
     await g.close(); }
   // 6e (V5.0). Text left in the box at 0 is a final guess: local list, autocorrect, then the checker with the clock stopped.
@@ -881,6 +886,9 @@ async function statsPageTests() {
     await dailyTests(g.page);
     await p1BankTests(g.page);
     await matcherTests(g.page, 'V4.9 answers (bank revision 6)', false, CASES.AIV49);
+    await matcherTests(g.page, 'V5.3 answers (bank revision 6)', false, CASES.AIV53);
+    { const r5 = await g.page.evaluate(() => [['review bombing', 358], ['herd trading', 179], ['larger consumer base', 426]].map(([a, id]) => __T.verdict(a, __G.bankFor(5)[id]).kind));
+      check('V5.3 answers (bank revision 6)', 'revision 5 (today\'s Daily) is unchanged: the V5.3 spellings are not listed there', r5.every(k => k !== 'hit'), r5); }
     check('V4.9 answers (bank revision 6)', 'every revision-6 addition, alias and split found its answer (V6_MISS empty)', !(await g.page.evaluate(() => __G.V6_MISS.length)), await g.page.evaluate(() => __G.V6_MISS));
     await p1RotationTests(g.page);
     await p1ShareSweep(g.page);

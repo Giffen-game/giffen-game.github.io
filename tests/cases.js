@@ -100,3 +100,12 @@ module.exports.AIV49 = [
  [121,'incentive skilled workers',{sameAs:'attract better workers'}],[85,'no maternity leave',{sameAs:'exploitation of workers'}],
  [224,'playgrounds','no'],[98,'playgrounds','no'],
 ];
+
+// V5.3 (bank revision 6): second review of stored AI verdicts. Listed spellings and one new answer; blocked answers stay unlisted.
+module.exports.AIV53 = [
+ [358,'review bombing',{sameAs:'review manipulation'}],[179,'herd trading',{sameAs:'stock market bubbles'}],
+ [426,'larger consumer base',{tier:1}],[426,'larger consumer base',{notSameAs:'consumption'}],
+ [86,'efficient resource allocation','no'],[86,'sustainable growth','no'],[271,'banking','no'],[403,'exchange fees','no'],[409,'building infrastructure','no'],
+];
+// Ruled out for the AI checker (AI_BLOCK): [prompt id, answer]. Never sent; the Worker says "wrong" over any stored verdict.
+module.exports.AI_BLOCKED = [[224,'playgrounds'],[98,'playgrounds'],[86,'efficient resource allocation'],[86,'sustainable growth'],[271,'banking'],[403,'exchange fees'],[409,'building infrastructure']];
