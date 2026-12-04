@@ -552,6 +552,33 @@ async function aiTests() {
     check(G, '"playgrounds" on the common-access prompts (224, 98): no AI call, "Not on the list", no score', g.hits.length === 0 && !s.res.length, { hits: g.hits, s });
     check(G, 'bank.json lists "playgrounds" as ruled out on 224 (every revision) and 98, for the Worker', ['35', '4', '5', '6'].every(r => (bank.revs[r].find(e => e.id === 224) || {}).no) && (bank.revs['6'].find(e => e.id === 98) || {}).no, null);
     await g.close(); }
+  // 6e (V5.0). Text left in the box at 0 is a final guess: local list, autocorrect, then the checker with the clock stopped.
+  // Practice at once; dated rounds from FINAL_FROM (5 Dec 2026). Response time = the full limit; "Out of time" only if empty or wrong.
+  { const fin = async ({ time = NOON('2026-12-04'), mode = 'practice', q = null, text, reply = () => ({ verdict: 'wrong', id: null }) }) => {
+      const g = await aiGame(reply, { time });
+      await g.page.evaluate(([mode, q]) => { __G.start(mode); if (q != null) __G.S.list[__G.S.i] = __G.Q[q]; }, [mode, q]);
+      if (text) { await g.page.fill('#inp', text); }
+      await g.page.clock.fastForward(26000); await g.page.waitForSelector('#next', { timeout: 6000 });
+      const r = await g.page.evaluate(() => { const r = __G.S.res[0]; return { t: r.tier, to: r.timeout, ms: r.ms, aiv: r.aiv, name: r.ans && r.ans.name, tries: r.tries.map(x => x.i), title: document.getElementById('reveal').textContent.slice(0, 200) }; });
+      const saved = await g.page.evaluate(() => localStorage.getItem('giffen-v1'));
+      await g.close(); return { r, hits: g.hits, saved }; };
+    const m = await fin({ text: 'zzqx reworded', reply: () => ({ verdict: 'match', id: 0 }) });
+    check(G, 'final guess (V5.0): unlisted text in the box at 0 goes to the checker once and scores its match, not "Out of time"', m.hits.length === 1 && m.hits[0].a === 'zzqx reworded' && m.r.t > 0 && !m.r.to && !/out of time/i.test(m.r.title), m);
+    check(G, 'final guess (V5.0): its response time is the full time limit (25 s)', m.r.ms === 25000, m.r.ms);
+    const ty = await fin({ q: 0, text: 'innvation' });
+    check(G, 'final guess (V5.0): a typo of a listed answer left in the box is autocorrected and scored locally, no AI call', ty.hits.length === 0 && ty.r.name === 'Innovation' && !ty.r.to && ty.r.ms === 25000, ty);
+    const w = await fin({ text: 'zzqx nonsense' });
+    check(G, 'final guess (V5.0): a wrong final guess is one check, kept as a rejected guess, then "Out of time" with 0', w.hits.length === 1 && w.r.t === 0 && w.r.to && w.r.tries.includes('zzqx nonsense'), w);
+    const e = await fin({});
+    check(G, 'final guess (V5.0): an empty box is "Out of time" with no check', e.hits.length === 0 && e.r.t === 0 && e.r.to, e);
+    const n5 = await fin({ time: NOON('2026-12-05'), mode: 'daily', text: 'zzqx brand new idea', reply: () => ({ verdict: 'new', id: null }) });
+    check(G, 'final guess (V5.0): from 5 Dec 2026 the Daily uses it too (AI "new" scores Luxury, full-limit time)', n5.hits.length === 1 && n5.r.t === 3 && n5.r.ms === 25000 && !n5.r.to, n5);
+    const d4 = await fin({ mode: 'daily', text: 'zzqx brand new idea', reply: () => ({ verdict: 'new', id: null }) });
+    check(G, 'final guess (V5.0): the 4 Dec Daily (released mid-day) keeps the old rule: unlisted text at 0 is "Out of time", no check', d4.hits.length === 0 && d4.r.t === 0 && d4.r.to, d4);
+    const later = await aiGame(null, { time: NOON('2026-12-06'), storage: { 'giffen-v1': d4.saved } });
+    const kept = await later.page.evaluate(() => { const x = __G.store.daily['2026-12-04'].res[0]; return { t: x.t, to: x.to, life: __G.store.life }; });
+    check(G, 'final guess (V5.0): that 4 Dec result is not re-scored after the switch', kept.t === 0 && kept.to && kept.life === JSON.parse(d4.saved).life, kept);
+    await later.close(); }
   // 7. wrong_direction: message, never Contrarian
   { const g = await aiGame(() => ({ verdict: 'wrong_direction', id: 0 }));
     await g.page.evaluate(() => __G.start('daily'));

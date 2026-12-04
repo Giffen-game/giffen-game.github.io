@@ -1,5 +1,10 @@
 # Changelog
 
+## V5.0: text in the box at 0 is a final guess
+- When the clock hits 0 with text in the answer box, it is judged like any other guess: local list, spelling correction, then the AI checker (clock already stopped; the 3-checks-per-prompt limit doesn't apply to it). It scores normally with a response time of the full limit; "Out of time" only if the box is empty or the guess is wrong (a wrong one is kept as a rejected guess).
+- Practice and Margin Call at once; Daily and Archive from 5 Dec 2026 (`FINAL_FROM`). Before that, as V4.9: only a listed answer scores at 0. Saved results are never re-scored.
+- No Worker change (bank.json differs only in its version stamp). Service-worker cache `giffen-static-v5-0-20261204`.
+
 ## V4.9: AI checker review
 - An AI "new" verdict (correct but unlisted) now pays the Luxury tier (45 points), not Free good (10): Practice and Margin Call at once, Daily and Archive from 5 Dec 2026 (`AI_LUX_FROM`, the first London midnight after release). Saved results keep their tier; still flagged for review; no trophies.
 - Typos never change a verdict: before any AI call the guess is spelling-corrected against the bank's words ("securoty" → "security"), tried on the local list, then sent as `c` with the original `a`. The Worker judges and caches the corrected text.

@@ -1,5 +1,5 @@
 GIFFEN — COMPLETE PROJECT AND TECHNICAL CONTEXT FOR AN LLM
-Reference build: V4.9 / answer-bank revision 6 (branch; V4.8 is live on main). V4.8 adds bank revision 6 and a new Daily rotation, both from 1 Jan 2027; see CHANGELOG.md
+Reference build: V5.0 / answer-bank revision 6 (branch; V4.9 is live on main). V4.8 adds bank revision 6 and a new Daily rotation, both from 1 Jan 2027; see CHANGELOG.md
 Prepared: 3 December 2026
 Website: https://giffen-game.github.io/
 Public repository: https://github.com/Giffen-game/giffen-game.github.io
@@ -31,7 +31,7 @@ The daily format and sharing system aim to appeal to people who play other daily
 - The matcher tests the answer against the accepted bank and its recognition rules. A correct answer immediately settles the question at its assigned tier. The player cannot continue hunting for a higher-scoring answer after a correct answer has been accepted in the existing game.
 - Incorrect submissions do not subtract points. The player can continue guessing until the timer runs out, a correct answer is entered, or they choose Pass. Repeated rejected answers are identified. Lists of unrelated alternatives are rejected rather than allowing the player to submit a large set of guesses in one input.
 - The game can distinguish an unrecognised answer ("Not on the list") from a recognised economic idea expressed in the wrong direction ("Right idea, wrong direction"). Rejected guesses are displayed during the prompt.
-- At time expiry, the game can automatically evaluate the draft entered before the deadline. It should not permit late edits to score. A timeout or pass without a valid answer scores zero.
+- At time expiry, the text in the answer box is a final guess (V5.0; Practice at once, dated rounds from FINAL_FROM, 5 Dec 2026): it goes through the local matcher, spelling correction and the AI checker with the clock stopped, scores normally with a response time of the full limit, and is "Out of time" only if empty or wrong. Earlier dated rounds: only a listed answer scores at expiry. Late edits never score. A timeout or pass without a valid answer scores zero.
 - After settlement, the player sees the awarded tier and points, the accepted canonical answer, any rejected attempts, relevant explanations and suggestions of other rarer answers. A collapsible list contains all accepted answers for that question, grouped by tier. Some answers or prompts have an Analyst's note explaining the economics.
 - The player selects Next prompt or Close the session. A completed session produces a trading-style results report, and points contribute to career progression except in Archive mode.
 

@@ -1387,6 +1387,46 @@
  },
  {
   "group": "AI checker: game side",
+  "name": "final guess (V5.0): unlisted text in the box at 0 goes to the checker once and scores its match, not \"Out of time\"",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "final guess (V5.0): its response time is the full time limit (25 s)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "final guess (V5.0): a typo of a listed answer left in the box is autocorrected and scored locally, no AI call",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "final guess (V5.0): a wrong final guess is one check, kept as a rejected guess, then \"Out of time\" with 0",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "final guess (V5.0): an empty box is \"Out of time\" with no check",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "final guess (V5.0): from 5 Dec 2026 the Daily uses it too (AI \"new\" scores Luxury, full-limit time)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "final guess (V5.0): the 4 Dec Daily (released mid-day) keeps the old rule: unlisted text at 0 is \"Out of time\", no check",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "final guess (V5.0): that 4 Dec result is not re-scored after the switch",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
   "name": "wrong_direction: \"Right idea, wrong direction\", no Contrarian trophy, prompt stays open",
   "ok": true
  },
@@ -2127,7 +2167,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 3a17b24 4.8 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 8fffe7f 4.8 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]
