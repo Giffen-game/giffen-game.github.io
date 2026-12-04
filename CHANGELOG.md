@@ -1,5 +1,12 @@
 # Changelog
 
+## V5.4: AI checker review batch 2
+- Bank revision 6 (Practice now, Daily from 1 Jan 2027; saved results never re-scored). New at Luxury (45): Weight-loss drugs (q16), Bubble burst / asset price crash (q131), Microfinance incl. "microloan market" (q231), Yachts (q82). New at Free good (10): Immigration (q126), ULEZ / low emission zones (q260). Listed spellings: "semiconductor foundry" → Semiconductor fabrication equipment (q271), "use as medium of exchange" → Daily purchases, the transactions motive (q319).
+- Ruled out (never sent; Worker says "wrong" over stored verdicts): "unable to implement monetary policy" (q85), "less competition" (q111), "ovens" (q14), "barter" (q257), "fca" (q154; it had been matched to the FAO).
+- Worker: acronyms match only when they unambiguously stand for the listed answer; the five cases above are worked examples and mocked tests. Same request, reply and caching.
+- Not done, for the creator to decide: "aquamarine" on q90 (the only gem answer is Diamonds) and "bulk deals" on q360 (the only bundle answer is Default bundle).
+- Redeploy `worker/ai-checker.js` before merging. Service-worker cache `giffen-static-v5-4-20261204`.
+
 ## V5.3: AI checker review 2 ("new" was too generous)
 - Ruled out (never sent; the Worker answers "wrong" over any stored KV verdict, every revision): "efficient resource allocation" and "sustainable growth" on q86, "banking" on q271, "exchange fees" on q403, "building infrastructure" on q409.
 - Bank revision 6 (Practice now, Daily from 1 Jan 2027; revisions 35, 4, 5 and saved results unchanged): "review bombing" listed as Review manipulation (q358), "herd trading" as Stock market bubbles (q179), new answer Larger consumer base at tier 1 (Free good) on q426.

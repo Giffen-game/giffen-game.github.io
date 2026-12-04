@@ -108,4 +108,16 @@ module.exports.AIV53 = [
  [86,'efficient resource allocation','no'],[86,'sustainable growth','no'],[271,'banking','no'],[403,'exchange fees','no'],[409,'building infrastructure','no'],
 ];
 // Ruled out for the AI checker (AI_BLOCK): [prompt id, answer]. Never sent; the Worker says "wrong" over any stored verdict.
-module.exports.AI_BLOCKED = [[224,'playgrounds'],[98,'playgrounds'],[86,'efficient resource allocation'],[86,'sustainable growth'],[271,'banking'],[403,'exchange fees'],[409,'building infrastructure']];
+module.exports.AI_BLOCKED = [[224,'playgrounds'],[98,'playgrounds'],[86,'efficient resource allocation'],[86,'sustainable growth'],[271,'banking'],[403,'exchange fees'],[409,'building infrastructure'],
+ [85,'unable to implement monetary policy'],[111,'less competition'],[14,'ovens'],[257,'barter'],[154,'fca']];
+
+// V5.4 (bank revision 6): review batch 2.
+module.exports.AIV54 = [
+ [16,'weight-loss drugs',{tier:3}],[16,'weight loss drugs',{sameAs:'weight-loss drugs'}],
+ [131,'bubble burst',{tier:3}],[131,'asset price crash',{sameAs:'bubble burst'}],[131,'bubble burst',{notSameAs:'falling house prices'}],
+ [231,'microfinance',{tier:3}],[231,'microloan market',{sameAs:'microfinance'}],
+ [82,'yachts',{tier:3}],[82,'yacht',{sameAs:'yachts'}],
+ [126,'immigration',{tier:1}],[260,'ulez',{tier:1}],[260,'low emission zones',{sameAs:'ulez'}],[260,'ultra low emission zone',{sameAs:'ulez'}],
+ [271,'semiconductor foundry',{sameAs:'semiconductor fabrication equipment'}],[319,'use as medium of exchange',{sameAs:'daily purchases'}],
+ [85,'unable to implement monetary policy','no'],[111,'less competition','no'],[14,'ovens','no'],[257,'barter','no'],[154,'fca','no'],
+];

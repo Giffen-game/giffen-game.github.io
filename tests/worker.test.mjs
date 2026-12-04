@@ -21,6 +21,11 @@ const BANK = { version: 't', revs: { 5: [
   { id: 409, q: "Name a factor that could improve a country's terms of trade.", h: 't409', ans: [['Higher export prices', 1], ['Lower import prices', 1], ['Improved export quality', 2]], no: ['building infrastructure'] },
   { id: 358, q: 'Name a potential source of bias in consumer online reviews.', h: 'b358', ans: [['Fake reviews', 1], ['Selection bias', 1], ['Review manipulation', 3]] },
   { id: 179, q: 'Name an example of herd behaviour.', h: 'h179', ans: [['Bank runs', 1], ['Stock market bubbles', 1], ['Panic buying', 2]] },
+  { id: 85, q: 'Name a disadvantage of a free market economy.', h: 'f85b', ans: [['Inequality', 1], ['Market failure', 1], ['Boom and bust', 4]], no: ['unable to implement monetary policy'] },
+  { id: 111, q: 'Name a cost of monopoly.', h: 'm111', ans: [['Higher prices', 1], ['Less choice', 3], ['Deadweight loss', 3]], no: ['less competition'] },
+  { id: 14, q: 'Name a product likely to have relatively price inelastic demand.', h: 'e14', ans: [['Cigarettes', 1], ['Petrol', 1], ['Salt', 4]], no: ['ovens'] },
+  { id: 257, q: 'Name a way of allocating a scarce good without relying solely on price.', h: 'a257', ans: [['Queue', 1], ['Lottery', 1], ['Rationing', 1]], no: ['barter'] },
+  { id: 154, q: 'Name an international economic organisation.', h: 'o154', ans: [['World Trade Organization', 1], ['International Monetary Fund', 1], ['Food and Agriculture Organization', 5]], no: ['fca'] },
 ], 35: [] } };
 
 function kv({ failPut = false } = {}) {
@@ -304,6 +309,35 @@ for (const [x, v, id] of V53) {
 for (const [x, a] of [[V53[0][0], 'efficient allocation of resources'], [V53[1][0], 'sustainable economic growth'], [V53[2][0], 'banking services'], [V53[3][0], 'currency exchange fees'], [V53[4][0], 'infrastructure investment']])
   test(`V5.3 mocked: "${a}" on ${x.id} reaches the model and, following the "${x.a}" example, is wrong (cached)`, async () => {
     const s = setup({ model: b => (b.system[0].text.split('\n').some(l => l.includes(`"${x.a}"`) && /wrong/.test(l)) ? { verdict: 'wrong', id: null } : { verdict: 'new', id: null }) });
+    eq((await s.send({ ...x, a })).j, { verdict: 'wrong', id: null });
+    eq((await s.send({ ...x, a })).j, { verdict: 'wrong', id: null, cached: true });
+    eq(s.calls.length, 1, 'model calls');
+  });
+// V5.4: review batch 2. Ruled-out answers, and acronyms matched only when they unambiguously stand for a listed answer.
+const V54 = [
+  [{ rev: 6, id: 85, h: 'f85b', a: 'unable to implement monetary policy' }, 'wrong', null],
+  [{ rev: 6, id: 111, h: 'm111', a: 'less competition' }, 'wrong', null],
+  [{ rev: 6, id: 14, h: 'e14', a: 'ovens' }, 'wrong', null],
+  [{ rev: 6, id: 257, h: 'a257', a: 'barter' }, 'wrong', null],
+  [{ rev: 6, id: 154, h: 'o154', a: 'fca' }, 'wrong', null],
+];
+test('instructions (V5.4): acronyms match only when they unambiguously stand for a listed answer; each batch-2 case is a worked example', async () => {
+  if (!/acronym/i.test(M.SYSTEM) || !/unambiguous/i.test(M.SYSTEM)) throw new Error('no acronym rule');
+  if (!/Financial Conduct Authority/.test(M.SYSTEM)) throw new Error('no FCA example');
+  for (const [x, v] of V54) { const line = M.SYSTEM.split('\n').find(l => l.includes(`"${x.a}"`)); if (!line || !line.includes(v)) throw new Error(`no worked example "${x.a}" -> ${v}`); }
+});
+for (const [x, v, id] of V54) {
+  test(`V5.4 blocked: "${x.a}" on ${x.id} is wrong over a stored match/new, with no model call`, async () => {
+    const store = kv(); const s = setup({ model: () => ({ verdict: 'match', id: 2 }), kvStore: store });
+    await store.put(`v:${x.rev}:${x.id}:${x.h}:${M.norm(x.a)}`, JSON.stringify(x.a === 'fca' ? { verdict: 'match', id: 2 } : { verdict: 'new', id: null }));
+    eq((await s.send(x)).j, { verdict: v, id }); eq((await s.send({ ...x, a: x.a.toUpperCase() })).j, { verdict: v, id });
+    eq(s.calls.length, 0, 'model calls');
+  });
+}
+// Unblocked variants reach the model; one following the worked examples says "wrong" (the old generous mock said match/new).
+for (const [x, a] of [[V54[0][0], 'cannot use monetary policy'], [V54[1][0], 'reduced competition'], [V54[2][0], 'oven'], [V54[3][0], 'bartering'], [V54[4][0], 'FCA (UK)']])
+  test(`V5.4 mocked: "${a}" on ${x.id} reaches the model and, following the "${x.a}" example, is wrong (cached)`, async () => {
+    const s = setup({ model: b => (b.system[0].text.split('\n').some(l => l.includes(`"${x.a}"`) && /wrong/.test(l)) ? { verdict: 'wrong', id: null } : (x.a === 'fca' ? { verdict: 'match', id: 2 } : { verdict: 'new', id: null })) });
     eq((await s.send({ ...x, a })).j, { verdict: 'wrong', id: null });
     eq((await s.send({ ...x, a })).j, { verdict: 'wrong', id: null, cached: true });
     eq(s.calls.length, 1, 'model calls');
