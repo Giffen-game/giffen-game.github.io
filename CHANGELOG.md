@@ -1,5 +1,10 @@
 # Changelog
 
+## V5.6: AI checker review batch 3
+- Bank revision 6 (Practice now, Daily from 1 Jan 2027; frozen Daily schedule and saved results unchanged). New: Batteries and Semiconductor chips at Luxury (45) on derived demand (q271), International competitiveness incl. "decrease cost of production" at Luxury (q435), Child Trust Fund at Giffen good (100) (q144).
+- Listed spellings (the AI had to judge or got them wrong): "gucci bag" → Designer clothes (q16), "collusion" → Monopolies and "welfare loss" → Market failure (q85), "staggered release" → Limited release (q349), "wifi" → Broadband (q26), "returns" / "expected rate of return" → Profits (q35), "draining rivers" → Drainage (q249), "loss of firms" → Small business closures (q69).
+- Ruled out (never sent; Worker says "wrong" over stored verdicts via bank.json): "cinema" and "ice cream" (q16, YED above 1), "butter", "coffins" and "phone cover" (q271; phone cover had been matched to Packaging), "bhutan" (q81, planned economy). No Worker redeploy needed. Service-worker cache `giffen-static-v5-6-20261205`.
+
 ## V5.5: Search favicon and site name (SEO only, no gameplay change)
 - Favicons as crawlable files at stable URLs, made pixel-exact from the game's potato icon: `/favicon.ico` (16, 32, 48), `/favicon-48x48.png`, `/favicon-96x96.png`, `/favicon-192x192.png`, `/apple-touch-icon.png` (180). index.html and stats.html link them with sizes; the inline data-URI icons are gone (search engines cannot fetch them). `/favicon.png` stays for old links.
 - Site name: WebSite JSON-LD is now its own block (name "Giffen", url https://giffen-game.github.io/), VideoGame in a second block; `application-name` and `apple-mobile-web-app-title` set to Giffen (og:site_name already Giffen).

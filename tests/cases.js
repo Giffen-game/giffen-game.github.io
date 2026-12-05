@@ -109,7 +109,8 @@ module.exports.AIV53 = [
 ];
 // Ruled out for the AI checker (AI_BLOCK): [prompt id, answer]. Never sent; the Worker says "wrong" over any stored verdict.
 module.exports.AI_BLOCKED = [[224,'playgrounds'],[98,'playgrounds'],[86,'efficient resource allocation'],[86,'sustainable growth'],[271,'banking'],[403,'exchange fees'],[409,'building infrastructure'],
- [85,'unable to implement monetary policy'],[111,'less competition'],[14,'ovens'],[257,'barter'],[154,'fca']];
+ [85,'unable to implement monetary policy'],[111,'less competition'],[14,'ovens'],[257,'barter'],[154,'fca'],
+ [16,'cinema'],[16,'ice cream'],[271,'butter'],[271,'coffins'],[271,'phone cover'],[81,'bhutan']];
 
 // V5.4 (bank revision 6): review batch 2.
 module.exports.AIV54 = [
@@ -121,4 +122,17 @@ module.exports.AIV54 = [
  [90,'rare gemstones',{tier:3}],[90,'aquamarine',{sameAs:'rare gemstones'}],[90,'sapphires',{sameAs:'rare gemstones'}],[90,'emeralds',{sameAs:'rare gemstones'}],[90,'rubies',{sameAs:'rare gemstones'}],[90,'diamonds',{notSameAs:'rare gemstones'}],[360,'bulk deals','no'],
  [271,'semiconductor foundry',{sameAs:'semiconductor fabrication equipment'}],[319,'use as medium of exchange',{sameAs:'daily purchases'}],
  [85,'unable to implement monetary policy','no'],[111,'less competition','no'],[14,'ovens','no'],[257,'barter','no'],[154,'fca','no'],
+];
+
+// V5.6 (bank revision 6): review batch 3.
+module.exports.AIV56 = [
+ [16,'gucci bag',{sameAs:'designer clothes'}],[16,'luxury handbags',{sameAs:'designer clothes'}],
+ [271,'batteries',{tier:3}],[271,'battery',{sameAs:'batteries'}],[271,'semiconductor chips',{tier:3}],[271,'microchips',{sameAs:'semiconductor chips'}],
+ [271,'semiconductor foundry',{sameAs:'semiconductor fabrication equipment'}],
+ [144,'child trust fund',{tier:5}],
+ [435,'international competitiveness',{tier:3}],[435,'decrease cost of production',{sameAs:'international competitiveness'}],[435,'increase competitive advantage',{sameAs:'international competitiveness'}],
+ [85,'collusion',{sameAs:'monopolies'}],[85,'welfare loss',{sameAs:'market failure'}],
+ [349,'staggered release',{sameAs:'limited release'}],[26,'wifi',{sameAs:'broadband'}],[35,'returns',{sameAs:'profits'}],[35,'expected rate of return',{sameAs:'profits'}],
+ [249,'draining rivers',{sameAs:'drainage'}],[249,'draining',{sameAs:'drainage'}],[69,'loss of firms',{sameAs:'small business closures'}],
+ [16,'cinema','no'],[16,'ice cream','no'],[271,'butter','no'],[271,'coffins','no'],[271,'phone cover','no'],[81,'bhutan','no'],
 ];

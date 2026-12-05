@@ -581,7 +581,7 @@
  },
  {
   "group": "Answer recognition: full-bank self-match sweep",
-  "name": "all 29441 active keys accepted",
+  "name": "all 29484 active keys accepted",
   "ok": true
  },
  {
@@ -1301,6 +1301,136 @@
   "ok": true
  },
  {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q16 \"gucci bag\" → {\"sameAs\":\"designer clothes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q16 \"luxury handbags\" → {\"sameAs\":\"designer clothes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q271 \"batteries\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q271 \"battery\" → {\"sameAs\":\"batteries\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q271 \"semiconductor chips\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q271 \"microchips\" → {\"sameAs\":\"semiconductor chips\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q271 \"semiconductor foundry\" → {\"sameAs\":\"semiconductor fabrication equipment\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q144 \"child trust fund\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q435 \"international competitiveness\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q435 \"decrease cost of production\" → {\"sameAs\":\"international competitiveness\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q435 \"increase competitive advantage\" → {\"sameAs\":\"international competitiveness\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q85 \"collusion\" → {\"sameAs\":\"monopolies\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q85 \"welfare loss\" → {\"sameAs\":\"market failure\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q349 \"staggered release\" → {\"sameAs\":\"limited release\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q26 \"wifi\" → {\"sameAs\":\"broadband\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q35 \"returns\" → {\"sameAs\":\"profits\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q35 \"expected rate of return\" → {\"sameAs\":\"profits\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q249 \"draining rivers\" → {\"sameAs\":\"drainage\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q249 \"draining\" → {\"sameAs\":\"drainage\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q69 \"loss of firms\" → {\"sameAs\":\"small business closures\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q16 \"cinema\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q16 \"ice cream\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q271 \"butter\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q271 \"coffins\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q271 \"phone cover\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.6 answers (bank revision 6)",
+  "name": "q81 \"bhutan\" → no",
+  "ok": true
+ },
+ {
   "group": "V5.4 answers (bank revision 6)",
   "name": "revision 5 (today's Daily) is unchanged: the V5.4 answers are not listed there",
   "ok": true
@@ -1668,6 +1798,66 @@
  {
   "group": "AI checker: game side",
   "name": "V5.3+: bank.json lists \"fca\" as ruled out on 154 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"cinema\" on 16 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"cinema\" as ruled out on 16 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"ice cream\" on 16 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"ice cream\" as ruled out on 16 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"butter\" on 271 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"butter\" as ruled out on 271 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"coffins\" on 271 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"coffins\" as ruled out on 271 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"phone cover\" on 271 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"phone cover\" as ruled out on 271 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"bhutan\" on 81 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"bhutan\" as ruled out on 81 in every revision",
   "ok": true
  },
  {
@@ -2777,7 +2967,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 29ef533 5.4 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 37e9ac8 5.4 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]
