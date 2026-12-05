@@ -1,5 +1,10 @@
 # Changelog
 
+## V5.5: Search favicon and site name (SEO only, no gameplay change)
+- Favicons as crawlable files at stable URLs, made pixel-exact from the game's potato icon: `/favicon.ico` (16, 32, 48), `/favicon-48x48.png`, `/favicon-96x96.png`, `/favicon-192x192.png`, `/apple-touch-icon.png` (180). index.html and stats.html link them with sizes; the inline data-URI icons are gone (search engines cannot fetch them). `/favicon.png` stays for old links.
+- Site name: WebSite JSON-LD is now its own block (name "Giffen", url https://giffen-game.github.io/), VideoGame in a second block; `application-name` and `apple-mobile-web-app-title` set to Giffen (og:site_name already Giffen).
+- robots.txt already allows the icons. The service worker precaches them. Service-worker cache `giffen-static-v5-5-20261205`.
+
 ## V5.4: AI checker review batch 2
 - Bank revision 6 (Practice now, Daily from 1 Jan 2027; saved results never re-scored). New at Luxury (45): Weight-loss drugs (q16), Bubble burst / asset price crash (q131), Microfinance incl. "microloan market" (q231), Yachts (q82). New at Free good (10): Immigration (q126), ULEZ / low emission zones (q260). Listed spellings: "semiconductor foundry" → Semiconductor fabrication equipment (q271), "use as medium of exchange" → Daily purchases, the transactions motive (q319).
 - Ruled out (never sent; Worker says "wrong" over stored verdicts): "unable to implement monetary policy" (q85), "less competition" (q111), "ovens" (q14), "barter" (q257), "fca" (q154; it had been matched to the FAO).
