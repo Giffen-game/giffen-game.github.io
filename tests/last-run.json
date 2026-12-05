@@ -581,7 +581,7 @@
  },
  {
   "group": "Answer recognition: full-bank self-match sweep",
-  "name": "all 29406 active keys accepted",
+  "name": "all 29441 active keys accepted",
   "ok": true
  },
  {
@@ -1121,6 +1121,196 @@
   "ok": true
  },
  {
+  "group": "V5.3 answers (bank revision 6)",
+  "name": "q358 \"review bombing\" → {\"sameAs\":\"review manipulation\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.3 answers (bank revision 6)",
+  "name": "q179 \"herd trading\" → {\"sameAs\":\"stock market bubbles\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.3 answers (bank revision 6)",
+  "name": "q426 \"larger consumer base\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.3 answers (bank revision 6)",
+  "name": "q426 \"larger consumer base\" → {\"notSameAs\":\"consumption\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.3 answers (bank revision 6)",
+  "name": "q86 \"efficient resource allocation\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.3 answers (bank revision 6)",
+  "name": "q86 \"sustainable growth\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.3 answers (bank revision 6)",
+  "name": "q271 \"banking\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.3 answers (bank revision 6)",
+  "name": "q403 \"exchange fees\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.3 answers (bank revision 6)",
+  "name": "q409 \"building infrastructure\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q16 \"weight-loss drugs\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q16 \"weight loss drugs\" → {\"sameAs\":\"weight-loss drugs\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q131 \"bubble burst\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q131 \"asset price crash\" → {\"sameAs\":\"bubble burst\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q131 \"bubble burst\" → {\"notSameAs\":\"falling house prices\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q231 \"microfinance\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q231 \"microloan market\" → {\"sameAs\":\"microfinance\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q82 \"yachts\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q82 \"yacht\" → {\"sameAs\":\"yachts\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q126 \"immigration\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q260 \"ulez\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q260 \"low emission zones\" → {\"sameAs\":\"ulez\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q260 \"ultra low emission zone\" → {\"sameAs\":\"ulez\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q90 \"rare gemstones\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q90 \"aquamarine\" → {\"sameAs\":\"rare gemstones\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q90 \"sapphires\" → {\"sameAs\":\"rare gemstones\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q90 \"emeralds\" → {\"sameAs\":\"rare gemstones\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q90 \"rubies\" → {\"sameAs\":\"rare gemstones\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q90 \"diamonds\" → {\"notSameAs\":\"rare gemstones\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q360 \"bulk deals\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q271 \"semiconductor foundry\" → {\"sameAs\":\"semiconductor fabrication equipment\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q319 \"use as medium of exchange\" → {\"sameAs\":\"daily purchases\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q85 \"unable to implement monetary policy\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q111 \"less competition\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q14 \"ovens\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q257 \"barter\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "q154 \"fca\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.4 answers (bank revision 6)",
+  "name": "revision 5 (today's Daily) is unchanged: the V5.4 answers are not listed there",
+  "ok": true
+ },
+ {
+  "group": "V5.3 answers (bank revision 6)",
+  "name": "revision 5 (today's Daily) is unchanged: the V5.3 spellings are not listed there",
+  "ok": true
+ },
+ {
   "group": "V4.9 answers (bank revision 6)",
   "name": "every revision-6 addition, alias and split found its answer (V6_MISS empty)",
   "ok": true
@@ -1378,6 +1568,106 @@
  {
   "group": "AI checker: game side",
   "name": "\"playgrounds\" on the common-access prompts (224, 98): no AI call, \"Not on the list\", no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"efficient resource allocation\" on 86 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"efficient resource allocation\" as ruled out on 86 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"sustainable growth\" on 86 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"sustainable growth\" as ruled out on 86 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"banking\" on 271 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"banking\" as ruled out on 271 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"exchange fees\" on 403 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"exchange fees\" as ruled out on 403 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"building infrastructure\" on 409 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"building infrastructure\" as ruled out on 409 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"unable to implement monetary policy\" on 85 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"unable to implement monetary policy\" as ruled out on 85 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"less competition\" on 111 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"less competition\" as ruled out on 111 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"ovens\" on 14 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"ovens\" as ruled out on 14 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"barter\" on 257 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"barter\" as ruled out on 257 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"fca\" on 154 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"fca\" as ruled out on 154 in every revision",
   "ok": true
  },
  {
@@ -1808,6 +2098,171 @@
  {
   "group": "AI checker: Worker (mocked API)",
   "name": "blocked answer: \"playgrounds\" on rev 4 id 224 is wrong, with no model call, even when KV holds \"new\"",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "instructions (V5.3): \"new\" is tightened, and \"when in doubt\" means \"wrong\"",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "instructions (V5.3): every reviewed case is a worked example with its verdict",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "instructions (V5.3): still cached first in the system prompt; output format, effort and max_tokens unchanged",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 mocked: \"efficient resource allocation\" (rev 6 id 86) -> wrong, and never \"new\"",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 mocked: \"sustainable growth\" (rev 6 id 86) -> wrong, and never \"new\"",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 mocked: \"banking\" (rev 6 id 271) -> wrong, and never \"new\"",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 mocked: \"exchange fees\" (rev 6 id 403) -> wrong, and never \"new\"",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 mocked: \"building infrastructure\" (rev 6 id 409) -> wrong, and never \"new\"",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 mocked: \"review bombing\" (rev 6 id 358) -> match 2, and never \"new\"",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 mocked: \"herd trading\" (rev 6 id 179) -> match 1, and never \"new\"",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 mocked: \"incentive skilled workers\" (rev 5 id 121) -> match 1, and never \"new\"",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 mocked: \"no maternity leave\" (rev 4 id 85) -> match 2, and never \"new\"",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 mocked: \"efficient allocation of resources\" on 86 reaches the model and, following the \"efficient resource allocation\" example, is wrong (cached)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 mocked: \"sustainable economic growth\" on 86 reaches the model and, following the \"sustainable growth\" example, is wrong (cached)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 mocked: \"banking services\" on 271 reaches the model and, following the \"banking\" example, is wrong (cached)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 mocked: \"currency exchange fees\" on 403 reaches the model and, following the \"exchange fees\" example, is wrong (cached)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 mocked: \"infrastructure investment\" on 409 reaches the model and, following the \"building infrastructure\" example, is wrong (cached)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "instructions (V5.4): acronyms match only when they unambiguously stand for a listed answer; each batch-2 case is a worked example",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.4 blocked: \"unable to implement monetary policy\" on 85 is wrong over a stored match/new, with no model call",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.4 blocked: \"less competition\" on 111 is wrong over a stored match/new, with no model call",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.4 blocked: \"ovens\" on 14 is wrong over a stored match/new, with no model call",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.4 blocked: \"barter\" on 257 is wrong over a stored match/new, with no model call",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.4 blocked: \"fca\" on 154 is wrong over a stored match/new, with no model call",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.4 mocked: \"cannot use monetary policy\" on 85 reaches the model and, following the \"unable to implement monetary policy\" example, is wrong (cached)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.4 mocked: \"reduced competition\" on 111 reaches the model and, following the \"less competition\" example, is wrong (cached)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.4 mocked: \"oven\" on 14 reaches the model and, following the \"ovens\" example, is wrong (cached)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.4 mocked: \"bartering\" on 257 reaches the model and, following the \"barter\" example, is wrong (cached)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.4 mocked: \"FCA (UK)\" on 154 reaches the model and, following the \"fca\" example, is wrong (cached)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 blocked: \"efficient resource allocation\" on 86 is wrong over a stored \"new\", with no model call",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 blocked: \"sustainable growth\" on 86 is wrong over a stored \"new\", with no model call",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 blocked: \"banking\" on 271 is wrong over a stored \"new\", with no model call",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 blocked: \"exchange fees\" on 403 is wrong over a stored \"new\", with no model call",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "V5.3 blocked: \"building infrastructure\" on 409 is wrong over a stored \"new\", with no model call",
   "ok": true
  },
  {
@@ -2322,7 +2777,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 138b8b1 5.0 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 29ef533 5.4 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]
