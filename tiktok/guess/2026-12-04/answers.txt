@@ -1,0 +1,6 @@
+1. Name a UK market that is an oligopoly. | UK premium sports television rights | Normal good 25
+2. Name a reason public debt may be sustainable despite a high debt-to-GDP ratio. | Central bank support | Luxury good 45
+3. Name a good likely to have income elastic demand (YED above 1). | Caviar | Giffen good 100
+4. Name a disadvantage of a free market economy. | Unemployment | Veblen good 70
+5. Name an advantage of a planned economy. | Public goods provided | Normal good 25
+6. Name an example of an automatic stabiliser. | Means-tested welfare benefits | Free good 10

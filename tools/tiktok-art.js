@@ -2,6 +2,42 @@
 // ranks and trophies are unlocked in memory only, and the saved data is checked unchanged).
 'use strict';
 const H = require('../tests/harness');
+// One export line, as the harness does, for the game's own sprites and ticker items.
+const dailyExtra = html => { const m = '\n}\n</script>', at = html.lastIndexOf(m); return html.slice(0, at) + '\n;window.__X={sprite,TAPE,evTag,EVENTS};' + html.slice(at); };
+
+// One Daily exactly as the game builds it (noon London on that date, a fresh throwaway save).
+async function daily(DATE) {
+  const g = await H.openGame({ time: DATE + 'T12:00:00Z', mutate: dailyExtra, reducedMotion: 'reduce' });
+  const d = await g.page.evaluate(DATE => {
+    const G = __G, X = __X; G.start('daily'); const S = G.S, n = S.list.length;
+    if (G.DK !== DATE) throw new Error('game date ' + G.DK + ' is not ' + DATE);
+    const ids = G.dailyIds(DATE); if (JSON.stringify(ids) !== JSON.stringify(S.list.map(q => q.id))) throw new Error('daily set mismatch');
+    const icon = (t, s) => X.sprite(G.TIERS[t].ic, s);
+    return {
+      no: G.DAYNO(DATE), rev: S.revision, lim: S.lim,
+      ev: S.ev ? { id: S.ev.id, name: S.ev.name, rule: S.ev.rule, tape: S.ev.tape } : null,
+      tiers: [1, 2, 3, 4, 5].map(t => ({ t, name: G.TIERS[t].n, p: G.TIERS[t].p, hex: G.TIERS[t].hex, icon: icon(t, 4), iconS: icon(t, 3), svg1: icon(t, 1) })),
+      candles: X.sprite('candles', 6), clock: X.sprite('clock', 4), tape: X.TAPE.map(([a, b]) => a + ' ' + b),
+      prompts: S.list.map((q, i) => ({
+        id: q.id, topic: G.TOPICS[q.topic], q: q.q, tag: X.evTag(S.ev, i, n),
+        tiers: [5, 4, 3, 2, 1].map(t => ({ t, adj: G.evPts(S.ev, t, i, n), names: q.ans.filter(a => a.tier === t).map(a => a.name) })).filter(x => x.names.length),
+      })),
+    };
+  }, DATE);
+  await g.close();
+  return d;
+}
+
+
+// The Daily market event for each date, from the game's own rule: EVENTS[hash('event|' + date) % 7].
+async function events(dates) {
+  const g = await H.openGame({ time: dates[0] + 'T12:00:00Z', mutate: dailyExtra, reducedMotion: 'reduce' });
+  const r = await g.page.evaluate(ds => { const G = __G, X = __X;
+    return { tape: X.TAPE.map(([a, b]) => a + ' ' + b), candles: X.sprite('candles', 6),
+      days: ds.map(k => { const e = G.EVENTS[G.hash('event|' + k) % G.EVENTS.length]; return { date: k, no: G.DAYNO(k), id: e.id, name: e.name, rule: e.rule, tape: e.tape }; }) }; }, dates);
+  await g.close(); return r;
+}
+
 const SKY_SCALE = 5, SKY_EXTRA = 220; // extra rows of night sky available above the scene
 const extra = html => { const m = '\n}\n</script>', at = html.lastIndexOf(m); return html.slice(0, at) + '\n;window.__X={drawScene,drawBuilding,sprite,TAPE,CAREER,CITY_NAMES,CITY_DESC,TIERS};' + html.slice(at); };
 async function art() {
@@ -23,4 +59,4 @@ async function art() {
   await g.close(); await H.closeAll(); return r;
 }
 
-module.exports = { art, SKY_SCALE };
+module.exports = { art, daily, events, SKY_SCALE };

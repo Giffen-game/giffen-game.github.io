@@ -6,37 +6,12 @@
 'use strict';
 const T = require('./tiktok-style'), { E } = T;
 const fs = require('fs'), path = require('path');
-const H = require('../tests/harness');
+const H = require('../tests/harness'), { daily } = require('./tiktok-art');
 const ROOT = path.resolve(__dirname, '..');
 const DATE = process.argv[2];
 if (!/^\d{4}-\d{2}-\d{2}$/.test(DATE || '') || isNaN(Date.parse(DATE))) { console.error('usage: node tools/tiktok-daily.js YYYY-MM-DD'); process.exit(2); }
 const OUT = path.join(ROOT, 'tiktok', 'daily', DATE);
 const URL_ = 'giffen-game.github.io';
-
-// One export line, as the harness does, for the game's own sprites and ticker items.
-const extra = html => { const m = '\n}\n</script>', at = html.lastIndexOf(m); return html.slice(0, at) + '\n;window.__X={sprite,TAPE,evTag};' + html.slice(at); };
-
-async function gameData() {
-  const g = await H.openGame({ time: DATE + 'T12:00:00Z', mutate: extra, reducedMotion: 'reduce' });
-  const d = await g.page.evaluate(DATE => {
-    const G = __G, X = __X; G.start('daily'); const S = G.S, n = S.list.length;
-    if (G.DK !== DATE) throw new Error('game date ' + G.DK + ' is not ' + DATE);
-    const ids = G.dailyIds(DATE); if (JSON.stringify(ids) !== JSON.stringify(S.list.map(q => q.id))) throw new Error('daily set mismatch');
-    const icon = (t, s) => X.sprite(G.TIERS[t].ic, s);
-    return {
-      no: G.DAYNO(DATE), rev: S.revision, lim: S.lim,
-      ev: S.ev ? { id: S.ev.id, name: S.ev.name, rule: S.ev.rule, tape: S.ev.tape } : null,
-      tiers: [1, 2, 3, 4, 5].map(t => ({ t, name: G.TIERS[t].n, p: G.TIERS[t].p, hex: G.TIERS[t].hex, icon: icon(t, 4), iconS: icon(t, 3) })),
-      candles: X.sprite('candles', 6), clock: X.sprite('clock', 4), tape: X.TAPE.map(([a, b]) => a + ' ' + b),
-      prompts: S.list.map((q, i) => ({
-        id: q.id, topic: G.TOPICS[q.topic], q: q.q, tag: X.evTag(S.ev, i, n),
-        tiers: [5, 4, 3, 2, 1].map(t => ({ t, adj: G.evPts(S.ev, t, i, n), names: q.ans.filter(a => a.tier === t).map(a => a.name) })).filter(x => x.names.length),
-      })),
-    };
-  }, DATE);
-  await g.close();
-  return d;
-}
 
 const DCSS = `.tierrow{display:flex;align-items:center;gap:22px;padding:calc(var(--f)*.4) 20px;border-bottom:2px solid #2a333f}.tierrow:last-child{border-bottom:0}
 .tierrow .nm{font-size:var(--f);flex:1}.tierrow .pt{font-size:var(--f);color:#ffd84a}
@@ -88,7 +63,7 @@ function slides(d) {
 }
 
 (async () => {
-  const d = await gameData();
+  const d = await daily(DATE);
   // house style: the 3-candle logo with the right-hand candle amber (the game draws it green)
   d.candlesH = T.houseCandles(d.candles); d.clock = d.clock.replace('<svg class=""', '<svg'); d.font = T.font();
   const list = slides(d);
