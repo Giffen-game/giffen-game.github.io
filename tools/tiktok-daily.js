@@ -6,7 +6,7 @@
 'use strict';
 const T = require('./tiktok-style'), { E } = T;
 const fs = require('fs'), path = require('path');
-const H = require('../tests/harness'), { daily } = require('./tiktok-art');
+const H = require('../tests/harness'), { daily, played } = require('./tiktok-art');
 const ROOT = path.resolve(__dirname, '..');
 const DATE = process.argv[2];
 if (!/^\d{4}-\d{2}-\d{2}$/.test(DATE || '') || isNaN(Date.parse(DATE))) { console.error('usage: node tools/tiktok-daily.js YYYY-MM-DD'); process.exit(2); }
@@ -66,6 +66,9 @@ function slides(d) {
   const d = await daily(DATE);
   // house style: the 3-candle logo with the right-hand candle amber (the game draws it green)
   d.candlesH = T.houseCandles(d.candles); d.clock = d.clock.replace('<svg class=""', '<svg'); d.font = T.font();
+  // These slides reveal every answer. Warn (not refuse: the game shows them after playing too) when a prompt returns within 30 days.
+  { const nx = new Date(Date.parse(DATE + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10), pl = await played(nx);
+    for (const p of d.prompts) { const x = pl.list.find(x => x.id === p.id); if (x && x.next && (Date.parse(x.next) - Date.parse(nx)) / 864e5 <= 30) console.error(`warning: "${p.q}" returns in the ${x.next} Daily`); } }
   const list = slides(d);
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   const fails = await T.render(list, OUT); await H.closeAll();

@@ -1,0 +1,36 @@
+{
+  "title": "Wrong answers only",
+  "source": "AI checker log, 4-5 Dec 2026: answers the checker rejected. The log stores no names or accounts.",
+  "items": [
+    {
+      "id": 16,
+      "answer": "inferior",
+      "why": "Inferior goods have YED below zero. The exact opposite."
+    },
+    {
+      "id": 144,
+      "answer": "free nus",
+      "why": "A student discount card. Lovely, but not a transfer payment."
+    },
+    {
+      "id": 217,
+      "answer": "sonos",
+      "why": "A speaker brand. It only stabilises the bass."
+    },
+    {
+      "id": 249,
+      "answer": "terraforming",
+      "why": "Works on Mars. Not on the A-level spec yet."
+    },
+    {
+      "id": 80,
+      "answer": "nuclear",
+      "why": "Low-carbon, but uranium runs out. Not renewable."
+    },
+    {
+      "id": 148,
+      "answer": "monaco",
+      "why": "Uses the euro. Isn't in the EU."
+    }
+  ]
+}

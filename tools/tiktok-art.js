@@ -38,6 +38,19 @@ async function events(dates) {
   await g.close(); return r;
 }
 
+// Prompts already played in a Daily (1 Dec 2026 to yesterday), with answers by tier from today's Practice bank and the date of
+// their next Daily, if any, in the coming year. Same prompt shape as daily(). Posting a played prompt spoils nothing new.
+async function played(today) {
+  const g = await H.openGame({ time: today + 'T12:00:00Z', reducedMotion: 'reduce' });
+  const r = await g.page.evaluate(today => { const G = __G; G.start('practice'); const rev = G.S.revision, B = G.bankFor(rev), last = {}, next = {};
+    for (let k = '2026-12-01'; k < today; k = G.shiftKey(k, 1)) for (const id of G.dailyIds(k)) last[id] = k;
+    for (let i = 366; i >= 0; i--) for (const id of G.dailyIds(G.shiftKey(today, i))) next[id] = G.shiftKey(today, i);
+    return { rev, list: Object.keys(last).map(Number).filter(id => B[id] && !G.RETIRED.has(id)).map(id => { const q = B[id];
+      return { id, topicKey: q.topic, topic: G.TOPICS[q.topic], q: q.q, last: last[id], next: next[id] || null,
+        tiers: [5, 4, 3, 2, 1].map(t => ({ t, names: q.ans.filter(a => a.tier === t).map(a => a.name) })).filter(x => x.names.length) }; }) }; }, today);
+  await g.close(); return r;
+}
+
 const SKY_SCALE = 5, SKY_EXTRA = 220; // extra rows of night sky available above the scene
 const extra = html => { const m = '\n}\n</script>', at = html.lastIndexOf(m); return html.slice(0, at) + '\n;window.__X={drawScene,drawBuilding,sprite,TAPE,CAREER,CITY_NAMES,CITY_DESC,TIERS};' + html.slice(at); };
 async function art() {
@@ -59,4 +72,4 @@ async function art() {
   await g.close(); await H.closeAll(); return r;
 }
 
-module.exports = { art, daily, events, SKY_SCALE };
+module.exports = { art, daily, events, played, SKY_SCALE };

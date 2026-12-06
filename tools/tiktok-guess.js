@@ -6,7 +6,7 @@
 // answer, so the reveal lines describe the answer only.
 'use strict';
 const fs = require('fs'), path = require('path');
-const T = require('./tiktok-style'), { E } = T, { daily } = require('./tiktok-art'), H = require('../tests/harness');
+const T = require('./tiktok-style'), { E } = T, { daily, played } = require('./tiktok-art'), H = require('../tests/harness');
 const DATE = process.argv[2], URL_ = 'giffen-game.github.io';
 if (!/^\d{4}-\d{2}-\d{2}$/.test(DATE || '') || isNaN(Date.parse(DATE))) { console.error('usage: node tools/tiktok-guess.js YYYY-MM-DD'); process.exit(2); }
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
@@ -23,14 +23,14 @@ const why = (n, t) => t === 5 ? (fancy(n) <= 14 ? "Sounds obvious, but it's a de
   : t === 2 ? (fancy(n) >= 20 ? "Sounds clever, but it's a standard answer here." : 'A solid, standard answer.')
   : (fancy(n) >= 16 ? "Sounds fancy, but it's the obvious one here." : 'The textbook answer.');
 
-function pick(d) {
-  const P = d.prompts.map((p, i) => ({ i, best: Object.fromEntries(p.tiers.map(x => { const c = x.names.map(n => ({ n, s: surprise(n, x.t) })).sort((a, b) => b.s - a.s || a.n.localeCompare(b.n))[0]; return [x.t, c]; })) }));
+function pick(d, skip) {
+  const P = d.prompts.map((p, i) => ({ i, skip: skip.has(p.id), best: Object.fromEntries(p.tiers.map(x => { const c = x.names.map(n => ({ n, s: surprise(n, x.t) })).sort((a, b) => b.s - a.s || a.n.localeCompare(b.n))[0]; return [x.t, c]; })) }));
   // every way to give tiers 1-5 five different prompts; keep the most surprising set
   let best = null; const rec = (t, used, sum, map) => { if (t > 5) { if (!best || sum > best.sum) best = { sum, map: [...map] }; return; }
-    for (const p of P) if (!used.has(p.i) && p.best[t]) { used.add(p.i); map.push([p.i, t]); rec(t + 1, used, sum + p.best[t].s, map); map.pop(); used.delete(p.i); } };
+    for (const p of P) if (!p.skip && !used.has(p.i) && p.best[t]) { used.add(p.i); map.push([p.i, t]); rec(t + 1, used, sum + p.best[t].s, map); map.pop(); used.delete(p.i); } };
   rec(1, new Set(), 0, []);
-  if (!best) throw new Error('this Daily cannot cover all five tiers from different prompts');
-  const used = new Set(best.map.map(x => x[0])), sixth = P.filter(p => !used.has(p.i)).flatMap(p => Object.entries(p.best).map(([t, c]) => ({ i: p.i, t: +t, s: c.s + (+t === 5 || +t === 1 ? 5 : 0) }))).sort((a, b) => b.s - a.s)[0];
+  if (!best) throw new Error('this Daily cannot cover all five tiers from different prompts that stay out of the next 7 days of Dailies');
+  const used = new Set(best.map.map(x => x[0])), sixth = P.filter(p => !p.skip && !used.has(p.i)).flatMap(p => Object.entries(p.best).map(([t, c]) => ({ i: p.i, t: +t, s: c.s + (+t === 5 || +t === 1 ? 5 : 0) }))).sort((a, b) => b.s - a.s)[0];
   const all = best.map.concat(sixth ? [[sixth.i, sixth.t]] : []).sort((a, b) => a[0] - b[0]);
   // order: prompt order, but never two of the same tier in a row where it can be avoided
   return all.map(([i, t]) => ({ i, t, q: d.prompts[i].q, name: P[i].best[t].n }));
@@ -48,8 +48,10 @@ const GCSS = `.qsmall{font-size:32px;line-height:1.35;color:#9aa5b1;margin-top:2
 `;
 
 (async () => {
-  const d = await daily(DATE); await H.closeAll();
-  const sel = pick(d), N = sel.length, tier = t => d.tiers[t - 1];
+  // Spoiler guard: no answer from a prompt that comes back in a Daily within the next 7 days (only single answers are shown).
+  const d = await daily(DATE), pl = await played(today); await H.closeAll();
+  const skip = new Set(pl.list.filter(x => x.next && (Date.parse(x.next) - Date.parse(today)) / 864e5 <= 7).map(x => x.id));
+  const sel = pick(d, skip), N = sel.length, tier = t => d.tiers[t - 1];
   const ctx = { fontUrl: T.font(), css: GCSS, candles: T.houseCandles(d.candles), tape: d.tape };
   const S = [], pg = (head, alt, body) => S.push(T.page(ctx, head, alt, body));
   const points = `<div class="pts px">${d.tiers.map(t => `<span style="color:${t.hex}">${t.p}</span>`).join('')}</div>`;
