@@ -17,7 +17,7 @@ All times UK. Max 3 posts a day. Answers only come from Dailies already played o
 | ☐ | 10 | Thu 10 Dec | 07:30 | teacher starter | 5 | 'Animal Crossing 8:00 pm BGM' by Prico Studio |
 | ☐ | 11 | Thu 10 Dec | 16:00 | mock revision | 5 | 'Careful Consideration' by Jon Björk |
 | ☐ | 12 | Thu 10 Dec | 19:00 | guess the tier | 12 | 'Stonks Me' by Bruno Boe |
-| ☐ | 13 | Fri 11 Dec | 07:45 | flash recording (you film it) | – | Zay's original sound 'Huss Huss Huss' (rising, 'locked in' clips) |
+| ☐ | 13 | Fri 11 Dec | 07:45 | flash recording (you film it, no voiceover: see onscreen-text.txt) | – | Zay's original sound 'Huss Huss Huss' (rising, 'locked in' clips) |
 | ☐ | 14 | Fri 11 Dec | 16:00 | one prompt | 5 | 'Careful Consideration' by Jon Björk |
 | ☐ | 15 | Fri 11 Dec | 19:00 | wrong answers only | 8 | 'Mari-Mari' by Benyamin S |
 | ☐ | 16 | Sat 12 Dec | 11:00 | ranks | 13 | 'Stonks Me' by Bruno Boe |

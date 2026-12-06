@@ -123,15 +123,30 @@
       "time": "07:45",
       "kind": "flash-recording",
       "manual": true,
-      "note": "Film Thursday's Flash trading Daily on Thu 10, post it Fri morning: posting it on Thursday would show that day's live prompts.",
+      "note": "Film Thursday's Flash trading Daily on Thu 10, post it Fri 11 at 07:45: posting it on Thursday would show that day's live prompts. No voiceover: a plain screen recording, with the trending sound as the only audio and on-screen text carrying the story.",
       "caption": "Flash trading day on Giffen: 20 seconds a prompt. Locked in or panicking? Comment the answer you'd have gone for 👇\nPlay free: https://giffen-game.github.io",
       "onscreen": [
-        "0s (over the first prompt, timer running): 20 SECONDS. CAN YOU SCORE 100?",
-        "When you type your best answer: LOCKED IN",
-        "On a rejected guess (if you get one): PANIC",
-        "Last 2 seconds: YOUR TURN: LINK IN BIO"
+        "0:00-0:02 (first prompt on screen, timer running): 20 SECONDS PER PROMPT",
+        "0:02-0:05 (while you type the first answer): OBVIOUS ANSWER = 10",
+        "0:05-0:08 (as a rarer answer goes in): RARE ANSWER = 100",
+        "0:08-0:11 (on the next prompt): NO TIME TO THINK",
+        "on a rejected guess, if you get one, about 1 s: NOPE",
+        "on your best (highest-tier) answer, about 2 s: LOCKED IN",
+        "last 3 s (end-of-day score screen): CAN YOU BEAT MY SCORE?",
+        "last 3 s, smaller, under it: LINK IN BIO"
       ],
-      "pinned": "Every day has a market event. Flash trading = 20 seconds a prompt. Play free: giffen-game.github.io (link in bio)"
+      "pinned": "Every day has a market event. Flash trading = 20 seconds a prompt. Play free: giffen-game.github.io (link in bio)",
+      "filming": [
+        "In Giffen, turn the game's sound off (the SOUND button, top right) so nothing but TikTok's sound plays.",
+        "Phone: Do Not Disturb on, brightness up, notifications off.",
+        "Start the screen recording with the MICROPHONE OFF (iPhone: long-press the record button in Control Centre and tap the mic so it's off; Android: choose 'no audio' / 'none').",
+        "Open Thursday's Daily (Flash trading, 20 seconds a prompt) and play it normally.",
+        "Stop the recording on the end-of-day score screen.",
+        "In TikTok: upload the clip, trim to 20-30 s (first prompt to your best answer, then 2-3 s of the score screen).",
+        "Add the sound from sound.txt, then set 'Original sound' to 0 so the trending sound is the only audio.",
+        "Add each line of on-screen text with the Text tool and set its duration to the timestamps above (tap the text, 'Set duration').",
+        "Paste caption.txt, post, then pin pinned.txt."
+      ]
     },
     {
       "day": "Fri",
