@@ -16,7 +16,7 @@ finally { fs.rmSync(tmp, { force: true }); }
 const body = cap.filter(l => !l.startsWith('#')).join('\n'), tags = (cap.find(l => l.startsWith('#')) || '').split(' ').filter(Boolean);
 // Instagram: a handful of specific hashtags works better than many; YouTube: title up to 100 characters, #Shorts in the description.
 fs.writeFileSync(path.join(DIR, 'caption-instagram.txt'), body.replace(/link in bio/gi, 'link in bio') + '\n\n' + tags.filter(t => !/tok$/i.test(t)).slice(0, 5).join(' ') + '\n');
-const first = body.split('\n')[0].match(/^.*?[.?!](?=\s|$)/)[0].replace(/^[^:]{0,20}: /, ''), title = (first.length <= 70 ? first + ' Can you score 100?' : first.slice(0, 90)) + ' #Shorts';
+const first = body.split('\n')[0].match(/^.*?[.?!](?=\s|$)/)[0].replace(/^[^:]{0,20}: /, ''), title = (first.length <= 70 ? first + ' Can you score 100?' : first.slice(0, first.lastIndexOf(' ', 88)) + '…') + ' #Shorts';
 fs.writeFileSync(path.join(DIR, 'youtube.txt'), `TITLE (${title.length}/100):\n${title}\n\nDESCRIPTION:\n${body}\n\n#Shorts ${tags.filter(t => !/tok$/i.test(t)).slice(0, 3).join(' ')}\n`);
 const secs = pngs.reduce((a, _, i) => a + (i === 0 || i === pngs.length - 1 ? SEC + 1 : SEC), 0);
 console.log(`${path.join(DIR, 'reels.mp4')} (${pngs.length} slides, ${secs}s) + caption-instagram.txt + youtube.txt`);
