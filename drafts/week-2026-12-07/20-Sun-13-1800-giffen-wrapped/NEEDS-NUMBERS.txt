@@ -1,0 +1,3 @@
+Giffen Wrapped needs real numbers, so it can't be made in advance.
+On Sunday afternoon, open the stats page and send Claude: Daily completions for each day Mon 07 to Sat (and Sun so far, if you like), plus the week's visits and page views if you want them on a slide.
+Claude runs tools/tiktok-wrapped.js and replaces this folder's slides and caption. Nothing is ever estimated.

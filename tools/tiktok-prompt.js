@@ -6,18 +6,21 @@
 // first 100-pointer from the comments), --played N (the real number of players who finished that Daily, from the stats page).
 // -> tiktok/prompt/<date>-<n> or id-<N> (+ -teacher)/01.png..05.png + caption.txt + pinned.txt.
 // Real numbers only: slide 1 states counts from the answer list; the game keeps no per-answer player counts.
+// --post YYYY-MM-DD: the day it will be posted (default today); the spoiler guard counts from then.
 // Spoiler guard: refuses a prompt that comes back in a Daily within 30 days (the frozen December schedule repeats some soon).
 'use strict';
 const fs = require('fs'), path = require('path');
 const T = require('./tiktok-style'), { E } = T, { daily, played } = require('./tiktok-art'), H = require('../tests/harness');
 const argv = process.argv.slice(2), opt = (f, v) => { const i = argv.indexOf(f); if (i < 0) return null; const r = v ? argv[i + 1] : true; argv.splice(i, v ? 2 : 1); if (v && (r === undefined || r.startsWith('--'))) { console.error(f + ' needs a value'); process.exit(2); } return r; };
-const TEACH = !!opt('--teacher'), PLAYED = opt('--played', 1), SERIES = opt('--series', 1), SHOUT = opt('--shoutout', 1), ID = opt('--id', 1);
+const TEACH = !!opt('--teacher'), PLAYED = opt('--played', 1), SERIES = opt('--series', 1), SHOUT = opt('--shoutout', 1), ID = opt('--id', 1), POST = opt('--post', 1);
 const [DATE, NARG] = argv, URL_ = 'giffen-game.github.io', WINDOW = 30;
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+if (POST !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(POST) || POST < today)) { console.error('--post needs a date from today on'); process.exit(2); }
+const BASE = POST || today;
+if (DATE && (DATE > today || DATE >= BASE)) { console.error(`refusing ${DATE}: the Daily must be played before posting (today ${today}, posting ${BASE})`); process.exit(2); }
 const usage = () => { console.error('usage: node tools/tiktok-prompt.js YYYY-MM-DD [1-7] | --id N  [--teacher] [--series TEXT] [--shoutout NAME] [--played N]'); process.exit(2); };
 if (PLAYED !== null && !/^\d+$/.test(PLAYED)) { console.error('--played needs a whole number (Daily completions from the stats page)'); process.exit(2); }
 if (ID !== null ? !/^\d+$/.test(ID) || DATE : !/^\d{4}-\d{2}-\d{2}$/.test(DATE || '') || isNaN(Date.parse(DATE)) || (NARG && !/^[1-9]$/.test(NARG))) usage();
-if (DATE && DATE >= today) { console.error(`refusing ${DATE}: only Dailies before today (${today}, London) are already played`); process.exit(2); }
 const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 // Send-to-a-friend lines (shares weigh heavily); one per post, chosen by the prompt so reruns are stable.
 const SHARE = ["Send this to the person in your econ class who always says 'it depends'.", 'Send this to your econ study group and compare scores.',
@@ -34,11 +37,11 @@ const PCSS = `.q{font-weight:600;letter-spacing:-.02em;line-height:1.22;color:#f
 
 (async () => {
   const yday = new Date(Date.parse(today + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
-  const pl = await played(today), d = await daily(DATE || yday); await H.closeAll();
+  const pl = await played(BASE), d = await daily(DATE || yday); await H.closeAll();
   const top = p => (p.tiers.find(x => x.t === 5) || { names: [] }).names.length, all = p => p.tiers.reduce((a, x) => a + x.names.length, 0);
-  const soon = id => { const x = pl.list.find(x => x.id === id); return x && x.next && days(today, x.next) <= WINDOW ? x.next : null; };
+  const soon = id => { const x = pl.list.find(x => x.id === id); return x && x.next && days(BASE, x.next) <= WINDOW ? x.next : null; };
   let p, n, label;
-  if (ID !== null) { p = pl.list.find(x => x.id === +ID); if (!p) { console.error(`prompt ${ID} hasn't been played in a Daily yet (spoiler), or is retired`); process.exit(2); } label = `practice prompt ${ID}`; }
+  if (ID !== null) { p = pl.list.find(x => x.id === +ID && x.last <= today); if (!p) { console.error(`prompt ${ID} hasn't been played in a Daily yet (spoiler), or is retired`); process.exit(2); } label = null; }
   else {
     const P = d.prompts;
     n = NARG ? +NARG : (P.map((p, i) => ({ i, l: p.q.length, g: top(p), a: all(p), s: soon(p.id) })).filter(x => x.g && !x.s).sort((a, b) => a.a - b.a || a.l - b.l)[0] || { i: -1 }).i + 1;
@@ -46,7 +49,7 @@ const PCSS = `.q{font-weight:600;letter-spacing:-.02em;line-height:1.22;color:#f
     if (n > P.length) { console.error(`Giffen #${d.no} has ${P.length} prompts`); process.exit(2); }
     p = P[n - 1]; label = `Giffen #${d.no}, prompt ${n}`;
   }
-  const back = soon(p.id); if (back) { console.error(`refusing: "${p.q}" is in the ${back} Daily (within ${WINDOW} days), so posting its answers would spoil it`); process.exit(2); }
+  const back = soon(p.id); if (back) { console.error(`refusing: "${p.q}" is in the ${back} Daily (within ${WINDOW} days of ${BASE}), so posting its answers would spoil it`); process.exit(2); }
   const OUT = path.join(T.ROOT, 'tiktok', 'prompt', (ID !== null ? `id-${ID}` : `${DATE}-${n}`) + (TEACH ? '-teacher' : ''));
   const ctx = { fontUrl: T.font(), css: PCSS, candles: T.houseCandles(d.candles), tape: d.tape };
   const S = [], pg = (head, alt, body) => S.push(T.page(ctx, head, alt, body));
@@ -80,7 +83,7 @@ const PCSS = `.q{font-weight:600;letter-spacing:-.02em;line-height:1.22;color:#f
   const tags = '#economics #alevel #alevels #aleveleconomics #dailygames #puzzletok #studytok' + (TEACH ? ' #teachersoftiktok #economicsteacher' : '') + (SERIES && /mock/i.test(SERIES) ? ' #mocks #revision' : '');
   fs.writeFileSync(path.join(OUT, 'caption.txt'), (SERIES ? SERIES + ': ' : '') + (TEACH
     ? `Lesson starter: ${p.q} Two minutes, rarest right answer wins. ${stat} Free daily prompts for A-level economics, no sign-up.`
-    : `${p.q} ${stat} Comment your answer before you swipe: I'll reply with its tier 👇 ${share}`) + ` (${label})\nPlay 7 new prompts every day: https://${URL_}\n${tags}\n`);
+    : `${p.q} ${stat} Comment your answer before you swipe: I'll reply with its tier 👇 ${share}`) + (label ? ` (${label})` : '') + `\nPlay 7 new prompts every day: https://${URL_}\n${tags}\n`);
   fs.writeFileSync(path.join(OUT, 'pinned.txt'), TEACH
     ? `Free, no sign-up: ${URL_} · a new set of 7 A-level prompts every day. Teachers: tell me which topics you want covered 👇\n`
     : `First 100-pointer in the comments gets a shoutout on tomorrow's post 👀 Play today's 7 prompts free: ${URL_} (link in bio)\n`);

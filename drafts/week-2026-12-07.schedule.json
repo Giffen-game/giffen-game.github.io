@@ -1,0 +1,214 @@
+{
+  "monday": "2026-12-07",
+  "posts": [
+    {
+      "day": "Mon",
+      "time": "16:00",
+      "kind": "one-prompt",
+      "gen": [
+        "tiktok-prompt.js",
+        "--id",
+        "16"
+      ]
+    },
+    {
+      "day": "Mon",
+      "time": "19:30",
+      "kind": "giffen-name",
+      "copy": "tiktok/giffen-name",
+      "pinned": "Play the game named after it, free: giffen-game.github.io (link in bio). Comment the weirdest Giffen good you can think of 👇"
+    },
+    {
+      "day": "Mon",
+      "time": "21:00",
+      "kind": "guess-the-tier",
+      "gen": [
+        "tiktok-guess.js",
+        "2026-12-06"
+      ]
+    },
+    {
+      "day": "Tue",
+      "time": "07:30",
+      "kind": "teacher-starter",
+      "gen": [
+        "tiktok-prompt.js",
+        "--id",
+        "435",
+        "--teacher"
+      ]
+    },
+    {
+      "day": "Tue",
+      "time": "16:00",
+      "kind": "mock-revision",
+      "gen": [
+        "tiktok-prompt.js",
+        "--id",
+        "382",
+        "--series",
+        "Mock revision"
+      ]
+    },
+    {
+      "day": "Tue",
+      "time": "19:00",
+      "kind": "guess-the-tier",
+      "gen": [
+        "tiktok-guess.js",
+        "2026-12-05"
+      ]
+    },
+    {
+      "day": "Wed",
+      "time": "16:00",
+      "kind": "one-prompt",
+      "gen": [
+        "tiktok-prompt.js",
+        "--id",
+        "26"
+      ]
+    },
+    {
+      "day": "Wed",
+      "time": "19:30",
+      "kind": "achievements",
+      "gen": [
+        "tiktok-achievements.js"
+      ]
+    },
+    {
+      "day": "Wed",
+      "time": "21:00",
+      "kind": "guess-the-tier",
+      "gen": [
+        "tiktok-guess.js",
+        "2026-12-04"
+      ]
+    },
+    {
+      "day": "Thu",
+      "time": "07:30",
+      "kind": "teacher-starter",
+      "gen": [
+        "tiktok-prompt.js",
+        "--id",
+        "92",
+        "--teacher"
+      ]
+    },
+    {
+      "day": "Thu",
+      "time": "16:00",
+      "kind": "mock-revision",
+      "gen": [
+        "tiktok-prompt.js",
+        "--id",
+        "217",
+        "--series",
+        "Mock revision"
+      ]
+    },
+    {
+      "day": "Thu",
+      "time": "19:00",
+      "kind": "guess-the-tier",
+      "gen": [
+        "tiktok-guess.js",
+        "2026-12-03"
+      ]
+    },
+    {
+      "day": "Fri",
+      "time": "07:45",
+      "kind": "flash-recording",
+      "manual": true,
+      "note": "Film Thursday's Flash trading Daily on Thu 10, post it Fri morning: posting it on Thursday would show that day's live prompts.",
+      "caption": "Flash trading day on Giffen: 20 seconds a prompt. Locked in or panicking? Comment the answer you'd have gone for 👇\nPlay free: https://giffen-game.github.io",
+      "onscreen": [
+        "0s (over the first prompt, timer running): 20 SECONDS. CAN YOU SCORE 100?",
+        "When you type your best answer: LOCKED IN",
+        "On a rejected guess (if you get one): PANIC",
+        "Last 2 seconds: YOUR TURN: LINK IN BIO"
+      ],
+      "pinned": "Every day has a market event. Flash trading = 20 seconds a prompt. Play free: giffen-game.github.io (link in bio)"
+    },
+    {
+      "day": "Fri",
+      "time": "16:00",
+      "kind": "one-prompt",
+      "gen": [
+        "tiktok-prompt.js",
+        "--id",
+        "299"
+      ]
+    },
+    {
+      "day": "Fri",
+      "time": "19:00",
+      "kind": "wrong-answers-only",
+      "weekly": true,
+      "gen": [
+        "tiktok-wrong.js",
+        "tiktok/wrong/2026-12-week1.json"
+      ]
+    },
+    {
+      "day": "Sat",
+      "time": "11:00",
+      "kind": "ranks",
+      "copy": "tiktok/ranks",
+      "caption": "From Intern to Market legend: all the Giffen career ranks, and the building each one adds to your skyline. Which rank are you? 👇\nPlay free: https://giffen-game.github.io",
+      "pinned": "Comment your rank 👇 Play free: giffen-game.github.io (link in bio)"
+    },
+    {
+      "day": "Sat",
+      "time": "16:00",
+      "kind": "mock-revision",
+      "gen": [
+        "tiktok-prompt.js",
+        "--id",
+        "73",
+        "--series",
+        "Mock revision"
+      ]
+    },
+    {
+      "day": "Sat",
+      "time": "19:00",
+      "kind": "guess-the-tier",
+      "gen": [
+        "tiktok-guess.js",
+        "2026-12-02"
+      ]
+    },
+    {
+      "day": "Sun",
+      "time": "16:00",
+      "kind": "one-prompt",
+      "gen": [
+        "tiktok-prompt.js",
+        "--id",
+        "151"
+      ]
+    },
+    {
+      "day": "Sun",
+      "time": "18:00",
+      "kind": "giffen-wrapped",
+      "weekly": true,
+      "wrapped": true
+    },
+    {
+      "day": "Sun",
+      "time": "19:30",
+      "kind": "next-weeks-events",
+      "weekly": true,
+      "gen": [
+        "tiktok-week.js",
+        "2026-12-14"
+      ],
+      "pinned": "Which day are you saving your best answers for? 👇 Play free: giffen-game.github.io (link in bio)"
+    }
+  ]
+}

@@ -7,10 +7,11 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const T = require('./tiktok-style'), { E } = T, { daily, played } = require('./tiktok-art'), H = require('../tests/harness');
+const POSTI = process.argv.indexOf('--post'), POST = POSTI > 0 ? process.argv.splice(POSTI, 2)[1] : null;
 const DATE = process.argv[2], URL_ = 'giffen-game.github.io';
 if (!/^\d{4}-\d{2}-\d{2}$/.test(DATE || '') || isNaN(Date.parse(DATE))) { console.error('usage: node tools/tiktok-guess.js YYYY-MM-DD'); process.exit(2); }
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
-if (DATE >= today) { console.error(`refusing ${DATE}: only Dailies before today (${today}, London) are already played`); process.exit(2); }
+if (DATE > today || DATE >= (POST || today)) { console.error(`refusing ${DATE}: only Dailies before today (${today}, London) are already played`); process.exit(2); }
 const OUT = path.join(T.ROOT, 'tiktok', 'guess', DATE);
 const svgUrl = s => 'data:image/svg+xml;base64,' + Buffer.from(s.replace('<svg class=""', '<svg xmlns="http://www.w3.org/2000/svg"')).toString('base64');
 
@@ -48,9 +49,9 @@ const GCSS = `.qsmall{font-size:32px;line-height:1.35;color:#9aa5b1;margin-top:2
 `;
 
 (async () => {
-  // Spoiler guard: no answer from a prompt that comes back in a Daily within the next 7 days (only single answers are shown).
-  const d = await daily(DATE), pl = await played(today); await H.closeAll();
-  const skip = new Set(pl.list.filter(x => x.next && (Date.parse(x.next) - Date.parse(today)) / 864e5 <= 7).map(x => x.id));
+  // Spoiler guard (--post YYYY-MM-DD: the posting day, default today): no answer from a prompt back in a Daily within 7 days of posting (only single answers are shown).
+  const d = await daily(DATE), pl = await played(POST || today); await H.closeAll();
+  const skip = new Set(pl.list.filter(x => x.next && (Date.parse(x.next) - Date.parse(POST || today)) / 864e5 <= 7).map(x => x.id));
   const sel = pick(d, skip), N = sel.length, tier = t => d.tiers[t - 1];
   const ctx = { fontUrl: T.font(), css: GCSS, candles: T.houseCandles(d.candles), tape: d.tape };
   const S = [], pg = (head, alt, body) => S.push(T.page(ctx, head, alt, body));
