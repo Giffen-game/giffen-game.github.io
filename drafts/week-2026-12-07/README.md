@@ -24,7 +24,7 @@ All times UK. Max 3 posts a day. Answers only come from Dailies already played o
 | ☐ | 17 | Sat 12 Dec | 16:00 | mock revision | 5 | 'Careful Consideration' by Jon Björk |
 | ☐ | 18 | Sat 12 Dec | 19:00 | guess the tier | 12 | 'Stonks Me' by Bruno Boe |
 | ☐ | 19 | Sun 13 Dec | 16:00 | one prompt | 5 | 'Careful Consideration' by Jon Björk |
-| ☐ | 20 | Sun 13 Dec | 18:00 | giffen wrapped (needs numbers) | – | 'Classic deep house' by Yorm |
+| ☐ | 20 | Sun 13 Dec | 18:00 | giffen wrapped (your screenshot of the in-game card: see HOW-TO.txt) | – | 'Classic deep house' by Yorm |
 | ☐ | 21 | Sun 13 Dec | 19:30 | next weeks events | 4 | 'All Day, All Week (Extended Instrumental)' by Soul Heads |
 
 ## Every post
