@@ -5,3 +5,4 @@ Ranks slideshow: `node tools/tiktok-ranks.js` rewrites `tiktok/ranks/01.png`–`
 Why is it called Giffen?: `node tools/tiktok-giffen-name.js` writes `tiktok/giffen-name/01.png`–`09.png` and `caption.txt`.
 Guess the tier: `node tools/tiktok-guess.js YYYY-MM-DD` (an already-played Daily; today and future dates are refused) writes `tiktok/guess/<date>/01.png`–`14.png`, `caption.txt` and `answers.txt` (the picks, for checking).
 This week's market events: `node tools/tiktok-week.js YYYY-MM-DD` (a Monday) writes `tiktok/week/<monday>/01.png`–`04.png` and `caption.txt`.
+One prompt (5 slides, built for comments): `node tools/tiktok-prompt.js YYYY-MM-DD [1-7]` (an already-played Daily) writes `tiktok/prompt/<date>-<n>/01.png`–`05.png` and `caption.txt`. With no prompt number it picks the one with the fewest answers that has 100-point answers.
