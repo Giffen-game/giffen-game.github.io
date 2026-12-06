@@ -68,6 +68,7 @@ const GCSS = `.qsmall{font-size:32px;line-height:1.35;color:#9aa5b1;margin-top:2
   const fails = await T.render(S, OUT);
   const when = new Date(DATE + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' });
   fs.writeFileSync(path.join(OUT, 'caption.txt'), `Guess the tier: ${N} real answers from Giffen #${d.no} (${when}). Textbook or deep cut? Comment 10, 25, 45, 70 or 100 for each before you swipe.\nPlay today's Daily: https://${URL_}\n#economics #alevel #alevels #dailygames #puzzletok #studytok\n`);
+  fs.writeFileSync(path.join(OUT, 'pinned.txt'), `Play today's 7 prompts free: ${URL_} (link in bio). How many tiers did you guess right? 👇\n`);
   fs.writeFileSync(path.join(OUT, 'answers.txt'), sel.map((a, k) => `${k + 1}. ${a.q} | ${a.name} | ${tier(a.t).name} ${tier(a.t).p}`).join('\n') + '\n');
   if (fails.length) { console.error('SAFE-ZONE CHECK FAILED\n' + fails.join('\n')); process.exit(1); }
   console.log(`${S.length} slides + caption.txt in ${path.relative(T.ROOT, OUT)}`);
