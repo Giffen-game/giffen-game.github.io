@@ -36,4 +36,4 @@ All times UK. Max 3 posts a day. Answers only come from Dailies already played o
 ## Changes from the plan
 - Guess the tier skips Friday and Sunday to stay at 3 posts a day (Flash, Wrapped and the booked one-offs take those slots).
 - The Flash trading recording is filmed Thu 10 but posted Fri 11 at 07:45, so it never shows a Daily that's still live.
-- Wrapped (Sun 13) needs your real stats-page numbers on Sunday: see its NEEDS-NUMBERS.txt.
+- My Giffen Wrapped (Sun 13) is your own screenshot of the in-game card (game V5.8), labelled as your own week: see its HOW-TO.txt.
