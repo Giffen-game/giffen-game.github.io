@@ -1,5 +1,10 @@
 # Changelog
 
+## V5.8: Your Giffen Wrapped
+- New card in the Portfolio tab ("Your Giffen Wrapped" button in the Weekly market report): this player's own Monday–Sunday week (London dates) from the Dailies saved on this device. Shows total score, Dailies done out of 7, best answer (name, tier, topic, points), rarest tier, Giffen goods found, fastest scoring answer, top topic, streak, rank and building. Labelled "my own week, saved on this device", with the site link on the card so screenshots carry it.
+- Answers and topics only, never prompt text. Share button: the phone's share sheet, otherwise copy (with a select-to-copy box if the clipboard is blocked). Empty week says so and hides Share. Practice and archive rounds are not counted.
+- Regression checks: week boundaries, totals, best/rarest/fastest, no prompt text on the card or in the share text, Share copies, Portfolio button, empty week, icons visible and card fits 320 and 360 px. Service-worker cache `giffen-static-v5-8-20261206`.
+
 ## V5.7: top-bar career line fits phone screens
 - The career line ("Senior governor 12145/20000  Streak 3") no longer runs off the right edge on phone-width screens: rank, points and streak wrap as whole pieces. Desktop unchanged. Regression check at 320 and 360 px. Service-worker cache `giffen-static-v5-7-20261206`.
 

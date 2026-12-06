@@ -1601,6 +1601,101 @@
   "ok": true
  },
  {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "week runs Monday to Sunday in London dates (Mon 7 – Sun 13 Dec)",
+  "ok": true
+ },
+ {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "counts finished Dailies this week only (3/7; not last Sunday or an unfinished day)",
+  "ok": true
+ },
+ {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "total score adds this week's Dailies (350 of 2100)",
+  "ok": true
+ },
+ {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "best answer is the highest-scoring one, with its tier and topic",
+  "ok": true
+ },
+ {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "rarest tier hit and Giffen goods found (2)",
+  "ok": true
+ },
+ {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "fastest scoring answer ignores misses and other weeks (1.5 s)",
+  "ok": true
+ },
+ {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "streak, rank and building come from the save",
+  "ok": true
+ },
+ {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "share text: own week, score, best answer, link, no prompt text",
+  "ok": true
+ },
+ {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "card opens and says it is my own week on this device, with the link",
+  "ok": true
+ },
+ {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "card shows answers and topics but never prompt text",
+  "ok": true
+ },
+ {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "Share copies the Wrapped text and says Copied",
+  "ok": true
+ },
+ {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "Close shuts the card",
+  "ok": true
+ },
+ {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "Portfolio has a \"Your Giffen Wrapped\" button that opens the card",
+  "ok": true
+ },
+ {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "empty week says so and hides Share",
+  "ok": true
+ },
+ {
+  "group": "Console",
+  "name": "no page errors during the Wrapped checks",
+  "ok": true
+ },
+ {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "tier icons stay visible at 320px",
+  "ok": true
+ },
+ {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "card fits a 320px screen",
+  "ok": true
+ },
+ {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "tier icons stay visible at 360px",
+  "ok": true
+ },
+ {
+  "group": "Giffen Wrapped (V5.8)",
+  "name": "card fits a 360px screen",
+  "ok": true
+ },
+ {
   "group": "P0-1 purpose clauses",
   "name": "typing a correct answer with its purpose scores and does not award Contrarian (UI)",
   "ok": true
@@ -2977,7 +3072,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 64536ab 5.5 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version bcf686f 5.6 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

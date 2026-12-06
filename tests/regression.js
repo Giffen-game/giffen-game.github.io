@@ -786,6 +786,65 @@ async function p1UiTests() {
   await g.close();
 }
 
+// ---------- V5.8 Your Giffen Wrapped ----------
+async function wrappedTests() {
+  const G = 'Giffen Wrapped (V5.8)';
+  // Sun 13 Dec 2026: the week is Mon 7 – Sun 13. Seed real prompt ids; the previous Sunday and an unfinished day must not count.
+  const seed = () => { const g = __G, ids = g.Q.filter(q => q && q.topic && g.Q[q.id] === q).slice(0, 12).map(q => q.id);
+    const rec = (id, t, n, ms) => ({ id, i: n, a: t ? 0 : -1, n: t ? n : '', t, p: g.TIERS[t].p, ...(ms ? { ms } : {}) });
+    g.store.daily = {
+      '2026-12-06': { done: true, score: 100, max: 700, res: [rec(ids[0], 5, 'Old Sunday answer', 900)] },
+      '2026-12-07': { done: true, score: 135, max: 700, res: [rec(ids[1], 5, 'Week answer A', 6400), rec(ids[2], 2, 'Week answer B', 2100), rec(ids[3], 1, 'Week answer C', 8000)] },
+      '2026-12-08': { done: true, score: 70, max: 700, res: [rec(ids[4], 4, 'Week answer D', 3000), rec(ids[5], 0, '', 500)] },
+      '2026-12-10': { done: true, score: 145, max: 700, res: [rec(ids[6], 5, 'Week answer E', 1500), rec(ids[7], 3, 'Week answer F', 4000)] },
+      '2026-12-12': { done: false, score: 0, max: 700, res: [rec(ids[8], 5, 'Unfinished answer', 100)] } };
+    g.store.life = 12145; return ids; };
+  const g = await H.openGame({ time: '2026-12-13T12:00:00Z', viewport: { width: 390, height: 800 } }), { page } = g;
+  await page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); });
+  const ids = await page.evaluate(seed);
+  const w = await page.evaluate(() => __G.wrappedData());
+  check(G, 'week runs Monday to Sunday in London dates (Mon 7 – Sun 13 Dec)', w && w.from === '2026-12-07' && w.to === '2026-12-13', w && [w.from, w.to]);
+  check(G, 'counts finished Dailies this week only (3/7; not last Sunday or an unfinished day)', w.days === 3, w.days);
+  check(G, 'total score adds this week\'s Dailies (350 of 2100)', w.score === 350 && w.max === 2100, [w.score, w.max]);
+  check(G, 'best answer is the highest-scoring one, with its tier and topic', w.best && w.best.name === 'Week answer A' && w.best.tier === 5 && w.best.topic === await page.evaluate(id => __G.TOPICS[__G.Q[id].topic], ids[1]), w.best);
+  check(G, 'rarest tier hit and Giffen goods found (2)', w.rare === 5 && w.giffen === 2, [w.rare, w.giffen]);
+  check(G, 'fastest scoring answer ignores misses and other weeks (1.5 s)', w.fastMs === 1500, w.fastMs);
+  check(G, 'streak, rank and building come from the save', w.rank === 'Senior governor' && typeof w.streak === 'number' && w.city, [w.streak, w.rank, w.city]);
+  const prompts = await page.evaluate(ids => ids.map(id => __G.Q[id].q), ids);
+  const txt = await page.evaluate(() => __G.wrappedText(__G.wrappedData()));
+  check(G, 'share text: own week, score, best answer, link, no prompt text', /My Giffen Wrapped/.test(txt) && /350/.test(txt) && /Week answer A/.test(txt) && /giffen-game\.github\.io/.test(txt) && !prompts.some(q => txt.includes(q)), txt);
+  await page.evaluate(() => __G.openWrapped());
+  const card = await page.evaluate(() => { const d = document.getElementById('wrappedDialog'); return { open: d.open, text: d.textContent }; });
+  check(G, 'card opens and says it is my own week on this device, with the link', card.open && /Giffen Wrapped/.test(card.text) && /this device/i.test(card.text) && /giffen-game\.github\.io/.test(card.text), card.text.slice(0, 300));
+  check(G, 'card shows answers and topics but never prompt text', /Week answer A/.test(card.text) && card.text.includes(await page.evaluate(id => __G.TOPICS[__G.Q[id].topic], ids[1])) && !prompts.some(q => card.text.includes(q)), null);
+  // Share on a computer copies the text.
+  await page.evaluate(() => { window.__copied = null; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: t => { window.__copied = t; return Promise.resolve(); } } }); });
+  await page.click('#wrappedShare'); await page.waitForTimeout(50);
+  const copied = await page.evaluate(() => [window.__copied, document.getElementById('wrappedShare').textContent]);
+  check(G, 'Share copies the Wrapped text and says Copied', copied[0] === txt && /Copied/.test(copied[1]), copied);
+  await page.click('#wrappedClose');
+  check(G, 'Close shuts the card', !(await page.evaluate(() => document.getElementById('wrappedDialog').open)), null);
+  // Opened from the Portfolio tab.
+  await page.click('#tab-folio'); await page.waitForSelector('#wrapOpen', { timeout: 3000 }).catch(() => {});
+  const fromFolio = await page.evaluate(() => { const b = document.getElementById('wrapOpen'); if (!b) return false; b.click(); return document.getElementById('wrappedDialog').open; });
+  check(G, 'Portfolio has a "Your Giffen Wrapped" button that opens the card', fromFolio, null);
+  await page.evaluate(() => document.getElementById('wrappedDialog').close());
+  // Empty week.
+  await page.evaluate(() => { __G.store.daily = {}; __G.openWrapped(); });
+  const empty = await page.evaluate(() => ({ t: document.getElementById('wrappedDialog').textContent, share: document.getElementById('wrappedShare').hidden }));
+  check(G, 'empty week says so and hides Share', /No Dailies yet this week/.test(empty.t) && empty.share, empty);
+  check('Console', 'no page errors during the Wrapped checks', !g.errors.length, g.errors);
+  await g.close();
+  // Fits a phone.
+  for (const wd of [320, 360]) { const gs = await H.openGame({ time: '2026-12-13T12:00:00Z', viewport: { width: wd, height: 700 } });
+    await gs.page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); });
+    await gs.page.evaluate(seed); await gs.page.evaluate(() => { __G.openWrapped(); return document.fonts.ready; });
+    const r = await gs.page.evaluate(() => { const d = document.getElementById('wrappedDialog'), b = d.getBoundingClientRect(); const over = [...d.querySelectorAll('*')].filter(e => { const x = e.getBoundingClientRect(); return x.width && (x.right > b.right + 0.5 || x.left < b.left - 0.5); }).map(e => e.className || e.tagName).slice(0, 5); return { left: b.left, right: b.right, vw: document.documentElement.clientWidth, sw: d.scrollWidth, cw: d.clientWidth, over }; });
+    const icons = await gs.page.evaluate(() => [...document.querySelectorAll('#wrappedCard svg')].map(e => e.getBoundingClientRect().width));
+    check(G, `tier icons stay visible at ${wd}px`, icons.length >= 3 && icons.every(x => x > 0), icons);
+    check(G, `card fits a ${wd}px screen`, r.left >= 0 && r.right <= r.vw && r.sw <= r.cw && !r.over.length, r); await gs.close(); }
+}
+
 // ---------- V5.1 visitor stats ----------
 const BEACON = `<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "32e869d854e34d539ce921b8ebeeb46a"}'></script>`;
 async function statsTests() {
@@ -872,6 +931,7 @@ async function statsPageTests() {
   const t0 = Date.now();
   try {
     if (process.env.ONLY === 'p1') { const g = await H.openGame({ time: NOON('2026-12-03') }); await g.page.evaluate(PAGE_HELPERS); await matcherTests(g.page); await dailyTests(g.page); await p1BankTests(g.page); await p1RotationTests(g.page); await p1ShareSweep(g.page); await g.close(); await p1FrozenRevs(); await p1ScheduleFrozen(); await p1SiteTests(); await p1UiTests(); throw 'ONLY'; }
+    if (process.env.ONLY === 'wrapped') { await wrappedTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'ai') { await aiTests(); await statsTests(); await statsPageTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
     const g = await H.openGame({ time: NOON('2026-12-03') });
     await g.page.evaluate(PAGE_HELPERS);
@@ -907,6 +967,7 @@ async function statsPageTests() {
     await p1ScheduleFrozen();
     await p1SiteTests();
     await p1UiTests();
+    await wrappedTests();
     await contrarianUI();
     await aiTests();
     await statsTests();
