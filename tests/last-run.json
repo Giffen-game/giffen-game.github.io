@@ -1556,6 +1556,16 @@
   "ok": true
  },
  {
+  "group": "P1 layout",
+  "name": "\"Senior governor 12145/20000\" fits a 320px screen",
+  "ok": true
+ },
+ {
+  "group": "P1 layout",
+  "name": "\"Senior governor 12145/20000\" fits a 360px screen",
+  "ok": true
+ },
+ {
   "group": "P1 play-test",
   "name": "How to play says the first accepted answer locks in",
   "ok": true
@@ -2967,7 +2977,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 37e9ac8 5.4 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 64536ab 5.5 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

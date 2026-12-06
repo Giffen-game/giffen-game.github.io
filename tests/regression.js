@@ -752,6 +752,12 @@ async function p1UiTests() {
   const f0 = await fonts(V47), f1 = await fonts(undefined);
   check('P1 fonts', 'text renders in exactly the same fonts as V4.7', JSON.stringify(f0) === JSON.stringify(f1), { v47: f0, now: f1 });
 
+  // V5.7: the career line in the top bar wraps instead of running off a phone-width screen.
+  for (const w of [320, 360]) { const gs = await H.openGame({ time: '2026-12-06T10:00:00Z', viewport: { width: w, height: 700 }, storage: { 'giffen-v1': JSON.stringify({ life: 12145, daily: { '2026-12-05': { done: true } } }) } });
+    await gs.page.evaluate(() => document.fonts.ready);
+    const r = await gs.page.evaluate(() => { const e = document.getElementById('stats'), b = e.getBoundingClientRect(); return { t: e.textContent, right: b.right, sw: e.scrollWidth, cw: e.clientWidth, vw: document.documentElement.clientWidth }; });
+    check('P1 layout', `"Senior governor 12145/20000" fits a ${w}px screen`, /Senior governor/.test(r.t) && r.right <= r.vw && r.sw <= r.cw, r); await gs.close(); }
+
   const g = await H.openGame({ time: '2026-12-03T10:00:00Z', viewport: { width: 390, height: 700 } }), { page } = g;
   const intro = await page.textContent('#introL');
   check('P1 play-test', 'How to play says the first accepted answer locks in', /first (?:accepted|correct) answer (?:locks in|counts)/i.test(intro), intro);

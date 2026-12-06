@@ -1,5 +1,8 @@
 # Changelog
 
+## V5.7: top-bar career line fits phone screens
+- The career line ("Senior governor 12145/20000  Streak 3") no longer runs off the right edge on phone-width screens: rank, points and streak wrap as whole pieces. Desktop unchanged. Regression check at 320 and 360 px. Service-worker cache `giffen-static-v5-7-20261206`.
+
 ## V5.6: AI checker review batch 3
 - Bank revision 6 (Practice now, Daily from 1 Jan 2027; frozen Daily schedule and saved results unchanged). New: Batteries and Semiconductor chips at Luxury (45) on derived demand (q271), International competitiveness incl. "decrease cost of production" at Luxury (q435), Child Trust Fund at Giffen good (100) (q144).
 - Listed spellings (the AI had to judge or got them wrong): "gucci bag" → Designer clothes (q16), "collusion" → Monopolies and "welfare loss" → Market failure (q85), "staggered release" → Limited release (q349), "wifi" → Broadband (q26), "returns" / "expected rate of return" → Profits (q35), "draining rivers" → Drainage (q249), "loss of firms" → Small business closures (q69).
