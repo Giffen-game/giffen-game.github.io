@@ -69,7 +69,7 @@ function slides(d) {
   const list = slides(d);
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   const fails = await T.render(list, OUT); await H.closeAll();
-  const ev = d.ev, hook = ev ? `Giffen #${d.no} was a ${ev.name} day: ${ev.rule.replace(/\.$/, '').toLowerCase()}.` : `Giffen #${d.no}.`;
+  const ev = d.ev, hook = ev ? `Giffen #${d.no} was a ${ev.name} day: ${ev.rule.replace(/\.$/, '').replace(/\. /g, ', ').replace(/^./, c => c.toLowerCase())}.` : `Giffen #${d.no}.`;
   const caption = `${hook} Here's every accepted answer to all ${d.prompts.length} prompts. How many did you get, and how rare? 👀\nPlay today's Daily: https://${URL_}\n#economics #alevel #alevels #dailygames #puzzletok #studytok\n`;
   fs.writeFileSync(path.join(OUT, 'caption.txt'), caption);
   if (fails.length) { console.error('SAFE-ZONE CHECK FAILED\n' + fails.join('\n')); process.exit(1); }
