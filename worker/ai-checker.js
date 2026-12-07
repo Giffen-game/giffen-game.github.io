@@ -1,6 +1,6 @@
 // Giffen AI answer checker: a Cloudflare Worker (free plan), pasted into the dashboard editor as one file.
 // The game asks it about guesses the local matcher rejected. It answers with one of
-// match | new | wrong | wrong_direction, or with "unavailable"/"off". The game then behaves exactly as it does today.
+// match | new | wrong | wrong_direction, or a non-judgment status: timeout, unavailable or off.
 //
 // Bindings (see SETUP-AI-CHECKER.md):
 //   VERDICTS         KV namespace: shared verdict cache, daily call counter, and the learning log
@@ -167,7 +167,7 @@ async function callModel(env, entry, answer, typed) {
     if (m.stop_reason !== 'end_turn') return null; // refusal, max_tokens, etc.
     const text = (m.content || []).filter(b => b.type === 'text').map(b => b.text).join('');
     return validate(JSON.parse(text), entry);
-  } catch (e) { return null; } finally { clearTimeout(t); }
+  } catch (e) { return c.signal.aborted ? { verdict: 'timeout' } : null; } finally { clearTimeout(t); }
 }
 
 // Daily model-call counter, split over shards so busy moments don't hit KV's one-write-per-second-per-key limit.
@@ -205,8 +205,7 @@ async function check(req, env, ctx, origin) {
     if (hit && (hit.verdict === 'match' || hit.verdict === 'new') && (await blockedIn(bankP, b, n, a))) return json({ verdict: 'wrong', id: null }, 200, origin);
     if (hit && VERDICTS.includes(hit.verdict)) return json({ verdict: hit.verdict, id: hit.id ?? null, cached: true }, 200, origin);
   } catch (e) { /* fall through to a fresh check */ }
-  // One check per answer at a time in this Worker; if it outlasts SYNC_MS the player gets "unavailable"
-  // (today's game), and the check finishes in the background so the next player gets the verdict at once.
+  // If the shared check outlasts SYNC_MS, return a timeout and finish it in the background.
   let work = INFLIGHT.get(key);
   if (!work) {
     work = fresh(env, ctx, b, judged, key, bankP, a).catch(() => null).finally(() => INFLIGHT.delete(key));
@@ -216,7 +215,7 @@ async function check(req, env, ctx, origin) {
   const late = new Promise(r => { timer = setTimeout(() => r('late'), num(env.SYNC_MS, DEFAULTS.SYNC_MS)); });
   const v = await Promise.race([work, late]);
   clearTimeout(timer);
-  if (v === 'late') { if (ctx && ctx.waitUntil) ctx.waitUntil(work); return off(); }
+  if (v === 'late') { if (ctx && ctx.waitUntil) ctx.waitUntil(work); return off('timeout'); }
   return v ? json(v, 200, origin) : off();
 }
 
@@ -234,7 +233,7 @@ async function fresh(env, ctx, b, a, key, bankP, typed) {
   if ((await spent(env)) >= num(env.DAILY_CAP, DEFAULTS.DAILY_CAP)) return null;
   await count(env); // if KV writes are used up for the day this throws, and the checker steps aside
   const v = await callModel(env, entry, a, typed);
-  if (!v) return null;
+  if (!v || v.verdict === 'timeout') return v;
   await env.VERDICTS.put(key, JSON.stringify(v), { expirationTtl: 15552000, metadata: { v: v.verdict, id: v.id, a: a.slice(0, MAXC), ...(typed && typed !== a ? { o: typed.slice(0, MAXC) } : {}), t: Date.now() } }).catch(() => {});
   return v;
 }

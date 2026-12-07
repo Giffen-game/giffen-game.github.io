@@ -2339,9 +2339,9 @@ function repairSave(input){
    if(!validDateKey(date)||!isPlain(d)){issue(key+' record');continue}const rev=[35,4,5,6].includes(d.revision)?d.revision:bankVersionFor(date),bank=bankFor(rev);
    const oldIds=Array.isArray(d.ids)?d.ids:Array.isArray(d.res)?d.res.map(r=>r?.id):[];
    if(!oldIds.length||oldIds.length>ROUND||new Set(oldIds).size!==oldIds.length||oldIds.some(id=>!safeInt(id,0,bank.length-1))){issue(key+' IDs');continue}
-   const validTry=t=>isPlain(t)&&typeof t.i==='string'&&t.i.length<=120&&(!t.w||isPlain(t.w)&&typeof t.w.name==='string'&&safeInt(t.w.tier,0,5)&&Object.hasOwn(NEED,t.w.ax)&&Number.isFinite(t.w.s));const tries=a=>{if(a==null)return [];if(!Array.isArray(a)){issue(key+' guesses');return []}if(a.some(t=>!validTry(t))||a.length>500)issue(key+' guesses');return a.filter(validTry).slice(0,500).map(t=>({i:t.i,...(t.ap?{ap:1}:{}),...(t.aw?{aw:1}:{}),...(isPlain(t.w)&&typeof t.w.name==='string'&&safeInt(t.w.tier,0,5)&&typeof t.w.ax==='string'&&Number.isFinite(t.w.s)?{w:{name:t.w.name.slice(0,200),tier:t.w.tier,ax:t.w.ax,s:t.w.s}}:{})}))};
+   const validTry=t=>isPlain(t)&&typeof t.i==='string'&&t.i.length<=120&&(!t.w||isPlain(t.w)&&typeof t.w.name==='string'&&safeInt(t.w.tier,0,5)&&Object.hasOwn(NEED,t.w.ax)&&Number.isFinite(t.w.s));const tries=a=>{if(a==null)return [];if(!Array.isArray(a)){issue(key+' guesses');return []}if(a.some(t=>!validTry(t))||a.length>500)issue(key+' guesses');return a.filter(validTry).slice(0,500).map(t=>({i:t.i,...(t.ap?{ap:1}:{}),...(t.aw?{aw:1}:{}),...(t.checked?{checked:1}:{}),...(isPlain(t.w)&&typeof t.w.name==='string'&&safeInt(t.w.tier,0,5)&&typeof t.w.ax==='string'&&Number.isFinite(t.w.s)?{w:{name:t.w.name.slice(0,200),tier:t.w.tier,ax:t.w.ax,s:t.w.s}}:{})}))};
    const rows=Array.isArray(d.res)?d.res:[],res=[];
-   for(let i=0;i<rows.length&&i<oldIds.length;i++){const r=rows[i];if(!isPlain(r)||r.id!==oldIds[i]||!safeInt(r.t,0,5)||!safeInt(r.a,-1,10000)||typeof r.i!=='string'||r.i.length>120||(r.p!=null&&!safeInt(r.p,0,300))){issue(key+' answers');break}if(r.t&&r.a<0&&!r.ap&&!r.ai){issue(key+' answer slot');break}const rr={id:r.id,i:r.i,a:r.a,n:typeof r.n==='string'?r.n.slice(0,500):'',t:r.t,ap:!!r.ap,to:!!r.to,lg:!!r.lg};if(r.ai&&r.t&&(r.a>=0||r.t===1||r.t===3))rr.ai=1;if(r.p!=null)rr.p=r.p;if(r.tr!=null)rr.tr=tries(r.tr);if(r.w&&isPlain(r.w)&&typeof r.w.name==='string'&&safeInt(r.w.tier,0,5)&&Object.hasOwn(NEED,r.w.ax)&&Number.isFinite(r.w.s))rr.w={name:r.w.name,tier:r.w.tier,ax:r.w.ax,s:r.w.s};if(Number.isFinite(r.ms)&&r.ms>=0&&r.ms<=86400000)rr.ms=r.ms;res.push(rr)}
+   for(let i=0;i<rows.length&&i<oldIds.length;i++){const r=rows[i];if(!isPlain(r)||r.id!==oldIds[i]||!safeInt(r.t,0,5)||!safeInt(r.a,-1,10000)||typeof r.i!=='string'||r.i.length>120||(r.p!=null&&!safeInt(r.p,0,300))){issue(key+' answers');break}if(r.t&&r.a<0&&!r.ap&&!r.ai){issue(key+' answer slot');break}const rr={id:r.id,i:r.i,a:r.a,n:typeof r.n==='string'?r.n.slice(0,500):'',t:r.t,ap:!!r.ap,to:!!r.to,lg:!!r.lg};if(['timeout','unavailable'].includes(r.checkFailure))rr.checkFailure=r.checkFailure;if(r.ai&&r.t&&(r.a>=0||r.t===1||r.t===3))rr.ai=1;if(r.p!=null)rr.p=r.p;if(r.tr!=null)rr.tr=tries(r.tr);if(r.w&&isPlain(r.w)&&typeof r.w.name==='string'&&safeInt(r.w.tier,0,5)&&Object.hasOwn(NEED,r.w.ax)&&Number.isFinite(r.w.s))rr.w={name:r.w.name,tier:r.w.tier,ax:r.w.ax,s:r.w.s};if(Number.isFinite(r.ms)&&r.ms>=0&&r.ms<=86400000)rr.ms=r.ms;res.push(rr)}
    const ev=['bull','bell','recession','windfall','floor','qe','rush'].includes(d.ev)?d.ev:null;
    if(d.ev!=null&&!ev)issue(key+' event');const complete=res.length===oldIds.length,record={ids:oldIds,res,revision:rev,done:complete&&!!(d.done||d.completed||date===ldnKey()),ev};if(d.revision!=null&&![35,4,5,6].includes(d.revision))issue(key+' revision');if(d.completed!=null&&!validDateKey(d.completed))issue(key+' completion date');if(d.done&&!complete)issue(key+' incomplete result');
    if(d.score!=null&&!safeInt(d.score,0,2100))issue(key+' score');if(d.max!=null&&!safeInt(d.max,1,2100))issue(key+' maximum');if(safeInt(d.score,0,2100))record.score=d.score;if(complete&&res.every(r=>safeInt(r.p,0,300)))record.score=res.reduce((a,r)=>a+r.p,0);if(safeInt(d.max,1,2100))record.max=d.max;
@@ -2438,13 +2438,13 @@ function dailyIds(k){const e=epochFor(k);if(e.alloc)return spacedIds(e,k);const 
   const picks=FIRST.flatMap(tp=>walk(bank.filter(q=>q.topic===tp),n*2,2,e.tag+tp)).concat(walk(wild,n,1,e.tag+'wild'));
   return shuffle(picks,rng(hash('giffen|order|'+k))).map(q=>q.id)}
 // A finished prompt: i = the guess that counted (or the first appealed guess), tr = rejected guesses {i, w = wrong-way details, ap = appealed}.
-const pack=r=>{const o={id:r.q.id,i:r.input,a:r.ans?r.ans.idx:-1,n:r.ans?r.ans.name:'',t:r.tier,ap:r.ap,to:r.timeout,p:r.pts};if(Number.isFinite(r.ms))o.ms=r.ms;if(r.tries.length)o.tr=r.tries;if(r.aiv)o.ai=1;if(r.legacy)o.lg=1;return o};
+const pack=r=>{const o={id:r.q.id,i:r.input,a:r.ans?r.ans.idx:-1,n:r.ans?r.ans.name:'',t:r.tier,ap:r.ap,to:r.timeout,p:r.pts};if(Number.isFinite(r.ms))o.ms=r.ms;if(r.tries.length)o.tr=r.tries;if(r.checkFailure)o.checkFailure=r.checkFailure;if(r.aiv)o.ai=1;if(r.legacy)o.lg=1;return o};
 // New appeals score nothing in either mode; historical practice appeals retain their saved scores.
 // Prompts saved before round 10 had one guess; a 0 there becomes a one-item rejected list (lg marks the old one-guess rule).
 const shownRes=(r,q)=>{if(r&&q&&r.q&&r.q.id===q.id)r.q=q;return r};
 function unpack(x,ev,i,n,revision=4){const q=bankFor(revision)[x.id];let input=x.i||'',tries=x.tr||[],legacy=!!x.lg;
   if(!x.tr&&!x.t&&input){tries=[Object.assign({i:input},x.w?{w:x.w}:{},x.ap?{ap:1}:{})];legacy=true;if(!x.ap)input=''}
-  const slot=x.a>=0?q.slots.get(x.a):null,old=x.a>=0?q.legacy[x.a]:null;const ans=x.a>=0?(slot&&(!x.n||slot.name===x.n)&&slot.tier===x.t?slot:{name:x.n||old?.name||slot?.name||input,tier:x.t,idx:x.a}):x.ai&&x.t?{name:x.n||input,tier:x.t,idx:-1,ai:1}:x.ap&&x.t?{name:x.n,tier:2,idx:-1}:null;return{q,input,ans,tier:x.t,pts:Number.isFinite(x.p)?x.p:evPts(ev,x.t,i,n),ap:!!x.ap,aiv:!!(x.ai&&x.t),timeout:!!x.to,tries,legacy,ms:Number.isFinite(x.ms)?x.ms:null}}
+  const slot=x.a>=0?q.slots.get(x.a):null,old=x.a>=0?q.legacy[x.a]:null;const ans=x.a>=0?(slot&&(!x.n||slot.name===x.n)&&slot.tier===x.t?slot:{name:x.n||old?.name||slot?.name||input,tier:x.t,idx:x.a}):x.ai&&x.t?{name:x.n||input,tier:x.t,idx:-1,ai:1}:x.ap&&x.t?{name:x.n,tier:2,idx:-1}:null;return{q,input,ans,tier:x.t,pts:Number.isFinite(x.p)?x.p:evPts(ev,x.t,i,n),ap:!!x.ap,aiv:!!(x.ai&&x.t),timeout:!!x.to,checkFailure:x.checkFailure,tries,legacy,ms:Number.isFinite(x.ms)?x.ms:null}}
 
 /* ---------- pixel sprites ---------- */
 function sprite(name,s,cls=''){
@@ -2876,7 +2876,7 @@ function ask(){
   S.revealed=false;S.tries=[];const q=S.list[S.i];if(S.mode!=='archive'&&(!dated()||currentRecord()?.ai!==S.i||!currentRecord()?.at)){markSeen(q);if(!dated())save()}const tag=evTag(S.ev,S.i,S.list.length);
   $('pMeta').textContent=`Prompt ${S.i+1}/${S.list.length}`;$('pTopic').textContent=TOPICS[q.topic];$('pQ').textContent=q.q;
   $('pEv').hidden=!tag;$('pEv').innerHTML=tag?`<span>Event</span>${esc(tag)}`:'';
-  $('reveal').innerHTML='';$('form').hidden=false;$('pass').hidden=false;$('inp').value='';
+  $('reveal').innerHTML='';$('form').hidden=false;$('pass').hidden=false;$('inp').readOnly=false;$('inp').value='';
   chart($('pChart'),true);setHand('open');$('inp').focus();cancelAnimationFrame(S.raf);
   $('pTimer').hidden=!S.timed;$('pSecs').classList.remove('low');S.t0=performance.now();S.startedAt=Date.now();S.deadline=null;S.draft='';
   say('');$('pSay').textContent='';
@@ -2921,7 +2921,11 @@ function guess(text,timeout){
   if(!m&&(!timeout||fin)&&AI_URL&&AI_MODES.includes(S.mode)){const fix=aiFix(input);
     if(fix!==input.toLowerCase()){const m2=match(fix,q);if(m2&&!m2.want)return settle({input,m:m2,fin},'hit')}
     // The final guess can't stall the clock, so the per-prompt check limit doesn't apply to it.
-    if(!aiBlocked(q,input,fix)&&(fin?aiReady():aiOn(q)))return aiGuess(input,q,fix,fin)}
+    if(!aiBlocked(q,input,fix)){
+      if(!fin&&S.tries.filter(x=>x.checked||x.aw).length>=AI_MAX)return unchecked('limit',false);
+      if(!aiReady())return unchecked('unavailable',fin);
+      return aiGuess(input,q,fix,fin)
+    }}
   const w=m&&m.want?{ax:m.want.ax,s:m.want.s,name:m.a.name,tier:m.a.tier}:null;
   S.tries.push(w?{i:input,w}:{i:input});if(dated())save();
   if(S.mode!=='archive'&&w&&award('contra')){store.held=(store.held||[]).concat('contra');save()}
@@ -2930,7 +2934,7 @@ function guess(text,timeout){
 
 // AI answer checker (V4.7, on; set AI_URL to '' to switch it off in the page). Only guesses the local matcher rejects
 // outright are sent; the clock pauses while checking and the pause is left out of response times.
-// Any timeout, error, offline state or kill switch gives exactly today's "Not on the list".
+// Only a completed verdict consumes a check.
 const AI_URL='https://giffen-checker.giffen-game.workers.dev/check',AI_MODES=['daily','archive','practice','weak'],AI_WAIT=3000,AI_MAX=3,AI_V=['match','new','wrong','wrong_direction'];
 // V4.9: an AI "new" verdict (correct but unlisted) pays the Luxury tier (45 points), not Free good: lists already hold the
 // obvious answers, so an unlisted correct one is probably rare. Practice and Margin Call at once; dated rounds from AI_LUX_FROM
@@ -2958,7 +2962,16 @@ function aiFix(input){const D=aiWords();return input.toLowerCase().replace(/[a-z
 const shownQ=(q,dk)=>q&&q.revision===5&&V6_WORDING[q.id]&&dk&&dk<WORDING_FROM?Object.create(q,{q:{value:QA_PROMPTS[q.id]||RAW[q.id][1],enumerable:true},aiQ:{value:q.q}}):q;
 const aiSig=q=>hash(JSON.stringify([q.aiQ||q.q,q.ans.map(a=>[a.name,a.tier])])).toString(36);
 const aiReady=()=>navigator.onLine!==false&&typeof fetch==='function'&&typeof AbortController==='function';
-const aiOn=q=>!!AI_URL&&!!q&&AI_MODES.includes(S.mode)&&(S.aiI!==S.i?(S.aiI=S.i,S.aiN=0,true):S.aiN<AI_MAX)&&navigator.onLine!==false&&typeof fetch==='function'&&typeof AbortController==='function';
+const checkMessage={
+  timeout:'Answer checker timed out.',
+  unavailable:'Answer checker unavailable.',
+  limit:'Check limit reached for this prompt.'
+};
+function unchecked(reason,fin){
+  if(fin)return settle(null,'timeout',reason);
+  say(checkMessage[reason]+(reason==='limit'?' Try a listed answer.':' Retry or try another answer.'),'rep');
+  retype()
+}
 // When the checker is on, the footer says what leaves the browser.
 if(AI_URL){const p=document.getElementById('privNote');if(p)p.textContent='No accounts. Your scores stay in your browser. Cloudflare Web Analytics counts visits anonymously, with no cookies. When you finish a Daily, only its date is sent, to count how many are played. An answer the game doesn\u2019t recognise is sent, with only the prompt number, to an answer checker; accepted new answers may be added to the list. Nothing else is sent unless you email us.'}
 // V5.1: anonymous count of completed Dailies. Once per device per Daily the Worker gets {d: London date} and nothing else
@@ -2972,32 +2985,39 @@ async function aiCheck(q,input,fix){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),AI_WAIT);
   try{const r=await fetch(AI_URL,{method:'POST',headers:{'content-type':'application/json'},signal:c.signal,
       body:JSON.stringify(Object.assign({rev:q.revision,id:q.id,h:aiSig(q),a:input},fix&&fix!==input.toLowerCase()?{c:fix}:{}))});
+    if(r.status===408||r.status===504)return {error:'timeout'};
     if(!r.ok)return null;const v=await r.json();
+    if(v?.verdict==='timeout')return {error:'timeout'};
     if(!v||!AI_V.includes(v.verdict))return null;
     if((v.verdict==='match'||v.verdict==='wrong_direction')&&!(Number.isInteger(v.id)&&q.ans[v.id]))return null;
-    return v}catch(e){return null}finally{clearTimeout(t)}}
+    return v}catch(e){return c.signal.aborted?{error:'timeout'}:null}finally{clearTimeout(t)}}
 async function aiGuess(input,q,fix,fin){
-  const s0=S,i=S.i,w0=Date.now(),p0=performance.now();S.aiN++;S.checking=true;cancelAnimationFrame(S.raf);
+  const s0=S,i=S.i,w0=Date.now(),p0=performance.now();S.checking=true;cancelAnimationFrame(S.raf);
   const inp=$('inp');inp.readOnly=true;say('Checking…','chk');
   const v=await aiCheck(q,input,fix);
-  const dw=Date.now()-w0,dp=performance.now()-p0;s0.checking=false;inp.readOnly=false;
+  const dw=Date.now()-w0,dp=performance.now()-p0;s0.checking=false;
   if(S!==s0||S.i!==i||S.revealed)return;
-  S.startedAt+=dw;S.t0+=dp;if(S.deadline!=null)S.deadline+=dw;
+  inp.readOnly=false;S.startedAt+=dw;S.t0+=dp;if(S.deadline!=null)S.deadline+=dw;
   if(dated()){const d=currentRecord();if(d&&d.at){d.at+=dw;save()}}
   const t=v&&v.verdict;
+  if(!t){
+    unchecked(v?.error||'unavailable',fin);
+    if(!fin&&S.timed&&S.tick)S.tick();
+    return
+  }
   if(t==='match')return settle({input,m:{a:q.ans[v.id]},ai:1,fin},'hit');
   if(t==='new')return settle({input,m:{a:{name:input,tier:aiNewTier(),idx:-1,ai:1}},ai:1,fin},'hit');
   // The checker can say "wrong way round" but can't earn Contrarian: that needs the local matcher's proof.
-  S.tries.push(t==='wrong_direction'?{i:input,aw:1}:{i:input});if(dated())save();
+  S.tries.push(t==='wrong_direction'?{i:input,aw:1}:{i:input,checked:1});if(dated())save();
   if(fin)return settle(null,'timeout');
-  renderTried();say(t==='wrong_direction'?'Right idea, wrong direction':'Not on the list',t==='wrong_direction'?'way':'miss');shake();SFX.no();retype();
+  renderTried();say(t==='wrong_direction'?'Right idea, wrong direction':'Incorrect answer',t==='wrong_direction'?'way':'miss');shake();SFX.no();retype();
   if(S.timed&&S.tick)S.tick()}
 
 // The first guess that counts locks in; a pass or the clock running out with no valid guess scores 0.
-function settle(hit,how){
+function settle(hit,how,checkFailure){
   if(S.revealed||writeBlocked||S.checking)return;S.revealed=true;cancelAnimationFrame(S.raf);
   const el=(performance.now()-S.t0)/1000,q=S.list[S.i],t=hit?hit.m.a.tier:0,pts=evPts(S.ev,t,S.i,S.list.length);
-  S.res.push({q,input:hit?hit.input:'',ans:hit?hit.m.a:null,tier:t,pts,ap:false,aiv:!!(hit&&hit.ai),timeout:!hit&&how==='timeout',tries:S.tries,legacy:false,ms:hit&&hit.fin?S.lim*1000:Math.max(0,Math.min(86400000,Math.round(Date.now()-(S.startedAt||Date.now()))))});
+  S.res.push({q,checkFailure,input:hit?hit.input:'',ans:hit?hit.m.a:null,tier:t,pts,ap:false,aiv:!!(hit&&hit.ai),timeout:!hit&&how==='timeout',tries:S.tries,legacy:false,ms:hit&&hit.fin?S.lim*1000:Math.max(0,Math.min(86400000,Math.round(Date.now()-(S.startedAt||Date.now()))))});
   if(S.mode!=='archive'){rec(q.id,TIERS[t].p);store.life+=pts;for(let j=1;j<=rankOf(store.life);j++)if(!store.buildDates[j]&&j>store.rank)store.buildDates[j]=ldnKey();}if(dated())persist();else save();reveal(true);if(S.mode==='archive')return;
   // Trophies won mid-prompt (Contrarian) wait until the prompt ends, so nothing covers the answer box while the clock runs.
   // They're kept in the save, so a refresh mid-prompt doesn't lose the toast.
@@ -3020,10 +3040,11 @@ function reveal(fresh,focusK){
   let msg;
   if(dsp)msg=`“${esc(r.input)}” shows as a grey square in your result and doesn’t count towards today’s closing price.`;
   else if(t)msg=`<b>+${r.pts} points</b> for ${esc(r.ans.name)}${r.ap?' (your appeal)':evd}${n&&!r.ap?`, after ${n} rejected guess${n>1?'es':''}`:''}.`;
+  else if(r.checkFailure)msg=checkMessage[r.checkFailure]+' Time expired before your final answer could be verified. 0 points.';
   else msg=r.timeout?'The clock ran out, so 0 points.':'0 points.';
   // Rejected guesses, each with its own appeal once the prompt has ended on 0.
   let tl='';
-  if(n){const rows=r.tries.map((x,k)=>{const why=x.w?`wrong way: needs <b>${esc(x.w.name)}</b> (${TIERS[x.w.tier].p})`:'not on the list';
+  if(n){const rows=r.tries.map((x,k)=>{const why=x.w?`wrong way: needs <b>${esc(x.w.name)}</b> (${TIERS[x.w.tier].p})`:x.aw?'right idea, wrong direction':x.checked?'incorrect answer':'not on the list';
       const act=x.ap?'<span class="apd">Reported</span>':`<button class="alink" type="button" data-k="${k}">Report this answer</button>`;
       return`<li><s>${esc(x.i)}</s><span class="why">${why}</span>${act}</li>`}).join('');
     const cap=!zero?'Rejected first · report any missing answer without changing your score':daily?'Appeals are saved in your Portfolio and don’t change today’s score.':'Appeals are saved in your Portfolio for feedback; unverified answers do not change your score.';

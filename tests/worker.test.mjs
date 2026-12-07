@@ -108,9 +108,9 @@ test('model id outside this prompt\'s list is rejected and not cached', async ()
 });
 for (const [label, out] of [['verdict outside the enum', { verdict: 'correct', id: 0 }], ['non-JSON text', 'Sure! It is a match.'], ['negative id', { verdict: 'match', id: -1 }], ['string id', { verdict: 'match', id: '0' }], ['refusal stop', { stop_reason: 'refusal' }], ['max_tokens stop', { stop_reason: 'max_tokens' }], ['HTTP 500', new Response('{}', { status: 500 })], ['HTTP 429', new Response('{}', { status: 429 })]])
   test(`bad model output (${label}) -> unavailable`, async () => { const s = setup({ model: () => out }); eq((await s.send(ask('anything at all'))).j, { verdict: 'unavailable' }); });
-test('model timeout -> unavailable within TIMEOUT_MS', async () => {
+test('model timeout -> timeout within TIMEOUT_MS', async () => {
   const s = setup({ model: () => 'hang', env: { TIMEOUT_MS: '150' } }), t = Date.now();
-  eq((await s.send(ask('slow one'))).j, { verdict: 'unavailable' });
+  eq((await s.send(ask('slow one'))).j, { verdict: 'timeout' });
   if (Date.now() - t > 1000) throw new Error('took ' + (Date.now() - t));
 });
 
@@ -194,16 +194,16 @@ test('admin log refuses when ADMIN_KEY is unset or short', async () => {
 });
 
 // ---- V4.7: fast first call after idle ----
-test('cold start, slow bank: player gets "unavailable" within SYNC_MS; the check finishes in the background and the next player gets it cached', async () => {
+test('cold start, slow bank: player gets "timeout" within SYNC_MS; the check finishes in the background and the next player gets it cached', async () => {
   const s = setup({ model: () => ({ verdict: 'match', id: 1 }), bank: () => 600, env: { SYNC_MS: '200' } });
   const r1 = await s.send(ask('the cost of rival goods'));
-  eq(r1.j, { verdict: 'unavailable' }); if (r1.ms > 450) throw new Error('waited ' + r1.ms);
+  eq(r1.j, { verdict: 'timeout' }); if (r1.ms > 450) throw new Error('waited ' + r1.ms);
   const r2 = await s.send(ask('the cost of rival goods'));
   eq([r2.j, s.calls.length], [{ verdict: 'match', id: 1, cached: true }, 1]);
 });
 test('slow model past SYNC_MS: same, verdict stored for the next player', async () => {
   const s = setup({ model: () => new Promise(r => setTimeout(() => r(new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: '{"verdict":"new","id":null}' }] }))), 400)), env: { SYNC_MS: '150' } });
-  eq((await s.send(ask('expected future prices'))).j, { verdict: 'unavailable' });
+  eq((await s.send(ask('expected future prices'))).j, { verdict: 'timeout' });
   eq((await s.send(ask('expected future prices'))).j, { verdict: 'new', id: null, cached: true });
 });
 test('stored verdict is served while the bank is still loading (KV read runs in parallel)', async () => {

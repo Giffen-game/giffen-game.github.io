@@ -81,7 +81,7 @@ Menu names on these sites change from time to time. If a button has a slightly d
 
 ## If something goes wrong
 
-- **The game says "Not on the list" for everything, as before.** That is the safe fallback. Check that `KILL` isn't set, that you haven't hit the daily cap, and that your Anthropic credit hasn't run out.
+- **The game says “Answer checker unavailable” for unlisted answers.** Listed answers still work, and failed checks preserve the player’s allowance. Check that `KILL` isn't set, that you haven't hit the daily cap, and that your Anthropic credit hasn't run out.
 - **You think a key has leaked.** Delete it in platform.claude.com (API keys) and create a new one. Then in Cloudflare, edit the `ANTHROPIC_API_KEY` secret and deploy.
 - **Free-plan limits.** Cloudflare's free plan allows 100,000 requests and 1,000 storage writes a day. The checker uses at most 2 writes per AI call (220 calls = 440 writes). If the write limit is ever hit, the checker steps aside until midnight UTC and the game works exactly as today.
 

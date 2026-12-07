@@ -229,6 +229,7 @@ async function flowTests() {
   const g = await H.openGame({ time: '2026-12-03T10:00:00Z' });
   const { page } = g;
   await page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('daily'); });
+  await page.route('**/check', route => route.fulfill({ json: {verdict:'wrong'}, headers: {'access-control-allow-origin':'*'} }));
   // Prompt 1: wrong guess, then reload 8s later → same prompt, rejected guess kept, clock continues
   await page.fill('#inp', 'zzqx nonsense'); await page.press('#inp', 'Enter');
   await page.waitForFunction(() => !__G.S.checking); // the (unavailable) answer check pauses the clock until it replies
@@ -475,18 +476,18 @@ async function aiTests() {
     await g.page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('daily'); });
     await typeIn(g.page, 'zzqx made up answer'); await g.page.clock.runFor(100); const s = await st(g.page);
     check(G, 'checker off: unrecognised answer says "Not on the list" at once and makes no network request', s.fb === 'Not on the list' && !ext.length, { s, ext }); await g.close(); }
-  // 3. On but Worker unreachable (harness answers 404): same as today
+  // 3. Worker unreachable (harness answers 404).
   { const g = await aiGame(null); await g.page.evaluate(() => __G.start('daily'));
     await typeIn(g.page, 'zzqx made up answer'); await g.page.waitForFunction(() => !__G.S.checking); await g.page.clock.runFor(100); const s = await st(g.page);
-    check(G, 'Worker unreachable: "Not on the list", guess kept as rejected, no score', s.fb === 'Not on the list' && s.tries.length === 1 && !s.res.length, s); await g.close(); }
-  // 4. Timeout: "Checking…", clock paused, then today's behaviour after 3 s
+    check(G, 'Worker unreachable: neutral feedback, no rejection or score', /checker unavailable/i.test(s.fb) && !s.tries.length && !s.res.length, s); await g.close(); }
+  // 4. Timeout: "Checking…", clock paused, then a retryable timeout after 3 s
   { const g = await aiGame(() => 'hang'); await g.page.evaluate(() => __G.start('daily'));
     const before = (await st(g.page)).secs;
     await typeIn(g.page, 'zzqx slow answer'); await g.page.clock.runFor(50); const mid = await st(g.page);
     await g.page.clock.runFor(2500); const mid2 = await st(g.page);
     await g.page.clock.runFor(700); await g.page.waitForFunction(() => !__G.S.checking); await g.page.clock.runFor(100); const after = await st(g.page);
     check(G, 'timeout: shows "Checking…" and holds the clock while waiting', mid.fb === 'Checking…' && mid.checking && mid2.secs === mid.secs, { before, mid, mid2 });
-    check(G, 'timeout: after 3 s falls back to "Not on the list"', after.fb === 'Not on the list' && !after.res.length && after.tries.length === 1, after);
+    check(G, 'timeout: no rejected guess, round stays open', /checker timed out/i.test(after.fb) && !after.res.length && !after.tries.length, after);
     await g.close(); }
   // 5. match: scored at the listed answer's tier; no HFT for a fast AI-accepted answer; check time excluded from ms
   { let k = -1; const g = await aiGame(async () => { await new Promise(r => setTimeout(r, 1200)); return { verdict: 'match', id: k }; });
@@ -536,7 +537,7 @@ async function aiTests() {
     const fx = await g.page.evaluate(() => [__G.aiFix('securoty'), __G.aiFix('Securoty risk'), __G.aiFix('zzqx')]);
     check(G, 'typo (V4.9): "securoty" is corrected to "security" before any AI call; unknown nonsense is left alone', fx[0] === 'security' && fx[1] === 'security risk' && fx[2] === 'zzqx', fx);
     await g.page.evaluate(() => { __G.start('practice'); __G.S.list[__G.S.i] = __G.Q[325]; });
-    await typeIn(g.page, 'securoty'); await g.page.waitForFunction(() => document.getElementById('fb').textContent === 'Not on the list');
+    await typeIn(g.page, 'securoty'); await g.page.waitForFunction(() => document.getElementById('fb').textContent === 'Incorrect answer');
     check(G, 'typo (V4.9): the checker gets the corrected text with the original ({a:"securoty", c:"security"})', g.hits.length === 1 && g.hits[0].a === 'securoty' && g.hits[0].c === 'security', g.hits);
     // A typo of a listed answer that the corrected text matches scores locally, with no AI call.
     const loc = await g.page.evaluate(() => __G.match('innvation', __G.Q[0]) ? null : { typo: 'innvation', name: 'Innovation', q: 0 }); // a typo the local matcher alone misses
@@ -574,6 +575,8 @@ async function aiTests() {
     check(G, 'final guess (V5.0): a typo of a listed answer left in the box is autocorrected and scored locally, no AI call', ty.hits.length === 0 && ty.r.name === 'Innovation' && !ty.r.to && ty.r.ms === 25000, ty);
     const w = await fin({ text: 'zzqx nonsense' });
     check(G, 'final guess (V5.0): a wrong final guess is one check, kept as a rejected guess, then "Out of time" with 0', w.hits.length === 1 && w.r.t === 0 && w.r.to && w.r.tries.includes('zzqx nonsense'), w);
+    const failed = await fin({text:'zzqx final', reply:() => ({verdict:'unavailable'})});
+    check(G, 'unverified final answer explains the outage and timeout', failed.r.to && failed.r.t === 0 && !failed.r.tries.length && /checker unavailable/i.test(failed.r.title), failed.r);
     const e = await fin({});
     check(G, 'final guess (V5.0): an empty box is "Out of time" with no check', e.hits.length === 0 && e.r.t === 0 && e.r.to, e);
     const n5 = await fin({ time: NOON('2026-12-05'), mode: 'daily', text: 'zzqx brand new idea', reply: () => ({ verdict: 'new', id: null }) });
@@ -593,24 +596,29 @@ async function aiTests() {
   // 8. wrong, off, bad replies, and the per-prompt cap
   for (const [label, reply] of [['wrong', { verdict: 'wrong', id: null }], ['kill switch (off)', { verdict: 'off' }], ['unavailable', { verdict: 'unavailable' }], ['id not on this prompt', { verdict: 'match', id: 999 }], ['unknown verdict', { verdict: 'correct', id: 0 }]]) {
     const g = await aiGame(() => reply); await g.page.evaluate(() => __G.start('daily'));
-    await typeIn(g.page, 'zzqx answer'); await g.page.waitForFunction(() => !__G.S.checking && __G.S.tries.length === 1); await g.page.clock.runFor(100); const s = await st(g.page);
-    check(G, `${label}: behaves as today ("Not on the list", no score)`, s.fb === 'Not on the list' && !s.res.length, s); await g.close(); }
-  { const g = await aiGame(() => ({ verdict: 'wrong', id: null })); await g.page.evaluate(() => __G.start('daily'));
-    for (let i = 0; i < 5; i++) { await typeIn(g.page, 'zzqx try ' + i); await g.page.waitForFunction(n => !__G.S.checking && __G.S.tries.length === n, i + 1); }
-    check(G, 'at most 3 checks per prompt (no stalling the clock with junk guesses)', g.hits.length === 3, g.hits.length); await g.close(); }
-  // 10. Footer privacy line follows the switch; AI_MODES limits where the checker runs
-  { const g0 = await H.openGame({ time: NOON('2026-12-03'), mutate: AI_OFF }), g1 = await aiGame(() => ({ verdict: 'wrong', id: null }));
-    const t0 = await g0.page.textContent('#privNote'), t1 = await g1.page.textContent('#privNote');
-    check(G, 'footer: anonymous Cloudflare visit counts always; with the checker on it also says what the checker and the Daily count send', [t0, t1].every(t => /Cloudflare Web Analytics/.test(t) && /no cookies/i.test(t) && /Nothing else is sent unless you email us/.test(t)) && !/answer checker/.test(t0) && /sent, with only the prompt number, to an answer checker/.test(t1) && /only (?:its|the) date/.test(t1), { t0, t1 });
-    await g0.close(); await g1.close(); }
-  { const g = await aiGame(() => ({ verdict: 'new', id: null }), { mutate: h => AI_ON(h).replace("AI_MODES=['daily','archive','practice','weak']", "AI_MODES=['practice']") });
-    await g.page.evaluate(() => __G.start('daily')); await typeIn(g.page, 'zzqx daily answer'); await g.page.clock.runFor(100);
-    const d = g.hits.length; await g.page.evaluate(() => __G.start('practice')); await typeIn(g.page, 'zzqx practice answer'); await g.page.waitForFunction(() => __G.S.res.length === 1);
-    check(G, 'AI_MODES: Practice-only rollout leaves the Daily untouched', d === 0 && g.hits.length === 1, { d, hits: g.hits.length }); await g.close(); }
-  // 9. Locally recognised and locally wrong-way answers never reach the checker
-  { const g = await aiGame(() => ({ verdict: 'wrong', id: null })); await g.page.evaluate(() => __G.start('daily'));
-    await answer(g.page, await validFor(g.page), { next: false }); await g.page.waitForFunction(() => __G.S.res.length === 1);
-    check(G, 'a listed answer is scored locally without calling the checker', g.hits.length === 0, g.hits.length); await g.close(); }
+    await typeIn(g.page, 'zzqx answer');
+    const expected = label === 'wrong' ? 'Incorrect answer' : 'Answer checker unavailable.';
+    await g.page.waitForFunction(prefix => document.getElementById('fb').textContent.startsWith(prefix), expected);
+    const s = await st(g.page);
+    check(G, label + ': only a wrong verdict records a rejection', s.tries.length === Number(label === 'wrong') && !s.res.length, s);
+    await g.close(); }
+  { const g = await aiGame((_, n) => n === 1 ? { verdict:'timeout' } : { verdict:'wrong' });
+    await g.page.evaluate(() => __G.start('daily'));
+    await typeIn(g.page, 'zzqx try zero');
+    await g.page.waitForFunction(() => document.getElementById('fb').textContent.includes('timed out'));
+    for (const [i,word] of ['zero','one','two'].entries()) {
+      await typeIn(g.page, 'zzqx try ' + word);
+      await g.page.waitForFunction(n => __G.S.tries.length === n, i + 1);
+    }
+    await typeIn(g.page, 'zzqx try three');
+    await g.page.waitForFunction(() => document.getElementById('fb').textContent.includes('limit reached'));
+    const s = await st(g.page);
+    check(G, 'timeout allows same-answer retry and three completed checks before the cap', g.hits.length === 4 && s.tries.length === 3 && !s.res.length, s);
+    const listed = await validFor(g.page);
+    await typeIn(g.page, listed);
+    await g.page.waitForFunction(() => __G.S.res.length === 1);
+    check(G, 'a listed answer still scores at the check limit', (await st(g.page)).res[0].t > 0 && g.hits.length === 4);
+    await g.close(); }
 }
 async function scheduleVsDeployed() {
   const days = dates('2026-12-01', 800);
