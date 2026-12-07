@@ -1492,6 +1492,7 @@ const V6_NEW={
  184:[[4,'Institution building','strengthening institutions','stronger institutions','better institutions','building institutions']],
  437:[[3,'Uneven industrial structure','regional disparities in terms of sector shift: ie no manufacturing somewhere','no manufacturing','deindustrialisation','deindustrialization','different industrial structure','sector shift']],
  89:[[3,'Video games','video game','computer games','console games']],
+ 240:[[3,'Weapons','weapon','guns','gun','firearms','defence equipment','arms']],
  435:[[3,'International competitiveness','competitiveness','increase competitiveness','export competitiveness','international competitivness','competitive advantage','increase competitive advantage','lower production costs','lower costs of production','decrease cost of production','decrease costs of production','reduce costs of production','reduce production costs','lower costs for exporters']],
  144:[[5,'Child Trust Fund','child trust funds','child trust fund payments']],
  271:[[3,'Batteries','battery','ev batteries','car batteries','lithium-ion batteries','lithium ion batteries'],[3,'Semiconductor chips','semiconductor chip','semiconductors','microchips','microchip','computer chips'],[3,'Crude oil','crude','crude petroleum','brent crude'],[1,'Police equipment','batons','baton','police batons']],
@@ -2885,7 +2886,7 @@ const AI_BLOCK={224:['playgrounds','playground'],98:['playgrounds','playground']
   85:['unable to implement monetary policy'],111:['less competition'],14:['ovens','oven'],257:['barter','bartering'],154:['fca'],
   16:['cinema','ice cream'],81:['bhutan'],
   // V5.9 (review batch 4)
-  60:['unskilled labour','unskilled labor'],134:['import overseas workers'],25:['mc cuts atc at minimum'],270:['principal agent problem','principle agent problem'],415:['low capital output ratio'],240:['vibrators','vibrator','guns','gun']};
+  60:['unskilled labour','unskilled labor'],134:['import overseas workers'],25:['mc cuts atc at minimum'],270:['principal agent problem','principle agent problem'],415:['low capital output ratio'],240:['vibrators','vibrator']};
 const aiN=x=>String(x).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),aiBlocked=(q,...xs)=>(AI_BLOCK[q.id]||[]).some(b=>xs.some(x=>aiN(x)===aiN(b)));
 // Spelling correction before any AI call: each word of 4+ letters that isn't a known word becomes the one known word within one
 // typo (two for 8+ letters; two swapped neighbours count as one). Known words come from the whole bank, so "securoty" becomes

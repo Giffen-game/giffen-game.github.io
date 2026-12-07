@@ -111,7 +111,7 @@ module.exports.AIV53 = [
 module.exports.AI_BLOCKED = [[224,'playgrounds'],[98,'playgrounds'],[86,'efficient resource allocation'],[86,'sustainable growth'],[271,'banking'],[403,'exchange fees'],[409,'building infrastructure'],
  [85,'unable to implement monetary policy'],[111,'less competition'],[14,'ovens'],[257,'barter'],[154,'fca'],
  [16,'cinema'],[16,'ice cream'],[271,'butter'],[271,'coffins'],[271,'phone cover'],[81,'bhutan'],
- [60,'unskilled labour'],[134,'import overseas workers'],[25,'mc cuts atc at minimum'],[270,'principal agent problem'],[415,'low capital output ratio'],[240,'vibrators'],[240,'guns'],[240,'gun']];
+ [60,'unskilled labour'],[134,'import overseas workers'],[25,'mc cuts atc at minimum'],[270,'principal agent problem'],[415,'low capital output ratio'],[240,'vibrators']];
 
 // V5.4 (bank revision 6): review batch 2.
 module.exports.AIV54 = [
@@ -154,4 +154,4 @@ module.exports.AIV59 = [
  [265,'lead in water',{sameAs:'persistent chemical contamination'}],[134,'monetary policy',{sameAs:'lower interest rates'}],[4,'seasonality',{sameAs:'peak or off-peak'}],[60,'migration',{sameAs:'emigration'}],
  [315,'decreased production costs',{sameAs:'cheaper output increases demand'}],[315,'maintenance of machines',{sameAs:'maintenance'}],[315,'maintenance labour',{sameAs:'maintenance'}],
  [373,'avoid political corruption',{sameAs:'avoid political interference'}],[273,'exploits poorer',{sameAs:'distributional impacts'}],[273,'outsourcing pollution',{sameAs:'carbon leakage'}],
- [156,'vietnam','no'],[240,'vibrators','no'],[240,'guns','no'],[60,'unskilled labour','no'],[134,'import overseas workers','no'],[270,'principal agent problem','no']];
+ [156,'vietnam','no'],[240,'vibrators','no'],[240,'guns',{tier:3}],[240,'gun',{sameAs:'weapons'}],[60,'unskilled labour','no'],[134,'import overseas workers','no'],[270,'principal agent problem','no']];
