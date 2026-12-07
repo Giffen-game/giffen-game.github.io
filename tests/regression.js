@@ -956,6 +956,17 @@ async function statsPageTests() {
     await matcherTests(g.page, 'V5.4 answers (bank revision 6)', false, CASES.AIV54);
     await matcherTests(g.page, 'V5.6 answers (bank revision 6)', false, CASES.AIV56);
     await matcherTests(g.page, 'V5.9 answers (bank revision 6)', false, CASES.AIV59);
+    { const r = await g.page.evaluate(() => { const G = __G, W = G.V6_WORDING, ids = Object.keys(W).map(Number), B5 = G.bankFor(5), gone = [355, 285, 286];
+        const wrong6 = ids.filter(id => G.Q[id].q !== W[id]), same5 = ids.filter(id => B5[id].q === W[id]), act = G.ACTIVE.filter(q => gone.includes(q.id)).map(q => q.id);
+        const bad = []; for (const id of ids) for (const a of G.Q[id].ans) { const m = G.match(a.name, G.Q[id]); if (!m || m.want || m.a !== a) bad.push(id + ' ' + a.name); }
+        const drawn = []; for (let k = '2027-01-01'; k <= '2028-12-31'; k = G.shiftKey(k, 1)) for (const id of G.dailyIds(k)) if (gone.includes(id)) drawn.push(k + ':' + id);
+        const dec = []; for (let k = '2026-12-01'; k <= '2026-12-31'; k = G.shiftKey(k, 1)) dec.push(G.bankVersionFor(k));
+        return { n: ids.length, wrong6, same5, act, bad: bad.slice(0, 10), drawn: drawn.slice(0, 5), decRev: [...new Set(dec)] }; });
+      const G = 'V5.10 prompt wording audit';
+      check(G, `rev 6 shows the new wording on all ${r.n} reworded prompts`, r.n === 26 && !r.wrong6.length, r.wrong6);
+      check(G, 'rev 5 (frozen December Dailies) keeps the old wording', r.n === 26 && r.same5.length === 0 && !r.decRev.includes(6), r);
+      check(G, 'every listed answer on the reworded prompts is still accepted at its own tier', !r.bad.length, r.bad);
+      check(G, '355, 285 and 286 are out of Practice and never drawn for a Daily from 1 Jan 2027 (two years checked)', !r.act.length && !r.drawn.length, r); }
     { const r = await g.page.evaluate(() => { const q6 = __G.Q[156], q5 = __G.bankFor(5).find(q => q.id === 156);
         return { list: q6.ans.map(a => a.name + ':' + a.tier), closed6: __G.aiBlocked(q6, 'vietnam'), closed5: __G.aiBlocked(q5, 'vietnam'), n5: q5.ans.length, saudi5: q5.ans.some(a => a.name === 'Saudi Arabia'), miss: __G.V6_MISS.filter(x => /^156 /.test(x)) }; });
       const want = 'United States:1,Germany:1,Netherlands:1,China:2,France:2,Ireland:2,Spain:2,Belgium:2,Switzerland:3,Italy:3,India:3,Norway:3,Sweden:3,Canada:3,Japan:4,Poland:4,Hong Kong:4,Singapore:4,Turkey:4,Luxembourg:4,United Arab Emirates:5,Australia:5,Denmark:5,South Korea:5,South Africa:5';

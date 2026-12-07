@@ -581,7 +581,7 @@
  },
  {
   "group": "Answer recognition: full-bank self-match sweep",
-  "name": "all 29630 active keys accepted",
+  "name": "all 29504 active keys accepted",
   "ok": true
  },
  {
@@ -1796,6 +1796,26 @@
   "ok": true
  },
  {
+  "group": "V5.10 prompt wording audit",
+  "name": "rev 6 shows the new wording on all 26 reworded prompts",
+  "ok": true
+ },
+ {
+  "group": "V5.10 prompt wording audit",
+  "name": "rev 5 (frozen December Dailies) keeps the old wording",
+  "ok": true
+ },
+ {
+  "group": "V5.10 prompt wording audit",
+  "name": "every listed answer on the reworded prompts is still accepted at its own tier",
+  "ok": true
+ },
+ {
+  "group": "V5.10 prompt wording audit",
+  "name": "355, 285 and 286 are out of Practice and never drawn for a Daily from 1 Jan 2027 (two years checked)",
+  "ok": true
+ },
+ {
   "group": "V5.9 q156 ranked list",
   "name": "rev 6 lists exactly the ONS top 25 by total trade, in rank order, tiered by rank",
   "ok": true
@@ -1857,7 +1877,7 @@
  },
  {
   "group": "Share text",
-  "name": "challenge line never quotes a prompt (all 387 active prompts as the best answer)",
+  "name": "challenge line never quotes a prompt (all 384 active prompts as the best answer)",
   "ok": true
  },
  {
@@ -3512,7 +3532,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version f788270 5.9 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 5792f15 5.9 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

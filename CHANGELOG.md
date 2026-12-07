@@ -1,5 +1,9 @@
 # Changelog
 
+## V5.10: prompt wording audit
+- 26 prompts reworded in bank revision 6 (Practice now, Daily from 1 Jan 2027) in the A-level specs' own language, same meaning and same answer lists: 228, 246, 254, 256, 264, 266, 275, 289, 297, 309, 319, 323, 330, 336, 344, 345, 349, 351, 353, 360, 362, 368, 372, 391, 398, 435 (V6_WORDING). Revisions 35, 4 and 5 keep their text, so December's frozen Dailies are unchanged.
+- Off-spec prompts removed from Practice and from the Daily from 1 Jan: 355 (testing a nudge), 285 and 286 (franchising). Done with a copy of the not-yet-served 1 Jan epoch that also retires them (same seeds), so December is unchanged; January onwards is redrawn. epochFor now picks the latest start date. Service-worker cache `giffen-static-v5-10-20261207`.
+
 ## V5.9: AI checker review batch 4
 - Bank revision 6 (Practice now, Daily from 1 Jan 2027; frozen Daily schedule and saved results unchanged). New: Cigarettes and snus (Veblen, q88), Asset price crash (Luxury, q221), Product differentiation (Normal, q107), Wearing warmer clothes (Normal, q268), Institution building (Veblen, q184), Uneven industrial structure (Luxury, q437), Video games (Luxury, q89), Weapons incl. "guns" (Luxury, q240).
 - 41 listed spellings across 28 prompts (e.g. "black box on cars" → Telematics, "cars"/"car"/"automobile" → Used cars, "lack of finance" → Reduced credit availability, "outsourcing pollution" → Carbon leakage).
