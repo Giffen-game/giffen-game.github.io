@@ -956,6 +956,12 @@ async function statsPageTests() {
     await matcherTests(g.page, 'V5.4 answers (bank revision 6)', false, CASES.AIV54);
     await matcherTests(g.page, 'V5.6 answers (bank revision 6)', false, CASES.AIV56);
     await matcherTests(g.page, 'V5.9 answers (bank revision 6)', false, CASES.AIV59);
+    { const r = await g.page.evaluate(() => { const q6 = __G.Q[156], q5 = __G.bankFor(5).find(q => q.id === 156);
+        return { list: q6.ans.map(a => a.name + ':' + a.tier), closed6: __G.aiBlocked(q6, 'vietnam'), closed5: __G.aiBlocked(q5, 'vietnam'), n5: q5.ans.length, saudi5: q5.ans.some(a => a.name === 'Saudi Arabia'), miss: __G.V6_MISS.filter(x => /^156 /.test(x)) }; });
+      const want = 'United States:1,Germany:1,Netherlands:1,China:2,France:2,Ireland:2,Spain:2,Belgium:2,Switzerland:3,Italy:3,India:3,Norway:3,Sweden:3,Canada:3,Japan:4,Poland:4,Hong Kong:4,Singapore:4,Turkey:4,Luxembourg:4,United Arab Emirates:5,Australia:5,Denmark:5,South Korea:5,South Africa:5';
+      check('V5.9 q156 ranked list', 'rev 6 lists exactly the ONS top 25 by total trade, in rank order, tiered by rank', r.list.join(',') === want && !r.miss.length, r);
+      check('V5.9 q156 ranked list', 'the AI checker is never asked on q156 in rev 6 (countries outside the top 25 are wrong)', r.closed6 === true, r.closed6);
+      check('V5.9 q156 ranked list', 'rev 5 (frozen Dailies before 1 Jan) is unchanged and still open to the checker', r.closed5 === false && r.n5 === 23 && r.saudi5, r); }
     { const r5 = await g.page.evaluate(() => [['weight-loss drugs', 16], ['bubble burst', 131], ['microfinance', 231], ['yachts', 82], ['immigration', 126], ['ulez', 260], ['semiconductor foundry', 271], ['use as medium of exchange', 319]].map(([a, id]) => { const m = __G.match(a, __G.bankFor(5)[id]); return m && !m.want; }));
       check('V5.4 answers (bank revision 6)', 'revision 5 (today\'s Daily) is unchanged: the V5.4 answers are not listed there', r5.every(x => !x), r5); }
     { const r5 = await g.page.evaluate(() => [['review bombing', 358], ['herd trading', 179], ['larger consumer base', 426]].map(([a, id]) => __T.verdict(a, __G.bankFor(5)[id]).kind));

@@ -581,7 +581,7 @@
  },
  {
   "group": "Answer recognition: full-bank self-match sweep",
-  "name": "all 29615 active keys accepted",
+  "name": "all 29630 active keys accepted",
   "ok": true
  },
  {
@@ -1697,6 +1697,76 @@
  },
  {
   "group": "V5.9 answers (bank revision 6)",
+  "name": "q156 \"saudi arabia\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q156 \"brazil\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q156 \"usa\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q156 \"america\" → {\"sameAs\":\"united states\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q156 \"holland\" → {\"sameAs\":\"netherlands\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q156 \"republic of ireland\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q156 \"luxembourg\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q156 \"turkiye\" → {\"sameAs\":\"turkey\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q156 \"japan\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q156 \"emirates\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q156 \"korea\" → {\"sameAs\":\"south korea\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q156 \"south africa\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q156 \"denmark\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q156 \"switzerland\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
   "name": "q240 \"vibrators\" → no",
   "ok": true
  },
@@ -1723,6 +1793,21 @@
  {
   "group": "V5.9 answers (bank revision 6)",
   "name": "q270 \"principal agent problem\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.9 q156 ranked list",
+  "name": "rev 6 lists exactly the ONS top 25 by total trade, in rank order, tiered by rank",
+  "ok": true
+ },
+ {
+  "group": "V5.9 q156 ranked list",
+  "name": "the AI checker is never asked on q156 in rev 6 (countries outside the top 25 are wrong)",
+  "ok": true
+ },
+ {
+  "group": "V5.9 q156 ranked list",
+  "name": "rev 5 (frozen Dailies before 1 Jan) is unchanged and still open to the checker",
   "ok": true
  },
  {
@@ -3427,7 +3512,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 718c663 5.8 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version f788270 5.9 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

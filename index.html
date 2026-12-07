@@ -1522,6 +1522,21 @@ const V6_ALIAS={
 // V6_TIER: long-named answers that sat at Free good (10) re-rated by rarity: a niche synonym of a common idea moves one step,
 // a genuinely rare correct answer moves further. Answers that are the textbook idea in more words stay at 10.
 const V6_TIER={8:{"Network externalities not fully internalised": 3},9:{"Product take-back scheme": 4},12:{"National tsunami-alert service": 4, "Public seismic early-warning data": 4},18:{"Wood smoke from domestic solid-fuel burning": 4, "Light pollution from excessive outdoor lighting": 4},19:{"Home insulation reducing neighbourhood air pollution": 3, "Installing smoke alarms in shared housing": 4},22:{"Information distortion through management layers": 2},24:{"High customer-acquisition costs": 3, "Exclusive access to distribution": 3},26:{"UK digital display advertising": 4},46:{"High marginal propensity to import": 2, "High import content of exports": 4},51:{"Lender of last resort": 2},61:{"Washing machine and detergent": 2, "Dishwasher and dishwasher tablets": 2, "Rice and curry sauce": 2, "Hot chocolate and marshmallows": 2, "Soup and bread rolls": 2, "Drill and drill bits": 2, "Sewing machine and thread": 3},63:{"Sunflower oil and sunflower meal": 4, "Soybean oil and soybean meal": 3, "Rapeseed oil and rapeseed meal": 4, "Rice and rice bran": 3},64:{"Free preventive health checks": 3},78:{"Poor loan underwriting standards": 2},88:{"Oat milk and dairy milk": 2, "Almond milk and soy milk": 2, "Tap water and bottled water": 2, "Persil and Ariel laundry detergent": 2, "Colgate and Sensodyne toothpaste": 2, "Evian and Volvic bottled water": 2},103:{"High-voltage electricity transmission network": 2},108:{"Acquire a scarce resource": 3, "Gain economies of scope": 3},111:{"Wealth transfer from consumers to shareholders": 2},120:{"Raising the state pension age": 3},128:{"More scope for public investment": 2},129:{"Pressure on housing supply": 3, "Higher demand for imported inputs": 2},132:{"Real value of debt rises": 2},134:{"Targeted hiring subsidy for disadvantaged jobseekers": 3, "Supported employment with job coaching": 4},147:{"Employee share-ownership schemes": 4},185:{"Declining terms of trade": 2},186:{"Fills the savings gap": 2},199:{"Squared poverty gap index": 5, "Foster-Greer-Thorbecke index": 5},217:{"Means-tested welfare benefits": 2},226:{"Low-cost bank accounts": 2},399:{"Tourism spending by foreigners": 3}};
+// V6_RANKED: prompts whose answers are an objective ranked list. In revision 6 the list is exactly these, in this order and at these
+// tiers; any other listed answer drops out (saved results keep their name and tier). AI_CLOSED keeps the checker off them.
+// q156, the UK's top 25 trading partners by total trade (goods + services, exports + imports), aggregates excluded.
+// Source: ONS "UK total trade: all countries, seasonally adjusted", April to June 2026 edition (released 24 Jul 2026), sheet 2,
+// summed over 2025Q3–2026Q2. Tiers by rank: 1–3 Free good, 4–8 Normal, 9–14 Luxury, 15–20 Veblen, 21–25 Giffen.
+// Refresh yearly from the latest edition (just outside in this one: 26 Saudi Arabia, 27 Brazil, 28 Portugal, 29 Greece, 30 Czechia, 31 Vietnam).
+const V6_RANKED={156:[
+ [1,'United States','usa','us','u.s.','u.s.a.','america','united states of america','the us','the usa','the united states','the states','u s a'],
+ [1,'Germany','deutschland','federal republic of germany'],[1,'Netherlands','the netherlands','holland','dutch'],
+ [2,'China','mainland china',"people's republic of china",'peoples republic of china','prc'],[2,'France','french republic'],
+ [2,'Ireland','republic of ireland','eire','roi','southern ireland'],[2,'Spain','espana'],[2,'Belgium','kingdom of belgium'],
+ [3,'Switzerland','swiss confederation','swiss'],[3,'Italy','italia'],[3,'India','republic of india'],[3,'Norway','kingdom of norway'],[3,'Sweden','sverige'],[3,'Canada'],
+ [4,'Japan','nippon'],[4,'Poland','polska'],[4,'Hong Kong','hk','hong kong sar'],[4,'Singapore','republic of singapore'],[4,'Turkey','turkiye','türkiye','republic of turkey'],[4,'Luxembourg','luxemburg'],
+ [5,'United Arab Emirates','uae','emirates','the emirates','the uae','u.a.e.'],[5,'Australia','commonwealth of australia','oz'],[5,'Denmark','danmark'],[5,'South Korea','korea','republic of korea','s korea'],[5,'South Africa','rsa','republic of south africa']]},
+ AI_CLOSED={156:6};
 const V6_DROP={168:['present bias rather than later','thinking optimism bias']},V6_MISS=[];
 function qaClean(ans,id,pairs,revision=4){
   const legacy=ans.map(a=>({name:a.name,tier:a.tier,idx:a.idx}));
@@ -1573,6 +1588,12 @@ function qaClean(ans,id,pairs,revision=4){
       for(const k of qaKeys([name,...aliases],pairs))if(!used.has(k.nc)){entry.keys.push(k);used.set(k.nc,entry)}ans.push(entry);active.push(entry)}
     const al=V6_ALIAS[id]||{};for(const nm in al){const a=active.find(x=>x.name===nm);if(!a){V6_MISS.push(id+' '+nm);continue}
       for(const k of qaKeys(al[nm],pairs)){const o=used.get(k.nc);if(o&&o!==a){V6_MISS.push(id+' '+nm+' <- '+k.n+' already '+o.name);continue}if(!o){a.keys.push(k);used.set(k.nc,a)}}}
+    const rk=V6_RANKED[id];if(rk){const keep=[];for(const [tier,name,...aliases] of rk){let a=active.find(x=>x.name===name);
+        if(!a){const p=parse(norm(name),false);a={name,tier,idx:ans.length,keys:[],dsig:p.sig,nsig:p.sig,nag:agentCore(p.core)};ans.push(a)}
+        a.tier=tier;keep.push(a)}
+      const own=new Map();for(const a of keep)for(const k of a.keys)own.set(k.nc,a);
+      for(const [,name,...aliases] of rk){const a=keep.find(x=>x.name===name);for(const k of qaKeys([name,...aliases],pairs)){const o=own.get(k.nc);if(o&&o!==a){V6_MISS.push(id+' ranked '+name+' <- '+k.n+' already '+o.name);continue}if(!o){a.keys.push(k);own.set(k.nc,a)}}}
+      active.splice(0,active.length,...keep)}
     const tt=V6_TIER[id]||{};for(const nm in tt){const a=active.find(x=>x.name===nm);if(a&&a.tier===1)a.tier=tt[nm];else V6_MISS.push(id+' tier '+nm)}
     const dr=new Set((V6_DROP[id]||[]).flatMap(x=>[norm(x).replace(/ /g,''),x.toLowerCase().replace(/ /g,'')]));if(dr.size)for(const a of active)a.keys=a.keys.filter(k=>!dr.has(k.nc)&&!dr.has(k.n.replace(/ /g,'')))}
   // New saves still use the original index; historical records are read from the legacy table.
@@ -2887,7 +2908,7 @@ const AI_BLOCK={224:['playgrounds','playground'],98:['playgrounds','playground']
   16:['cinema','ice cream'],81:['bhutan'],
   // V5.9 (review batch 4)
   60:['unskilled labour','unskilled labor'],134:['import overseas workers'],25:['mc cuts atc at minimum'],270:['principal agent problem','principle agent problem'],415:['low capital output ratio'],240:['vibrators','vibrator']};
-const aiN=x=>String(x).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),aiBlocked=(q,...xs)=>(AI_BLOCK[q.id]||[]).some(b=>xs.some(x=>aiN(x)===aiN(b)));
+const aiN=x=>String(x).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),aiBlocked=(q,...xs)=>q.revision>=(AI_CLOSED[q.id]??99)||(AI_BLOCK[q.id]||[]).some(b=>xs.some(x=>aiN(x)===aiN(b)));
 // Spelling correction before any AI call: each word of 4+ letters that isn't a known word becomes the one known word within one
 // typo (two for 8+ letters; two swapped neighbours count as one). Known words come from the whole bank, so "securoty" becomes
 // "security". The corrected text is tried on the local list first, then sent with the original, so a typo never changes a verdict.
