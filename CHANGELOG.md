@@ -1,5 +1,10 @@
 # Changelog
 
+## V5.9: AI checker review batch 4
+- Bank revision 6 (Practice now, Daily from 1 Jan 2027; frozen Daily schedule and saved results unchanged). New: Cigarettes and snus (Veblen, q88), Asset price crash (Luxury, q221), Product differentiation (Normal, q107), Wearing warmer clothes (Normal, q268), Institution building (Veblen, q184), Uneven industrial structure (Luxury, q437), Video games (Luxury, q89).
+- 41 listed spellings across 28 prompts (e.g. "black box on cars" → Telematics, "cars"/"car"/"automobile" → Used cars, "lack of finance" → Reduced credit availability, "outsourcing pollution" → Carbon leakage).
+- Ruled out in every revision (so also on Dailies before 1 Jan): "unskilled labour" (q60), "import overseas workers" (q134), "MC cuts ATC at minimum" (q25), "principal agent problem" (q270), "low capital output ratio" (q415), "vibrators" and "guns" (q240). Service-worker cache `giffen-static-v5-9-20261207`.
+
 ## V5.8: Your Giffen Wrapped
 - New card in the Portfolio tab ("Your Giffen Wrapped" button in the Weekly market report): this player's own Monday–Sunday week (London dates) from the Dailies saved on this device. Shows total score, Dailies done out of 7, best answer (name, tier, topic, points), rarest tier, Giffen goods found, fastest scoring answer, top topic, streak, rank and building. Labelled "my own week, saved on this device", with the site link on the card so screenshots carry it.
 - Answers and topics only, never prompt text. Share button: the phone's share sheet, otherwise copy (with a select-to-copy box if the clipboard is blocked). Empty week says so and hides Share. Practice and archive rounds are not counted.

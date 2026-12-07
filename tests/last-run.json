@@ -581,7 +581,7 @@
  },
  {
   "group": "Answer recognition: full-bank self-match sweep",
-  "name": "all 29484 active keys accepted",
+  "name": "all 29610 active keys accepted",
   "ok": true
  },
  {
@@ -1431,6 +1431,296 @@
   "ok": true
  },
  {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q88 \"cigarettes and snus\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q221 \"housing bubble bursting\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q107 \"differentiation\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q268 \"wear thicket clothes during winter\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q268 \"wear thicker clothes\" → {\"sameAs\":\"wearing warmer clothes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q184 \"institution building\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q437 \"regional disparities in terms of sector shift: ie no manufacturing somewhere\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q89 \"video games\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q299 \"increase investor security\" → {\"sameAs\":\"attract investment\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q299 \"no competition\" → {\"sameAs\":\"exclusive rights\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q299 \"temporary supernormal profits cannot be competed away\" → {\"sameAs\":\"temporary monopoly rents\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q299 \"high barriers to entry\" → {\"sameAs\":\"barrier to entry\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q38 \"long term\" → {\"sameAs\":\"long-term unemployment\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q38 \"hidden\" → {\"sameAs\":\"hidden unemployment\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q92 \"transparency laws\" → {\"sameAs\":\"compulsory disclosure\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q382 \"high interest rates\" → {\"sameAs\":\"higher interest rates\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q382 \"higher rates\" → {\"sameAs\":\"higher interest rates\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q382 \"lack of finance\" → {\"sameAs\":\"reduced credit availability\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q248 \"maternity pay\" → {\"sameAs\":\"paid leave\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q317 \"requires phd\" → {\"sameAs\":\"long education requirements\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q53 \"small loans firm\" → {\"sameAs\":\"payday lenders\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q204 \"principle agent problem\" → {\"sameAs\":\"principal-agent problem\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q338 \"black box on cars\" → {\"sameAs\":\"telematics\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q280 \"Deter new entrants\" → {\"sameAs\":\"deterrence of entry\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q110 \"increased efficiency\" → {\"sameAs\":\"dynamic efficiency\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q85 \"loss of local jobs\" → {\"sameAs\":\"unemployment\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q85 \"labour immobilisation\" → {\"sameAs\":\"factor immobility\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q85 \"over production\" → {\"sameAs\":\"market failure\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q85 \"welfare loss\" → {\"sameAs\":\"market failure\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q85 \"no maternity leave\" → {\"sameAs\":\"exploitation of workers\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q135 \"frictional\" → {\"sameAs\":\"job search\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q135 \"outsourcing\" → {\"sameAs\":\"globalisation\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q91 \"cars\" → {\"sameAs\":\"used cars\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q91 \"car\" → {\"sameAs\":\"used cars\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q91 \"automobile\" → {\"sameAs\":\"used cars\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q377 \"social equity'\" → {\"sameAs\":\"vertical equity\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q262 \"more informed choice\" → {\"sameAs\":\"better choices\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q219 \"left behind regions as a legacy of unfettered free trade\" → {\"sameAs\":\"import competition\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q90 \"cartier handbags\" → {\"sameAs\":\"designer handbags\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q253 \"ski resorts\" → {\"sameAs\":\"ski equipment\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q403 \"currency crash\" → {\"sameAs\":\"exchange rate depreciation\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q274 \"imperfect information\" → {\"sameAs\":\"information failure\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q265 \"lead in water\" → {\"sameAs\":\"persistent chemical contamination\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q134 \"monetary policy\" → {\"sameAs\":\"lower interest rates\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q4 \"seasonality\" → {\"sameAs\":\"peak or off-peak\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q60 \"migration\" → {\"sameAs\":\"emigration\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q315 \"decreased production costs\" → {\"sameAs\":\"cheaper output increases demand\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q315 \"maintenance of machines\" → {\"sameAs\":\"maintenance\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q315 \"maintenance labour\" → {\"sameAs\":\"maintenance\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q373 \"avoid political corruption\" → {\"sameAs\":\"avoid political interference\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q273 \"exploits poorer\" → {\"sameAs\":\"distributional impacts\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q273 \"outsourcing pollution\" → {\"sameAs\":\"carbon leakage\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q156 \"vietnam\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q240 \"vibrators\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q240 \"guns\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q60 \"unskilled labour\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q134 \"import overseas workers\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.9 answers (bank revision 6)",
+  "name": "q270 \"principal agent problem\" → no",
+  "ok": true
+ },
+ {
   "group": "V5.4 answers (bank revision 6)",
   "name": "revision 5 (today's Daily) is unchanged: the V5.4 answers are not listed there",
   "ok": true
@@ -1963,6 +2253,86 @@
  {
   "group": "AI checker: game side",
   "name": "V5.3+: bank.json lists \"bhutan\" as ruled out on 81 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"unskilled labour\" on 60 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"unskilled labour\" as ruled out on 60 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"import overseas workers\" on 134 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"import overseas workers\" as ruled out on 134 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"mc cuts atc at minimum\" on 25 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"mc cuts atc at minimum\" as ruled out on 25 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"principal agent problem\" on 270 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"principal agent problem\" as ruled out on 270 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"low capital output ratio\" on 415 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"low capital output ratio\" as ruled out on 415 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"vibrators\" on 240 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"vibrators\" as ruled out on 240 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"guns\" on 240 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"guns\" as ruled out on 240 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"gun\" on 240 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"gun\" as ruled out on 240 in every revision",
   "ok": true
  },
  {
@@ -3072,7 +3442,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version bcf686f 5.6 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version ff865d4 5.7 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

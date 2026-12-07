@@ -955,6 +955,7 @@ async function statsPageTests() {
     await matcherTests(g.page, 'V5.3 answers (bank revision 6)', false, CASES.AIV53);
     await matcherTests(g.page, 'V5.4 answers (bank revision 6)', false, CASES.AIV54);
     await matcherTests(g.page, 'V5.6 answers (bank revision 6)', false, CASES.AIV56);
+    await matcherTests(g.page, 'V5.9 answers (bank revision 6)', false, CASES.AIV59);
     { const r5 = await g.page.evaluate(() => [['weight-loss drugs', 16], ['bubble burst', 131], ['microfinance', 231], ['yachts', 82], ['immigration', 126], ['ulez', 260], ['semiconductor foundry', 271], ['use as medium of exchange', 319]].map(([a, id]) => { const m = __G.match(a, __G.bankFor(5)[id]); return m && !m.want; }));
       check('V5.4 answers (bank revision 6)', 'revision 5 (today\'s Daily) is unchanged: the V5.4 answers are not listed there', r5.every(x => !x), r5); }
     { const r5 = await g.page.evaluate(() => [['review bombing', 358], ['herd trading', 179], ['larger consumer base', 426]].map(([a, id]) => __T.verdict(a, __G.bankFor(5)[id]).kind));

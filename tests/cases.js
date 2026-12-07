@@ -110,7 +110,8 @@ module.exports.AIV53 = [
 // Ruled out for the AI checker (AI_BLOCK): [prompt id, answer]. Never sent; the Worker says "wrong" over any stored verdict.
 module.exports.AI_BLOCKED = [[224,'playgrounds'],[98,'playgrounds'],[86,'efficient resource allocation'],[86,'sustainable growth'],[271,'banking'],[403,'exchange fees'],[409,'building infrastructure'],
  [85,'unable to implement monetary policy'],[111,'less competition'],[14,'ovens'],[257,'barter'],[154,'fca'],
- [16,'cinema'],[16,'ice cream'],[271,'butter'],[271,'coffins'],[271,'phone cover'],[81,'bhutan']];
+ [16,'cinema'],[16,'ice cream'],[271,'butter'],[271,'coffins'],[271,'phone cover'],[81,'bhutan'],
+ [60,'unskilled labour'],[134,'import overseas workers'],[25,'mc cuts atc at minimum'],[270,'principal agent problem'],[415,'low capital output ratio'],[240,'vibrators'],[240,'guns'],[240,'gun']];
 
 // V5.4 (bank revision 6): review batch 2.
 module.exports.AIV54 = [
@@ -136,3 +137,21 @@ module.exports.AIV56 = [
  [249,'draining rivers',{sameAs:'drainage'}],[249,'draining',{sameAs:'drainage'}],[69,'loss of firms',{sameAs:'small business closures'}],
  [16,'cinema','no'],[16,'ice cream','no'],[271,'butter','no'],[271,'coffins','no'],[271,'phone cover','no'],[81,'bhutan','no'],
 ];
+
+// V5.9 (bank revision 6): review batch 4.
+module.exports.AIV59 = [
+ [88,'cigarettes and snus',{tier:4}],[221,'housing bubble bursting',{tier:3}],[107,'differentiation',{tier:2}],[268,'wear thicket clothes during winter',{tier:2}],[268,'wear thicker clothes',{sameAs:'wearing warmer clothes'}],
+ [184,'institution building',{tier:4}],[437,'regional disparities in terms of sector shift: ie no manufacturing somewhere',{tier:3}],[89,'video games',{tier:3}],
+ [299,'increase investor security',{sameAs:'attract investment'}],[299,'no competition',{sameAs:'exclusive rights'}],[299,'temporary supernormal profits cannot be competed away',{sameAs:'temporary monopoly rents'}],[299,'high barriers to entry',{sameAs:'barrier to entry'}],
+ [38,'long term',{sameAs:'long-term unemployment'}],[38,'hidden',{sameAs:'hidden unemployment'}],[92,'transparency laws',{sameAs:'compulsory disclosure'}],
+ [382,'high interest rates',{sameAs:'higher interest rates'}],[382,'higher rates',{sameAs:'higher interest rates'}],[382,'lack of finance',{sameAs:'reduced credit availability'}],
+ [248,'maternity pay',{sameAs:'paid leave'}],[317,'requires phd',{sameAs:'long education requirements'}],[53,'small loans firm',{sameAs:'payday lenders'}],[204,'principle agent problem',{sameAs:'principal-agent problem'}],
+ [338,'black box on cars',{sameAs:'telematics'}],[280,'Deter new entrants',{sameAs:'deterrence of entry'}],[110,'increased efficiency',{sameAs:'dynamic efficiency'}],
+ [85,'loss of local jobs',{sameAs:'unemployment'}],[85,'labour immobilisation',{sameAs:'factor immobility'}],[85,'over production',{sameAs:'market failure'}],[85,'welfare loss',{sameAs:'market failure'}],[85,'no maternity leave',{sameAs:'exploitation of workers'}],
+ [135,'frictional',{sameAs:'job search'}],[135,'outsourcing',{sameAs:'globalisation'}],[91,'cars',{sameAs:'used cars'}],[91,'car',{sameAs:'used cars'}],[91,'automobile',{sameAs:'used cars'}],
+ [377,"social equity'",{sameAs:'vertical equity'}],[262,'more informed choice',{sameAs:'better choices'}],[219,'left behind regions as a legacy of unfettered free trade',{sameAs:'import competition'}],
+ [90,'cartier handbags',{sameAs:'designer handbags'}],[253,'ski resorts',{sameAs:'ski equipment'}],[403,'currency crash',{sameAs:'exchange rate depreciation'}],[274,'imperfect information',{sameAs:'information failure'}],
+ [265,'lead in water',{sameAs:'persistent chemical contamination'}],[134,'monetary policy',{sameAs:'lower interest rates'}],[4,'seasonality',{sameAs:'peak or off-peak'}],[60,'migration',{sameAs:'emigration'}],
+ [315,'decreased production costs',{sameAs:'cheaper output increases demand'}],[315,'maintenance of machines',{sameAs:'maintenance'}],[315,'maintenance labour',{sameAs:'maintenance'}],
+ [373,'avoid political corruption',{sameAs:'avoid political interference'}],[273,'exploits poorer',{sameAs:'distributional impacts'}],[273,'outsourcing pollution',{sameAs:'carbon leakage'}],
+ [156,'vietnam','no'],[240,'vibrators','no'],[240,'guns','no'],[60,'unskilled labour','no'],[134,'import overseas workers','no'],[270,'principal agent problem','no']];
