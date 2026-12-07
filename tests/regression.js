@@ -668,12 +668,14 @@ async function p1BankTests(page) {
   check('P1 bank revisions frozen', 'bank revision 6 is current for Practice and starts in the Daily on 1 Jan 2027 (31 Dec stays on 5)', rv.rev === 6 && rv.v[0][1] === 5 && rv.v[1][1] === 6, rv);
 }
 // Revisions 35, 4 and 5 (every Daily up to 31 Dec 2026, and every saved result) must be byte-for-byte what V4.7 has, and judge answers the same way.
+// V5.10 freeze exception: displayed wording only, for these 26 prompts in rev 5 (answers, tiers, keys and slots stay frozen).
+const REWORDED = [228,246,254,256,264,266,275,289,297,309,319,323,330,336,344,345,349,351,353,360,362,368,372,391,398,435];
 async function p1FrozenRevs() {
   const probe = CASES.concat(CASES.P1, CASES.P0_1, CASES.P0_2).map(c => [c[0], c[1]]);
   const dump = async rev => { const g = await H.openGame({ rev, time: NOON('2026-12-03') }); await g.page.evaluate(PAGE_HELPERS);
-    const r = await g.page.evaluate(probe => { const G = __G, out = {}; for (const rv of [35, 4, 5]) { const B = G.bankFor(rv); let h = 0, s = '';
-        for (const q of B) { s = q.id + '|' + q.q + '|' + q.ans.map(a => a.name + '~' + a.tier + '~' + a.idx + '~' + a.keys.map(k => k.n).join(',')).join(';') + '|' + [...q.legacy].map(a => a.name + '~' + a.tier + '~' + a.idx).join(';'); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; }
-        out[rv] = { h, verdicts: probe.map(([id, t]) => JSON.stringify(__T.verdict(t, B[id]))) }; } return out; }, probe);
+    const r = await g.page.evaluate(([probe, REWORDED]) => { const G = __G, out = {}; for (const rv of [35, 4, 5]) { const B = G.bankFor(rv); let h = 0, s = '';
+        for (const q of B) { s = q.id + '|' + (rv === 5 && REWORDED.includes(q.id) ? '(V5.10 wording exception)' : q.q) + '|' + q.ans.map(a => a.name + '~' + a.tier + '~' + a.idx + '~' + a.keys.map(k => k.n).join(',')).join(';') + '|' + [...q.legacy].map(a => a.name + '~' + a.tier + '~' + a.idx).join(';'); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; }
+        out[rv] = { h, verdicts: probe.map(([id, t]) => JSON.stringify(__T.verdict(t, B[id]))) }; } return out; }, [probe, REWORDED]);
     await g.close(); return r; };
   const a = await dump(V47), b = await dump(undefined);
   for (const rv of [35, 4, 5]) {
@@ -964,8 +966,20 @@ async function statsPageTests() {
         return { n: ids.length, wrong6, same5, act, bad: bad.slice(0, 10), drawn: drawn.slice(0, 5), decRev: [...new Set(dec)] }; });
       const G = 'V5.10 prompt wording audit';
       check(G, `rev 6 shows the new wording on all ${r.n} reworded prompts`, r.n === 26 && !r.wrong6.length, r.wrong6);
-      check(G, 'rev 5 (frozen December Dailies) keeps the old wording', r.n === 26 && r.same5.length === 0 && !r.decRev.includes(6), r);
+      check(G, 'rev 5 carries the new wording too (freeze exception), and December still plays rev 5', r.n === 26 && r.same5.length === 26 && !r.decRev.includes(6), r);
       check(G, 'every listed answer on the reworded prompts is still accepted at its own tier', !r.bad.length, r.bad);
+      const d = await g.page.evaluate(async () => { const G = __G, out = {}; const bank = await (await fetch('bank.json')).json();
+        for (const [k, id] of [['2026-12-05', 435], ['2026-12-08', 368], ['2026-12-08', 391], ['2026-12-12', 228], ['2026-12-29', 297]]) {
+          const ids = G.dailyIds(k), q = G.shownQ(G.bankFor(5)[id], k), e = bank.revs[5].find(x => x.id === id);
+          out[k + ':' + id] = { inDaily: ids.includes(id), shown: q.q, new: G.V6_WORDING[id], ai: G.aiSig(q), bank: e.h, bankQ: e.q }; }
+        return out; });
+      const ok = (k, wantNew) => { const x = d[k]; return x.inDaily && (x.shown === x.new) === wantNew && x.ai === x.bank && x.bankQ === x.new; };
+      check(G, 'Dailies before 9 Dec keep the wording they were played with (435 on 5 Dec, 368 and 391 on 8 Dec)', ok('2026-12-05:435', false) && ok('2026-12-08:368', false) && ok('2026-12-08:391', false), d);
+      check(G, 'Dailies from 9 Dec show the new wording (first: 228 on 12 Dec)', ok('2026-12-12:228', true) && ok('2026-12-29:297', true), d);
+      check(G, 'the AI checker always gets the new wording: every Daily signs with the rev-5 entry in bank.json', Object.values(d).every(x => x.ai === x.bank && x.bankQ === x.new), d);
+      for (const [k, id, wantNew] of [['2026-12-08', 368, false], ['2026-12-12', 228, true]]) { const g2 = await H.openGame({ time: k + 'T10:00:00Z' });
+        const x = await g2.page.evaluate(id => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('daily'); const q = __G.S.list.find(q => q.id === id); return { has: !!q, shown: q && q.q, new: __G.V6_WORDING[id], dom: document.body.innerText.includes(q && q.q) }; }, id);
+        check(G, `playing the ${k} Daily shows the ${wantNew ? 'new' : 'old'} wording for prompt ${id}`, x.has && (x.shown === x.new) === wantNew, x); await g2.close(); }
       check(G, '355, 285 and 286 are out of Practice and never drawn for a Daily from 1 Jan 2027 (two years checked)', !r.act.length && !r.drawn.length, r); }
     { const r = await g.page.evaluate(() => { const q6 = __G.Q[156], q5 = __G.bankFor(5).find(q => q.id === 156);
         return { list: q6.ans.map(a => a.name + ':' + a.tier), closed6: __G.aiBlocked(q6, 'vietnam'), closed5: __G.aiBlocked(q5, 'vietnam'), n5: q5.ans.length, saudi5: q5.ans.some(a => a.name === 'Saudi Arabia'), miss: __G.V6_MISS.filter(x => /^156 /.test(x)) }; });

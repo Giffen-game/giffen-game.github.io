@@ -1646,7 +1646,9 @@ function buildOne(r,id,revision=4){
 function pfate(t){return /\bgroup (?:that|who) (?:loses|lose)\b/i.test(t)?-1:/\bgroup (?:that|who) (?:gains|gain|benefits)\b/i.test(t)?1:0}
 function build(raw){return raw.map((r,id)=>buildOne(r,id,4))}
 // For the page: a prompt's answer keys are only worked out the first time it is played, so a bigger bank doesn't slow loading.
-// V5.10 wording audit: rev-6 prompt text in the specs' own language (same meaning, same answers). Revisions 35, 4 and 5 keep their text.
+// V5.10 wording audit: prompt text in the specs' own language (same meaning, same answers). Rev 6, and rev 5 by a freeze exception for
+// wording only (answers, tiers and the schedule stay frozen): rev 5 carries the new text, so the AI checker always gets it, and a Daily
+// dated before WORDING_FROM is still shown the text it had (shownQ), so no Daily changes mid-day. Revisions 35 and 4 keep their text.
 const V6_WORDING={
  228:"Name a route by which monetary policy affects aggregate demand (the transmission mechanism).",
  246:"Name a capital good used in farming.",
@@ -1674,7 +1676,8 @@ const V6_WORDING={
  391:"Name an economic indicator that tends to change before GDP does (a leading indicator).",
  398:"Name a reason a fall in the exchange rate might not improve the current account.",
  435:"Name a reason a developing economy may set up export-processing zones (special economic zones)."};
-const promptText=(id,r,revision)=>(revision===6&&V6_WORDING[id])||QA_PROMPTS[id]||r[1];
+const WORDING_FROM='2026-12-09';
+const promptText=(id,r,revision)=>((revision===6||revision===5)&&V6_WORDING[id])||QA_PROMPTS[id]||r[1];
 function lazyBuild(raw,revision=4){return raw.map((r,id)=>{const o={id,revision,topic:r[0],q:promptText(id,r,revision),dir:r[7]?1:0,pfate:pfate(r[1]),added:r.added||''};let full=null;const get=()=>full||(full=buildOne(r,id,revision));
   for(const k of ['ans','legacy','slots','vocab','pwords','pairs'])Object.defineProperty(o,k,{get:()=>get()[k],enumerable:true});return o})}
 
@@ -2438,6 +2441,7 @@ function dailyIds(k){const e=epochFor(k);if(e.alloc)return spacedIds(e,k);const 
 const pack=r=>{const o={id:r.q.id,i:r.input,a:r.ans?r.ans.idx:-1,n:r.ans?r.ans.name:'',t:r.tier,ap:r.ap,to:r.timeout,p:r.pts};if(Number.isFinite(r.ms))o.ms=r.ms;if(r.tries.length)o.tr=r.tries;if(r.aiv)o.ai=1;if(r.legacy)o.lg=1;return o};
 // New appeals score nothing in either mode; historical practice appeals retain their saved scores.
 // Prompts saved before round 10 had one guess; a 0 there becomes a one-item rejected list (lg marks the old one-guess rule).
+const shownRes=(r,q)=>{if(r&&q&&r.q&&r.q.id===q.id)r.q=q;return r};
 function unpack(x,ev,i,n,revision=4){const q=bankFor(revision)[x.id];let input=x.i||'',tries=x.tr||[],legacy=!!x.lg;
   if(!x.tr&&!x.t&&input){tries=[Object.assign({i:input},x.w?{w:x.w}:{},x.ap?{ap:1}:{})];legacy=true;if(!x.ap)input=''}
   const slot=x.a>=0?q.slots.get(x.a):null,old=x.a>=0?q.legacy[x.a]:null;const ans=x.a>=0?(slot&&(!x.n||slot.name===x.n)&&slot.tier===x.t?slot:{name:x.n||old?.name||slot?.name||input,tier:x.t,idx:x.a}):x.ai&&x.t?{name:x.n||input,tier:x.t,idx:-1,ai:1}:x.ap&&x.t?{name:x.n,tier:2,idx:-1}:null;return{q,input,ans,tier:x.t,pts:Number.isFinite(x.p)?x.p:evPts(ev,x.t,i,n),ap:!!x.ap,aiv:!!(x.ai&&x.t),timeout:!!x.to,tries,legacy,ms:Number.isFinite(x.ms)?x.ms:null}}
@@ -2853,7 +2857,7 @@ function start(mode,date){
     if(!d){const ids=dailyIds(S.dk),ev=EVENTS[hash('event|'+S.dk)%EVENTS.length];d=records[S.dk]={ids,res:[],done:false,revision:bankVersionFor(S.dk),ev:ev.id,max:evMax(ev,ids.map(id=>bankFor(bankVersionFor(S.dk))[id])),target:targetFor(S.dk)};save();if(mode==='daily')renderTape()}
     if(d.done)return showSaved(S.dk,mode);if(!d.target)d.target=targetFor(S.dk);
     S.revision=d.revision||bankVersionFor(S.dk);S.ev=evById(d.ev);S.lim=S.ev&&S.ev.id==='rush'?20:LIM;
-    S.list=d.ids.map(id=>bankFor(S.revision)[id]);S.res=d.res.map((x,i)=>unpack(x,S.ev,i,S.list.length,S.revision));S.i=S.res.length;
+    S.list=d.ids.map(id=>shownQ(bankFor(S.revision)[id],S.dk));S.res=d.res.map((x,i)=>shownRes(unpack(x,S.ev,i,S.list.length,S.revision),S.list[i]));S.i=S.res.length;
     if(S.i>=S.list.length)return finish()}
   else if(mode==='weak'){S.list=shuffle(pool().filter(isWeak),Math.random).sort((a,b)=>weakScore(a)-weakScore(b)).slice(0,ROUND);if(!S.list.length)return}
   else{S.list=pickPractice(pool());if(!S.list.length)return}
@@ -2950,7 +2954,9 @@ function aiWords(){if(AIW)return AIW;AIW=new Set(known());const add=t=>{for(cons
 function aiFix(input){const D=aiWords();return input.toLowerCase().replace(/[a-z]{4,}/g,w=>{if(D.has(w))return w;const max=w.length>=8?2:1;let best=null,bd=9,tie=false;
   for(const d of D){if(Math.abs(d.length-w.length)>max||d[0]!==w[0]&&d[1]!==w[1])continue;let x=lev(w,d);if(x===2&&swap1(w,d))x=1;if(x>max)continue;if(x<bd){bd=x;best=d;tie=false}else if(x===bd&&d!==best)tie=true}
   return best&&!tie?best:w})}
-const aiSig=q=>hash(JSON.stringify([q.q,q.ans.map(a=>[a.name,a.tier])])).toString(36);
+// A Daily before WORDING_FROM shows the old text but signs with the rev-5 text, which is what bank.json and the checker hold.
+const shownQ=(q,dk)=>q&&q.revision===5&&V6_WORDING[q.id]&&dk&&dk<WORDING_FROM?Object.create(q,{q:{value:QA_PROMPTS[q.id]||RAW[q.id][1],enumerable:true},aiQ:{value:q.q}}):q;
+const aiSig=q=>hash(JSON.stringify([q.aiQ||q.q,q.ans.map(a=>[a.name,a.tier])])).toString(36);
 const aiReady=()=>navigator.onLine!==false&&typeof fetch==='function'&&typeof AbortController==='function';
 const aiOn=q=>!!AI_URL&&!!q&&AI_MODES.includes(S.mode)&&(S.aiI!==S.i?(S.aiI=S.i,S.aiN=0,true):S.aiN<AI_MAX)&&navigator.onLine!==false&&typeof fetch==='function'&&typeof AbortController==='function';
 // When the checker is on, the footer says what leaves the browser.
@@ -3076,7 +3082,7 @@ function sessionAwards(){if(S.awardsDone||S.mode==='archive')return;S.awardsDone
   tr('perfect',n>=5&&RS.every(r=>r.ans&&r.tier>0&&!r.ap&&!(r.tries&&r.tries.length)));tr('crash',n>=5&&S.res.every(r=>!r.pts));tr('free',n>=5&&RS.every(r=>r.tier===1));
   tr('bull',total*700>=400*Math.max(1,sessionMax()));tr('longrun',Object.values(store.daily).filter(d=>d.done).length>=7);const st=streaks(),coverage=ACTIVE.filter(q=>exposure(q).n).length;tr('streak14',st.best>=14);tr('streak30',st.best>=30);tr('coverage100',coverage>=100);tr('coverage300',coverage>=300);tr('career80k',store.life>=80000);}
 
-function showSaved(date=DK,mode='daily'){const d=(mode==='archive'?store.archive:store.daily)[date];if(!d?.done)return;const ev=evById(d.ev);S={mode,dk:date,i:0,revision:d.revision||bankVersionFor(date),list:d.ids.map(id=>bankFor(d.revision||bankVersionFor(date))[id]),timed:true,revealed:false,ev,lim:LIM};S.res=d.res.map((x,i)=>unpack(x,ev,i,S.list.length,S.revision));PENDING=[];end(false)}
+function showSaved(date=DK,mode='daily'){const d=(mode==='archive'?store.archive:store.daily)[date];if(!d?.done)return;const ev=evById(d.ev);S={mode,dk:date,i:0,revision:d.revision||bankVersionFor(date),list:d.ids.map(id=>shownQ(bankFor(d.revision||bankVersionFor(date))[id],date)),timed:true,revealed:false,ev,lim:LIM};S.res=d.res.map((x,i)=>shownRes(unpack(x,ev,i,S.list.length,S.revision),S.list[i]));PENDING=[];end(false)}
 function sessionMax(){const d=dated()?currentRecord():null;return Math.max(d?.max||evMax(S.ev,S.list),S.res.reduce((a,r)=>a+r.pts,0))}
 function end(fresh){
   show('end');

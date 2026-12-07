@@ -1802,12 +1802,37 @@
  },
  {
   "group": "V5.10 prompt wording audit",
-  "name": "rev 5 (frozen December Dailies) keeps the old wording",
+  "name": "rev 5 carries the new wording too (freeze exception), and December still plays rev 5",
   "ok": true
  },
  {
   "group": "V5.10 prompt wording audit",
   "name": "every listed answer on the reworded prompts is still accepted at its own tier",
+  "ok": true
+ },
+ {
+  "group": "V5.10 prompt wording audit",
+  "name": "Dailies before 9 Dec keep the wording they were played with (435 on 5 Dec, 368 and 391 on 8 Dec)",
+  "ok": true
+ },
+ {
+  "group": "V5.10 prompt wording audit",
+  "name": "Dailies from 9 Dec show the new wording (first: 228 on 12 Dec)",
+  "ok": true
+ },
+ {
+  "group": "V5.10 prompt wording audit",
+  "name": "the AI checker always gets the new wording: every Daily signs with the rev-5 entry in bank.json",
+  "ok": true
+ },
+ {
+  "group": "V5.10 prompt wording audit",
+  "name": "playing the 2026-12-08 Daily shows the old wording for prompt 368",
+  "ok": true
+ },
+ {
+  "group": "V5.10 prompt wording audit",
+  "name": "playing the 2026-12-12 Daily shows the new wording for prompt 228",
   "ok": true
  },
  {
@@ -3532,7 +3557,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 5792f15 5.9 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version b307229 5.9 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]
