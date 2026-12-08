@@ -3,7 +3,7 @@
 // export line just before the script block's final "}" — no game logic is copied.
 'use strict';
 const { chromium } = require('playwright');
-const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
+const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const NAMES = ['Q','Q4','Q35','RAW','BATCHES','RETIRED','ACTIVE','TIERS','TOPICS','EVENTS','GAME_VERSION','BANK_REV',
  'bankFor','bankVersionFor','aiSig','AI_URL','match','multi','norm','dailyIds','DAYNO','evPts','evMax','evById','hash','ldnKey','nextMidnight',
@@ -18,7 +18,11 @@ function instrument(html) {
     .concat(LETS.map(n => `get ${n}(){try{return ${n}}catch(e){return undefined}},set ${n}(v){${n}=v}`)).join(',') + '};';
   return html.slice(0, at) + exp + html.slice(at);
 }
-function source(rev) { return rev && rev !== 'WORK' ? execSync(`git -C ${ROOT} show ${rev}:index.html`, { maxBuffer: 1 << 28 }).toString() : fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'); }
+function source(rev, file = 'index.html') {
+  return rev && rev !== 'WORK'
+    ? execFileSync('git', ['-C', ROOT, 'show', rev + ':' + file], { maxBuffer: 1 << 28, encoding: 'utf8' })
+    : fs.readFileSync(path.join(ROOT, file), 'utf8');
+}
 let browser;
 async function getBrowser() { return browser || (browser = await chromium.launch()); }
 // opts: rev (git sha or null for working copy), time (ISO or ms; uses Playwright fake clock), tz, storage {key:value}, viewport
@@ -29,7 +33,8 @@ async function openGame(opts = {}) {
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
-  const html = instrument((opts.mutate || (x => x))(source(opts.rev === undefined ? process.env.GIFFEN_REV : opts.rev)));
+  const rev = opts.rev === undefined ? process.env.GIFFEN_REV : opts.rev;
+  const html = instrument((opts.mutate || (x => x))(source(rev)));
   await page.route('**/*', async route => {
     const u = new URL(route.request().url());
     if (u.pathname === '/' || u.pathname === '/index.html') return route.fulfill({ status: 200, contentType: 'text/html', body: html });
@@ -37,6 +42,10 @@ async function openGame(opts = {}) {
     // Cloudflare Web Analytics beacon: an empty script, so no test ever reaches the network.
     if (u.hostname === 'static.cloudflareinsights.com') return route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
     if (u.hostname.endsWith('.workers.dev')) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"verdict":"unavailable"}' });
+    if (u.hostname === 'giffen.test' && ['/styles.css', '/question-bank.js'].includes(u.pathname)) {
+      const file = u.pathname.slice(1);
+      return route.fulfill({ contentType: file.endsWith('.css') ? 'text/css' : 'text/javascript', body: source(rev, file) });
+    }
     const f = path.join(ROOT, u.pathname);
     if (u.hostname === 'giffen.test' && fs.existsSync(f) && fs.statSync(f).isFile()) return route.fulfill({ path: f });
     return route.fulfill({ status: 404, body: '' });

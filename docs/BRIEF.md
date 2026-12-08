@@ -3,7 +3,7 @@ Reference build: V5.1 game + V5.2 stats page (branch; V5.1 is live on main). V4.
 Prepared: 3 December 2026
 Website: https://giffen-game.github.io/
 Public repository: https://github.com/Giffen-game/giffen-game.github.io
-Main implementation: index.html
+Main implementation: index.html, styles.css and question-bank.js
 
 READ THIS FIRST
 
@@ -256,9 +256,9 @@ The creator wants the game to teach accurate economics. Explanations should be a
 
 13. TECHNICAL IMPLEMENTATION AND DEPLOYMENT
 
-Giffen is currently a vanilla HTML/CSS/JavaScript application hosted as a static GitHub Pages website. Almost the entire game, including data, interface, drawing routines, styles, fonts, matcher, gameplay logic and storage logic, is contained in one index.html file. There is no framework dependency, build step, database server, account system or AI service required for the main game. The HTML includes search-engine metadata, canonical URL, social preview metadata and site verification. Existing image/icon and SEO assets in the repository should not be removed unnecessarily.
+Giffen is currently a vanilla HTML/CSS/JavaScript application hosted as a static GitHub Pages website. Edit styles.css for layout, typography and embedded fonts. Edit question-bank.js for dated prompt batches, their base answers and explanations. The page loads those batches before index.html applies revision-specific corrections. Matching, scoring, the Daily schedule and saves are in index.html. There is no framework dependency, build step, database server, account system or AI service required for the main game. The HTML includes search-engine metadata, canonical URL, social preview metadata and site verification. Existing image/icon and SEO assets in the repository should not be removed unnecessarily.
 
-The app uses canvas for pixel art, normal DOM controls and dynamically rendered HTML for menus/results, CSS for the terminal skin, browser Web Audio, Intl for London dates, browser storage, and standard browser APIs for sharing, clipboard, backup downloads and optional installation. The latest file is roughly 943 KiB; most assets and data are inline. Lazy construction of per-question answer structures reduces initial matching setup cost. Keep the game lightweight and mobile-friendly.
+The app uses canvas for pixel art, normal DOM controls and dynamically rendered HTML for menus/results, CSS for the terminal skin, browser Web Audio, Intl for London dates, browser storage, and standard browser APIs for sharing, clipboard, backup downloads and optional installation. Lazy construction of per-question answer structures reduces initial matching setup cost. Keep the game lightweight and mobile-friendly.
 
 Optional installable PWA support uses four separate root files: manifest.webmanifest, sw.js, pwa-192.png and pwa-512.png. The manifest specifies standalone display and icons. The companion service worker is designed to cache the app's same-origin static assets and prefer current network content for normal navigation, with cached fallback for offline use. The main file registers /sw.js in a secure HTTP(S) context. These companion files must be uploaded to the repository for full installation/offline behaviour; their existence in a development ZIP does not prove deployment. Actual offline installation and cache updating should be tested on the real host, especially after version changes.
 
@@ -310,7 +310,7 @@ Design (decided by the creator):
      - "new": correct but unlisted, scored under the player's own words and logged for the creator's review. Since V4.9 it pays the Luxury tier (tier 3, 45 points) in Practice and Margin Call, and in dated rounds from AI_LUX_FROM (5 Dec 2026); earlier dated rounds keep tier 1. Saved results are never re-scored.
      - "wrong_direction": shown as "Right idea, wrong direction".
      - "wrong": "Not on the list".
-3. Trusted bank only. The Worker never trusts answer lists sent by the browser; a fake list would poison the shared cache. It loads bank.json from the live site, which tools/build-bank.js generates from index.html (revisions 35, 4 and 5). The browser sends only {rev, id, h, a, c}:
+3. Trusted bank only. The Worker never trusts answer lists sent by the browser; a fake list would poison the shared cache. It loads bank.json from the live site, which tools/build-bank.js generates from index.html and question-bank.js (revisions 35, 4 and 5). The browser sends only {rev, id, h, a, c}:
    - rev: the bank revision;
    - id: the prompt id;
    - h: a short hash of that prompt's text, answer names and tiers;

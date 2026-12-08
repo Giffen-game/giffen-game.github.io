@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Moved the game stylesheet to `styles.css` and the dated prompt batches and explanations to `question-bank.js`. The offline cache includes both files.
+
 ## V5.10: prompt wording audit
 - 26 prompts reworded in bank revision 6 (Practice now, Daily from 1 Jan 2027) in the A-level specs' own language, same meaning and same answer lists: 228, 246, 254, 256, 264, 266, 275, 289, 297, 309, 319, 323, 330, 336, 344, 345, 349, 351, 353, 360, 362, 368, 372, 391, 398, 435 (V6_WORDING). Freeze exception for displayed wording only (answers, tiers, keys and the schedule stay frozen): rev 5 carries the new text too, so the AI checker always gets it, and the switch happens at London midnight: Dailies dated before 9 Dec 2026 (WORDING_FROM) keep the text they were played with (435 on 5 Dec, 368 and 391 on 8 Dec); the first reworded Daily is 228 on 12 Dec. Revisions 35 and 4 keep their text.
 - Off-spec prompts removed from Practice and from the Daily from 1 Jan: 355 (testing a nudge), 285 and 286 (franchising). Done with a copy of the not-yet-served 1 Jan epoch that also retires them (same seeds), so December is unchanged; January onwards is redrawn. epochFor now picks the latest start date. Service-worker cache `giffen-static-v5-10-20261207`.

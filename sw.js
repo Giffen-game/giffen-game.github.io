@@ -1,6 +1,6 @@
 /* Giffen PWA: cache only the app's own static files; prefer current network content. */
-const CACHE='giffen-static-v5-10-20261207';
-const ASSETS=['/','/index.html','/manifest.webmanifest','/pwa-192.png','/pwa-512.png','/favicon.ico','/favicon-48x48.png','/favicon-96x96.png','/favicon-192x192.png','/apple-touch-icon.png'];
+const CACHE='giffen-static-v5-10-assets-20261208';
+const ASSETS=['/','/index.html','/styles.css','/question-bank.js','/manifest.webmanifest','/pwa-192.png','/pwa-512.png','/favicon.ico','/favicon-48x48.png','/favicon-96x96.png','/favicon-192x192.png','/apple-touch-icon.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('giffen-static-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{

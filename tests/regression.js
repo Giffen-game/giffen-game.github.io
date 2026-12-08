@@ -300,7 +300,7 @@ async function historyTests() {
   const log = execSync(`git -C ${H.ROOT} log --format=%h%x09%cI`).toString().trim().split('\n').map(l => l.split('\t'));
   const versions = []; let lastBlob = null;
   for (const [sha, when] of log.reverse()) {
-    let blob; try { blob = execSync(`git -C ${H.ROOT} rev-parse ${sha}:index.html 2>/dev/null`).toString().trim(); } catch { continue; }
+    let blob; try { blob = execSync(`git -C ${H.ROOT} ls-tree ${sha} -- index.html question-bank.js`).toString().trim(); } catch { continue; }
     if (blob && blob !== lastBlob) { versions.push({ sha, when }); lastBlob = blob; }
   }
   const days = ['2026-12-01', '2026-12-02', '2026-12-03'], future = dates('2026-12-04', 28);
@@ -751,8 +751,7 @@ async function p1SiteTests() {
   check(G, 'title, description, canonical, Open Graph and Twitter tags kept', /<title>[^<]+<\/title>/.test(html) && /<meta name="description" content="[^"]{50,}"/.test(html) && /<link rel="canonical" href="https:\/\/giffen-game\.github\.io\/"/.test(html) && /property="og:image"/.test(html) && /name="twitter:card"/.test(html), null);
 }
 async function p1UiTests() {
-  const fs = require('fs'), path = require('path');
-  const old = H.source(V47), now = fs.readFileSync(path.join(H.ROOT, 'index.html'), 'utf8');
+  const old = H.source(V47), now = H.source('WORK') + H.source('WORK', 'styles.css');
   const fira = (old.match(/@font-face\{font-family:'Fira Sans'[^}]*\}/g) || []).join('').length;
   check('P1 fonts', `unused Fira Sans fonts removed (${(fira / 1024).toFixed(0)} KB of embedded font data gone)`, !/Fira Sans/.test(now) && fira >= 70000, fira);
   const fonts = async rev => { const g = await H.openGame({ rev, time: '2026-12-03T10:00:00Z' }); const p = g.page;
@@ -856,7 +855,8 @@ async function wrappedTests() {
 }
 
 // ---------- V5.1 visitor stats ----------
-const BEACON = `<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "32e869d854e34d539ce921b8ebeeb46a"}'></script>`;
+// Compare against the deployed snippet without duplicating its site token in tests.
+const BEACON = H.source('a452803').match(/<script defer src='https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js'[^>]*><\/script>/)[0];
 async function statsTests() {
   const G = 'Visitor stats (V5.1)', fs = require('fs'), path = require('path');
   const html = fs.readFileSync(path.join(H.ROOT, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(H.ROOT, 'sw.js'), 'utf8');
@@ -896,7 +896,7 @@ async function statsPageTests() {
   const page0 = R('stats.html'), idx = R('index.html');
   check(G, 'stats.html exists, noindex, kept out of the sitemap, robots.txt, the game and the service-worker cache', !!page0 && /<meta name="robots" content="noindex, ?nofollow">/.test(page0) && !/stats/.test(R('sitemap.xml')) && /^Disallow:\s*\/stats\.html\s*$/m.test(R('robots.txt')) && !/stats\.html/.test(idx) && !/stats/.test(R('sw.js')), null);
   check(G, 'the key is never written to localStorage or put in a URL (source check)', !!page0 && !/localStorage/.test(page0) && !/[?&#]key=/i.test(page0) && /sessionStorage/.test(page0), null);
-  const KEY = 'admin-key-0123456789', today = '2026-12-20';
+  const KEY = require('node:crypto').randomUUID(), today = '2026-12-20';
   const open = async ({ stats = 'ok', traffic = 'ok' } = {}) => {
     const g = await H.openGame({ time: '2026-12-20T12:00:00Z' }); g.reqs = [];
     await g.page.route('https://giffen-checker.giffen-game.workers.dev/**', async r => {
