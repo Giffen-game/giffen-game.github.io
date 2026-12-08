@@ -388,3 +388,65 @@ button.board-player:hover,button.board-player[aria-pressed=true]{background:#352
 .board-prompt h4{grid-column:1/-1}.board-answer{display:grid;gap:.2rem;overflow-wrap:anywhere}.board-answer small{color:#a5b0bb}.board-answer b{color:#ffb000}
 @media(max-width:520px){.board-prompt{grid-template-columns:1fr}.board-answer{grid-template-columns:minmax(4rem,1fr) 2fr auto;align-items:baseline}.board-answer b{white-space:nowrap}}
 .board-opt{display:block;font-size:.82rem;color:#a5b0bb;margin:.55rem 0}.board-opt[hidden]{display:none}.board-opt input{accent-color:#ffb000}
+
+/* The rooms below the skyline. Keep all controls and labels as live HTML. */
+#tp-practice { --room: url("art/practice.webp"); }
+#tp-prices, .daily-board { --room: url("art/exchange.webp"); }
+#tp-archive { --room: url("art/archive.webp"); }
+#tp-folio { --room: url("art/ledger.webp"); }
+#tp-trophies { --room: url("art/vault.webp"); }
+.tp:where(#tp-practice,#tp-prices,#tp-archive,#tp-folio,#tp-trophies) .terminal-head {
+  position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column;
+  justify-content:flex-end; align-items:flex-start; gap:7px; min-height:146px;
+  box-sizing:border-box; padding:20px; border:1px solid #78603c; border-bottom:3px solid #a47c41;
+  background:#101519;
+}
+.tp .terminal-head h2,.tp .terminal-head p { position:relative; flex-basis:auto; }
+.tp:where(#tp-practice,#tp-prices,#tp-archive,#tp-folio,#tp-trophies) .terminal-head::before {
+  content:""; position:absolute; z-index:-1; inset:0; width:auto; height:auto; box-shadow:none;
+  background:linear-gradient(90deg,#0c1117 4%,#0c1117ef 35%,transparent 75%),var(--room) right center / auto 100% no-repeat;
+  image-rendering:pixelated;
+}
+.tp .terminal-head p { max-width:48%; color:#d4d4ca; }
+#end .endTop { padding:18px; min-height:136px; border-bottom:2px solid #916c3d;
+  background:linear-gradient(90deg,#10151b 12%,#10151bde 39%,transparent 76%),url("art/bell.webp") right center / auto 100% no-repeat;image-rendering:pixelated; }
+#end .endTop .glv {visibility:hidden}
+.daily-board::before {content:"";display:block;height:98px;background:var(--room) center 50% / cover;image-rendering:pixelated;border-bottom:2px solid #a47c41}
+.daily-board .board-player {border-color:#69543a;box-shadow:inset 0 1px #37352d}
+@media(max-width:600px){
+  .tp:where(#tp-practice,#tp-prices,#tp-archive,#tp-folio,#tp-trophies) .terminal-head {min-height:174px;padding:12px}
+  .tp:where(#tp-practice,#tp-prices,#tp-archive,#tp-folio,#tp-trophies) .terminal-head::before {background:linear-gradient(0deg,#0d1218 5%,#0d1218ed 31%,transparent 72%),var(--room) center 32% / cover}
+  .tp .terminal-head p {max-width:100%}
+  #end .endTop {min-height:115px;padding:10px}
+}
+
+/* Continuous counter and night-window texture behind the room illustrations. */
+.tp:where(#tp-practice,#tp-prices,#tp-archive,#tp-folio,#tp-trophies) .terminal-head {
+  background:repeating-linear-gradient(90deg,#17222f 0 2px,transparent 2px 38px),repeating-linear-gradient(0deg,#101822 0 2px,#141d28 2px 20px);
+  border:0;border-bottom:3px double #746246;margin-inline:0
+}
+.tp:where(#tp-practice,#tp-prices,#tp-archive,#tp-folio,#tp-trophies) .terminal-head::before {
+  background:var(--room) right 52% / auto 130% no-repeat;
+  mask-image:linear-gradient(90deg,transparent max(0%,calc(100% - 440px)),#000 calc(100% - 235px));
+}
+#end .endTop {background:linear-gradient(90deg,#10151b calc(100% - 400px),transparent calc(100% - 185px)),url("art/bell.webp") right center / auto 120% no-repeat}
+dialog.daily-board {max-width:min(94vw,660px);background-color:#101720;border-color:#726449}
+.daily-board::before {display:none}
+.daily-board .ph {padding:18px 12px;min-height:72px;background:linear-gradient(90deg,#101720 12%,#101720d9 40%,#10172033 80%),var(--room) right center / auto 150% no-repeat;image-rendering:pixelated;border-bottom:3px double #83734d}
+.daily-board .ph button{background:#111923;padding:.4rem}
+.daily-board .board-player {display:grid;grid-template-columns:3.1rem 1fr auto;align-items:center;gap:.65rem;background:linear-gradient(#222e3c,#17212b);border:1px solid #42515f;padding:.5rem .8rem;color:#e5e0cf}
+.podium-rank {font-family:var(--px);background:#283343;border:2px solid #8392a1;padding:5px 2px;text-align:center;color:#c7d3e1;box-shadow:inset 0 -3px #18202a}
+[data-rank="1"] .podium-rank{color:#ffcf5a;border-color:#aa8344;background:#3a3320}
+[data-rank="3"] .podium-rank{color:#d59d76;border-color:#89664b;background:#342a26}
+.daily-board .board-player b{color:#ffcf5a;font-family:var(--px);font-size:.82rem}
+.daily-board .board-player[aria-pressed=true]{border-color:#ffcf5a;box-shadow:inset 4px 0 #ffb000}
+.board-prompt{background:#16202b;margin:10px 0;border:1px solid #364553;padding:10px;gap:8px}
+.board-prompt h4{margin:0 0 2px;line-height:1.45}
+.board-answer{--trade:#87bfcb;background:#10171d;padding:8px;border-top:2px solid var(--trade);align-content:start}
+.board-answer:last-child{--trade:#edb655}
+.board-answer small,.board-answer b{color:var(--trade)}
+.trade-meter{display:block;height:5px;background:repeating-linear-gradient(90deg,transparent 0 8px,#10171d 8px 10px),linear-gradient(90deg,var(--trade) var(--paid),#293440 var(--paid))}
+@media(max-width:600px){
+ .tp:where(#tp-practice,#tp-prices,#tp-archive,#tp-folio,#tp-trophies) .terminal-head::before{background:var(--room) center 40% / cover;mask-image:linear-gradient(0deg,transparent,#0003 30%,#000 70%)}
+ .board-answer .trade-meter{grid-column:1/-1}
+}

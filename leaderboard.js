@@ -86,7 +86,10 @@ function setupDailyBoard(getDaily) {
         row.append(element('h4',prompt));
         for(const [label,answer] of [['You',view.own[i]],[result.player.name,result.answers[i]]]){
           const cell=element('div',null,'board-answer');
-          cell.append(element('small',label),element('span',answer.name||'No accepted answer'),element('b',answer.points+' pts'));row.append(cell);
+          const meter=element('i',null,'trade-meter');
+          meter.setAttribute('aria-hidden','true');
+          meter.style.setProperty('--paid',100*answer.points/Math.max(1,view.own[i].points,result.answers[i].points)+'%');
+          cell.append(element('small',label),element('span',answer.name||'No accepted answer'),element('b',answer.points+' pts'),meter);row.append(cell);
         }
         area.append(row);
       });
@@ -111,9 +114,11 @@ function setupDailyBoard(getDaily) {
     content.replaceChildren();
     if(value.count===0)content.append(element('p','No scores posted yet.'));
     for(const player of value.leaders){
-      const label='#'+player.rank+'  '+player.name+' · '+player.score+' pts';
+      const label=player.name;
       const eligible=view.record && run()?.date===view.date;
       const row=eligible?button(label,'board-player',()=>compare(player)):element('p',label,'board-player');
+      row.replaceChildren(element('span','#'+player.rank,'podium-rank'),element('strong',player.name),element('b',player.score+' pts'));
+      row.dataset.rank=player.rank;
       if(eligible){row.dataset.player=player.id;row.setAttribute('aria-pressed','false');}
       content.append(row);
     }
