@@ -324,6 +324,23 @@ export default {
       if (u.pathname === '/log') return log(req, env);
       return u.pathname === '/stats' ? stats(req, env, cors) : traffic(req, env, cors);
     }
+    // Service-binding requests have no browser Origin. Only return a confirmation for
+    // an existing positive verdict. This route never runs the model or writes to KV.
+    if (u.pathname === '/board-verdict') {
+      if (req.method !== 'POST' || origin || u.hostname !== 'checker') return json({error:'forbidden'},403);
+      try {
+        const {rev,id,h,a,c}=await req.json();
+        if (!REVS.includes(rev) || !Number.isInteger(id) || typeof h!=='string' || h.length>16 ||
+            typeof a!=='string' || !a || a.length>MAXC || typeof c!=='string' || c.length>MAXC) return json({confirmed:false},400);
+        const entry=(await loadBank(env,ctx))[rev]?.get(id);
+        if (!entry || entry.h!==h || blocked(entry,norm(c||a),a)) return json({confirmed:false});
+        for(const text of new Set([a,c].filter(Boolean))){
+          const hit=await env.VERDICTS.getWithMetadata(`v:${rev}:${id}:${h}:${norm(text)}`, 'json');
+          if(hit.value?.verdict==='new' && (norm(text)===norm(a) || norm(hit.metadata?.o||'')===norm(a)))return json({confirmed:true});
+        }
+        return json({confirmed:false});
+      }catch{return json({error:'unavailable'},503);}
+    }
     if (u.pathname !== '/check' && u.pathname !== '/done') return json({ error: 'not found' }, 404);
     if (origin !== allowed) return json({ error: 'forbidden' }, 403);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { 'access-control-allow-origin': allowed, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'Origin' } });

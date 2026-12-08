@@ -370,3 +370,21 @@ button.btn,button.tab,button.link,button.tog small,.px,.px16,.px24,.px32{font-fa
 @media(max-width:620px){.v4-grid{grid-template-columns:1fr}}
 @media(max-width:360px){body{font-size:14px}.v4-tile{padding:11px}.terminal-options{max-height:200px}.select-trigger{overflow-wrap:anywhere}}
 
+
+/* Daily leaderboard: use the same amber market tape and terminal labels as the result card. */
+.board-open,.board-player{font:inherit;color:var(--amber,#ffb000);background:transparent;border:1px solid #58472c;padding:.55rem .8rem;text-align:left;cursor:pointer}
+.board-open{display:block;margin:.75rem 0}
+.board-open[hidden]{display:none}
+.daily-board{width:min(38rem,94vw);max-height:85vh;overflow:auto;box-sizing:border-box}
+.daily-board h2,.daily-board h3,.daily-board h4{font-size:1rem;margin:.6rem 0}
+.daily-board .ph{display:flex;align-items:center;justify-content:space-between}
+.board-player{display:block;width:100%;margin:.35rem 0;font-variant-numeric:tabular-nums}
+p.board-player{cursor:default}
+button.board-player:hover,button.board-player[aria-pressed=true]{background:#35291a;border-color:#ffb000}
+.board-form{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.board-form input{width:12rem;max-width:100%;font:inherit;background:#11151a;color:#f3ecd9;border:1px solid #687079;padding:.45rem}
+.board-form p{flex-basis:100%;margin:0}
+.board-totals{color:#ffb000}.board-prompt{border-top:1px solid #41464c;padding:.5rem 0;display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.board-prompt h4{grid-column:1/-1}.board-answer{display:grid;gap:.2rem;overflow-wrap:anywhere}.board-answer small{color:#a5b0bb}.board-answer b{color:#ffb000}
+@media(max-width:520px){.board-prompt{grid-template-columns:1fr}.board-answer{grid-template-columns:minmax(4rem,1fr) 2fr auto;align-items:baseline}.board-answer b{white-space:nowrap}}
+.board-opt{display:block;font-size:.82rem;color:#a5b0bb;margin:.55rem 0}.board-opt[hidden]{display:none}.board-opt input{accent-color:#ffb000}

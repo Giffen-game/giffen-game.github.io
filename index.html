@@ -54,7 +54,7 @@
     <div class="ph"><span id="hNo">Today’s session</span><span class="dim" id="hDate"></span></div>
     <div class="tk">
       <div><h1 class="head24" id="hHead">Name the answer nobody else thinks of.</h1><p class="body" id="hBody"></p></div>
-      <div><p class="event" id="hEvent" hidden></p><p class="nextG" id="hNext" hidden></p><div class="row" id="hBtns"></div><p id="dailyTarget" class="note"></p><p class="habout">Giffen is a free daily A-level economics game: seven prompts, and the less obvious your right answer, the more it scores. No sign-up.</p></div>
+      <div><p class="event" id="hEvent" hidden></p><p class="nextG" id="hNext" hidden></p><div class="row" id="hBtns"></div><button class="board-open" id="homeBoard" type="button">Today’s leaderboard <span aria-hidden="true">▸</span></button><label class="board-opt" id="boardOptLabel"><input id="boardOpt" type="checkbox" checked> Verify my Daily for leaderboard comparisons</label><p id="dailyTarget" class="note"></p><p class="habout">Giffen is a free daily A-level economics game: seven prompts, and the less obvious your right answer, the more it scores. No sign-up.</p></div>
     </div>
   </div>
   <div class="panel desk">
@@ -111,6 +111,7 @@
     <p class="rank" id="eRank"></p><div id="sessionMetrics" class="v4-report"></div>
     <div class="chart" id="eChart" data-maxh="240"></div>
   </div>
+  <button class="board-open" id="endBoard" type="button" hidden>Today’s leaderboard <span aria-hidden="true">▸</span></button>
   <p class="nextG" id="eNext" hidden></p>
   <div class="row endBtns">
     <button class="btn share" id="share" type="button" hidden>Share</button>
@@ -125,8 +126,14 @@
   </div>
 </section>
 </main>
-<footer class="foot"><p class="v4-version">GIFFEN V5.1 · BANK REVISION 6</p><p>A fan-made game about A-level economics. <span id="privNote">No accounts. Your scores stay in your browser. Cloudflare Web Analytics counts visits anonymously, with no cookies. Nothing else is sent unless you email us.</span> Valid specialist examples beyond the syllabus can score where the prompt permits them. Not affiliated with any exam board.</p><p><a class="mlink" id="footMail" href="mailto:giffen.game@gmail.com">Report a problem</a></p></footer>
+<footer class="foot"><p class="v4-version">GIFFEN V5.1 · BANK REVISION 6</p><p>A fan-made game about A-level economics. <span id="privNote">No accounts. Your game is saved on this device. Cloudflare Web Analytics counts visits anonymously, with no cookies. Leaderboard verification sends anonymous, sealed prompt results during play. Using the optional leaderboard sends your Daily result for verification when you compare or add a score. Joining lists your nickname and score, and finishers can compare the top three players’ accepted answers.</span> Valid specialist examples beyond the syllabus can score where the prompt permits them. Not affiliated with any exam board.</p><p><a class="mlink" id="footMail" href="mailto:giffen.game@gmail.com">Report a problem</a></p></footer>
 <dialog class="v4-building-dialog" id="buildingDialog" aria-labelledby="buildingTitle"><h2 id="buildingTitle"></h2><canvas id="buildingPortrait" aria-hidden="true"></canvas><p id="buildingDescription"></p><p id="buildingDate" class="note"></p><button class="btn" type="button" id="buildingClose">Close</button></dialog>
+<dialog class="v4-building-dialog daily-board" id="dailyBoard" aria-labelledby="boardTitle">
+  <div class="ph"><h2 id="boardTitle">Today’s leaderboard</h2><button class="link" id="boardClose" type="button">Close</button></div>
+  <p class="dim" id="boardDate"></p>
+  <div id="boardContent"></div>
+  <p role="status" id="boardStatus"></p>
+</dialog>
 <dialog class="v4-building-dialog wrapped" id="wrappedDialog" aria-labelledby="wrappedTitle"><div id="wrappedCard"></div><div id="wrappedFallback"></div><div class="wbtns"><button class="btn share" id="wrappedShare" type="button">Share</button><button class="btn alt" type="button" id="wrappedClose">Close</button></div></dialog>
 <dialog class="intro" id="intro" aria-labelledby="introH">
   <h2 class="ph" id="introH">How to play</h2>
@@ -135,6 +142,7 @@
   <button class="btn" id="introOk" type="button">Got it</button>
 </dialog>
 
+<script src="leaderboard.js"></script>
 <script src="question-bank.js"></script>
 <script>
 {
@@ -1871,6 +1879,7 @@ function renderDaily(){
     label='Play today’s round'}
   $('hNext').hidden=!(d&&d.done);tickNext();
   $('hEvent').hidden=!ev;if(ev)$('hEvent').innerHTML=`<span>Event</span><b>${ev.name}.</b> ${ev.rule}`;
+  $('boardOptLabel').hidden=!!d;
   $('hBtns').innerHTML=`<button class="btn" id="hGo" type="button"${off?' disabled':''}>${label}</button><button class="link" id="hHow" type="button">How to play</button><button class="link" id="hCity" type="button">City unlocks</button>`;$('hGo').onclick=go;$('hHow').onclick=()=>intro(true);$('hCity').onclick=showCity}
 
 const TABS=['practice','prices','trophies','archive','folio','city','settings'];
@@ -1898,7 +1907,7 @@ function start(mode,date){
     if(mode==='archive'&&(!validArchive(S.dk)))return;
     
     const records=ledger();let d=records[S.dk];
-    if(!d){const ids=dailyIds(S.dk),ev=EVENTS[hash('event|'+S.dk)%EVENTS.length];d=records[S.dk]={ids,res:[],done:false,revision:bankVersionFor(S.dk),ev:ev.id,max:evMax(ev,ids.map(id=>bankFor(bankVersionFor(S.dk))[id])),target:targetFor(S.dk)};save();if(mode==='daily')renderTape()}
+    if(!d){if(mode==='daily') boardProgress?.begin(S.dk);const ids=dailyIds(S.dk),ev=EVENTS[hash('event|'+S.dk)%EVENTS.length];d=records[S.dk]={ids,res:[],done:false,revision:bankVersionFor(S.dk),ev:ev.id,max:evMax(ev,ids.map(id=>bankFor(bankVersionFor(S.dk))[id])),target:targetFor(S.dk)};save();if(mode==='daily')renderTape()}
     if(d.done)return showSaved(S.dk,mode);if(!d.target)d.target=targetFor(S.dk);
     S.revision=d.revision||bankVersionFor(S.dk);S.ev=evById(d.ev);S.lim=S.ev&&S.ev.id==='rush'?20:LIM;
     S.list=d.ids.map(id=>shownQ(bankFor(S.revision)[id],S.dk));S.res=d.res.map((x,i)=>shownRes(unpack(x,S.ev,i,S.list.length,S.revision),S.list[i]));S.i=S.res.length;
@@ -2017,7 +2026,24 @@ function unchecked(reason,fin){
   retype()
 }
 // When the checker is on, the footer says what leaves the browser.
-if(AI_URL){const p=document.getElementById('privNote');if(p)p.textContent='No accounts. Your scores stay in your browser. Cloudflare Web Analytics counts visits anonymously, with no cookies. When you finish a Daily, only its date is sent, to count how many are played. An answer the game doesn\u2019t recognise is sent, with only the prompt number, to an answer checker; accepted new answers may be added to the list. Nothing else is sent unless you email us.'}
+if(AI_URL){const p=document.getElementById('privNote');if(p)p.textContent='No accounts. Your game is saved on this device. Cloudflare Web Analytics counts visits anonymously, with no cookies. An anonymous completion count uses only the Daily date. An answer the game doesn\u2019t recognise is sent, with only the prompt number, to an answer checker; accepted new answers may be added to the list. Leaderboard verification sends anonymous, sealed prompt results during play. Using the optional leaderboard sends your Daily result for verification when you compare or add a score. Joining lists your nickname and score, and finishers can compare the top three players’ accepted answers.'}
+function boardRecord(results, withCorrection=false) {
+  return results.map(r => ({id:r.id, answer:r.t ? r.n : null, tier:r.t, newAnswer:!!(r.ai && r.a < 0 && r.t),
+    ...(withCorrection && r.ai && r.a<0 && r.t ? {corrected:aiFix(r.n)} : {})}));
+}
+let boardProgress;
+if (typeof setupDailyBoard === 'function') {
+  boardProgress=setupDailyBoard(() => {
+    const date = ldnKey(), daily = store.daily[date];
+    if (!daily?.done) return {date};
+    return {
+      date, score: daily.score,
+      prompts: daily.ids.map(id => shownQ(bankFor(daily.revision || bankVersionFor(date))[id], date).q),
+      own: daily.res.map(r => ({name: r.t ? r.n : null, points:r.p})),
+      record: boardRecord(daily.res,true)
+    };
+  });
+}
 // V5.1: anonymous count of completed Dailies. Once per device per Daily the Worker gets {d: London date} and nothing else
 // (no id, no score, no answers). Sent as plain text, so there is no CORS preflight. A date is marked sent only when the
 // Worker accepts it; otherwise it is tried again on a later visit (today's and yesterday's Daily only).
@@ -2062,7 +2088,7 @@ function settle(hit,how,checkFailure){
   if(S.revealed||writeBlocked||S.checking)return;S.revealed=true;cancelAnimationFrame(S.raf);
   const el=(performance.now()-S.t0)/1000,q=S.list[S.i],t=hit?hit.m.a.tier:0,pts=evPts(S.ev,t,S.i,S.list.length);
   S.res.push({q,checkFailure,input:hit?hit.input:'',ans:hit?hit.m.a:null,tier:t,pts,ap:false,aiv:!!(hit&&hit.ai),timeout:!hit&&how==='timeout',tries:S.tries,legacy:false,ms:hit&&hit.fin?S.lim*1000:Math.max(0,Math.min(86400000,Math.round(Date.now()-(S.startedAt||Date.now()))))});
-  if(S.mode!=='archive'){rec(q.id,TIERS[t].p);store.life+=pts;for(let j=1;j<=rankOf(store.life);j++)if(!store.buildDates[j]&&j>store.rank)store.buildDates[j]=ldnKey();}if(dated())persist();else save();reveal(true);if(S.mode==='archive')return;
+  if(S.mode!=='archive'){rec(q.id,TIERS[t].p);store.life+=pts;for(let j=1;j<=rankOf(store.life);j++)if(!store.buildDates[j]&&j>store.rank)store.buildDates[j]=ldnKey();}if(dated())persist();else save();if(S.mode==='daily')boardProgress?.queue(S.dk,boardRecord(currentRecord().res));reveal(true);if(S.mode==='archive')return;
   // Trophies won mid-prompt (Contrarian) wait until the prompt ends, so nothing covers the answer box while the clock runs.
   // They're kept in the save, so a refresh mid-prompt doesn't lose the toast.
   const won=store.held||[];delete store.held;save();const ai=!!(hit&&hit.ai);
@@ -2151,6 +2177,7 @@ function showSaved(date=DK,mode='daily'){const d=(mode==='archive'?store.archive
 function sessionMax(){const d=dated()?currentRecord():null;return Math.max(d?.max||evMax(S.ev,S.list),S.res.reduce((a,r)=>a+r.pts,0))}
 function end(fresh){
   show('end');
+  $('endBoard').hidden = S.mode !== 'daily' || S.dk !== ldnKey();
   const total=S.res.reduce((s,r)=>s+r.pts,0),max=sessionMax(),rk=sessionVerdict(S.res);
   const dk=S.dk||DK;$('eMeta').textContent=dated()?`Giffen #${DAYNO(dk)}${S.mode==='archive'?' (archive)':''}${S.ev?': '+S.ev.name:''}`:S.mode==='weak'?'Margin call':'Practice session';$('eDate').textContent=dated()?sdate(dk):'';
   flap($('eScore'),String(total).padStart(3,'0'),!fresh);$('eMax').textContent='/'+max;

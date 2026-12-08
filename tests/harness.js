@@ -42,7 +42,7 @@ async function openGame(opts = {}) {
     // Cloudflare Web Analytics beacon: an empty script, so no test ever reaches the network.
     if (u.hostname === 'static.cloudflareinsights.com') return route.fulfill({ status: 200, contentType: 'text/javascript', body: '' });
     if (u.hostname.endsWith('.workers.dev')) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"verdict":"unavailable"}' });
-    if (u.hostname === 'giffen.test' && ['/styles.css', '/question-bank.js'].includes(u.pathname)) {
+    if (u.hostname === 'giffen.test' && ['/styles.css', '/question-bank.js', '/leaderboard.js'].includes(u.pathname)) {
       const file = u.pathname.slice(1);
       return route.fulfill({ contentType: file.endsWith('.css') ? 'text/css' : 'text/javascript', body: source(rev, file) });
     }
