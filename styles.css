@@ -469,3 +469,16 @@ button.logo {background:none;border:0;color:inherit;cursor:pointer;padding:0}
 @media(min-width:700px){
   .session-intro::after{content:"";display:block;width:min(100%,420px);aspect-ratio:210/80;margin-top:12px;background:url("art/ticker.png") left bottom / contain no-repeat;image-rendering:pixelated}
 }
+
+/* Furnish the open spaces alongside the two-column Practice controls. */
+@media(min-width:900px){
+  #tp-practice > .prow{position:relative;padding-right:38%}
+  #tp-practice > .prow::after{
+    content:"";position:absolute;top:0;right:0;width:38%;max-width:384px;aspect-ratio:192/74;
+    background:url("art/training-desk.png") center / contain no-repeat;image-rendering:pixelated;pointer-events:none;
+  }
+  #tp-practice .ppan > div:last-child::after{
+    content:"";display:block;width:min(100%,256px);aspect-ratio:128/78;margin:1rem auto 0;
+    background:url("art/practice-stopwatch.png") center / contain no-repeat;image-rendering:pixelated;
+  }
+}
