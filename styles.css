@@ -464,3 +464,8 @@ button.logo {background:none;border:0;color:inherit;cursor:pointer;padding:0}
 .daily-board .board-invite-form{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem}
 .daily-board .board-invite-form input{box-sizing:border-box;width:100%}
 .daily-board .board-invite-form .row{margin-top:.35rem}
+
+/* The ticker sits beneath the daily headline only in the two-column ticket. */
+@media(min-width:700px){
+  .session-intro::after{content:"";display:block;width:min(100%,420px);aspect-ratio:210/80;margin-top:12px;background:url("art/ticker.png") left bottom / contain no-repeat;image-rendering:pixelated}
+}
