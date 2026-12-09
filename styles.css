@@ -459,3 +459,8 @@ button.logo {background:none;border:0;color:inherit;cursor:pointer;padding:0}
 .tier-control {font:inherit;color:var(--c);background:transparent;border:1px solid currentColor;cursor:pointer;padding:.25em .45em;text-align:left}
 .tier-control:hover,.tier-control:focus-visible {background:#293541}
 #tierTitle,#leaveTitle {color:var(--amber)}
+
+.daily-board .board-invite-score{font-family:var(--px);font-size:1.25rem;color:#ffcf5a;margin:1rem 0 .5rem}
+.daily-board .board-invite-form{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem}
+.daily-board .board-invite-form input{box-sizing:border-box;width:100%}
+.daily-board .board-invite-form .row{margin-top:.35rem}

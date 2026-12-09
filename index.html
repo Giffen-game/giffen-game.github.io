@@ -2278,7 +2278,7 @@ function finish(){
   if(dated()){const d=currentRecord();if(d&&!d.done){d.res=S.res.map(pack);d.score=total;d.done=true;d.completed=d.completed||ldnKey();d.max=d.max||evMax(S.ev,S.list);d.at=null;save()}}
   if(S.mode==='archive'){PENDING=[];return end(true)}
   if(S.mode!=='daily'){if(S.mode==='practice')delete store.practice;store.history.push({m:S.mode,date:ldnKey(),score:total,max:evMax(S.ev,S.list),tiers:S.res.map(r=>r.tier),tries:S.res.reduce((a,r)=>a+r.tries.length,0),topics:S.res.map(r=>({topic:r.q.topic,tier:r.tier}))});store.history=store.history.slice(-500);save()}
-  sessionAwards();end(true);if(S.mode==='daily')sendDone()}
+  sessionAwards();end(true);if(S.mode==='daily'){sendDone();boardProgress?.invite(S.dk)}}
 function sessionAwards(){if(S.awardsDone||S.mode==='archive')return;S.awardsDone=true;const RS=S.res.map(r=>r.aiv?{...r,tier:0,pts:0,ans:null}:r),total=RS.reduce((s,r)=>s+r.pts,0),n=RS.length,c=k=>RS.filter(r=>r.tier===k).length;PENDING=[];const tr=(id,cond)=>{if(cond&&award(id))PENDING.push(id)};
   tr('giffen',c(5)>=3);tr('veblen',c(4)>=3);
   tr('perfect',n>=5&&RS.every(r=>r.ans&&r.tier>0&&!r.ap&&!(r.tries&&r.tries.length)));tr('crash',n>=5&&S.res.every(r=>!r.pts));tr('free',n>=5&&RS.every(r=>r.tier===1));

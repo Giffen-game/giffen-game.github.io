@@ -40,6 +40,9 @@ const local='http://127.0.0.1:'+Number(process.env.GIFFEN_BOARD_PORT||18787);
       }else await page.locator('#pass').click();
       await page.getByRole('button',{name:i===6?'Close the session':'Next prompt',exact:true}).click();
     }
+    await page.getByRole('heading',{name:'Add your score to today’s leaderboard?'}).waitFor();
+    await page.getByRole('button',{name:'Not now'}).click();
+    assert.equal(calls.includes('/join'),false);
     await page.locator('#endBoard').click();
     const leaders=page.locator('button.board-player');await leaders.first().waitFor();
     assert.equal(await leaders.count(),3);

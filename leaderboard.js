@@ -4,7 +4,7 @@ function setupDailyBoard(getDaily) {
   const dialog=el('dailyBoard'), content=el('boardContent'), status=el('boardStatus');
   const endpoint='https://giffen-leaderboard.giffen-game.workers.dev/';
   const nameKey='giffen-board-name';
-  let serial=0, view;
+  let serial=0, view, inviting=false;
   function stored(key){try{return localStorage.getItem(key)}catch{return null}}
   const runKey='giffen-board-run-v1';
   let pending=Promise.resolve();
@@ -96,18 +96,28 @@ function setupDailyBoard(getDaily) {
       if(top<0)area.scrollIntoView({block:'start'});
     });
   }
-  function joinForm(){
+  function joinForm(invitation=false){
     const form=element('form',null,'board-form'),label=element('label','Nickname'),input=element('input');
     input.id='boardNickname';label.htmlFor=input.id;input.maxLength=18;input.minLength=2;input.required=true;
     input.pattern='[A-Za-z0-9][A-Za-z0-9 _\\-]{1,17}';input.autocomplete='off';input.value=stored(nameKey)||'';
     const submit=element('button','Add my score','btn small');submit.type='submit';
     form.append(label,input,submit,element('p','Your nickname and score will be public. If you reach the top three, Daily finishers can see your accepted answers.','dim'));
-    form.onsubmit=event=>{
+    if(invitation){
+      form.classList.add('board-invite-form');
+      const actions=element('div',null,'row');
+      actions.append(submit,button('Not now','link',()=>dialog.close()));
+      form.append(actions);
+    }
+    form.onsubmit=async event=>{
       event.preventDefault();const name=input.value.trim();
-      request('join',{name,score:view.score,record:view.record},value=>{
+      if(submit.disabled)return;
+      submit.disabled=true;
+      await request('join',{name,score:view.score,record:view.record},value=>{
         try{localStorage.setItem(nameKey,value.mine.name)}catch{}
+        el('boardTitle').textContent='Today’s leaderboard';
         render(value);status.textContent='Your score is on the board.';
       });
+      submit.disabled=false;
     };return form;
   }
   function render(value){
@@ -129,13 +139,24 @@ function setupDailyBoard(getDaily) {
     else content.append(joinForm());
     const area=element('section');area.id='boardCompare';area.setAttribute('aria-live','polite');content.append(area);
   }
+  function invite(date){
+    const daily=getDaily();
+    if(dialog.open||daily.date!==date||!daily.record||run()?.date!==date)return;
+    view=daily;inviting=true;
+    el('boardTitle').textContent='Add your score to today’s leaderboard?';
+    el('boardDate').textContent=date+' · London';
+    content.replaceChildren(element('p',daily.score+' pts','board-invite-score'),joinForm(true));
+    status.textContent='';
+    dialog.showModal();
+  }
   function open(){
+    inviting=false;el('boardTitle').textContent='Today’s leaderboard';
     view=getDaily();content.replaceChildren();el('boardDate').textContent=view.date+' · London';
     dialog.showModal();
     content.append(button('Refresh board','link',()=>request('list',{},render)));
     request('list',{},render);
   }
   el('homeBoard').onclick=open;el('endBoard').onclick=open;el('boardClose').onclick=()=>dialog.close();
-  dialog.addEventListener('close',()=>{serial++;});
-  return {begin,queue};
+  dialog.addEventListener('close',()=>{serial++;if(inviting){inviting=false;el('endBoard').focus({preventScroll:true});}});
+  return {begin,queue,invite};
 }
