@@ -37,7 +37,7 @@
 </head>
 <body data-screen="home">
 <header class="top">
-  <p class="logo"><span id="logoIc" aria-hidden="true"></span>Giffen</p>
+  <button id="logoHome" class="logo" type="button" aria-label="Giffen home"><span id="logoIc" aria-hidden="true"></span>Giffen</button>
   <span class="stat" id="stats"></span>
   <button class="btn alt small snd" id="soundBtn" type="button" aria-pressed="false" aria-label="Sound effects"></button>
 </header>
@@ -82,6 +82,7 @@
 </section>
 
 <section id="play" class="solo" hidden>
+  <button class="link practice-exit" id="practiceExit" type="button" hidden>← Leave practice</button>
   <div class="panel board">
     <div class="ph"><span id="pMeta"></span><span id="pSecs" aria-live="off"></span><span id="pSay" class="sr" aria-live="polite" aria-atomic="true"></span></div>
     <div class="tline"><p class="topic" id="pTopic"></p><p class="evt" id="pEv" hidden></p></div>
@@ -135,9 +136,19 @@
   <p role="status" id="boardStatus"></p>
 </dialog>
 <dialog class="v4-building-dialog wrapped" id="wrappedDialog" aria-labelledby="wrappedTitle"><div id="wrappedCard"></div><div id="wrappedFallback"></div><div class="wbtns"><button class="btn share" id="wrappedShare" type="button">Share</button><button class="btn alt" type="button" id="wrappedClose">Close</button></div></dialog>
+<dialog class="intro" id="leavePractice" aria-labelledby="leaveTitle">
+  <h2 id="leaveTitle">Leave practice round?</h2>
+  <p>You can resume this round from Practice. A timed prompt pauses when you leave.</p>
+  <div class="row"><button class="btn" id="leaveHome" type="button">Return home</button><button class="btn alt" id="leaveStay" type="button" autofocus>Continue playing</button></div>
+</dialog>
+<dialog class="intro" id="tierDialog" aria-labelledby="tierTitle">
+  <h2 id="tierTitle"></h2><p id="tierRarity"></p><p id="tierDefinition" class="dim"></p><form method="dialog"><button class="btn alt">Close</button></form>
+</dialog>
 <dialog class="intro" id="intro" aria-labelledby="introH">
   <h2 class="ph" id="introH">How to play</h2>
   <ul id="introL"></ul>
+  <h3>The Price List</h3><div id="introPrices"></div>
+  <p class="dim">These labels describe answer rarity in Giffen. Their economic meanings are shown separately in the full Price List.</p>
   <p class="imail"><a class="mlink" id="introMail" href="mailto:giffen.game@gmail.com">Report a problem</a></p>
   <button class="btn" id="introOk" type="button">Got it</button>
 </dialog>
@@ -147,7 +158,7 @@
 <script>
 {
 const TOPICS={basics:'Economic problem',markets:'Markets and failure',firms:'Firms and structures',labour:'Labour market',macro:'Macro and policy',global:'Global economy',finance:'Financial sector',behaviour:'Behavioural economics',develop:'Development economics'};
-const TIERS=[{n:'No score',p:0,hex:'#ff5a4f',ic:''},{n:'Free good',p:10,hex:'#b4c2d1',ic:'air',jk:'Like air: no opportunity cost, so it trades for almost nothing.'},{n:'Normal good',p:25,hex:'#f0b56a',ic:'loaf',jk:'Demand rises with income, and most players buy one.'},{n:'Luxury good',p:45,hex:'#7fd6ff',ic:'watch',jk:'Demand grows faster than income. You reached a little further.'},{n:'Veblen good',p:70,hex:'#ff8ad8',ic:'diamond',jk:'The higher the price, the more people want it.'},{n:'Giffen good',p:100,hex:'#ffd84a',ic:'potato',jk:'So rare that economists still argue over whether it exists.'}];
+const TIERS=[{n:'No score',p:0,hex:'#ff5a4f',ic:''},{n:'Free good',p:10,hex:'#b4c2d1',ic:'air',jk:'A good available in sufficient abundance that using it carries no opportunity cost.'},{n:'Normal good',p:25,hex:'#f0b56a',ic:'loaf',jk:'Demand rises when consumer income rises, other things equal.'},{n:'Luxury good',p:45,hex:'#7fd6ff',ic:'watch',jk:'Demand rises more than proportionately when income rises, other things equal.'},{n:'Veblen good',p:70,hex:'#ff8ad8',ic:'diamond',jk:'A higher price can increase demand because the good conveys status.'},{n:'Giffen good',p:100,hex:'#ffd84a',ic:'potato',jk:'An inferior good for which a price rise increases quantity demanded because the income effect outweighs the substitution effect.'}];
 const LIM=25,ROUND=7;
 queueMicrotask(()=>{for(const id of ['footMail','introMail'])if(document.getElementById(id))document.getElementById(id).href=reportMail()});
 
@@ -528,6 +539,8 @@ const V41_ADDITIONS={"162":[[5,"Lombard loan","lombard lending","lombard credit"
 const V4_ADDITIONS={61:[[2,'Computer and mouse','desktop computer and mouse','computer and computer mouse','pc and mouse'],[2,'Computer mouse and keyboard','keyboard and mouse','computer keyboard and mouse']]};
 // Bank revision 6. V6_SPLIT: [answer that had both, new answer, its keys moved out, extra spellings]; the new answer keeps the old tier.
 const V6_SPLIT={2:[['Inflexibility','Geographical immobility',[],['geographic immobility','geographical immobility of labour','geographic immobility of labour','geographical immobility of labor']]],
+ 130:[['Falling inflation','Deflation',['deflation'],['falling general price level']]],
+ 325:[['Asymmetric information','Adverse selection',['adverse selection'],['reducing adverse selection']]],
  13:[['Tax evasion','Tax avoidance',['tax avoidance','people avoiding tax'],['avoiding tax','avoiding taxes']]],
  137:[['Tax avoidance','Tax evasion',['tax evasion'],['evading tax','evading taxes','tax evaders']]],
  190:[['Tax avoidance','Tax evasion',['tax evasion'],['evading tax','evading taxes']]],
@@ -535,6 +548,7 @@ const V6_SPLIT={2:[['Inflexibility','Geographical immobility',[],['geographic im
  160:[['Interbank loans','Borrowing from other banks',['interbank borrowing'],['interbank borrowings']]]};
 // V4.9 (from the AI checker's verdicts): new answers, and listed spellings of rewordings the checker had to judge.
 const V6_NEW={
+  262:[[2,'Reducing asymmetric information','reduce asymmetric information','reduced asymmetric information','less asymmetric information','asymmetric information','information asymmetry','reducing information asymmetry','reduce information asymmetry']],
  // V5.6 (review batch 3)
  // V5.9 (review batch 4)
  88:[[4,'Cigarettes and snus','cigarettes and snus','snus and cigarettes','cigarettes and nicotine pouches','nicotine pouches and cigarettes']],
@@ -1267,12 +1281,37 @@ function oppGuard(input,q,m){if(!m||m.want||q.pairs)return m;const iw=norm(input
     const f=iw.filter(w=>{const o=OPP45.get(w);return o&&!kw.includes(w)&&kw.some(y=>{const p=OPP45.get(y);return p&&p[0]===o[0]&&p[1]!==o[1]})}).length;
     if(!best||j>best.j||(j===best.j&&f<best.f))best={j,f}}
   return best&&best.f>0&&best.j>=0.5?null:m}
+// These are different economic concepts even when their spelling or context is similar.
+const DISTINCT_TERMS=[
+  /\b(?:asym+m?etr(?:ic|ical|y)|asysmmetric|asy+metric|assymetric) information\b|\binformation asym+m?etry\b/,
+  /\badvers?e select(?:ion|oin)\b/,
+  /\bmoral haz(?:ard|zard|rad)\b/,
+  /\bdeflat(?:ion|ionary|oin)\b/,
+  /\bdisinfl(?:ation|ationary|aiton)\b/,
+  /\b(?:inflation|inflationary)\b/,
+  /\b(?:nominal) (?:gdp|growth|wage|wages|interest)\b/,
+  /\b(?:real) (?:gdp|growth|wage|wages|interest)\b/
+];
+function distinctClash(input,answer){
+  const classifyText=value=>norm(value).replace(/\b(?:lower|falling) inflation\b/g,"disinflation");
+  const text=classifyText(input),target=classifyText(answer);
+  const source=DISTINCT_TERMS.map((term,i)=>term.test(text)?i:-1).filter(i=>i>=0);
+  const result=DISTINCT_TERMS.map((term,i)=>term.test(target)?i:-1).filter(i=>i>=0);
+  return source.length>0 && result.length>0 && !result.some(i=>source.includes(i));
+}
 function match0(input,q){return(q.revision===35?matchV35(input,q):v4Match(input,q))||looseMatch(input,q)}
 function match(input,q){let m=match0(input,q);
   // "cut income tax to increase incentives to work": if the whole sentence isn't listed, the instrument alone may be,
   // provided the purpose states a direction and doesn't contradict the prompt's goal.
   if(!m&&!q.pairs){const n=norm(input),pm=PURPOSE.exec(' '+n+' ');if(pm){const t=' '+n+' ',inst=t.slice(0,pm.index).trim(),goal=t.slice(pm.index+pm[0].length).trim();
     if(inst.split(' ').length>=2&&Object.keys(parse(goal,false).sig).length&&!goalClash(goal,q)){const mi=match0(inst,q);if(mi&&!mi.want)m=mi}}}
+  if(m&&!m.want){
+    const n=norm(input),name=m.a.name;
+    // Keep explicitly authored rewordings except for the two historical aliases found by the audit.
+    const badAlias=(q.id===130&&n==='deflation'&&name==='Falling inflation')||
+      (q.id===325&&n==='adverse selection'&&name==='Asymmetric information');
+    if(badAlias||(!exactN(n,q)&&(distinctClash(n,name)||distinctClash(correct(n,q),name))))return null;
+  }
   return m?oppGuard(input,q,guard43(input,q,m)):m}
 
 // ---------- one answer at a time ----------
@@ -1405,6 +1444,10 @@ function repairSave(input){
  if(o.history!=null&&(!Array.isArray(o.history)||o.history.some(r=>!isPlain(r)||!safeInt(r.score)||!safeInt(r.max,1)||!Array.isArray(r.tiers)||r.tiers.length>ROUND||r.tiers.some(t=>!safeInt(t,0,5)))))issue('history');out.history=Array.isArray(o.history)?o.history.filter(r=>isPlain(r)&&safeInt(r.score)&&safeInt(r.max,1)&&Array.isArray(r.tiers)&&r.tiers.length<=ROUND&&r.tiers.every(t=>safeInt(t,0,5))).slice(-500).map(r=>({m:['practice','weak'].includes(r.m)?r.m:'practice',date:validDateKey(r.date)?r.date:'',score:r.score,max:r.max,tiers:r.tiers,tries:safeInt(r.tries)?r.tries:0,topics:Array.isArray(r.topics)?r.topics.filter(t=>isPlain(t)&&Object.hasOwn(TOPICS,t.topic)&&safeInt(t.tier,0,5)).map(t=>({topic:t.topic,tier:t.tier})):[]})):[];
  if(o.topics!=null&&(!Array.isArray(o.topics)||o.topics.some(k=>typeof k!=='string'||!Object.hasOwn(TOPICS,k))))issue('topics');out.topics=Array.isArray(o.topics)?[...new Set(o.topics.filter(k=>typeof k==='string'&&Object.hasOwn(TOPICS,k)))]:Object.keys(TOPICS);out.knownTopics=Array.isArray(o.knownTopics)?o.knownTopics.filter(k=>typeof k==='string'&&Object.hasOwn(TOPICS,k)):['basics','markets','firms','labour','macro','global','finance'];
  if(safeInt(o.life))out.life=o.life;else if(o.life!=null)issue('lifetime points');if(safeInt(o.rank,0,9))out.rank=o.rank;else if(o.rank!=null)issue('rank');out.timer=o.timer===0?0:LIM;out.sound=!!o.sound;out.practiceMode=o.practiceMode==='mixed'?'mixed':'fresh';out.tab=['practice','prices','trophies','archive','folio','city','settings'].includes(o.tab)?o.tab:'practice';out.settings=v4Settings(o.settings);if(o.settings!=null&&(!isPlain(o.settings)||Object.entries(o.settings).some(([k,v])=>!Object.hasOwn(out.settings,k)||out.settings[k]!==v)))issue('settings');
+ const practice=o.practice;
+ if(practice&&[5,6,4,35].includes(practice.revision)&&Array.isArray(practice.ids)&&practice.ids.length>0&&practice.ids.length<=ROUND&&new Set(practice.ids).size===practice.ids.length&&practice.ids.every(id=>safeInt(id,0,bankFor(practice.revision).length-1))&&Array.isArray(practice.res)&&practice.res.length<=practice.ids.length&&practice.res.every((r,i)=>r?.id===practice.ids[i]&&safeInt(r.t,0,5)&&typeof r.i==='string'&&safeInt(r.a,-1,10000)&&Array.isArray(r.tr||[]))){
+   out.practice={...practice,draft:typeof practice.draft==='string'?practice.draft.slice(0,120):'',elapsed:safeInt(practice.elapsed,0,LIM*1000)?practice.elapsed:0,tries:Array.isArray(practice.tries)?practice.tries.filter(t=>typeof t?.i==='string').slice(0,500):[]};
+ }
  const trophyIds=['giffen','perfect','swan','crash','veblen','free','hft','contra','discovery','bull','longrun','streak14','streak30','coverage100','coverage300','career80k'];out.trophies={};for(const [k,v] of Object.entries(obj(o.trophies,'trophies')))if(trophyIds.includes(k)&&(validDateKey(v)||v===true))out.trophies[k]=v;else issue('trophies');out.held=Array.isArray(o.held)?o.held.filter(k=>trophyIds.includes(k)):[];
  if(o.appeals!=null&&(!Array.isArray(o.appeals)||o.appeals.some(x=>!isPlain(x)||!safeInt(x.id,0,Q.length-1)||typeof x.a!=='string'||x.a.length>120||!validDateKey(x.d))))issue('appeals');if(Array.isArray(o.appeals))out.appeals=o.appeals.filter(x=>isPlain(x)&&safeInt(x.id,0,Q.length-1)&&typeof x.a==='string'&&x.a.length<=120&&validDateKey(x.d)).map(x=>({id:x.id,a:x.a,d:x.d,m:['daily','archive','practice','weak'].includes(x.m)?x.m:'practice',v:typeof x.v==='string'?x.v.slice(0,20):'pre-4',reason:typeof x.reason==='string'?x.reason.slice(0,120):''}));else delete out.appeals;
  out.buildDates={};for(const [k,v] of Object.entries(obj(o.buildDates,'building dates')))if(/^[1-9]$/.test(k)&&validDateKey(v))out.buildDates[k]=v;
@@ -1781,13 +1824,13 @@ if(!Array.isArray(store.appeals)){store.appeals=[];for(const[k,d]of Object.entri
 function logAppeal(q,a){const d=S.dk||DK;if(!store.appeals.some(x=>x.id===q.id&&x.a===a&&x.d===d))store.appeals.push({d,id:q.id,a,m:S.mode,v:GAME_VERSION,reason:'Rejected answer (bank '+(S.revision||BANK_REV)+')'})}
 save();
 const EVENTS=[
- {id:'bull',name:'Bull run',rule:'The last prompt pays double.',tape:'BULL RUN ▶ LAST PROMPT PAYS DOUBLE'},
- {id:'bell',name:'Opening bell',rule:'The first prompt pays double.',tape:'OPENING BELL ▶ FIRST PROMPT PAYS DOUBLE'},
- {id:'recession',name:'Recession',rule:'Free goods pay 0. Giffen goods pay 150.',tape:'RECESSION ▶ FREE GOODS 0, GIFFEN GOODS 150'},
- {id:'windfall',name:'Windfall tax',rule:'Anything over 70 is capped at 70.',tape:'WINDFALL TAX ▶ EVERYTHING CAPPED AT 70'},
- {id:'floor',name:'Price floor',rule:'Every scoring answer pays at least 25.',tape:'PRICE FLOOR ▶ EVERY SCORE AT LEAST 25'},
- {id:'qe',name:'Quantitative easing',rule:'Every scoring answer pays 10 extra.',tape:'QE ▶ +10 ON EVERY SCORE'},
- {id:'rush',name:'Flash trading',rule:'20 seconds a prompt.',tape:'FLASH TRADING ▶ 20 SECONDS A PROMPT'}];
+ {id:'bull',name:'Bull run',rule:'Only prompt 7 pays double its usual points.',tape:'BULL RUN ▶ LAST PROMPT PAYS DOUBLE'},
+ {id:'bell',name:'Opening bell',rule:'Only prompt 1 pays double its usual points.',tape:'OPENING BELL ▶ FIRST PROMPT PAYS DOUBLE'},
+ {id:'recession',name:'Recession',rule:'Free Goods (the most common answers) earn 0 points. Giffen Goods (the rarest) earn 150. Think beyond the obvious.',tape:'RECESSION ▶ FREE GOODS 0, GIFFEN GOODS 150'},
+ {id:'windfall',name:'Windfall tax',rule:'Each answer earns at most 70 points. Giffen Goods earn 70 today.',tape:'WINDFALL TAX ▶ EVERYTHING CAPPED AT 70'},
+ {id:'floor',name:'Price floor',rule:'An accepted answer earns at least 25 points. A pass still earns 0.',tape:'PRICE FLOOR ▶ EVERY SCORE AT LEAST 25'},
+ {id:'qe',name:'Quantitative easing',rule:'Every accepted answer earns 10 extra points. A pass still earns 0.',tape:'QE ▶ +10 ON EVERY SCORE'},
+ {id:'rush',name:'Flash trading',rule:'You have 20 seconds per prompt instead of 25.',tape:'FLASH TRADING ▶ 20 SECONDS A PROMPT'}];
 const evById=id=>EVENTS.find(e=>e.id===id)||null;
 
 let TODAY_EV=EVENTS[hash('event|'+DK)%EVENTS.length];
@@ -1797,7 +1840,7 @@ function rollDay(){const k=ldnKey();if(k===DK)return false;DK=k;SDATE=sdate(DK);
 const todayEv=()=>{const d=store.daily[DK];return d?evById(d.ev):TODAY_EV};
 function evPts(ev,t,i,n){const p=TIERS[t].p;if(!ev||!t)return p;switch(ev.id){case'bull':return i===n-1?p*2:p;case'bell':return i===0?p*2:p;case'recession':return t===1?0:t===5?150:p;case'windfall':return Math.min(p,70);case'floor':return Math.max(p,25);case'qe':return p+10;default:return p}}
 const evMax=(ev,list)=>typeof list==='number'?Array.from({length:list},(_,i)=>evPts(ev,5,i,list)).reduce((a,b)=>a+b,0):list.reduce((sum,q,i)=>sum+Math.max(0,...q.ans.map(a=>evPts(ev,a.tier,i,list.length))),0);
-function evTag(ev,i,n){if(!ev)return'';if(ev.id==='bull')return i===n-1?'Bull run: this prompt pays double':'Bull run: the last prompt pays double';if(ev.id==='bell')return i===0?'Opening bell: this prompt pays double':'';return`${ev.name}: ${ev.rule}`}
+function evTag(ev,i,n){if(!ev)return'';if(ev.id==='bull')return i===n-1?'Bull run: this prompt pays double':'Bull run: the last prompt pays double';if(ev.id==='bell')return i===0?'Opening bell: this prompt pays double':'Opening bell: only prompt 1 paid double';return`${ev.name}: ${ev.rule}`}
 const DAYNO=k=>{const[y,m,d]=k.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(2026,11,1))/864e5)+1};
 // Carried-over saves: a session opened today under the old per-topic draw, but not yet answered, moves onto the shared set.
 {const d=store.daily[DK];if(MIGRATED&&d&&!d.done&&!(d.res||[]).length){d.ids=dailyIds(DK);d.ev=TODAY_EV.id;save()}}
@@ -1825,7 +1868,15 @@ function nextToast(){const it=TQ.shift();if(!it){tBusy=false;return}tBusy=true;c
 const showTrophy=id=>toast(trophyHTML(id),'gold',SFX.trophy);
 
 /* ---------- screens ---------- */
-function show(id){for(const s of['home','play','end'])$(s).hidden=s!==id;document.body.dataset.screen=id;window.scrollTo(0,0);requestAnimationFrame(()=>drawScene())}
+addEventListener('popstate',()=>{
+  if(document.body.dataset.screen==='home')return;
+  if($('leavePractice').open)$('leavePractice').close();
+  leaveRound();
+});
+function show(id){
+  if(id!=='home'&&!history.state?.giffenRound)history.pushState({giffenRound:true},'');
+  $('practiceExit').hidden=id!=='play'||S.mode!=='practice';
+  for(const s of['home','play','end'])$(s).hidden=s!==id;document.body.dataset.screen=id;window.scrollTo(0,0);requestAnimationFrame(()=>drawScene())}
 
 function renderStats(){
   const {days,current:streak}=streaks();
@@ -1867,7 +1918,7 @@ function renderChips(){
   $('chips').innerHTML=Object.entries(TOPICS).map(([k,v])=>`<button class="tog" type="button" data-k="${k}" aria-pressed="${store.topics.includes(k)}">${v}<small>${COUNT[k]}</small></button>`).join('');
   $('timerSet').innerHTML=[[LIM,'25 seconds'],[0,'Untimed']].map(([v,l])=>`<label class="tog radio"><input class="sr" type="radio" name="tm" value="${v}"${store.timer===v?' checked':''}>${sprite(store.timer===v?'radOn':'radOff',2)}${l}</label>`).join('');
   const nw=pool().filter(isWeak).length;$('weakBtn').hidden=!nw;$('weakBtn').textContent=`Margin call (${nw})`;
-  $('practiceMode').value=store.practiceMode;terminalSelect($('practiceMode'));$('coverage').textContent=`${pool().filter(q=>exposure(q).n).length}/${pool().length} selected prompts seen`;const none=!store.topics.length;$('practiceBtn').disabled=none;$('noTopics').hidden=!none}
+  $('practiceMode').value=store.practiceMode;terminalSelect($('practiceMode'));$('coverage').textContent=`${pool().filter(q=>exposure(q).n).length}/${pool().length} selected prompts seen`;const none=!store.topics.length&&!store.practice;$('practiceBtn').disabled=none;$('practiceBtn').textContent=store.practice?'Resume practice round':'Practice round';$('noTopics').hidden=!none}
 
 function renderDaily(){
   const d=store.daily[DK],ev=todayEv();let label,go=()=>start('daily'),off=false;
@@ -1891,8 +1942,22 @@ $('tabs').addEventListener('keydown',e=>{const i=TABS.indexOf(store.tab),n=TABS.
   if(e.key==='ArrowRight')j=(i+1)%n;else if(e.key==='ArrowLeft')j=(i+n-1)%n;else if(e.key==='Home')j=0;else if(e.key==='End')j=n-1;
   if(j!=null){e.preventDefault();setTab(TABS[j],true)}});
 const INTRO=[['point','Keep typing answers to each economics prompt until one counts or the clock runs out. Your first accepted answer locks in.'],['potato','Wrong guesses are free, so try the rare answer first: obvious ones pay 10, rare ones up to 100.'],['candles','Everyone gets the same 7 prompts each day. Practice rounds are unlimited.']];
+const RARITY=['','The most obvious answers','Common answers','Less common answers','Rare answers','The most obscure answers'];
+function tierBadge(t,label,cls){
+  return `<button type="button" class="${cls} tier-control" data-tier="${t}" style="--c:${TIERS[t].hex}">${label}</button>`;
+}
+document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-tier]');
+  if(!button)return;
+  const t=+button.dataset.tier;
+  $('tierTitle').textContent=TIERS[t].n;
+  $('tierRarity').textContent=`In Giffen: ${RARITY[t].toLowerCase()} · ${TIERS[t].p} base points. Daily events can change the points earned.`;
+  $('tierDefinition').textContent=TIERS[t].jk;
+  $('tierDialog').showModal();
+});
 function intro(again){const dl=$('intro');if((store.intro&&!again)||!dl.showModal||dl.open)return;
   $('introL').innerHTML=INTRO.map(([s,l])=>`<li>${sprite(s,s==='point'?2:3)}<span>${l}</span></li>`).join('');
+  $('introPrices').innerHTML=[1,2,3,4,5].map(t=>`<div>${tierBadge(t,TIERS[t].n,'tag')}<span>${RARITY[t]}</span><b>${TIERS[t].p}</b></div>`).join('');
   const done=()=>{store.intro=1;save()};dl.addEventListener('close',done,{once:true});$('introOk').onclick=()=>dl.close();
   try{dl.showModal();$('introOk').focus()}catch(e){}}
 function renderHome(){cancelAnimationFrame(S.raf);rollDay();show('home');setHand('open');$('hDate').textContent=SDATE;renderDaily();setTab(store.tab);renderLegend();renderStats();renderChips();renderCabinet();renderFolio();if(store.tab==='settings')renderSettings()}
@@ -1913,8 +1978,54 @@ function start(mode,date){
     S.list=d.ids.map(id=>shownQ(bankFor(S.revision)[id],S.dk));S.res=d.res.map((x,i)=>shownRes(unpack(x,S.ev,i,S.list.length,S.revision),S.list[i]));S.i=S.res.length;
     if(S.i>=S.list.length)return finish()}
   else if(mode==='weak'){S.list=shuffle(pool().filter(isWeak),Math.random).sort((a,b)=>weakScore(a)-weakScore(b)).slice(0,ROUND);if(!S.list.length)return}
+  else if(store.practice){
+    const saved=store.practice;
+    S.revision=saved.revision;S.timed=!!saved.timed;
+    S.list=saved.ids.map(id=>bankFor(saved.revision)[id]);
+    S.res=saved.res.map((row,i)=>unpack(row,null,i,S.list.length,S.revision));
+    S.i=S.res.length;
+    if(saved.revealed&&S.i){
+      S.i--;show('play');S.revealed=true;
+      $('pMeta').textContent=`Prompt ${S.i+1}/${S.list.length}`;
+      $('pTopic').textContent=TOPICS[S.list[S.i].topic];$('pQ').textContent=S.list[S.i].q;
+      $('pEv').hidden=true;$('pTimer').hidden=true;
+      reveal(false);return
+    }
+    if(S.i===S.list.length)return finish();
+    show('play');ask(saved);return;
+  }
   else{S.list=pickPractice(pool());if(!S.list.length)return}
   show('play');ask()}
+
+function savePractice(){
+  if(S.mode!=='practice'||$('play').hidden||writeBlocked)return;
+  const active=S.checking?S.checkingAt:Date.now();
+  store.practice={ids:S.list.map(q=>q.id),revision:S.revision,timed:S.timed,res:S.res.map(pack),
+    revealed:S.revealed,draft:S.draft,tries:S.tries,
+    elapsed:S.timed&&!S.revealed?Math.max(0,Math.min(LIM*1000,Math.round(active-S.startedAt))):0};
+  save();
+}
+function leaveRound(){
+  savePractice();
+  cancelAnimationFrame(S.raf);
+  S={mode:'daily',list:[],res:[],i:0,raf:0};
+  renderHome();
+}
+function homeFromRound(){
+  leaveRound();
+  if(history.state?.giffenRound)history.back();
+}
+function requestHome(){
+  if(!$('play').hidden&&S.mode==='practice')$('leavePractice').showModal();
+  else if(!$('home').hidden)window.scrollTo(0,0);
+  else homeFromRound();
+}
+$('logoHome').onclick=requestHome;
+$('practiceExit').onclick=requestHome;
+$('leaveStay').onclick=()=>$('leavePractice').close();
+$('leaveHome').onclick=()=>{$('leavePractice').close();homeFromRound()};
+addEventListener('pagehide',savePractice);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)savePractice()});
 function weakScore(q){const x=store.stats[q.id];if(!x||!x.n)return 0;const r=x.recent||[];return r.length?r.reduce((a,b)=>a+b,0)/r.length:x.s/x.n}
 function pickPractice(p){
   const n=Math.min(ROUND,p.length),order=a=>shuffle(a,Math.random).sort((x,y)=>exposure(x).n-exposure(y).n||exposure(x).last-exposure(y).last);
@@ -1925,16 +2036,16 @@ function pickPractice(p){
 }
 function segs(left){$('pTimer').style.gridTemplateColumns=`repeat(${S.lim},minmax(0,1fr))`;$('pTimer').innerHTML=Array.from({length:S.lim},(_,i)=>`<i class="${i<left?'on'+(left<=5?' hot':''):''}"></i>`).join('')}
 
-function ask(){
-  S.revealed=false;S.tries=[];const q=S.list[S.i];if(S.mode!=='archive'&&(!dated()||currentRecord()?.ai!==S.i||!currentRecord()?.at)){markSeen(q);if(!dated())save()}const tag=evTag(S.ev,S.i,S.list.length);
+function ask(saved){
+  S.revealed=false;S.tries=saved?.tries||[];const q=S.list[S.i];if(!saved&&S.mode!=='archive'&&(!dated()||currentRecord()?.ai!==S.i||!currentRecord()?.at)){markSeen(q);if(!dated())save()}const tag=evTag(S.ev,S.i,S.list.length);
   $('pMeta').textContent=`Prompt ${S.i+1}/${S.list.length}`;$('pTopic').textContent=TOPICS[q.topic];$('pQ').textContent=q.q;
   $('pEv').hidden=!tag;$('pEv').innerHTML=tag?`<span>Event</span>${esc(tag)}`:'';
   $('reveal').innerHTML='';$('form').hidden=false;$('pass').hidden=false;$('inp').readOnly=false;$('inp').value='';
   chart($('pChart'),true);setHand('open');$('inp').focus();cancelAnimationFrame(S.raf);
-  $('pTimer').hidden=!S.timed;$('pSecs').classList.remove('low');S.t0=performance.now();S.startedAt=Date.now();S.deadline=null;S.draft='';
+  $('pTimer').hidden=!S.timed;$('pSecs').classList.remove('low');S.t0=performance.now();S.startedAt=Date.now();S.deadline=null;S.draft=saved?.draft||'';$('inp').value=S.draft;
   say('');$('pSay').textContent='';
-  if(!S.timed){$('pSecs').textContent='Untimed';renderTried();return}
-  let elapsed=0;
+  if(!S.timed){$('pSecs').textContent='Untimed';renderTried();savePractice();return}
+  let elapsed=saved?.elapsed||0;
   // The daily keeps the clock and the rejected guesses for the open prompt, so a refresh carries on where it was.
   if(dated()){const d=currentRecord();if(d.at&&d.ai===S.i){elapsed=Math.max(0,Date.now()-d.at);S.tries=Array.isArray(d.tr)?d.tr:(d.tr=[])}else{d.at=Date.now();d.ai=S.i;S.tries=d.tr=[];save()}}
   renderTried();
@@ -1942,7 +2053,7 @@ function ask(){
   const tick=()=>{const left=Math.max(0,Math.min((S.deadline-Date.now())/1000,S.lim-(performance.now()-S.t0)/1000)),sec=Math.ceil(left);
     if(sec!==last){if(last>0&&(sec===10||sec===5))$('pSay').textContent=`${sec} seconds left`;last=sec;$('pSecs').textContent=String(sec).padStart(2,'0');$('pSecs').classList.toggle('low',sec<=5);segs(sec);if(sec<=5&&sec>0){SFX.tick();if(!hot){hot=true;setHand('tap')}}}
     if(left<=0){guess(S.draft,true);return}S.raf=requestAnimationFrame(tick)};
-  S.tick=tick;tick()}
+  S.tick=tick;savePractice();tick()}
 
 function persist(){if(!dated())return;const d=currentRecord();if(!d)return;d.res=S.res.map(pack);d.at=null;delete d.tr;if(S.res.length===S.list.length){d.completed=d.completed||ldnKey();d.done=true;d.score=S.res.reduce((a,r)=>a+r.pts,0);d.max=d.max||evMax(S.ev,S.list)}save()}
 
@@ -1971,16 +2082,16 @@ function guess(text,timeout){
   if(k>=0){if(timeout)return settle(null,'timeout');say('Already tried','rep');renderTried(k);retype();return}
   const m=match(input,q);
   if(m&&!m.want)return settle({input,m,fin},timeout?'timeout':'hit');
-  if(!m&&(!timeout||fin)&&AI_URL&&AI_MODES.includes(S.mode)){const fix=aiFix(input);
-    if(fix!==input.toLowerCase()){const m2=match(fix,q);if(m2&&!m2.want)return settle({input,m:m2,fin},'hit')}
+  if(!m&&(!timeout||fin)){const fix=aiFix(input);
+    if(fix!==input.toLowerCase()){const m2=match(fix,q);if(m2&&!m2.want&&!distinctClash(input,m2.a.name))return settle({input,m:m2,fin},'hit')}
     // The final guess can't stall the clock, so the per-prompt check limit doesn't apply to it.
-    if(!aiBlocked(q,input,fix)){
+    if(AI_URL&&AI_MODES.includes(S.mode)&&!aiBlocked(q,input,fix)){
       if(!fin&&S.tries.filter(x=>x.checked||x.aw).length>=AI_MAX)return unchecked('limit',false);
       if(!aiReady())return unchecked('unavailable',fin);
       return aiGuess(input,q,fix,fin)
     }}
   const w=m&&m.want?{ax:m.want.ax,s:m.want.s,name:m.a.name,tier:m.a.tier}:null;
-  S.tries.push(w?{i:input,w}:{i:input});if(dated())save();
+  S.tries.push(w?{i:input,w}:{i:input});if(dated())save();else savePractice();
   if(S.mode!=='archive'&&w&&award('contra')){store.held=(store.held||[]).concat('contra');save()}
   if(timeout)return settle(null,'timeout');
   renderTried();say(w?`Right idea, wrong direction: ${needShort(w)}`:'Not on the list',w?'way':'miss');shake();SFX.no();retype()}
@@ -2062,7 +2173,7 @@ async function aiCheck(q,input,fix){
     if((v.verdict==='match'||v.verdict==='wrong_direction')&&!(Number.isInteger(v.id)&&q.ans[v.id]))return null;
     return v}catch(e){return c.signal.aborted?{error:'timeout'}:null}finally{clearTimeout(t)}}
 async function aiGuess(input,q,fix,fin){
-  const s0=S,i=S.i,w0=Date.now(),p0=performance.now();S.checking=true;cancelAnimationFrame(S.raf);
+  const s0=S,i=S.i,w0=Date.now(),p0=performance.now();S.checkingAt=w0;S.checking=true;cancelAnimationFrame(S.raf);
   const inp=$('inp');inp.readOnly=true;say('Checking…','chk');
   const v=await aiCheck(q,input,fix);
   const dw=Date.now()-w0,dp=performance.now()-p0;s0.checking=false;
@@ -2075,10 +2186,10 @@ async function aiGuess(input,q,fix,fin){
     if(!fin&&S.timed&&S.tick)S.tick();
     return
   }
-  if(t==='match')return settle({input,m:{a:q.ans[v.id]},ai:1,fin},'hit');
+  if(t==='match'&&!distinctClash(input,q.ans[v.id].name)&&!distinctClash(fix,q.ans[v.id].name))return settle({input,m:{a:q.ans[v.id]},ai:1,fin},'hit');
   if(t==='new')return settle({input,m:{a:{name:input,tier:aiNewTier(),idx:-1,ai:1}},ai:1,fin},'hit');
   // The checker can say "wrong way round" but can't earn Contrarian: that needs the local matcher's proof.
-  S.tries.push(t==='wrong_direction'?{i:input,aw:1}:{i:input,checked:1});if(dated())save();
+  S.tries.push(t==='wrong_direction'?{i:input,aw:1}:{i:input,checked:1});if(dated())save();else savePractice();
   if(fin)return settle(null,'timeout');
   renderTried();say(t==='wrong_direction'?'Right idea, wrong direction':'Incorrect answer',t==='wrong_direction'?'way':'miss');shake();SFX.no();retype();
   if(S.timed&&S.tick)S.tick()}
@@ -2088,7 +2199,7 @@ function settle(hit,how,checkFailure){
   if(S.revealed||writeBlocked||S.checking)return;S.revealed=true;cancelAnimationFrame(S.raf);
   const el=(performance.now()-S.t0)/1000,q=S.list[S.i],t=hit?hit.m.a.tier:0,pts=evPts(S.ev,t,S.i,S.list.length);
   S.res.push({q,checkFailure,input:hit?hit.input:'',ans:hit?hit.m.a:null,tier:t,pts,ap:false,aiv:!!(hit&&hit.ai),timeout:!hit&&how==='timeout',tries:S.tries,legacy:false,ms:hit&&hit.fin?S.lim*1000:Math.max(0,Math.min(86400000,Math.round(Date.now()-(S.startedAt||Date.now()))))});
-  if(S.mode!=='archive'){rec(q.id,TIERS[t].p);store.life+=pts;for(let j=1;j<=rankOf(store.life);j++)if(!store.buildDates[j]&&j>store.rank)store.buildDates[j]=ldnKey();}if(dated())persist();else save();if(S.mode==='daily')boardProgress?.queue(S.dk,boardRecord(currentRecord().res));reveal(true);if(S.mode==='archive')return;
+  if(S.mode!=='archive'){rec(q.id,TIERS[t].p);store.life+=pts;for(let j=1;j<=rankOf(store.life);j++)if(!store.buildDates[j]&&j>store.rank)store.buildDates[j]=ldnKey();}if(dated())persist();else if(S.mode==='practice')savePractice();else save();if(S.mode==='daily')boardProgress?.queue(S.dk,boardRecord(currentRecord().res));reveal(true);if(S.mode==='archive')return;
   // Trophies won mid-prompt (Contrarian) wait until the prompt ends, so nothing covers the answer box while the clock runs.
   // They're kept in the save, so a refresh mid-prompt doesn't lose the toast.
   const won=store.held||[];delete store.held;save();const ai=!!(hit&&hit.ai);
@@ -2099,7 +2210,7 @@ function settle(hit,how,checkFailure){
 
 function allAnswers(q,hit,short){
   let li='';
-  for(let k=5;k>=1;k--){const as=q.ans.filter(a=>a.tier===k);if(!as.length)continue;li+=`<li><span class="tag" style="--c:${TIERS[k].hex}">${icon(k,2)}${TIERS[k].n}</span><span>${as.map(a=>a===hit?`<mark>${esc(a.name)}</mark>`:esc(a.name)).join(', ')}</span></li>`}
+  for(let k=5;k>=1;k--){const as=q.ans.filter(a=>a.tier===k);if(!as.length)continue;li+=`<li>${tierBadge(k,icon(k,2)+TIERS[k].n,'tag')}<span>${as.map(a=>a===hit?`<mark>${esc(a.name)}</mark>`:esc(a.name)).join(', ')}</span></li>`}
   return`<details><summary>${short?'Answers':'All accepted answers'} (${q.ans.length})</summary><ul class="tiers">${li}</ul></details>`}
 
 function reveal(fresh,focusK){
@@ -2120,7 +2231,7 @@ function reveal(fresh,focusK){
     const cap=!zero?'Rejected first · report any missing answer without changing your score':daily?'Appeals are saved in your Portfolio and don’t change today’s score.':'Appeals are saved in your Portfolio for feedback; unverified answers do not change your score.';
     tl=`<div class="rtl"><p class="rcap">${cap}</p><ul class="rtry">${rows}</ul></div>`}
   const stamp=fresh&&t>=4?`<span class="stamp" aria-hidden="true" style="--c:${T.hex}">${t===5?'Giffen!':'Rare'}</span>`:'';
-  let h=`<div class="res" style="--c:${t?T.hex:dsp?'var(--muted)':'var(--red)'}"><div>${icon(t,4,dsp?'#9aa5b1':undefined)}</div><div><p class="tname">${title}</p><div class="frow"><div class="flap${r.pts?'':dsp?' grey':' zero'}" id="rFlap"></div>${stamp}</div></div><div class="glv" id="rGlove" aria-hidden="true"></div><p class="msg">${msg}</p><div class="ract"><button class="btn" id="next" type="button">${S.i+1<S.list.length?'Next prompt':'Close the session'}</button></div>${tl}</div>`;
+  let h=`<div class="res" style="--c:${t?T.hex:dsp?'var(--muted)':'var(--red)'}"><div>${icon(t,4,dsp?'#9aa5b1':undefined)}</div><div>${t?tierBadge(t,title,'tname'):`<p class="tname">${title}</p>`}<div class="frow"><div class="flap${r.pts?'':dsp?' grey':' zero'}" id="rFlap"></div>${stamp}</div></div><div class="glv" id="rGlove" aria-hidden="true"></div><p class="msg">${msg}</p><div class="ract"><button class="btn" id="next" type="button">${S.i+1<S.list.length?'Next prompt':'Close the session'}</button></div>${tl}</div>`;
   const better=shuffle(q.ans.filter(a=>a!==r.ans&&a.tier>=(t===5?5:Math.max(t+1,3))),Math.random).sort((a,b)=>b.tier-a.tier).slice(0,3);
   if(better.length)h+=`<p class="better"><span>${t===5?'Other top-price answers:':t?'Rarer answers you could have given:':'Answers that would have traded well:'}</span> ${better.map(a=>`${esc(a.name)} (${TIERS[a.tier].p})`).join(', ')}</p>`;
   const explanation=answerNote(q,r.ans);if(explanation)h+=`<p class="note"><span>Analyst’s note</span>${esc(explanation)}</p>`;
@@ -2142,7 +2253,7 @@ function appeal(r,k){const x=r.tries[k];if(!x||x.ap)return;x.ap=1;logAppeal(r.q,
   if(!r.tier&&!r.ap){r.ap=true;r.input=x.i;
     // No unverified points; preserve historical scored appeals in existing saves.
 }
-  save();persist();reveal(false,k)}
+  if(S.mode==='practice')savePractice();else save();persist();reveal(false,k)}
 // keep the points and the Next button on screen: scroll just enough, never past the top of the card
 function bring(){const go=()=>{const card=document.querySelector('#reveal .res'),nx=$('next');if(!card||!nx)return;const vh=window.visualViewport?visualViewport.height:innerHeight,top=card.getBoundingClientRect().top,bot=nx.getBoundingClientRect().bottom+12;let dy=bot>vh?bot-vh:0;if(top-dy<8)dy=top-8;if(Math.abs(dy)>2)window.scrollBy({top:dy,behavior:RM.matches?'auto':'smooth'})};requestAnimationFrame(go);setTimeout(go,380)}
 
@@ -2166,7 +2277,7 @@ function finish(){
   const total=S.res.reduce((s,r)=>s+r.pts,0),n=S.res.length,c=k=>S.res.filter(r=>r.tier===k).length;
   if(dated()){const d=currentRecord();if(d&&!d.done){d.res=S.res.map(pack);d.score=total;d.done=true;d.completed=d.completed||ldnKey();d.max=d.max||evMax(S.ev,S.list);d.at=null;save()}}
   if(S.mode==='archive'){PENDING=[];return end(true)}
-  if(S.mode!=='daily'){store.history.push({m:S.mode,date:ldnKey(),score:total,max:evMax(S.ev,S.list),tiers:S.res.map(r=>r.tier),tries:S.res.reduce((a,r)=>a+r.tries.length,0),topics:S.res.map(r=>({topic:r.q.topic,tier:r.tier}))});store.history=store.history.slice(-500);save()}
+  if(S.mode!=='daily'){if(S.mode==='practice')delete store.practice;store.history.push({m:S.mode,date:ldnKey(),score:total,max:evMax(S.ev,S.list),tiers:S.res.map(r=>r.tier),tries:S.res.reduce((a,r)=>a+r.tries.length,0),topics:S.res.map(r=>({topic:r.q.topic,tier:r.tier}))});store.history=store.history.slice(-500);save()}
   sessionAwards();end(true);if(S.mode==='daily')sendDone()}
 function sessionAwards(){if(S.awardsDone||S.mode==='archive')return;S.awardsDone=true;const RS=S.res.map(r=>r.aiv?{...r,tier:0,pts:0,ans:null}:r),total=RS.reduce((s,r)=>s+r.pts,0),n=RS.length,c=k=>RS.filter(r=>r.tier===k).length;PENDING=[];const tr=(id,cond)=>{if(cond&&award(id))PENDING.push(id)};
   tr('giffen',c(5)>=3);tr('veblen',c(4)>=3);
@@ -2191,7 +2302,7 @@ function end(fresh){
     if(r.tier)shown=`${esc(r.input)}${r.ap?' <span class="ap">appealed</span>':norm(r.ans.name)!==norm(r.input)?` <span class="ap">counted as ${esc(r.ans.name)}</span>`:''}${n&&!r.ap?` <span class="ap">after ${n} rejected</span>`:''}`;
     else if(n)shown=tried+(r.legacy?'':` <span class="ap">${r.timeout?'out of time':'passed'}</span>`);
     else shown=`<span class="ap">${r.timeout?'Out of time':'Passed'}</span>`;
-    return`<li><p class="rq">${esc(r.q.q)}</p><p class="ra"><span>${shown}</span><span class="tag" style="--c:${dsp?'#9aa5b1':TIERS[r.tier].hex}">${icon(r.tier,2,dsp?'#9aa5b1':undefined)}${dsp?'Appealed':TIERS[r.tier].n} ${r.pts}</span></p>${allAnswers(r.q,r.ans,true)}${r.tries.length?`<details class="v4-report"><summary>Rejected answers / feedback</summary><ul class="rtry">${r.tries.map((x,k)=>`<li><span>${esc(x.i)}</span>${x.ap?'<span class="apd">Reported</span>':`<button class="alink" data-report-r="${S.res.indexOf(r)}" data-report-k="${k}" type="button">Report</button>`}</li>`).join('')}</ul><p class="rmail"><a class="mlink" href="${esc(answerMail(r))}">Email answer feedback</a></p></details>`:''}</li>`}).join('');
+    return`<li><p class="rq">${esc(r.q.q)}</p><p class="ra"><span>${shown}</span>${r.tier&&!dsp?tierBadge(r.tier,icon(r.tier,2)+TIERS[r.tier].n+' '+r.pts,'tag'):`<span class="tag">${dsp?'Appealed':'No score'} ${r.pts}</span>`}</p>${allAnswers(r.q,r.ans,true)}${r.tries.length?`<details class="v4-report"><summary>Rejected answers / feedback</summary><ul class="rtry">${r.tries.map((x,k)=>`<li><span>${esc(x.i)}</span>${x.ap?'<span class="apd">Reported</span>':`<button class="alink" data-report-r="${S.res.indexOf(r)}" data-report-k="${k}" type="button">Report</button>`}</li>`).join('')}</ul><p class="rmail"><a class="mlink" href="${esc(answerMail(r))}">Email answer feedback</a></p></details>`:''}</li>`}).join('');
   $('review').querySelectorAll('[data-report-r]').forEach(b=>b.onclick=()=>{const r=S.res[+b.dataset.reportR],x=r.tries[+b.dataset.reportK];if(!x||x.ap)return;x.ap=1;logAppeal(r.q,x.i);if(dated()){const d=currentRecord();if(d)d.res=S.res.map(pack)}save();b.replaceWith(Object.assign(document.createElement('span'),{textContent:'Reported',className:'apd'}))});
   renderStats();
   const nr=rankOf(store.life),won=PENDING;PENDING=[];renderCityResult(nr,store.rank,fresh&&S.mode!=='archive'&&nr>store.rank);
@@ -2240,7 +2351,7 @@ $('practiceBtn').onclick=()=>start('practice');
 $('weakBtn').onclick=()=>start('weak');
 $('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;store.topics=[...PRESETS[+b.dataset.p][1]];save();renderChips();renderDaily()});
 $('again').onclick=()=>start('practice');
-$('homeBtn').onclick=renderHome;
+$('homeBtn').onclick=homeFromRound;
 $('soundBtn').onclick=()=>{store.sound=!store.sound;save();renderSound();if(store.sound)SFX.on()};
 $('chips').addEventListener('click',e=>{const b=e.target.closest('.tog');if(!b)return;const k=b.dataset.k;store.topics=store.topics.includes(k)?store.topics.filter(x=>x!==k):[...store.topics,k];save();renderChips();renderDaily()});
 $('timerSet').addEventListener('change',e=>{if(e.target.name!=='tm')return;store.timer=+e.target.value;save();renderChips();const r=$('timerSet').querySelector('input:checked');if(r)r.focus()});

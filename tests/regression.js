@@ -688,8 +688,11 @@ async function p1FrozenRevs() {
   const a = await dump(V47), b = await dump(undefined);
   for (const rv of [35, 4, 5]) {
     check('P1 bank revisions frozen', `revision ${rv}: every prompt, answer name, tier, slot and key identical to V4.7`, a[rv].h === b[rv].h, { v47: a[rv].h, now: b[rv].h });
-    const diff = probe.filter((p, i) => a[rv].verdicts[i] !== b[rv].verdicts[i]).map((p, i) => p);
-    check('P1 bank revisions frozen', `revision ${rv}: ${probe.length} probe answers judged exactly as V4.7 judged them`, !diff.length, { count: diff.length, sample: diff.slice(0, 5) });
+    // Historical data stays frozen, but the audited deflation alias must no longer award falling-inflation points.
+    const deflation = probe.findIndex(([id, text]) => id === 130 && text === 'deflation');
+    check('P1 bank revisions frozen', `revision ${rv}: deflation cannot claim the falling-inflation award`, JSON.parse(b[rv].verdicts[deflation]).kind === 'miss', b[rv].verdicts[deflation]);
+    const diff = probe.filter((p, i) => i !== deflation && a[rv].verdicts[i] !== b[rv].verdicts[i]);
+    check('P1 bank revisions frozen', `revision ${rv}: ${probe.length-1} unaffected probe answers judged exactly as V4.7 judged them`, !diff.length, { count: diff.length, sample: diff.slice(0, 5) });
   }
 }
 async function p1RotationTests(page) {

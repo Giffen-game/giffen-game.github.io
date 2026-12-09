@@ -9,6 +9,7 @@ const ORIGIN = 'https://giffen-game.github.io', BANK_URL = 'https://bank.test/ba
 const BANK = { version: 't', revs: { 5: [
   { id: 7, q: 'Name a determinant of demand.', h: 'abc', ans: [['Income', 1], ['Price of substitutes', 2], ['Tastes', 1]] },
   { id: 8, q: 'Name a way to reduce inflation.', h: 'def', ans: [['Raise interest rates', 1], ['Cut government spending', 2]] },
+  { id: 262, q: 'Name a reason consumers may benefit from better product information.', h: 'w262', ans: [['Adverse selection', 4], ['Reducing asymmetric information', 2]] },
   { id: 121, q: 'Name a reason a firm might pay above the market wage.', h: 'w121', ans: [['Efficiency wages', 1], ['Attract better workers', 1], ['Reduce labour turnover', 2]] },
   { id: 325, q: "Name a reason banks assess a borrower's creditworthiness.", h: 'c325', ans: [['Default risk', 1], ['Collateral', 2]] },
 ], 4: [
@@ -74,6 +75,14 @@ const T = [];
 const test = (name, fn) => T.push({ name, fn });
 const eq = (a, b, msg) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${msg || ''} got ${JSON.stringify(a)} want ${JSON.stringify(b)}`); };
 
+test('better product information: a spelling mistake cannot earn adverse selection points from a fresh or cached verdict', async () => {
+  const s = setup({ model: () => ({ verdict: 'match', id: 0 }) });
+  const request = ask('asymetric information', { id: 262, h: 'w262', c: 'asymmetric information' });
+  eq((await s.send(request)).j, { verdict: 'wrong', id: null });
+  await s.env.VERDICTS.put('v:5:262:w262:asymmetric information', JSON.stringify({ verdict: 'match', id: 0 }));
+  eq((await s.send(request)).j, { verdict: 'wrong', id: null });
+  eq(s.calls.length, 1);
+});
 test('request: haiku 5.5, thinking off, effort low, 64 max_tokens, enum JSON schema, no temperature, system first and cached', async () => {
   const s = setup({ model: () => ({ verdict: 'match', id: 0 }) });
   await s.send(ask('how much people earn'));

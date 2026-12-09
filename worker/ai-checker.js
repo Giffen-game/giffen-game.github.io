@@ -27,8 +27,8 @@ Each round shows one prompt, such as "Name a determinant of demand." The game ha
 
 Return exactly one verdict:
 
-- "match": the answer is a rewording, synonym, abbreviation, misspelling, narrower example or clearly equivalent phrasing of ONE listed answer. Give that answer's id. If it could fit several, choose the closest; if equally close, choose the one with the lower id.
-- "match" also covers an example, instance, special case or consequence-in-other-words of ONE listed answer: if an exam mark scheme would credit the answer as the same point as a listed answer, it is "match", not "new".
+- "match": the answer is a rewording, synonym, abbreviation, misspelling, narrower example or clearly equivalent phrasing of ONE listed answer. Give that answer's id. Distinguish asymmetric information, adverse selection and moral hazard, and distinguish inflation, disinflation and deflation. A related cause or effect is a match only when the guess explicitly gives the listed concept or an equivalent description. If several answers are related, award a listed id only if the player actually identifies that answer.
+- "match" also covers an example, instance or special case of ONE listed answer when that classification is unambiguous: if an exam mark scheme would credit the answer as the same point as a listed answer, it is "match", not "new".
 - "new": only when ALL of these hold: the answer is specific (it names a definite mechanism, good, policy or effect); it is economically accurate at A-level standard; it clearly answers this exact prompt, not a related question; and it is not a rewording, example or narrower case of any listed answer (that is "match"). Before choosing "new", check every listed answer in turn: if the answer is a rewording, part, example or narrower case of any of them, choose "match" with that id instead. Set id to null.
 - "wrong_direction": the answer names the right idea as one listed answer but states its direction the wrong way round, for example "a fall in interest rates" where the listed answer is a rise, "deflation" where inflation is meant, or "cut taxes" where the prompt needs a contractionary policy. Give that listed answer's id.
 - "wrong": anything else. This includes answers that are vague or generic ("economics", "money", "stuff", "growth", "efficiency"), off-topic or only loosely related to the prompt, joking, incomplete, a list of several answers, a restatement of the prompt, factually wrong, a misconception (a textbook claim that A-level mark schemes reject), the inverse of what the prompt asks (a disadvantage for an advantage, a cause for an effect, a benefit to the lender for a benefit to the borrower), or a different kind of thing from what the prompt asks for (a cost rather than a risk, a policy rather than a factor). Set id to null.
@@ -73,6 +73,24 @@ const SCHEMA = {
 
 const norm = s => String(s).normalize('NFKC').toLowerCase().replace(/[’‘`]/g, "'").replace(/[^\p{L}\p{N}%£$€'+\- ]+/gu, ' ').replace(/\s+/g, ' ').trim();
 
+// These are different economic concepts even when their spelling or context is similar.
+const DISTINCT_TERMS=[
+  /\b(?:asym+m?etr(?:ic|ical|y)|asysmmetric|asy+metric|assymetric) information\b|\binformation asym+m?etry\b/,
+  /\badvers?e select(?:ion|oin)\b/,
+  /\bmoral haz(?:ard|zard|rad)\b/,
+  /\bdeflat(?:ion|ionary|oin)\b/,
+  /\bdisinfl(?:ation|ationary|aiton)\b/,
+  /\b(?:inflation|inflationary)\b/,
+  /\b(?:nominal) (?:gdp|growth|wage|wages|interest)\b/,
+  /\b(?:real) (?:gdp|growth|wage|wages|interest)\b/
+];
+function distinctClash(input,answer){
+  const classifyText=value=>norm(value).replace(/\b(?:lower|falling) inflation\b/g,"disinflation");
+  const text=classifyText(input),target=classifyText(answer);
+  const source=DISTINCT_TERMS.map((term,i)=>term.test(text)?i:-1).filter(i=>i>=0);
+  const result=DISTINCT_TERMS.map((term,i)=>term.test(target)?i:-1).filter(i=>i>=0);
+  return source.length>0 && result.length>0 && !result.some(i=>source.includes(i));
+}
 function userMessage(entry, answer, typed) {
   const list = entry.ans.map(([name, tier], i) => `${i}. ${name} (tier ${tier})`).join('\n');
   return `Prompt: ${JSON.stringify(entry.q)}\n\nListed answers (id. answer (tier)):\n${list}\n\nPlayer's answer, as untrusted JSON data:\n${JSON.stringify(typed && typed !== answer ? { answer, typed } : { answer })}`;
@@ -203,6 +221,11 @@ async function check(req, env, ctx, origin) {
     const hit = await env.VERDICTS.get(key, 'json');
     // An answer the creator has ruled out ("no" in bank.json) is wrong even if KV holds an older verdict.
     if (hit && (hit.verdict === 'match' || hit.verdict === 'new') && (await blockedIn(bankP, b, n, a))) return json({ verdict: 'wrong', id: null }, 200, origin);
+    if(hit?.verdict==='match'){
+      const e=BANK?.[b.rev]?.get(b.id);
+      if((!e||e.h!==b.h||!e.ans[hit.id])&&DISTINCT_TERMS.some(term=>term.test(norm(a))||term.test(n)))return off();
+      if(e?.h===b.h && e.ans[hit.id] && (distinctClash(a,e.ans[hit.id][0])||distinctClash(judged,e.ans[hit.id][0])))return json({verdict:'wrong',id:null},200,origin);
+    }
     if (hit && VERDICTS.includes(hit.verdict)) return json({ verdict: hit.verdict, id: hit.id ?? null, cached: true }, 200, origin);
   } catch (e) { /* fall through to a fresh check */ }
   // If the shared check outlasts SYNC_MS, return a timeout and finish it in the background.
@@ -232,7 +255,8 @@ async function fresh(env, ctx, b, a, key, bankP, typed) {
   if (blocked(entry, norm(a), typed || a)) return { verdict: 'wrong', id: null };
   if ((await spent(env)) >= num(env.DAILY_CAP, DEFAULTS.DAILY_CAP)) return null;
   await count(env); // if KV writes are used up for the day this throws, and the checker steps aside
-  const v = await callModel(env, entry, a, typed);
+  let v = await callModel(env, entry, a, typed);
+  if(v?.verdict==='match' && (distinctClash(typed,entry.ans[v.id][0])||distinctClash(a,entry.ans[v.id][0])))v={verdict:'wrong',id:null};
   if (!v || v.verdict === 'timeout') return v;
   await env.VERDICTS.put(key, JSON.stringify(v), { expirationTtl: 15552000, metadata: { v: v.verdict, id: v.id, a: a.slice(0, MAXC), ...(typed && typed !== a ? { o: typed.slice(0, MAXC) } : {}), t: Date.now() } }).catch(() => {});
   return v;

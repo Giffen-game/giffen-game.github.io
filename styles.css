@@ -450,3 +450,12 @@ dialog.daily-board {max-width:min(94vw,660px);background-color:#101720;border-co
  .tp:where(#tp-practice,#tp-prices,#tp-archive,#tp-folio,#tp-trophies) .terminal-head::before{background:var(--room) center 40% / cover;mask-image:linear-gradient(0deg,transparent,#0003 30%,#000 70%)}
  .board-answer .trade-meter{grid-column:1/-1}
 }
+
+button.logo {background:none;border:0;color:inherit;cursor:pointer;padding:0}
+.practice-exit {margin-bottom:10px}
+.practice-exit[hidden] {display:none}
+#introPrices > div {display:grid;grid-template-columns:minmax(6.5rem,auto) 1fr auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #33404b}
+#introPrices b {color:var(--amber)}
+.tier-control {font:inherit;color:var(--c);background:transparent;border:1px solid currentColor;cursor:pointer;padding:.25em .45em;text-align:left}
+.tier-control:hover,.tier-control:focus-visible {background:#293541}
+#tierTitle,#leaveTitle {color:var(--amber)}
