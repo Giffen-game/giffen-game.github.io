@@ -2481,7 +2481,7 @@ setInterval(()=>{if(sceneMoving()&&!ANIM)drawScene()},700);
 /* ---------- V5.14 street and vault: ambient animation and three easter eggs ---------- */
 // Two small canvases at the world's pixel scale, about 7 frames a second, drawn only while the home screen shows, motion
 // is allowed, the tab is visible and the canvas is on screen. Egg state lives in memory, so a reload resets it.
-const FX={frame:0,seen:new Set(),potato:100,queue:2,tea:120,teaQ:3,leavers:[],gold:-1,glint:0,ring:0,nextRing:0,notes:[],quote:-1,s:3,W:0,VW:0,
+const FX={frame:0,seen:new Set(),potato:100,queue:2,tea:120,teaQ:3,leavers:[],qe:0,gold:-1,glint:0,ring:0,nextRing:0,notes:[],quote:-1,s:3,W:0,VW:0,
   walkers:[{x:10,c:'#2b5bb8',d:1},{x:70,c:'#8f1d22',d:1},{x:130,c:'#3a6b3a',d:-1}]};
 // Short, accurately attributed lines for the phone box (source year in the attribution).
 const QUOTES=[['In the long run we are all dead.','J. M. Keynes, 1923'],['Inflation is always and everywhere a monetary phenomenon.','Milton Friedman, 1963'],
@@ -2490,7 +2490,7 @@ const QUOTES=[['In the long run we are all dead.','J. M. Keynes, 1923'],['Inflat
 // V5.16 gold bars: short, accurate notes on Britain and the gold standard.
 const GOLD=[['Britain left the gold standard on 21 September 1931.','Vault ledger, 1931'],['Britain went back on gold in 1925, at the pre-war rate. Churchill was Chancellor.','Vault ledger, 1925'],
   ['In truth, the gold standard is already a barbarous relic.','J. M. Keynes, 1923']];
-const GLYPH={...MINI,'£':['.##','.#.','###','.#.','###'],'.':['.','.','.','.','#'],T:['###','.#.','.#.','.#.','.#.'],E:['###','#..','###','#..','###'],A:['.#.','#.#','###','#.#','#.#']};
+const GLYPH={...MINI,'£':['.##','.#.','###','.#.','###'],'.':['.','.','.','.','#'],T:['###','.#.','.#.','.#.','.#.'],E:['###','#..','###','#..','###'],A:['.#.','#.#','###','#.#','#.#'],'+':['...','.#.','###','.#.','...']};
 const money=p=>'£'+(p/100).toFixed(2),fxTextW=t=>[...t].reduce((w,ch)=>w+GLYPH[ch][0].length+1,-1);
 const fxOn=()=>sceneMoving()&&document.body.dataset.screen==='home';
 const fxPen=c=>(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)};
@@ -2517,7 +2517,10 @@ function fxStreet(){const cv=$('streetFx');if(!FX.W)return;const c=cv.getContext
   for(let k=0;k<FX.teaQ;k++)fxPerson(rect,FX.teaQX+k*5,16,['#7a3a5a','#2f6b5a','#46566a'][k],live&&(f+k*7)%23===0,k+2);
   for(const l of FX.leavers)fxPerson(rect,l.x,16,l.c,live&&f%2,3);
   // the potato sack and its queue: the dearer the sack, the longer the queue
-  const sx=FX.sack;for(let k=0;k<FX.queue;k++){const x=sx-5-k*5;if(x<FX.teaQX+16)break;fxPerson(rect,x,16,['#46566a','#6b4b22','#2f6b5a','#7a3a5a','#3a3a40'][k%5],live&&(f+k*5)%19===0,k)}
+  // the potato queue stops a clear gap short of the tea queue; anyone who doesn't fit shows as "+N" over the last person
+  const sx=FX.sack,fit=Math.max(1,Math.floor((sx-5-(FX.teaQX+23))/5)+1),shown=Math.min(FX.queue,fit);
+  if(FX.queue>fit){const more='+'+(FX.queue-fit),mw=fxTextW(more)+4,mx=sx-5-(fit-1)*5+1-Math.floor(mw/2);rect(mx,9,mw,7,'#090b0e');rect(mx+1,10,mw-2,5,'#f3ecd9');fxText(rect,more,mx+2,10,'#8f1d22')}
+  for(let k=0;k<shown;k++){const x=sx-5-k*5;fxPerson(rect,x,16,['#46566a','#6b4b22','#2f6b5a','#7a3a5a','#3a3a40'][k%5],live&&(f+k*5)%19===0,k)}
   rect(sx+1,16,7,1,'#7a5a3a');rect(sx,17,9,6,'#8a6a42');rect(sx+7,17,2,6,'#6b5032');rect(sx+1,18,7,1,'#5a4430');rect(sx,22,9,1,'#5a4430');
   [[2,15],[4,15],[6,15]].forEach(([dx,dy])=>rect(sx+dx,dy,2,1,'#c9a064'));rect(sx+3,14,2,1,'#d9b47a');
   const pt=money(FX.potato),pw=fxTextW(pt)+4,px0=sx+4-Math.floor(pw/2);rect(sx+4,10,1,5,'#6b4b22');rect(px0,3,pw,7,'#090b0e');rect(px0+1,4,pw-2,5,'#f3ecd9');fxText(rect,pt,px0+2,4,'#8f1d22');
@@ -2567,7 +2570,7 @@ const eggSay=t=>{const e=$('eggSay');e.textContent='';requestAnimationFrame(()=>
 // Giffen good: each rise in price lengthens the queue instead of shortening it.
 $('eggPotato').onclick=()=>{FX.potato+=10;FX.queue++;fxDraw();eggSay(`Potatoes now ${money(FX.potato)} a sack, with ${FX.queue} people queuing.`);tone(523,.05);tone(659,.05,.06)};
 // Elastic demand: each rise in the price of tea loses a customer; once nobody's left, the price comes back down.
-$('eggTea').onclick=()=>{if(!FX.teaQ){FX.tea=120;FX.teaQ=3;FX.leavers=[];eggSay('Tea back to £1.20 a cup, and the queue is back.')}
+$('eggTea').onclick=()=>{if(!FX.teaQ){FX.tea=120+FX.qe;FX.teaQ=3;FX.leavers=[];eggSay(`Tea back to ${money(FX.tea)} a cup, and the queue is back.`)}
   else{FX.tea+=20;FX.teaQ--;const x=FX.teaQX+FX.teaQ*5;if(fxOn())FX.leavers.push({x,end:x+24,c:['#7a3a5a','#2f6b5a','#46566a'][FX.teaQ]});
     eggSay(`Tea now ${money(FX.tea)} a cup, with ${FX.teaQ?FX.teaQ+(FX.teaQ===1?' person':' people'):'nobody'} queuing.`)}
   fxDraw();tone(659,.05);tone(523,.05,.06)};
@@ -2576,7 +2579,7 @@ $('eggGold').onclick=()=>{FX.gold=(FX.gold+1)%GOLD.length;const[q,who]=GOLD[FX.g
   b.innerHTML=`${esc(q)}<small>${esc(who)}</small>`;b.style.right=Math.max(4,$('vaultView').clientWidth-(FX.goldX+20)*FX.s)+'px';b.style.top='4px';
   clearTimeout(FX.vbubble);FX.vbubble=setTimeout(()=>{b.textContent=''},9000);fxDraw();tone(988,.04,0,'triangle',.02)};
 // Quantitative easing: new notes, and every price on the street ticks up 1p.
-$('eggPress').onclick=()=>{FX.potato++;FX.tea++;if(fxOn())for(let k=0;k<14;k++)FX.notes.push({x:FX.press+24,y:30,vx:Math.random()*1.2-.4,vy:-.35-Math.random()*.5,k});
+$('eggPress').onclick=()=>{FX.potato++;FX.tea++;FX.qe++;if(fxOn())for(let k=0;k<14;k++)FX.notes.push({x:FX.press+24,y:30,vx:Math.random()*1.2-.4,vy:-.35-Math.random()*.5,k});
   fxDraw();eggSay('Every price on the street just rose by 1p.');tone(196,.08,0,'square',.02)};
 $('eggPhone').onclick=()=>{FX.ring=0;FX.quote=(FX.quote+1)%QUOTES.length;const[q,who]=QUOTES[FX.quote],b=$('phoneBubble');
   b.innerHTML=`“${esc(q)}”<small>${esc(who)}</small>`;b.style.right=Math.max(4,$('street').clientWidth-FX.phone*FX.s+6)+'px';b.style.top='4px';

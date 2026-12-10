@@ -342,7 +342,7 @@ async function fxTests() {
   const t1 = await page.evaluate(() => ({ top: (document.getElementById('tab-practice').getBoundingClientRect().top + scrollY), tea: __G.FX.tea, q: __G.FX.teaQ, gold: document.getElementById('vaultBubble').textContent }));
   await page.click('#eggTea'); await page.click('#eggTea'); await page.click('#eggTea');
   const t2 = await page.evaluate(() => ({ tea: __G.FX.tea, q: __G.FX.teaQ }));
-  check('Street and vault', 'eggs: dearer tea shortens its queue and resets once empty, the gold bars give a 1931 note, nothing shifts', t1.top === top && t1.tea === 141 && t1.q === 2 && /21 September 1931/.test(t1.gold) && t2.tea === 120 && t2.q === 3, { t1, t2 });
+  check('Street and vault', 'eggs: dearer tea shortens its queue and resets once empty (keeping the press’s 1p), the gold bars give a 1931 note, nothing shifts', t1.top === top && t1.tea === 141 && t1.q === 2 && /21 September 1931/.test(t1.gold) && t2.tea === 121 && t2.q === 3, { t1, t2 });
   // In a round: nothing moves, the phone never rings and the eggs can't be reached.
   await page.evaluate(() => { __G.start('practice'); __G.FX.nextRing = 1; __G.FX.ring = 0; });
   const p0 = await page.evaluate(() => __G.FX.frame); await page.clock.runFor(3000);
