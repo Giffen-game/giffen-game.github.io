@@ -1,6 +1,6 @@
 // Builds preview/giffen-preview.html: the whole game in one file (CSS, JS, art inlined) that opens straight from a
 // downloaded file. Nothing leaves the page: the answer checker is "unavailable" and the leaderboard is a sample with
-// made-up players. For owner review before a merge only; delete preview/ when merging.  node tools/build-preview.cjs
+// made-up players. For owner review only; preview/ is git-ignored so it never goes live.  node tools/build-preview.cjs
 'use strict';
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
