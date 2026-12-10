@@ -3336,6 +3336,36 @@
   "ok": true
  },
  {
+  "group": "Answer lift",
+  "name": "the lift plays after a scoring answer",
+  "ok": true
+ },
+ {
+  "group": "Answer lift",
+  "name": "no trophy banner covers the lift while it plays (a 3-second answer earns one)",
+  "ok": true
+ },
+ {
+  "group": "Answer lift",
+  "name": "Enter skips the lift without moving to the next prompt",
+  "ok": true
+ },
+ {
+  "group": "Answer lift",
+  "name": "a held-back trophy banner appears once the lift stops",
+  "ok": true
+ },
+ {
+  "group": "Answer lift",
+  "name": "the next prompt starts with its full clock",
+  "ok": true
+ },
+ {
+  "group": "Answer lift",
+  "name": "leaving the round with Back ends the lift",
+  "ok": true
+ },
+ {
   "group": "Save migration",
   "name": "oldest commit cf13cf1 via scarcity-v1: no repair issues reported",
   "ok": true
@@ -3572,7 +3602,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 1a981fd 5.10 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version bee8845 5.11 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

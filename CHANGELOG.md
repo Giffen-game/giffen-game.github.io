@@ -1,5 +1,10 @@
 # Changelog
 
+## V5.12 follow-up (review fixes)
+- Leaving a round with Back while the answer lift plays now ends it, so a later Enter isn't swallowed and a held-back trophy banner still shows (the lift stops in `leaveRound()` before the round is replaced).
+- New regression group "Answer lift": Enter only skips, trophy banners wait, Back ends it, the next prompt gets its full clock. Regression 706/708 (2 known frozen-schedule items).
+- Removed dead lines in `tools/draw-world.py` (art output byte-identical) and duplicated CSS rules.
+
 ## V5.12: one pixel world, answer lift, leaderboard podium (design only; gameplay, scoring, matching, saves, schedule and bank unchanged)
 - The skyline (unchanged) now carries on down the page as one pixel cutaway at the skyline's own scale: the embankment street under the river (parapet, lamps, phone box, road, pipes), then storeys of the exchange (quote boards, pilasters, panelling; repeats as the page grows), then the vault at the bottom behind the footer. Drawn by `tools/draw-world.py` into five small PNGs in `art/` (about 5 KB in all), shown with `image-rendering: pixelated`.
 - Panels, the result card, dialogs and the footer are brass-bound, riveted boards (`art/frame.png` as a border image) on a nearly opaque board colour, with wooden nameplate headers. ChatGPT's V5.10 art (room scenes, bell, ticker machine, training desk, stopwatch) and `tools/draw-interiors.py` are removed.

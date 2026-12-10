@@ -294,6 +294,34 @@ async function flowTests() {
   await g.close();
 }
 
+async function liftTests() {
+  // V5.12 answer lift: Enter only skips it, trophies wait for it, Back ends it, and the next prompt gets its full clock.
+  const g = await H.openGame({ time: NOON('2026-12-03') });
+  const { page } = g;
+  await page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('practice'); });
+  await page.fill('#inp', await validFor(page)); await page.press('#inp', 'Enter');
+  const playing = await page.evaluate(() => !!document.querySelector('#rLift.playing'));
+  check('Answer lift', 'the lift plays after a scoring answer', playing, null);
+  const toastsWhilePlaying = await page.evaluate(() => document.querySelectorAll('.toast').length);
+  check('Answer lift', 'no trophy banner covers the lift while it plays (a 3-second answer earns one)', toastsWhilePlaying === 0, toastsWhilePlaying);
+  await page.keyboard.press('Enter');
+  const afterEnter = await page.evaluate(() => ({ i: __G.S.i, playing: !!document.querySelector('#rLift.playing'), toasts: document.querySelectorAll('.toast').length }));
+  check('Answer lift', 'Enter skips the lift without moving to the next prompt', afterEnter.i === 0 && !afterEnter.playing, afterEnter);
+  check('Answer lift', 'a held-back trophy banner appears once the lift stops', afterEnter.toasts === 1, afterEnter);
+  await page.clock.runFor(4000);
+  await page.click('#next');
+  const lim = await page.evaluate(() => __G.S.lim);
+  const secs = await page.evaluate(() => +document.getElementById('pSecs').textContent);
+  check('Answer lift', 'the next prompt starts with its full clock', secs === lim, { secs, lim });
+  // Leaving mid-lift ends it, so a later Enter on the home screen is not swallowed.
+  await page.fill('#inp', await validFor(page)); await page.press('#inp', 'Enter');
+  // The phone's Back button (no tap, so nothing else stops the lift).
+  await page.evaluate(() => history.back()); await page.waitForFunction(() => document.body.dataset.screen === 'home');
+  const left = await page.evaluate(() => ({ stop: !!__G.S.liftStop, playing: !!document.querySelector('#rLift.playing') }));
+  check('Answer lift', 'leaving the round with Back ends the lift', !left.stop && !left.playing, left);
+  await g.close();
+}
+
 async function historyTests() {
   // Every committed version that served a given London day must produce the same seven prompts and event as V4.4.
   const { execSync } = require('child_process');
@@ -1023,6 +1051,7 @@ async function statsPageTests() {
     await inAppRollover();
     await midnightStraddle();
     await flowTests();
+    await liftTests();
     await migrationTests();
     await historyTests();
   } catch (e) { if (e !== 'ONLY') check('Harness', 'suite ran to completion', false, String(e.stack || e)); }

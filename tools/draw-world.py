@@ -4,6 +4,7 @@ Order down the page: embankment street -> exchange floors (repeat) -> vault. Plu
 Palette: the skyline's night colours (index.html NIGHTP) and the game's amber, green, red and gold."""
 from pathlib import Path
 from PIL import Image, ImageDraw
+import math
 import random
 
 OUT = Path(__file__).resolve().parents[1] / "art"
@@ -23,16 +24,13 @@ def canvas(w, h, bg):
         if w_ > 0 and h_ > 0: d.rectangle((x, y, x + w_ - 1, y + h_ - 1), fill=c)
     def px(x, y, c):
         if 0 <= x < w and 0 <= y < h: im.putpixel((x % w, y), Image.new("RGB", (1, 1), c).getpixel((0, 0)))
-    def wbox(x, y, w_, h_, c):  # wraps horizontally so tiles repeat seamlessly
-        for xx in range(x, x + w_):
-            box(xx % w, y, 1, h_, c)
-    return im, box, px, wbox
+    return im, box, px
 
 
 def street():
     """Embankment: granite parapet at the river's edge, lamps, railings and a bench on paving, the road, then the ground cut away to the exchange ceiling."""
     W, H = 192, 84
-    im, box, px, wbox = canvas(W, H, NAVY)
+    im, box, px = canvas(W, H, NAVY)
     R = random.Random(7)
     # granite parapet (its top meets the river at the bottom of the skyline)
     box(0, 0, W, 2, STONE3); box(0, 2, W, 1, STONE2)
@@ -115,7 +113,7 @@ def street():
 def floor():
     """One storey of the exchange, repeating down the page: quote boards between stone pilasters, panelled dado, parquet."""
     W, H = 96, 64
-    im, box, px, wbox = canvas(W, H, "#0e1219")
+    im, box, px = canvas(W, H, "#0e1219")
     R = random.Random(3)
     # back wall: dark plaster with a faint vertical stripe
     for x in range(0, W, 6): box(x, 0, 1, 40, "#121721")
@@ -161,7 +159,7 @@ def floor():
 def vault():
     """The vault at the bottom of the page: a concrete slab, steel deposit boxes, a round vault door and gold on the floor."""
     W, H = 160, 96
-    im, box, px, wbox = canvas(W, H, NAVY)
+    im, box, px = canvas(W, H, NAVY)
     # reinforced slab
     for y in range(0, 10):
         for x in range(W):
@@ -175,7 +173,6 @@ def vault():
     for j in range(6):
         for i in range(8):
             x, y = 3 + i * 10, 14 + j * 10
-            if 48 < x + 160 * 0 < 0: continue
             box(x, y, 9, 9, "#263140"); box(x, y, 9, 1, "#3a4a5c"); box(x, y, 1, 9, "#3a4a5c")
             box(x + 8, y, 1, 9, INK); box(x, y + 8, 9, 1, INK)
             box(x + 3, y + 3, 3, 2, BRASSD); px(x + 4, y + 3, GOLD)
@@ -190,12 +187,10 @@ def vault():
                 if d2 <= 36: c = "#46566a"
                 px(x, y, c)
     for a in range(12):  # bolts round the rim
-        import math
         t = a * math.pi / 6
         bx, by = round(cx + math.cos(t) * (r - 2)), round(cy + math.sin(t) * (r - 2))
         box(bx - 1, by - 1, 2, 2, "#6e7f92"); px(bx - 1, by - 1, "#9aa8b6")
     for t in range(0, 6):  # spoked wheel
-        import math
         ang = t * math.pi / 3
         for s in range(6, 18):
             px(round(cx + math.cos(ang) * s), round(cy + math.sin(ang) * s), BRASS)
@@ -218,7 +213,7 @@ def vault():
 def frame():
     """9-slice brass board frame: 4 px border with a rivet in each corner (CSS border-image-slice: 4)."""
     S = 12
-    im, box, px, wbox = canvas(S, S, "#0d1118")
+    im, box, px = canvas(S, S, "#0d1118")
     box(0, 0, S, S, INK)
     box(1, 1, S - 2, S - 2, BRASS)
     box(1, 1, S - 2, 1, GOLD); box(1, 1, 1, S - 2, GOLD)

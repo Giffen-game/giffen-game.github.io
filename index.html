@@ -2009,6 +2009,7 @@ function savePractice(){
   save();
 }
 function leaveRound(){
+  S.liftStop?.(); // before S is replaced: ends the lift's key catching and shows any trophy it held back
   savePractice();
   cancelAnimationFrame(S.raf);
   S={mode:'daily',list:[],res:[],i:0,raf:0};
