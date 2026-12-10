@@ -1,5 +1,12 @@
 # Changelog
 
+## V5.16: two more easter eggs, the tea stall and the gold bars (design only; gameplay, scoring, matching, saves, schedule and bank unchanged)
+- Tea stall (street): three people queue at the tea board. Each tap adds 20p and one of them walks off: demand for tea is price-elastic, the opposite of the potato sack beside it. Once nobody is left, the next tap brings the price back to £1.20 and the queue returns. The potato queue now stops short of the tea queue.
+- Gold bars (vault): a 3-2-1 stack of bars on a wooden pallet with a contact shadow, standing on the vault floor under the nearest vault door, clear of the gold painted in the background. A tap shows a short note in turn: Britain left the gold standard on 21 September 1931; Britain went back on gold in 1925 at the pre-war rate, with Churchill as Chancellor; Keynes (1923) "In truth, the gold standard is already a barbarous relic." The printing press gets the same floor shadow.
+- Both are buttons with plain labels ("Tea stall", "Gold bars"), reachable by keyboard, announced to screen readers, home screen only, reset on reload. With reduced motion nobody walks off and the bars don't glint; the prices, queue and notes still change.
+- Regression group "Street and vault" now 7 checks (new: tea and gold eggs; both added to the in-a-round and reduced-motion checks). Regression 716/718 (2 known frozen-schedule items), worker 92/92, leaderboard unit, local Wrangler and browser, first-player and score-invite pass.
+- GAME_VERSION 5.16, `?v=5.16`, service-worker cache `giffen-static-v5-16-20261210`.
+
 ## V5.15: pixel prompts, a wider result on desktop, an open menu on phones (design only; gameplay, scoring, matching, saves, schedule and bank unchanged)
 - Prompts are set in Pixelify Sans, a pixel font with proper lowercase (SIL Open Font License, `fonts/OFL.txt`; 8 KB Latin file `fonts/pixelify-sans-400.woff2`, preloaded and cached offline). The rest of the text keeps its V4.7 fonts.
 - Desktop (900 px and wider): the result splits into two columns. The lift, score and Next button stay on the left; rarer answers, the analyst's note, the accepted-answer list and the feedback link move into the space on the right. Phones keep one column.

@@ -337,10 +337,16 @@ async function fxTests() {
   await page.click('#eggPotato'); await page.click('#eggPhone'); await page.click('#eggPress');
   const after = await page.evaluate(() => ({ top: (document.getElementById('tab-practice').getBoundingClientRect().top + scrollY), pot: __G.FX.potato, q: __G.FX.queue, tea: __G.FX.tea, quote: document.getElementById('phoneBubble').textContent }));
   check('Street and vault', 'eggs: dearer potatoes lengthen the queue, the press adds 1p to street prices, the phone gives a quote, nothing shifts', after.top === top && after.pot === 111 && after.q === 3 && after.tea === 121 && /long run/.test(after.quote), after);
+  // V5.16: dearer tea shortens its queue (and comes back down once nobody's left); the gold bars give a gold-standard note.
+  await page.click('#eggTea'); await page.click('#eggGold');
+  const t1 = await page.evaluate(() => ({ top: (document.getElementById('tab-practice').getBoundingClientRect().top + scrollY), tea: __G.FX.tea, q: __G.FX.teaQ, gold: document.getElementById('vaultBubble').textContent }));
+  await page.click('#eggTea'); await page.click('#eggTea'); await page.click('#eggTea');
+  const t2 = await page.evaluate(() => ({ tea: __G.FX.tea, q: __G.FX.teaQ }));
+  check('Street and vault', 'eggs: dearer tea shortens its queue and resets once empty, the gold bars give a 1931 note, nothing shifts', t1.top === top && t1.tea === 141 && t1.q === 2 && /21 September 1931/.test(t1.gold) && t2.tea === 120 && t2.q === 3, { t1, t2 });
   // In a round: nothing moves, the phone never rings and the eggs can't be reached.
   await page.evaluate(() => { __G.start('practice'); __G.FX.nextRing = 1; __G.FX.ring = 0; });
   const p0 = await page.evaluate(() => __G.FX.frame); await page.clock.runFor(3000);
-  const inRound = await page.evaluate(() => ({ frames: __G.FX.frame, ring: __G.FX.ring, eggs: ['eggPotato', 'eggPhone', 'eggPress'].some(id => document.getElementById(id).getClientRects().length) }));
+  const inRound = await page.evaluate(() => ({ frames: __G.FX.frame, ring: __G.FX.ring, eggs: ['eggPotato', 'eggPhone', 'eggPress', 'eggTea', 'eggGold'].some(id => document.getElementById(id).getClientRects().length) }));
   check('Street and vault', 'nothing animates or rings during a round, and the eggs are out of reach', inRound.frames === p0 && !inRound.ring && !inRound.eggs, { p0, ...inRound });
   check('Street and vault', 'the quote boards stop during a round', await anim(page) === 'none', await anim(page));
   await g.close();
@@ -348,9 +354,9 @@ async function fxTests() {
   const r = await H.openGame({ time: NOON('2026-12-03'), viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
   await r.page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __G.FX.nextRing = 1; });
   await r.page.locator('#street').scrollIntoViewIfNeeded(); await r.page.clock.runFor(3000);
-  await r.page.click('#eggPress');
-  const rm = await r.page.evaluate(() => ({ frames: __G.FX.frame, ring: __G.FX.ring, notes: __G.FX.notes.length, tea: __G.FX.tea }));
-  check('Street and vault', 'reduced motion: no animation, ringing or flying notes (prices still tick up)', rm.frames === 0 && !rm.ring && !rm.notes && rm.tea === 121 && await anim(r.page) === 'none', rm);
+  await r.page.click('#eggPress'); await r.page.click('#eggTea'); await r.page.click('#eggGold');
+  const rm = await r.page.evaluate(() => ({ frames: __G.FX.frame, ring: __G.FX.ring, notes: __G.FX.notes.length, tea: __G.FX.tea, q: __G.FX.teaQ, leavers: __G.FX.leavers.length, glint: __G.FX.glint }));
+  check('Street and vault', 'reduced motion: no animation, ringing, flying notes, walking-off or glint (prices and queues still change)', rm.frames === 0 && !rm.ring && !rm.notes && !rm.leavers && !rm.glint && rm.tea === 141 && rm.q === 2 && await anim(r.page) === 'none', rm);
   await r.close();
 }
 
