@@ -631,7 +631,7 @@ async function aiTests() {
     check(G, label + ': only a wrong verdict records a rejection', s.tries.length === Number(label === 'wrong') && !s.res.length, s);
     await g.close(); }
   // 8b. A rate-limited (429) or unreachable checker says so, keeps the check allowance and records no rejection.
-  for (const [label, act, expected] of [['rate limited (429)', r => r.fulfill({ status: 429, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"verdict":"unavailable"}' }), 'Too many answer checks from your network.'], ['network blocked', r => r.abort('blockedbyclient'), 'Couldn’t reach the answer checker.']]) {
+  for (const [label, act, expected] of [['rate limited (429)', r => r.fulfill({ status: 429, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"verdict":"unavailable"}' }), 'Too many checks on this network.'], ['network blocked', r => r.abort('blockedbyclient'), 'Can’t reach the answer checker.']]) {
     const g = await aiGame(async route => { await act(route); return 'hang'; }); await g.page.evaluate(() => __G.start('daily'));
     await typeIn(g.page, 'zzqx answer');
     await g.page.waitForFunction(prefix => document.getElementById('fb').textContent.startsWith(prefix), expected);

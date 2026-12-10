@@ -2138,14 +2138,14 @@ const aiReady=()=>navigator.onLine!==false&&typeof fetch==='function'&&typeof Ab
 const checkMessage={
   timeout:'Answer checker timed out.',
   unavailable:'Answer checker unavailable.',
-  busy:'Too many answer checks from your network.',
-  network:'Couldn\u2019t reach the answer checker.',
+  busy:'Too many checks on this network.',
+  network:'Can\u2019t reach the answer checker.',
   limit:'Check limit reached for this prompt.'
 };
-const checkHint={limit:' Try a listed answer.',busy:' Try again in a minute.',network:' Check your connection; some school networks block it.'};
+const checkHint={limit:' Try a listed answer.',busy:' Wait a minute.',network:' Your network may block it.',timeout:' Try again.',unavailable:' Try another answer.'};
 function unchecked(reason,fin){
   if(fin)return settle(null,'timeout',reason);
-  say(checkMessage[reason]+(checkHint[reason]||' Retry or try another answer.'),'rep');
+  say(checkMessage[reason]+(checkHint[reason]||''),'rep');
   retype()
 }
 // When the checker is on, the footer says what leaves the browser.

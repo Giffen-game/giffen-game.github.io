@@ -1,7 +1,7 @@
 # Changelog
 
 ## V5.13: clearer answer-checker failures
-- A rate-limited check (HTTP 429, many players on one network) now says "Too many answer checks from your network. Try again in a minute." A check that never reaches the checker (offline, or a school filter or blocker that stops workers.dev) says "Couldn’t reach the answer checker. Check your connection; some school networks block it." Both keep the player's check allowance and record no rejection, like the existing timeout and unavailable cases. Final-guess failures of either kind are kept in saves.
+- Checker failures now say why, briefly: "Too many checks on this network. Wait a minute." (HTTP 429, many players on one Wi-Fi), "Can’t reach the answer checker. Your network may block it." (offline, or a school filter or blocker stopping workers.dev), "Answer checker timed out. Try again." and "Answer checker unavailable. Try another answer." All keep the player's check allowance and record no rejection. Final-guess failures of the new kinds are kept in saves.
 - Checker Worker: raise RATE_PER_MIN from the default 12 to 60 in the dashboard (no code change), so a class on one Wi-Fi isn't throttled. DAILY_CAP is 300 (set in the dashboard in V5.10).
 - Regression 708/710 (2 known frozen-schedule items), two new AI-checker checks. Service-worker cache `giffen-static-v5-13-20261210`.
 
