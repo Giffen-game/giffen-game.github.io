@@ -123,15 +123,20 @@ function setupDailyBoard(getDaily) {
   function render(value){
     content.replaceChildren();
     if(value.count===0)content.append(element('p','No scores posted yet.'));
-    for(const player of value.leaders){
+    // Pixel podium: rows stay in rank order for screen readers and tests; CSS puts 1st in the middle, raised.
+    const podium=element('div',null,'podium');
+    value.leaders.forEach((player,place)=>{
       const label=player.name;
       const eligible=view.record && run()?.date===view.date;
       const row=eligible?button(label,'board-player',()=>compare(player)):element('p',label,'board-player');
-      row.replaceChildren(element('span','#'+player.rank,'podium-rank'),element('strong',player.name),element('b',player.score+' pts'));
-      row.dataset.rank=player.rank;
+      const medal=element('span',null,'medal'),step=element('span',String(player.rank),'podium-step');
+      medal.setAttribute('aria-hidden','true');step.setAttribute('aria-hidden','true');
+      row.replaceChildren(medal,element('span','#'+player.rank,'podium-rank sr'),element('strong',player.name),element('b',player.score+' pts'),step);
+      row.dataset.rank=Math.min(3,player.rank);row.dataset.place=place+1;
       if(eligible){row.dataset.player=player.id;row.setAttribute('aria-pressed','false');}
-      content.append(row);
-    }
+      podium.append(row);
+    });
+    if(value.leaders.length)content.append(podium);
     if(view.record && run()?.date!==view.date){content.append(element('p','This Daily was played without leaderboard verification. You can enter with your next Daily.','dim'));return;}
     if(!view.record){content.append(element('p','Finish today’s Daily to compare answers.','dim'));return;}
     if(value.leaders.length)content.append(element('p','Select a player to compare answers for all seven prompts. Your Daily result is sent for verification.','dim'));

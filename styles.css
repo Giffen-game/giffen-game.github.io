@@ -389,67 +389,15 @@ button.board-player:hover,button.board-player[aria-pressed=true]{background:#352
 @media(max-width:520px){.board-prompt{grid-template-columns:1fr}.board-answer{grid-template-columns:minmax(4rem,1fr) 2fr auto;align-items:baseline}.board-answer b{white-space:nowrap}}
 .board-opt{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:#a5b0bb;margin:.55rem 0}.board-opt[hidden]{display:none}.board-opt input{accent-color:#ffb000;width:auto;height:auto;margin:0;padding:0;flex:none}
 
-/* The rooms below the skyline. Keep all controls and labels as live HTML. */
-#tp-practice { --room: url("art/practice.webp"); }
-#tp-prices, .daily-board { --room: url("art/exchange.webp"); }
-#tp-archive { --room: url("art/archive.webp"); }
-#tp-folio { --room: url("art/ledger.webp"); }
-#tp-trophies { --room: url("art/vault.webp"); }
-.tp:where(#tp-practice,#tp-prices,#tp-archive,#tp-folio,#tp-trophies) .terminal-head {
-  position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column;
-  justify-content:flex-end; align-items:flex-start; gap:7px; min-height:146px;
-  box-sizing:border-box; padding:20px; border:1px solid #78603c; border-bottom:3px solid #a47c41;
-  background:#101519;
-}
-.tp .terminal-head h2,.tp .terminal-head p { position:relative; flex-basis:auto; }
-.tp:where(#tp-practice,#tp-prices,#tp-archive,#tp-folio,#tp-trophies) .terminal-head::before {
-  content:""; position:absolute; z-index:-1; inset:0; width:auto; height:auto; box-shadow:none;
-  background:linear-gradient(90deg,#0c1117 4%,#0c1117ef 35%,transparent 75%),var(--room) right center / auto 100% no-repeat;
-  image-rendering:pixelated;
-}
-.tp .terminal-head p { max-width:48%; color:#d4d4ca; }
-#end .endTop { padding:18px; min-height:136px; border-bottom:2px solid #916c3d;
-  background:linear-gradient(90deg,#10151b 12%,#10151bde 39%,transparent 76%),url("art/bell.webp") right center / auto 100% no-repeat;image-rendering:pixelated; }
-#end .endTop .glv {visibility:hidden}
-.daily-board::before {content:"";display:block;height:98px;background:var(--room) center 50% / cover;image-rendering:pixelated;border-bottom:2px solid #a47c41}
-.daily-board .board-player {border-color:#69543a;box-shadow:inset 0 1px #37352d}
-@media(max-width:600px){
-  .tp:where(#tp-practice,#tp-prices,#tp-archive,#tp-folio,#tp-trophies) .terminal-head {min-height:174px;padding:12px}
-  .tp:where(#tp-practice,#tp-prices,#tp-archive,#tp-folio,#tp-trophies) .terminal-head::before {background:linear-gradient(0deg,#0d1218 5%,#0d1218ed 31%,transparent 72%),var(--room) center 32% / cover}
-  .tp .terminal-head p {max-width:100%}
-  #end .endTop {min-height:115px;padding:10px}
-}
-
-/* Continuous counter and night-window texture behind the room illustrations. */
-.tp:where(#tp-practice,#tp-prices,#tp-archive,#tp-folio,#tp-trophies) .terminal-head {
-  background:repeating-linear-gradient(90deg,#17222f 0 2px,transparent 2px 38px),repeating-linear-gradient(0deg,#101822 0 2px,#141d28 2px 20px);
-  border:0;border-bottom:3px double #746246;margin-inline:0
-}
-.tp:where(#tp-practice,#tp-prices,#tp-archive,#tp-folio,#tp-trophies) .terminal-head::before {
-  background:var(--room) right 52% / auto 130% no-repeat;
-  mask-image:linear-gradient(90deg,transparent max(0%,calc(100% - 440px)),#000 calc(100% - 235px));
-}
-#end .endTop {background:linear-gradient(90deg,#10151b calc(100% - 400px),transparent calc(100% - 185px)),url("art/bell.webp") right center / auto 120% no-repeat}
 dialog.daily-board {max-width:min(94vw,660px);background-color:#101720;border-color:#726449}
-.daily-board::before {display:none}
-.daily-board .ph {padding:18px 12px;min-height:72px;background:linear-gradient(90deg,#101720 12%,#101720d9 40%,#10172033 80%),var(--room) right center / auto 150% no-repeat;image-rendering:pixelated;border-bottom:3px double #83734d}
 .daily-board .ph button{background:#111923;padding:.4rem}
-.daily-board .board-player {display:grid;grid-template-columns:3.1rem 1fr auto;align-items:center;gap:.65rem;background:linear-gradient(#222e3c,#17212b);border:1px solid #42515f;padding:.5rem .8rem;color:#e5e0cf}
-.podium-rank {font-family:var(--px);background:#283343;border:2px solid #8392a1;padding:5px 2px;text-align:center;color:#c7d3e1;box-shadow:inset 0 -3px #18202a}
-[data-rank="1"] .podium-rank{color:#ffcf5a;border-color:#aa8344;background:#3a3320}
-[data-rank="3"] .podium-rank{color:#d59d76;border-color:#89664b;background:#342a26}
-.daily-board .board-player b{color:#ffcf5a;font-family:var(--px);font-size:.82rem}
-.daily-board .board-player[aria-pressed=true]{border-color:#ffcf5a;box-shadow:inset 4px 0 #ffb000}
 .board-prompt{background:#16202b;margin:10px 0;border:1px solid #364553;padding:10px;gap:8px}
 .board-prompt h4{margin:0 0 2px;line-height:1.45}
 .board-answer{--trade:#87bfcb;background:#10171d;padding:8px;border-top:2px solid var(--trade);align-content:start}
 .board-answer:last-child{--trade:#edb655}
 .board-answer small,.board-answer b{color:var(--trade)}
 .trade-meter{display:block;height:5px;background:repeating-linear-gradient(90deg,transparent 0 8px,#10171d 8px 10px),linear-gradient(90deg,var(--trade) var(--paid),#293440 var(--paid))}
-@media(max-width:600px){
- .tp:where(#tp-practice,#tp-prices,#tp-archive,#tp-folio,#tp-trophies) .terminal-head::before{background:var(--room) center 40% / cover;mask-image:linear-gradient(0deg,transparent,#0003 30%,#000 70%)}
- .board-answer .trade-meter{grid-column:1/-1}
-}
+@media(max-width:600px){.board-answer .trade-meter{grid-column:1/-1}}
 
 button.logo {background:none;border:0;color:inherit;cursor:pointer;padding:0}
 .practice-exit {margin-bottom:10px}
@@ -465,21 +413,73 @@ button.logo {background:none;border:0;color:inherit;cursor:pointer;padding:0}
 .daily-board .board-invite-form input{box-sizing:border-box;width:100%}
 .daily-board .board-invite-form .row{margin-top:.35rem}
 
-/* The ticker sits beneath the daily headline only in the two-column ticket. */
-@media(min-width:700px){
-  .session-intro::after{content:"";display:block;width:min(100%,420px);aspect-ratio:210/80;margin-top:12px;background:url("art/ticker.png") left bottom / contain no-repeat;image-rendering:pixelated}
-}
-
-/* Furnish the open spaces alongside the two-column Practice controls. */
-@media(min-width:900px){
-  #tp-practice > .prow{position:relative;padding-right:38%}
-  #tp-practice > .prow::after{
-    content:"";position:absolute;top:0;right:0;width:38%;max-width:384px;aspect-ratio:192/74;
-    background:url("art/training-desk.png") center / contain no-repeat;image-rendering:pixelated;pointer-events:none;
-  }
-  #tp-practice .ppan > div:last-child::after{
-    content:"";display:block;width:min(100%,256px);aspect-ratio:128/78;margin:1rem auto 0;
-    background:url("art/practice-stopwatch.png") center / contain no-repeat;image-rendering:pixelated;
-  }
-}
 .foot .priv summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;width:max-content;max-width:100%}.foot .priv p{margin-top:.4rem}
+
+/* V5.12 world: the London scene carries on down the page as one pixel cutaway (art from tools/draw-world.py).
+   Embankment street under the river, then storeys of the exchange (repeating), then the vault at the very bottom.
+   --s is the world's art pixel (the skyline's own scale), --f the board frame's. */
+:root{--s:3px;--f:2px;--board:rgba(12,16,23,.94)}
+@media(min-width:900px){:root{--s:4px;--f:3px}}
+.scene{border-bottom:0}
+.world{background:#0e1219 url(art/street.png) center top/calc(var(--s)*192) calc(var(--s)*84) repeat-x;
+  background-image:url(art/street.png),url(art/vault.png),url(art/floor.png);background-repeat:repeat-x,repeat-x,repeat;
+  background-position:center top,center bottom,center calc(var(--s)*84);
+  background-size:calc(var(--s)*192) calc(var(--s)*84),calc(var(--s)*160) calc(var(--s)*96),calc(var(--s)*96) calc(var(--s)*64);
+  image-rendering:pixelated;min-height:calc(var(--s)*244);padding-bottom:calc(var(--s)*24)}
+.home{gap:calc(var(--s)*8)}
+/* boards: brass-bound, riveted, the world faintly behind them */
+.panel,.chartP,.res,.intro,.v4-building-dialog,.foot{border:calc(var(--f)*4) solid #6b4b22;border-image:url(art/frame.png) 4 repeat;
+  background-color:var(--board);box-shadow:0 var(--s) 0 #000a}
+.panel:not(.desk)::before,.res::before,.intro::before{display:none}
+.res{box-shadow:inset 0 0 0 2px var(--c,#2a333f),0 var(--s) 0 #000a}
+#play>.board{border-bottom-width:0}.chartP{border-top-width:0}
+@media(max-height:760px){#play>.board{border-bottom-width:calc(var(--f)*4)}#play>.chartP{border-top-width:calc(var(--f)*4)}}
+.ph{background:linear-gradient(#3a2a20,#261b15);border-bottom:2px solid #6b4b22;box-shadow:inset 0 1px #5a4430}
+.ph .dim{color:#c9b89a}
+.tabs{background:#1a1410;border-bottom-color:#6b4b22}
+.tab{background:#120e0b}
+.terminal-head{background:#1c1511;border:2px solid #6b4b22;box-shadow:inset 0 1px #5a4430,0 2px #000}
+.terminal-head::before{background:var(--gold)}
+::backdrop{background:rgba(3,5,10,.72)}
+/* the footer is a plaque in the vault */
+.foot{width:calc(100% - 2*max(4vw,14px));max-width:calc(1120px - 2*max(4vw,14px));margin:calc(var(--s)*6) auto 0;padding:12px 16px 14px}
+@media(max-width:600px){.panel{padding-inline:14px}.ph,.tabs{margin-inline:-14px}.ph{padding-inline:14px}}
+/* answer lift (index.html lift()) */
+.lift{grid-column:1/-1;position:relative;justify-self:start;max-width:100%;border:2px solid #06090f;box-shadow:0 0 0 2px #6b4b22;margin:2px 2px 4px;cursor:default}
+.lift canvas{display:block;image-rendering:pixelated}
+.lift-l{position:absolute;font:12px/1 var(--px);letter-spacing:.08em;color:#6d7885;white-space:nowrap;padding-top:6px}
+.lift-l.on{color:var(--c)}
+.field{position:relative}
+.field.way::after{content:"";position:absolute;right:10px;top:50%;width:12px;height:18px;margin-top:-9px;pointer-events:none;image-rendering:pixelated;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 6' shape-rendering='crispEdges'%3E%3Cpath fill='%23ff5a4f' d='M1 0h2v4H1zM0 3h4v1H0zM1 4h2v1H1z'/%3E%3Cpath fill='%23ff5a4f' d='M1.5 5h1v1h-1z' opacity='.6'/%3E%3C/svg%3E") center/contain no-repeat;
+  animation:waydown .6s steps(6) both}
+@keyframes waydown{0%{transform:translateY(-12px);opacity:0}30%{opacity:1}80%{transform:translateY(6px);opacity:1}100%{transform:translateY(10px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.field.way::after{display:none}}
+/* the result card and everything under it sit on one board */
+#reveal:not(:empty){margin-top:calc(var(--s)*6);padding:4px 16px 16px;border:calc(var(--f)*4) solid #6b4b22;border-image:url(art/frame.png) 4 repeat;background-color:var(--board);box-shadow:0 var(--s) 0 #000a}
+#reveal .res{border:0;border-top:3px solid var(--c);border-image:none;background:none;box-shadow:none;padding-inline:0;margin-top:10px}
+@media(max-width:600px){#reveal:not(:empty){padding-inline:12px}}
+.practice-exit{background:var(--board);padding:6px 10px;border:2px solid #6b4b22}
+/* leaderboard podium: gold in the middle and raised, silver left, bronze right (medals.png: 12x16 each) */
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:6px;margin:14px 0 6px;padding:0 4px;
+  background:linear-gradient(transparent calc(100% - 6px),#3a2a20 calc(100% - 6px),#3a2a20 calc(100% - 3px),#06090f calc(100% - 3px))}
+.daily-board .podium .board-player{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:0;background:none;border:0;color:var(--cream);text-align:center;min-width:0}
+.podium [data-place="1"]{order:2}.podium [data-place="2"]{order:1}.podium [data-place="3"]{order:3}
+.podium .medal{width:36px;height:48px;background:url(art/medals.png) 0 0/108px 48px no-repeat;image-rendering:pixelated}
+.podium [data-rank="2"] .medal{background-position:-36px 0}.podium [data-rank="3"] .medal{background-position:-72px 0}
+.podium strong{max-width:100%;overflow-wrap:anywhere;font-size:15px;line-height:1.25}
+.podium b{color:var(--gold);font:14px/1 var(--px);letter-spacing:.08em;font-weight:400}
+.podium-step{align-self:stretch;display:grid;place-items:start center;padding-top:8px;height:48px;font:24px/1 var(--px);color:#0e1219;
+  --st:#c97a46;--sth:#f0b07e;background:var(--st);box-shadow:inset 0 3px var(--sth),inset -3px 0 #0003,inset 3px 0 #fff2}
+[data-place="1"] .podium-step{height:84px;--st:#d9a42a;--sth:#ffe58a}
+[data-place="2"] .podium-step{height:64px;--st:#8d9aa8;--sth:#d6dee6}
+.podium .board-player:is(:hover,[aria-pressed=true]) strong{color:var(--amber);text-decoration:underline;text-underline-offset:3px}
+.podium button.board-player:focus-visible{outline-offset:4px}
+.podium [aria-pressed=true] .podium-step{box-shadow:inset 0 3px var(--sth),inset 0 0 0 3px var(--amber)}
+.board-open{background:var(--board)}
+.tk{align-items:center}
+.podium strong{font-size:14px;overflow-wrap:break-word;hyphens:auto}
+.board-form input{flex:1 1 9rem}
+.daily-board .btn:not(.alt){color:#090b0e}
+/* results screen: the leaderboard link, countdown and buttons share one board instead of floating on the world */
+#end>.endBtns{padding:14px 14px 10px;border:calc(var(--f)*4) solid #6b4b22;border-image:url(art/frame.png) 4 repeat;background-color:var(--board);box-shadow:0 var(--s) 0 #000a}
