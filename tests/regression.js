@@ -1046,7 +1046,7 @@ async function statsTabsTests() {
     const send = b => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b) });
     if (u.pathname === '/stats') return send({ days: [{ day: '2026-12-19', completed: 10 }], rows, aiToday: 7 });
     if (u.pathname === '/traffic') return send({ days: [{ day: '2026-12-19', visits: 40, views: 90 }], sources: [{ name: 'www.tiktok.com', visits: 30, views: 60 }, { name: '', visits: 10, views: 30 }], devices: [{ name: 'mobile', visits: 35, views: 80 }], countries: [{ name: 'GB', visits: 40, views: 90 }] });
-    if (u.pathname === '/log') return send({ items: [{ rev, prompt: ids[0], h: 'x', answer: 'A <b>brand</b> new answer', verdict: 'new', listed: null, at: '2026-12-19T10:00:00.000Z' }], cursor: null });
+    if (u.pathname === '/log') return send({ items: [{ rev, prompt: ids[0], h: 'x', answer: 'A <b>brand</b> new answer', verdict: 'new', listed: null, at: '2026-12-19T10:00:00.000Z' }, { rev, prompt: ids[0], h: 'x', answer: 'already reviewed', verdict: 'new', listed: null, at: '2026-12-09T10:00:00.000Z' }], cursor: null });
     return send({}); });
   await g.page.route('https://giffen-leaderboard.giffen-game.workers.dev/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"entries":[]}' }));
   await g.page.goto('http://giffen.test/stats.html'); await g.page.fill('#key', KEY); await g.page.press('#key', 'Enter'); await g.page.waitForTimeout(500);
@@ -1064,7 +1064,8 @@ async function statsTabsTests() {
   const pp = await g.page.evaluate(() => [document.getElementById('spread').textContent, document.getElementById('left').textContent]);
   check(G, 'Prompts: score spread for that Daily and where unfinished Dailies stopped', /200 to 299 points\s*6/.test(pp[0]) && /Stopped after 2 of 7\s*4/.test(pp[1]), pp);
   await g.page.click('#t-answers'); await g.page.waitForTimeout(300);
-  const an = await g.page.evaluate(() => ({ rows: [...document.querySelectorAll('#newAnswers tbody tr')].map(tr => [...tr.cells].map(c => c.textContent)), html: document.querySelector('#newAnswers tbody').innerHTML, note: document.getElementById('aiNote').textContent, bars: document.querySelectorAll('#chart3 rect.bar').length }));
+  const an = await g.page.evaluate(() => ({ rows: [...document.querySelectorAll('#newAnswers tbody tr')].map(tr => [...tr.cells].map(c => c.textContent)), html: document.querySelector('#newAnswers tbody').innerHTML, note: document.getElementById('aiNote').textContent, logNote: document.getElementById('logNote').textContent, bars: document.querySelectorAll('#chart3 rect.bar').length }));
+  check(G, 'Answers (V5.18): answers logged before the last review are hidden, and the note says how many', an.rows.length === 1 && /1 older answer, already reviewed \(up to 10 Dec\), is hidden/.test(an.logNote), an.logNote);
   check(G, 'Answers: AI checks chart and today\'s count; new answers listed with the prompt text, as text (no HTML injected)', an.bars === 30 && /Today so far: 7/.test(an.note) && an.rows.length === 1 && an.rows[0][1] === bank.revs[rev][ids[0]].q && an.rows[0][2] === 'A <b>brand</b> new answer' && !/<b>/.test(an.html) && g.reqs.includes('/log'), an);
   await g.page.click('#t-board'); await g.page.waitForTimeout(200);
   const pb = await g.page.$$eval('#pastBoard tbody tr', trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
@@ -1106,6 +1107,7 @@ async function statsTabsTests() {
     await matcherTests(g.page, 'V5.4 answers (bank revision 6)', false, CASES.AIV54);
     await matcherTests(g.page, 'V5.6 answers (bank revision 6)', false, CASES.AIV56);
     await matcherTests(g.page, 'V5.9 answers (bank revision 6)', false, CASES.AIV59);
+    await matcherTests(g.page, 'V5.18 answers (bank revision 6)', false, CASES.AIV518);
     { const r = await g.page.evaluate(() => { const G = __G, W = G.V6_WORDING, ids = Object.keys(W).map(Number), B5 = G.bankFor(5), gone = [355, 285, 286];
         const wrong6 = ids.filter(id => G.Q[id].q !== W[id]), same5 = ids.filter(id => B5[id].q === W[id]), act = G.ACTIVE.filter(q => gone.includes(q.id)).map(q => q.id);
         const bad = []; for (const id of ids) for (const a of G.Q[id].ans) { const m = G.match(a.name, G.Q[id]); if (!m || m.want || m.a !== a) bad.push(id + ' ' + a.name); }
@@ -1139,6 +1141,8 @@ async function statsTabsTests() {
       check('V5.4 answers (bank revision 6)', 'revision 5 (today\'s Daily) is unchanged: the V5.4 answers are not listed there', r5.every(x => !x), r5); }
     { const r5 = await g.page.evaluate(() => [['review bombing', 358], ['herd trading', 179], ['larger consumer base', 426]].map(([a, id]) => __T.verdict(a, __G.bankFor(5)[id]).kind));
       check('V5.3 answers (bank revision 6)', 'revision 5 (today\'s Daily) is unchanged: the V5.3 spellings are not listed there', r5.every(k => k !== 'hit'), r5); }
+    { const r5 = await g.page.evaluate(() => [['food shortages', 424], ['tariffs', 145], ['peat', 62], ['linda yueh', 442], ['nigeria', 193], ['christmas goods', 253], ['wealth hoarding', 414], ['toys', 240]].map(([a, id]) => __T.verdict(a, __G.bankFor(5)[id]).kind));
+      check('V5.18 answers (bank revision 6)', 'revision 5 (December Dailies) is unchanged: the V5.18 answers and spellings are not listed there', r5.every(k => k !== 'hit'), r5); }
     check('V4.9 answers (bank revision 6)', 'every revision-6 addition, alias and split found its answer (V6_MISS empty)', !(await g.page.evaluate(() => __G.V6_MISS.length)), await g.page.evaluate(() => __G.V6_MISS));
     await p1RotationTests(g.page);
     await p1ShareSweep(g.page);

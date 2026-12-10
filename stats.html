@@ -277,13 +277,15 @@ function renderAnswers(){
   if(!D.log)return loadLog();
   const tb=$('newAnswers').tBodies[0],items=D.log.items,shown=Math.min(items.length,D.logShown);
   tb.innerHTML=items.slice(0,shown).map(x=>{const q=D.bank&&D.bank.revs&&D.bank.revs[x.rev]&&D.bank.revs[x.rev][x.prompt];return`<tr><td>${esc(short(x.at.slice(0,10)))}</td><td class="q">${esc(q?q.q:'Prompt '+x.prompt)}</td><td class="q">${esc(x.answer||'')}</td></tr>`}).join('');
-  $('logNote').className='note';$('logNote').textContent=items.length?`Showing ${shown} of ${items.length}, newest first.${D.log.partial?' Only the first few thousand stored checks were searched.':''}`:'No new answers yet.';
+  $('logNote').className='note';$('logNote').textContent=(items.length?`Showing ${shown} of ${items.length}, newest first.`:'No new answers since the last review.')+(D.log.reviewed?` ${fmt(D.log.reviewed)} older answer${D.log.reviewed===1?'':'s'}, already reviewed (up to ${short(REVIEWED_TO.slice(0,10))}), ${D.log.reviewed===1?'is':'are'} hidden.`:'')+(D.log.partial?' Only the first few thousand stored checks were searched.':'');
   $('more').hidden=shown>=items.length}
+// Answers logged up to this time were reviewed and folded into the bank (V5.18, review batch 5). Move it on after each review.
+const REVIEWED_TO='2026-12-10T22:55:56.000Z';
 async function loadLog(){
   if(D.logLoading)return;D.logLoading=true;$('logNote').textContent='Loading…';
   try{let items=[],cursor=null,pages=0;
     do{const r=await get('/log?verdicts=new'+(cursor?'&cursor='+encodeURIComponent(cursor):''),getKey());if(r.status!==200)throw r.status;items=items.concat(r.j.items||[]);cursor=r.j.cursor;pages++}while(cursor&&pages<5);
-    D.log={items:items.sort((a,b)=>a.at<b.at?1:-1),partial:!!cursor};D.logShown=50;renderAnswers()}
+    const fresh=items.filter(x=>x.at>REVIEWED_TO);D.log={items:fresh.sort((a,b)=>a.at<b.at?1:-1),reviewed:items.length-fresh.length,partial:!!cursor};D.logShown=50;renderAnswers()}
   catch(e){$('logNote').className='note warn';$('logNote').textContent=e===429?'Too many wrong keys from this connection. Try again in 15 minutes.':'Couldn’t load the answer log ('+e+'). Update the checker Worker to V5.17 to allow it.'}
   finally{D.logLoading=false}}
 $('more').addEventListener('click',()=>{D.logShown+=50;renderAnswers()});
