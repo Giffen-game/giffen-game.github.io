@@ -1,5 +1,10 @@
 # Changelog
 
+## V5.13: clearer answer-checker failures
+- A rate-limited check (HTTP 429, many players on one network) now says "Too many answer checks from your network. Try again in a minute." A check that never reaches the checker (offline, or a school filter or blocker that stops workers.dev) says "Couldn’t reach the answer checker. Check your connection; some school networks block it." Both keep the player's check allowance and record no rejection, like the existing timeout and unavailable cases. Final-guess failures of either kind are kept in saves.
+- Checker Worker: raise RATE_PER_MIN from the default 12 to 60 in the dashboard (no code change), so a class on one Wi-Fi isn't throttled. DAILY_CAP is 300 (set in the dashboard in V5.10).
+- Regression 708/710 (2 known frozen-schedule items), two new AI-checker checks. Service-worker cache `giffen-static-v5-13-20261210`.
+
 ## V5.12 follow-up (review fixes)
 - Leaving a round with Back while the answer lift plays now ends it, so a later Enter isn't swallowed and a held-back trophy banner still shows (the lift stops in `leaveRound()` before the round is replaced).
 - New regression group "Answer lift": Enter only skips, trophy banners wait, Back ends it, the next prompt gets its full clock. Regression 706/708 (2 known frozen-schedule items).
