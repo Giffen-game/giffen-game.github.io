@@ -31,7 +31,8 @@ export async function currentBank(env = {}) {
 }
 export function resetBank() { live = { bank: bundled, at: 0 }; }
 async function sameKey(a, b) {
-  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
+  // A key pasted into the Cloudflare dashboard can carry a stray space or line break.
+  if (typeof a !== 'string' || typeof b !== 'string' || !(a = a.trim()) || !(b = b.trim())) return false;
   const [x, y] = await Promise.all([digest(a), digest(b)]);
   let d = 0; for (let i = 0; i < x.length; i++) d |= x.charCodeAt(i) ^ y.charCodeAt(i);
   return d === 0;

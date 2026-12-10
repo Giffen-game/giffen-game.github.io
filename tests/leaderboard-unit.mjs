@@ -34,7 +34,7 @@ fetchMode = 'down'; resetBank();
 assert.equal(await currentBank(), bundled);
 fetchMode = 'live'; resetBank();
 
-const env = { ADMIN_KEY: 'k-' + randomUUID(), CHECKER: null };
+const env = { ADMIN_KEY: 'k-' + randomUUID() + '\n ', CHECKER: null };
 const board = new DailyBoard(fakeCtx(), env);
 const call = async (action, data = {}) => { const r = await board.fetch(new Request('https://board/', { method: 'POST', body: JSON.stringify({ action, date, peer: '1.2.3.4', ...data }) })); return { status: r.status, body: await r.json() }; };
 
@@ -63,14 +63,14 @@ assert.equal((await call('join', b)).status, 200);
 
 // Owner tools
 assert.equal((await call('admin-list', { adminKey: 'wrong' })).status, 401);
-const listed = await call('admin-list', { adminKey: env.ADMIN_KEY });
+const listed = await call('admin-list', { adminKey: env.ADMIN_KEY.trim() });
 assert.equal(listed.status, 200); assert.equal(listed.body.entries.length, 2);
 const target = listed.body.entries.find(e => e.name === 'Rude Name');
-const after = await call('admin-remove', { adminKey: env.ADMIN_KEY, id: target.id });
+const after = await call('admin-remove', { adminKey: env.ADMIN_KEY.trim(), id: target.id });
 assert.deepEqual(after.body.entries.map(e => e.name), ['Live Bank Player']);
 assert.equal((await call('join', { ...b, name: 'Back Again' })).status, 400, 'removed browser cannot rejoin today');
 assert.equal((await call('list')).body.count, 1);
 for (let i = 0; i < 5; i++) await call('admin-list', { adminKey: 'wrong', peer: '9.9.9.9' });
-assert.equal((await call('admin-list', { adminKey: env.ADMIN_KEY, peer: '9.9.9.9' })).status, 429, 'lockout after 5 wrong keys');
+assert.equal((await call('admin-list', { adminKey: env.ADMIN_KEY.trim(), peer: '9.9.9.9' })).status, 429, 'lockout after 5 wrong keys');
 assert.equal((await call('admin-list', { adminKey: '', peer: '5.5.5.5' })).status, 401);
 console.log('PASS: nickname filter, live answer bank with fallback, admin list/remove, no rejoin after removal, wrong-key lockout.');
