@@ -1992,7 +1992,12 @@
  },
  {
   "group": "P1 fonts",
-  "name": "text renders in exactly the same fonts as V4.7",
+  "name": "text other than the prompt renders in exactly the same fonts as V4.7",
+  "ok": true
+ },
+ {
+  "group": "P1 fonts",
+  "name": "the prompt uses the Pixelify Sans pixel font, with a fallback",
   "ok": true
  },
  {
@@ -3642,7 +3647,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 7abba67 5.13 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 2ac86d4 5.13 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

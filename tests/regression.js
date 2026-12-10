@@ -830,7 +830,10 @@ async function p1UiTests() {
     const r = await p.evaluate(() => ['body', '.prompt', '#inp', '.foot', '.btn'].map(s => { const e = document.querySelector(s); return e ? s + ':' + getComputedStyle(e).fontFamily + '/' + getComputedStyle(e).fontWeight : s + ':none'; }));
     await g.close(); return r; };
   const f0 = await fonts(V47), f1 = await fonts(undefined);
-  check('P1 fonts', 'text renders in exactly the same fonts as V4.7', JSON.stringify(f0) === JSON.stringify(f1), { v47: f0, now: f1 });
+  // V5.15 moved the prompt (only) to the Pixelify Sans pixel font on purpose; everything else stays as in V4.7.
+  const notPrompt = f => f.filter(x => !x.startsWith('.prompt:'));
+  check('P1 fonts', 'text other than the prompt renders in exactly the same fonts as V4.7', JSON.stringify(notPrompt(f0)) === JSON.stringify(notPrompt(f1)), { v47: f0, now: f1 });
+  check('P1 fonts', 'the prompt uses the Pixelify Sans pixel font, with a fallback', /^\.prompt:"Pixelify Sans", ui-monospace/.test(f1.find(x => x.startsWith('.prompt:')) || ''), f1);
 
   // V5.7: the career line in the top bar wraps instead of running off a phone-width screen.
   for (const w of [320, 360]) { const gs = await H.openGame({ time: '2026-12-06T10:00:00Z', viewport: { width: w, height: 700 }, storage: { 'giffen-v1': JSON.stringify({ life: 12145, daily: { '2026-12-05': { done: true } } }) } });

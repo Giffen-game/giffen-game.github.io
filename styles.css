@@ -505,3 +505,22 @@ body:not([data-screen=home]) .vaultview{display:none}
 body[data-screen=home] .world{animation:quotes 6s steps(1) infinite}
 body.v4-reduced .world{animation:none}
 @media(prefers-reduced-motion:reduce){.world{animation:none!important}}
+
+/* ---------- V5.15: pixel prompts, two-column result on desktop, open menu on phones ---------- */
+@font-face{font-family:'Pixelify Sans';src:url(fonts/pixelify-sans-400.woff2) format('woff2');font-weight:400;font-display:swap}
+.prompt{font-family:'Pixelify Sans',var(--tx);font-weight:400;letter-spacing:0;font-size:clamp(22px,5.8vw,30px);line-height:1.45;-webkit-font-smoothing:none}
+/* Desktop: the score stays on the left, the "rarer answers", note and answer list fill the right. */
+@media(min-width:900px){
+  #reveal:has(>.res){display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:28px;align-items:start}
+  #reveal>.res{grid-column:1;grid-row:1/span 20}
+  #reveal>:not(.res){grid-column:2}
+  #reveal>.better{margin-top:14px}
+}
+/* Phones: no black box around the menu; each tab is its own brass-edged button and only the open page keeps a solid back. */
+@media(max-width:600px){
+  .panel.desk{background:none;border:0;border-image:none;box-shadow:none;padding:0}
+  .panel.desk .tabs{gap:6px;margin:0 0 10px;background:none;border:0}
+  .panel.desk .tab:nth-child(n){border:2px solid #6b4b22;background:#120e0b;box-shadow:0 3px 0 #000a}
+  .panel.desk .tab[aria-selected=true]{background:var(--amber);border-color:var(--gold)}
+  .panel.desk .tp:not([hidden]){border:calc(var(--f)*4) solid #6b4b22;border-image:url(art/frame.png) 4 repeat;background-color:var(--board);box-shadow:0 var(--s) 0 #000a;padding:14px}
+}

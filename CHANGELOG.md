@@ -1,5 +1,12 @@
 # Changelog
 
+## V5.15: pixel prompts, a wider result on desktop, an open menu on phones (design only; gameplay, scoring, matching, saves, schedule and bank unchanged)
+- Prompts are set in Pixelify Sans, a pixel font with proper lowercase (SIL Open Font License, `fonts/OFL.txt`; 8 KB Latin file `fonts/pixelify-sans-400.woff2`, preloaded and cached offline). The rest of the text keeps its V4.7 fonts.
+- Desktop (900 px and wider): the result splits into two columns. The lift, score and Next button stay on the left; rarer answers, the analyst's note, the accepted-answer list and the feedback link move into the space on the right. Phones keep one column.
+- Phones (600 px and narrower): the solid box around the menu is gone. Each tab is its own brass-edged button over the scenery, and only the open page keeps a framed, solid back so its text stays easy to read.
+- The V4.7 font check now leaves out the prompt, and a new check confirms the prompt uses Pixelify Sans. Regression 715/717 (2 known frozen-schedule items), worker 92/92, leaderboard unit, local Wrangler and browser, first-player and score-invite pass.
+- GAME_VERSION 5.15, `?v=5.15`, service-worker cache `giffen-static-v5-15-20261210` with the font.
+
 ## V5.14: a living street, and three easter eggs (design only; gameplay, scoring, matching, saves, schedule and bank unchanged)
 - Home page scenery: the Daily card now sits on the embankment wall; below it a full-width street strip shows the embankment (pigeons on the railing, passers-by, a black cab, a tea board, a potato stall and a red phone box); below the footer a window looks into the vault and its printing press. The exchange's quote boards scroll on the home page. New art from `tools/draw-world.py`: `strip.png`, `wall.png`, `floor1-3.png` (`floor.png` unchanged).
 - Animation runs at about 7 frames a second on two small canvases, only on the home screen, in a visible tab and while on screen; it stops during a round and with reduced motion (system or Settings). Quote boards are a CSS frame swap every 1.5 s, home only.

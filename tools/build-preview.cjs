@@ -7,7 +7,8 @@ const ROOT = path.resolve(__dirname, '..'), read = f => fs.readFileSync(path.joi
 const dataUri = f => 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, f)).toString('base64');
 const safeJs = js => js.replace(/<\/script/gi, '<\\/script');
 
-const css = read('styles.css').replace(/url\(["']?(art\/[\w-]+\.png)["']?\)/g, (_, f) => `url(${dataUri(f)})`);
+const css = read('styles.css').replace(/url\(["']?(art\/[\w-]+\.png)["']?\)/g, (_, f) => `url(${dataUri(f)})`)
+  .replace(/url\(["']?(fonts\/[\w-]+\.woff2)["']?\)/g, (_, f) => `url(data:font/woff2;base64,${fs.readFileSync(path.join(ROOT, f)).toString('base64')})`);
 const shim = `<script>
 // Preview only: fake network. Answer checks report "unavailable"; the leaderboard has sample players.
 (()=>{const real=window.fetch.bind(window),json=(b,s=200)=>Promise.resolve(new Response(JSON.stringify(b),{status:s,headers:{'content-type':'application/json'}}));
@@ -41,7 +42,7 @@ html = html.replace('<head>', '<head>\n' + shim);
 // The sample leaderboard reads the bank through these getters (the same hook the regression harness uses).
 const end = html.lastIndexOf('\n}\n</script>');
 html = html.slice(0, end) + '\n;window.__P={get bankFor(){return bankFor},get bankVersionFor(){return bankVersionFor},get ldnKey(){return ldnKey},get dailyIds(){return dailyIds},get TIERS(){return TIERS}};' + html.slice(end);
-for (const must of ['styles.css?', 'leaderboard.js?', 'question-bank.js?', 'url(art/', 'cloudflareinsights']) if (html.includes(must)) throw new Error('preview still references ' + must);
+for (const must of ['styles.css?', 'leaderboard.js?', 'question-bank.js?', 'url(art/', 'url(fonts/', 'cloudflareinsights']) if (html.includes(must)) throw new Error('preview still references ' + must);
 fs.mkdirSync(path.join(ROOT, 'preview'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'preview', 'giffen-preview.html'), html);
 console.log('wrote preview/giffen-preview.html', Math.round(html.length / 1024) + ' KB');
