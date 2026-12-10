@@ -3652,7 +3652,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version b0e3da2 5.15 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 31f16a7 5.15 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

@@ -2490,7 +2490,7 @@ const QUOTES=[['In the long run we are all dead.','J. M. Keynes, 1923'],['Inflat
 // V5.16 gold bars: short, accurate notes on Britain and the gold standard.
 const GOLD=[['Britain left the gold standard on 21 September 1931.','Vault ledger, 1931'],['Britain went back on gold in 1925, at the pre-war rate. Churchill was Chancellor.','Vault ledger, 1925'],
   ['In truth, the gold standard is already a barbarous relic.','J. M. Keynes, 1923']];
-const GLYPH={...MINI,'£':['.##','.#.','###','.#.','###'],'.':['.','.','.','.','#']};
+const GLYPH={...MINI,'£':['.##','.#.','###','.#.','###'],'.':['.','.','.','.','#'],T:['###','.#.','.#.','.#.','.#.'],E:['###','#..','###','#..','###'],A:['.#.','#.#','###','#.#','#.#']};
 const money=p=>'£'+(p/100).toFixed(2),fxTextW=t=>[...t].reduce((w,ch)=>w+GLYPH[ch][0].length+1,-1);
 const fxOn=()=>sceneMoving()&&document.body.dataset.screen==='home';
 const fxPen=c=>(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)};
@@ -2500,11 +2500,19 @@ function fxPerson(rect,x,top,coat,step,k){const skin=['#e8b98f','#a86b45','#f0cf
   if(step){rect(x,top+5,1,2,'#14171d');rect(x+2,top+5,1,2,'#14171d')}else rect(x+1,top+5,1,2,'#14171d')}
 function fxStreet(){const cv=$('streetFx');if(!FX.W)return;const c=cv.getContext('2d'),rect=fxPen(c),W=FX.W,f=FX.frame,live=fxOn();c.clearRect(0,0,W,41);
   // pigeons on the railing; now and then one pecks
-  [.16,.4,.86].forEach((k,i)=>{const x=Math.round(W*k),peck=live&&(f+i*9)%29<2;rect(x-1,6,1,1,'#5d6570');rect(x,6,3,2,'#7d8590');rect(x+1,7,1,1,'#9aa3ad');rect(x+3,peck?7:5,1,1,'#4a515b');if(!peck)rect(x+3,6,1,1,'#7d8590')});
+  [.34,.48,.86].forEach((k,i)=>{const x=Math.round(W*k),peck=live&&(f+i*9)%29<2;rect(x-1,6,1,1,'#5d6570');rect(x,6,3,2,'#7d8590');rect(x+1,7,1,1,'#9aa3ad');rect(x+3,peck?7:5,1,1,'#4a515b');if(!peck)rect(x+3,6,1,1,'#7d8590')});
   for(const w of FX.walkers)fxPerson(rect,w.x,12,w.c,live&&f%2,FX.walkers.indexOf(w)+1);
-  // tea board: a chalk price, steam when the street is moving
-  const tt=money(FX.tea),tw=fxTextW(tt)+4,tx=FX.teaX;rect(tx,13,tw,8,'#5a4430');rect(tx+1,14,tw-2,6,'#1b2a22');fxText(rect,tt,tx+2,14,'#f3ecd9');
-  rect(tx+1,21,1,2,'#5a4430');rect(tx+tw-2,21,1,2,'#5a4430');rect(tx+tw/2-1,11,3,2,'#f3ecd9');rect(tx+tw/2+2,11,1,1,'#f3ecd9');if(live)rect(tx+tw/2+(f%4<2?0:1),9-(f%2),1,1,'#9aa5b1');
+  // the tea stall: a TEA sign, a striped awning, the vendor behind a green counter with an urn and cups, and the chalk price on the front
+  const tx=FX.teaX,tt=money(FX.tea),tw=fxTextW(tt)+4;
+  rect(tx+4,0,17,6,'#5a4430');rect(tx+5,0,15,5,'#1b2a22');fxText(rect,'TEA',tx+7,0,'#f3ecd9');
+  for(let i=0;i<25;i++){rect(tx+i,6,1,3,(i>>1)%2?'#f3ecd9':'#8f1d22');if(i%2===0)rect(tx+i,9,1,1,(i>>1)%2?'#f3ecd9':'#8f1d22')}
+  rect(tx+1,10,1,13,'#5a4430');rect(tx+23,10,1,13,'#5a4430');
+  fxPerson(rect,tx+15,10,'#f3ecd9',0,1);
+  rect(tx+4,11,5,4,'#9aa5b1');rect(tx+5,10,3,1,'#c3ccd6');rect(tx+4,12,5,1,'#c3ccd6');rect(tx+9,13,1,1,'#5d6570');
+  if(live&&f%3)rect(tx+6+(f%2),9-(f%3===1?0:1),1,1,'#c3ccd6');
+  rect(tx+11,13,2,2,'#f3ecd9');rect(tx+13,13,1,1,'#f3ecd9');
+  rect(tx,15,25,1,'#8a6a42');rect(tx,16,25,7,'#2f5a3a');rect(tx,22,25,1,'#1d3a26');
+  const bx=tx+Math.floor((25-tw)/2);rect(bx,16,tw,7,'#5a4430');rect(bx+1,17,tw-2,5,'#1b2a22');fxText(rect,tt,bx+2,17,'#f3ecd9');
   // the tea queue: dearer tea, shorter queue (elastic demand, the opposite of the potato sack)
   for(let k=0;k<FX.teaQ;k++)fxPerson(rect,FX.teaQX+k*5,16,['#7a3a5a','#2f6b5a','#46566a'][k],live&&(f+k*7)%23===0,k+2);
   for(const l of FX.leavers)fxPerson(rect,l.x,16,l.c,live&&f%2,3);
@@ -2538,7 +2546,7 @@ function fxDraw(){fxStreet();fxVault()}
 function fxLayout(){const s=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'))||3,st=$('street'),vv=$('vaultView');FX.s=s;
   const fit=(cv,w,h)=>{cv.width=w;cv.height=h;cv.style.width=w*s+'px';cv.style.height=h*s+'px'},place=(b,x,y,w,h)=>Object.assign(b.style,{left:x*s+'px',top:y*s+'px',width:w*s+'px',height:h*s+'px'});
   FX.W=Math.ceil(st.clientWidth/s);FX.VW=Math.ceil(vv.clientWidth/s);
-  if(FX.W){fit($('streetFx'),FX.W,41);FX.teaX=3;FX.teaQX=FX.teaX+fxTextW('£1.80')+7;FX.phone=FX.W-18;FX.sack=Math.round(FX.W*.62);place($('eggTea'),FX.teaX-1,8,FX.teaQX+15-FX.teaX,17);place($('eggPhone'),FX.phone-2,3,13,22);place($('eggPotato'),FX.sack-6,2,21,22)}
+  if(FX.W){fit($('streetFx'),FX.W,41);FX.teaX=3;FX.teaQX=FX.teaX+28;FX.phone=FX.W-18;FX.sack=Math.round(FX.W*.62);place($('eggTea'),FX.teaX-1,0,FX.teaQX+15-FX.teaX,24);place($('eggPhone'),FX.phone-2,3,13,22);place($('eggPotato'),FX.sack-6,2,21,22)}
   if(FX.VW){fit($('vaultFx'),FX.VW,44);FX.press=Math.max(4,Math.round(FX.VW*.22));// gold pile: under the nearest vault door right of the press (vault.png is a 160-px tile, centred; door centre at 125),
   // so it never lands on the gold already painted in the background
   const wd=document.querySelector('.world'),off=(wd.clientWidth/s-160)/2-(vv.getBoundingClientRect().left-wd.getBoundingClientRect().left)/s;
