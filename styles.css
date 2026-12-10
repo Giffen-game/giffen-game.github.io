@@ -529,3 +529,12 @@ body.v4-reduced .world{animation:none}
   .panel.desk .tp:not([hidden]):not(#tp-prices):not(#tp-trophies){border:calc(var(--f)*4) solid #6b4b22;border-image:url(art/frame.png) 4 repeat;background-color:var(--board);box-shadow:0 var(--s) 0 #000a;padding:14px}
 }
 @media(min-width:700px){.panel.ticketP .tk{align-items:start}}
+/* V5.15 home price board: fills the space under the headline where the Daily card is two columns. */
+.psign{display:none}
+@media(min-width:700px){
+  .psign{display:block;margin-top:22px;max-width:360px;border:calc(var(--f)*4) solid #6b4b22;border-image:url(art/frame.png) 4 repeat;background:#0b0f15;padding:12px 16px;box-shadow:0 var(--s) 0 #000a}
+  .psign-h{margin:0 0 10px;color:var(--amber);font:16px/1 var(--px);letter-spacing:.12em;text-transform:uppercase}
+  .psign ul{list-style:none;margin:0;padding:0}
+  .psign li{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:2px solid #1d2530;font:15px/1 var(--px);letter-spacing:.1em;text-transform:uppercase}
+  .psign b{font-weight:400;min-width:3ch;text-align:right;background:#05080c;padding:4px 6px;border:2px solid #222b36}
+}
