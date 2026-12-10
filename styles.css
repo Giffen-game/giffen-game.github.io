@@ -387,7 +387,7 @@ button.board-player:hover,button.board-player[aria-pressed=true]{background:#352
 .board-totals{color:#ffb000}.board-prompt{border-top:1px solid #41464c;padding:.5rem 0;display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
 .board-prompt h4{grid-column:1/-1}.board-answer{display:grid;gap:.2rem;overflow-wrap:anywhere}.board-answer small{color:#a5b0bb}.board-answer b{color:#ffb000}
 @media(max-width:520px){.board-prompt{grid-template-columns:1fr}.board-answer{grid-template-columns:minmax(4rem,1fr) 2fr auto;align-items:baseline}.board-answer b{white-space:nowrap}}
-.board-opt{display:block;font-size:.82rem;color:#a5b0bb;margin:.55rem 0}.board-opt[hidden]{display:none}.board-opt input{accent-color:#ffb000}
+.board-opt{display:flex;align-items:center;gap:.5rem;font-size:.82rem;color:#a5b0bb;margin:.55rem 0}.board-opt[hidden]{display:none}.board-opt input{accent-color:#ffb000;width:auto;height:auto;margin:0;padding:0;flex:none}
 
 /* The rooms below the skyline. Keep all controls and labels as live HTML. */
 #tp-practice { --room: url("art/practice.webp"); }
@@ -482,3 +482,4 @@ button.logo {background:none;border:0;color:inherit;cursor:pointer;padding:0}
     background:url("art/practice-stopwatch.png") center / contain no-repeat;image-rendering:pixelated;
   }
 }
+.foot .priv summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;width:max-content;max-width:100%}.foot .priv p{margin-top:.4rem}

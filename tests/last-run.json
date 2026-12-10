@@ -581,7 +581,7 @@
  },
  {
   "group": "Answer recognition: full-bank self-match sweep",
-  "name": "all 29504 active keys accepted",
+  "name": "all 29511 active keys accepted",
   "ok": true
  },
  {
@@ -1912,7 +1912,12 @@
  },
  {
   "group": "P1 bank revisions frozen",
-  "name": "revision 35: 150 probe answers judged exactly as V4.7 judged them",
+  "name": "revision 35: deflation cannot claim the falling-inflation award",
+  "ok": true
+ },
+ {
+  "group": "P1 bank revisions frozen",
+  "name": "revision 35: 149 unaffected probe answers judged exactly as V4.7 judged them",
   "ok": true
  },
  {
@@ -1922,7 +1927,12 @@
  },
  {
   "group": "P1 bank revisions frozen",
-  "name": "revision 4: 150 probe answers judged exactly as V4.7 judged them",
+  "name": "revision 4: deflation cannot claim the falling-inflation award",
+  "ok": true
+ },
+ {
+  "group": "P1 bank revisions frozen",
+  "name": "revision 4: 149 unaffected probe answers judged exactly as V4.7 judged them",
   "ok": true
  },
  {
@@ -1932,7 +1942,12 @@
  },
  {
   "group": "P1 bank revisions frozen",
-  "name": "revision 5: 150 probe answers judged exactly as V4.7 judged them",
+  "name": "revision 5: deflation cannot claim the falling-inflation award",
+  "ok": true
+ },
+ {
+  "group": "P1 bank revisions frozen",
+  "name": "revision 5: 149 unaffected probe answers judged exactly as V4.7 judged them",
   "ok": true
  },
  {
@@ -2142,7 +2157,7 @@
  },
  {
   "group": "AI checker: game side",
-  "name": "Worker unreachable: \"Not on the list\", guess kept as rejected, no score",
+  "name": "Worker unreachable: neutral feedback, no rejection or score",
   "ok": true
  },
  {
@@ -2152,7 +2167,7 @@
  },
  {
   "group": "AI checker: game side",
-  "name": "timeout: after 3 s falls back to \"Not on the list\"",
+  "name": "timeout: no rejected guess, round stays open",
   "ok": true
  },
  {
@@ -2477,6 +2492,11 @@
  },
  {
   "group": "AI checker: game side",
+  "name": "unverified final answer explains the outage and timeout",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
   "name": "final guess (V5.0): an empty box is \"Out of time\" with no check",
   "ok": true
  },
@@ -2502,47 +2522,37 @@
  },
  {
   "group": "AI checker: game side",
-  "name": "wrong: behaves as today (\"Not on the list\", no score)",
+  "name": "wrong: only a wrong verdict records a rejection",
   "ok": true
  },
  {
   "group": "AI checker: game side",
-  "name": "kill switch (off): behaves as today (\"Not on the list\", no score)",
+  "name": "kill switch (off): only a wrong verdict records a rejection",
   "ok": true
  },
  {
   "group": "AI checker: game side",
-  "name": "unavailable: behaves as today (\"Not on the list\", no score)",
+  "name": "unavailable: only a wrong verdict records a rejection",
   "ok": true
  },
  {
   "group": "AI checker: game side",
-  "name": "id not on this prompt: behaves as today (\"Not on the list\", no score)",
+  "name": "id not on this prompt: only a wrong verdict records a rejection",
   "ok": true
  },
  {
   "group": "AI checker: game side",
-  "name": "unknown verdict: behaves as today (\"Not on the list\", no score)",
+  "name": "unknown verdict: only a wrong verdict records a rejection",
   "ok": true
  },
  {
   "group": "AI checker: game side",
-  "name": "at most 3 checks per prompt (no stalling the clock with junk guesses)",
+  "name": "timeout allows same-answer retry and three completed checks before the cap",
   "ok": true
  },
  {
   "group": "AI checker: game side",
-  "name": "footer: anonymous Cloudflare visit counts always; with the checker on it also says what the checker and the Daily count send",
-  "ok": true
- },
- {
-  "group": "AI checker: game side",
-  "name": "AI_MODES: Practice-only rollout leaves the Daily untouched",
-  "ok": true
- },
- {
-  "group": "AI checker: game side",
-  "name": "a listed answer is scored locally without calling the checker",
+  "name": "a listed answer still scores at the check limit",
   "ok": true
  },
  {
@@ -2647,6 +2657,11 @@
  },
  {
   "group": "AI checker: Worker (mocked API)",
+  "name": "better product information: a spelling mistake cannot earn adverse selection points from a fresh or cached verdict",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
   "name": "request: haiku 5.5, thinking off, effort low, 64 max_tokens, enum JSON schema, no temperature, system first and cached",
   "ok": true
  },
@@ -2717,7 +2732,7 @@
  },
  {
   "group": "AI checker: Worker (mocked API)",
-  "name": "model timeout -> unavailable within TIMEOUT_MS",
+  "name": "model timeout -> timeout within TIMEOUT_MS",
   "ok": true
  },
  {
@@ -2817,7 +2832,7 @@
  },
  {
   "group": "AI checker: Worker (mocked API)",
-  "name": "cold start, slow bank: player gets \"unavailable\" within SYNC_MS; the check finishes in the background and the next player gets it cached",
+  "name": "cold start, slow bank: player gets \"timeout\" within SYNC_MS; the check finishes in the background and the next player gets it cached",
   "ok": true
  },
  {
@@ -3557,7 +3572,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version b307229 5.9 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 45a431d 5.10 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

@@ -1,7 +1,18 @@
 # Changelog
 
-## Unreleased
-- Moved the game stylesheet to `styles.css` and the dated prompt batches and explanations to `question-bank.js`. The offline cache includes both files.
+## V5.11: leaderboard upkeep, list guesses, tidier footer
+- Leaderboard Worker reads the live `bank.json` (cached two minutes, falls back to its bundled copy), so answer-bank changes no longer need a leaderboard redeploy. Schedule or scoring changes still do.
+- Nicknames: larger filter that reads digits as letters and ignores separators and repeated letters ("sh1t", "F_u_u_c_k"), without catching Scunthorpe, Essex, Tycoon or Pakistan. stats.html lists today's board and can remove an entry; that browser can't post again that day. Needs `ADMIN_KEY` on the leaderboard Worker (same value as the checker). Five wrong keys lock the owner tools for 15 minutes.
+- A guess with three or more comma, semicolon or line-separated parts that matches nothing is turned away as "One answer at a time" before the answer checker, so it no longer uses a check. Listed answers are unaffected (none has three such parts). The Daily-flow regression check accepts only "One answer at a time" again.
+- Leaderboard opt-in: checkbox and label on one line, label reads "Let this Daily count for the leaderboard". Footer version now comes from GAME_VERSION (it said V5.1); privacy details sit in a "Privacy and answers" section. `styles.css`, `question-bank.js` and `leaderboard.js` load with `?v=` so a new page never runs with an old cached file. Service-worker cache `giffen-static-v5-11-20261210`.
+- Tests: `tests/leaderboard-unit.mjs` (nicknames, live bank and fallback, owner list/remove, no rejoin, lockout; no Wrangler needed). Regression 700/702 (2 known frozen-schedule items), worker 92/92, leaderboard local and browser tests pass.
+
+## V5.10 additions (7–9 Dec 2026, made with ChatGPT; GAME_VERSION was not bumped)
+- Checker failures: "timed out", "unavailable" and "check limit reached" messages; only a real verdict uses a check or says "Incorrect answer" (a452803).
+- Moved the game stylesheet to `styles.css` and the dated prompt batches and explanations to `question-bank.js`. The offline cache includes both files (ec927db).
+- Opt-in Daily leaderboard: top three, "You vs [nickname]" comparisons after a verified Daily, separate `giffen-leaderboard` Worker (6ec4117); invite to post on the results screen (45a431d).
+- Pixel-art interiors, leaderboard podium and comparisons (a7a95bc); desktop ticker tape on the Daily card (1a981fd) and Practice desk art (8c627d3).
+- First-player fixes from Adam's feedback: asymmetric information, adverse selection, moral hazard, deflation/disinflation/inflation and real/nominal kept apart; rev 6 adds Deflation (q130), Reducing asymmetric information (q262), Adverse selection (q325); clearer event rules; tiers in How to Play with tappable badges; leave and resume Practice (2f86c93).
 
 ## V5.10: prompt wording audit
 - 26 prompts reworded in bank revision 6 (Practice now, Daily from 1 Jan 2027) in the A-level specs' own language, same meaning and same answer lists: 228, 246, 254, 256, 264, 266, 275, 289, 297, 309, 319, 323, 330, 336, 344, 345, 349, 351, 353, 360, 362, 368, 372, 391, 398, 435 (V6_WORDING). Freeze exception for displayed wording only (answers, tiers, keys and the schedule stay frozen): rev 5 carries the new text too, so the AI checker always gets it, and the switch happens at London midnight: Dailies dated before 9 Dec 2026 (WORDING_FROM) keep the text they were played with (435 on 5 Dec, 368 and 391 on 8 Dec); the first reworded Daily is 228 on 12 Dec. Revisions 35 and 4 keep their text.

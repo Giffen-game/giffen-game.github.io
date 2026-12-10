@@ -257,7 +257,7 @@ async function flowTests() {
   await answer(page, null);
   await page.fill('#inp', 'cars, petrol, bananas, tea'); await page.press('#inp', 'Enter'); await page.clock.runFor(100);
   const fb = await page.textContent('#fb');
-  check('Daily flow', 'a list of guesses is turned away ("One answer at a time")', /one answer at a time/i.test(fb) || /not on the list/i.test(fb), fb);
+  check('Daily flow', 'a list of guesses is turned away ("One answer at a time")', /one answer at a time/i.test(fb), fb);
   await answer(page, await validFor(page));
   for (let i = 4; i < 7; i++) await answer(page, await validFor(page));
   await page.waitForSelector('#end:not([hidden])');

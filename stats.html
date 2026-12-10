@@ -82,6 +82,9 @@ tbody tr:last-child td{color:var(--amber)}
     <p class="note" id="trafficNote">From Cloudflare Web Analytics (cookieless). A visit is one browsing session; the last day is still filling in.</p></div>
   <div class="panel"><h2>By day</h2>
     <table id="table"><thead><tr><th scope="col">Day</th><th scope="col">Completed Dailies</th><th scope="col">Visits</th><th scope="col">Page views</th></tr></thead><tbody></tbody></table></div>
+  <div class="panel"><h2>Today’s leaderboard</h2>
+    <table id="board"><thead><tr><th scope="col">Nickname</th><th scope="col">Score</th><th scope="col"><span class="sr">Remove</span></th></tr></thead><tbody></tbody></table>
+    <p class="note" id="boardNote">Remove a nickname to take it off today’s board. That browser can’t post again today.</p></div>
 </section>
 </main>
 <script>
@@ -98,7 +101,7 @@ const label=k=>new Date(k+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'sho
 const short=k=>new Date(k+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
 const fmt=n=>Number(n).toLocaleString('en-GB');
 function say(t){$('msg').textContent=t}
-function hideData(){$('data').hidden=true;$('table').tBodies[0].innerHTML='';$('chart1').innerHTML='';$('chart2').innerHTML='';$('forget').hidden=true;$('login').hidden=false}
+function hideData(){$('data').hidden=true;$('table').tBodies[0].innerHTML='';$('board').tBodies[0].innerHTML='';$('chart1').innerHTML='';$('chart2').innerHTML='';$('forget').hidden=true;$('login').hidden=false}
 async function get(path,key){const r=await fetch(WORKER+path,{headers:{authorization:'Bearer '+key},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});let j=null;try{j=await r.json()}catch(e){}return{status:r.status,j}}
 // A bar chart (optionally with a line series on the same axis). Values: [{k, v, w?}], one per day.
 function chart(rows,{name,barName,lineName,barColor,lineColor}){
@@ -113,6 +116,18 @@ function chart(rows,{name,barName,lineName,barColor,lineColor}){
   if(lineName){const pts=rows.map((r,i)=>`${L+i*step+step/2},${y(r.w||0)}`);g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${lineColor}" stroke-width="2" stroke-linejoin="round"/>`;
     rows.forEach((r,i)=>{g+=`<circle cx="${L+i*step+step/2}" cy="${y(r.w||0)}" r="4" fill="${lineColor}" stroke="var(--panel)" stroke-width="2"><title>${esc(label(r.k)+': '+fmt(r.w||0)+' '+lineName)}</title></circle>`})}
   return`<svg role="img" aria-label="${esc(name)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}</svg>`}
+const BOARD='https://giffen-leaderboard.giffen-game.workers.dev/';
+async function board(action,id){
+  const note=$('boardNote'),body=$('board').tBodies[0];
+  try{
+    const r=await fetch(BOARD+action,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+getKey()},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',body:JSON.stringify({date:LDN.format(new Date()),id})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){note.className='note warn';return note.textContent=r.status===401?'The leaderboard Worker didn’t accept this key. Add the same ADMIN_KEY secret to the giffen-leaderboard Worker.':(j.error||'The leaderboard is unavailable ('+r.status+').')}
+    note.className='note';note.textContent=j.entries.length?'Remove a nickname to take it off today’s board. That browser can’t post again today.':'No scores posted today yet.';
+    body.innerHTML=j.entries.map(e=>`<tr><td>${esc(e.name)}</td><td>${fmt(e.score)}</td><td><button class="alt" type="button" data-remove="${e.id}" data-name="${esc(e.name)}">Remove</button></td></tr>`).join('');
+  }catch(e){note.className='note warn';note.textContent='Couldn’t reach the leaderboard.'}
+}
+$('board').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(b&&confirm(`Remove “${b.dataset.name}” from today’s board?`))board('admin-remove',+b.dataset.remove)});
 async function load(){
   const key=getKey();if(!key)return hideData();
   say('');$('login').querySelector('button').disabled=true;
@@ -131,7 +146,7 @@ async function load(){
   if(t.status!==200){note.className='note warn';note.textContent=s.status===200?`Visitor numbers are unavailable: Cloudflare said “${(t.j&&t.j.detail)||t.status}”. Check that the CF_API_TOKEN token has Account → Account Analytics → Read for this account, and that Web Analytics is set up for giffen-game.github.io.`:''}
   else{note.className='note';note.textContent='From Cloudflare Web Analytics (cookieless). A visit is one browsing session; today is still filling in.'}
   if(s.status!==200)say('Completion counts are unavailable right now ('+((s.j&&s.j.error)||s.status)+').');
-  $('data').hidden=false;$('forget').hidden=false;$('login').hidden=true}
+  $('data').hidden=false;$('forget').hidden=false;$('login').hidden=true;board('admin-list')}
 $('login').addEventListener('submit',e=>{e.preventDefault();const k=$('key').value.trim();if(!k)return;setKey(k);$('key').value='';load()});
 $('forget').addEventListener('click',()=>{setKey('');hideData();say('');$('key').focus()});
 if(getKey())load();
