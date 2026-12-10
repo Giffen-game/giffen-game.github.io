@@ -34,7 +34,7 @@ fetchMode = 'down'; resetBank();
 assert.equal(await currentBank(), bundled);
 fetchMode = 'live'; resetBank();
 
-const env = { ADMIN_KEY: 'k-' + randomUUID() + '\n ', CHECKER: null };
+const pts = [], env = { ADMIN_KEY: 'k-' + randomUUID() + '\n ', CHECKER: null, STATS: { writeDataPoint: p => pts.push(p) } };
 const board = new DailyBoard(fakeCtx(), env);
 const call = async (action, data = {}) => { const r = await board.fetch(new Request('https://board/', { method: 'POST', body: JSON.stringify({ action, date, peer: '1.2.3.4', ...data }) })); return { status: r.status, body: await r.json() }; };
 
@@ -60,6 +60,9 @@ assert.equal(joinedA.body.mine.score, a.score);
 const b = await play('Rude Name');
 assert.equal((await call('join', { ...b, name: 'sh1t lord' })).status, 400);
 assert.equal((await call('join', b)).status, 200);
+// V5.17: each new entry is counted for the stats page (date and score only); a repeat join is not.
+assert.equal((await call('join', b)).status, 200);
+assert.deepEqual(pts, [a, b].map(p => ({ blobs: ['join', date], doubles: [1, p.score], indexes: [date] })));
 
 // Owner tools
 assert.equal((await call('admin-list', { adminKey: 'wrong' })).status, 401);
@@ -73,4 +76,4 @@ assert.equal((await call('list')).body.count, 1);
 for (let i = 0; i < 5; i++) await call('admin-list', { adminKey: 'wrong', peer: '9.9.9.9' });
 assert.equal((await call('admin-list', { adminKey: env.ADMIN_KEY.trim(), peer: '9.9.9.9' })).status, 429, 'lockout after 5 wrong keys');
 assert.equal((await call('admin-list', { adminKey: '', peer: '5.5.5.5' })).status, 401);
-console.log('PASS: nickname filter, live answer bank with fallback, admin list/remove, no rejoin after removal, wrong-key lockout.');
+console.log('PASS: join counts for stats, nickname filter, live answer bank with fallback, admin list/remove, no rejoin after removal, wrong-key lockout.');

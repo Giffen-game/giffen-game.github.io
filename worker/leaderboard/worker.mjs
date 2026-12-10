@@ -142,6 +142,8 @@ export class DailyBoard {
       if (!this.summary(owner).mine) {
         if (this.sql.exec('SELECT id FROM entries WHERE name=?',name).toArray().length) return reply({error:'That nickname is taken today.'},409);
         this.sql.exec('INSERT INTO entries(owner,name,score,answers) VALUES(?,?,?,?)',owner,name,verified.score,JSON.stringify(verified.answers));
+        // V5.17: an anonymous count for the stats page's past-boards table (date and score only; boards are deleted after 2 days).
+        try{this.env.STATS?.writeDataPoint({blobs:['join',date],doubles:[1,verified.score],indexes:[date]});}catch{}
       }
       return reply(this.summary(owner));
     } catch(e){return e instanceof Invalid ? reply({error:e.message},400) : reply({error:'Verification is unavailable. Try again later.'},503);}

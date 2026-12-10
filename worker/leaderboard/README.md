@@ -10,6 +10,6 @@ Each London date has its own SQLite Durable Object. Players may disable verifica
 
 Only posted scores enter the ranking. Ties share rank, with the earliest entry filling the final visible slot. Joining is idempotent per day and browser key. An alarm deletes that day's storage after the board closes. For nickname moderation, an operator with authorized access to the day's Durable Object can remove the offending entry from the entries table by id.
 
-Owner tools: stats.html lists today's board and can remove an entry (that browser can't post again that day). They need the secret `ADMIN_KEY` on this Worker, set to the same value as on the checker: `npx wrangler secret put ADMIN_KEY`. Five wrong keys from one address lock the owner tools for 15 minutes.
+Owner tools: stats.html lists today's board and can remove an entry (that browser can't post again that day). They need the secret `ADMIN_KEY` on this Worker, set to the same value as on the checker: `npx wrangler secret put ADMIN_KEY`. Five wrong keys from one address lock the owner tools for 15 minutes. Since V5.17 each new entry also writes an anonymous row (date and score) to the Analytics Engine dataset `giffen_dailies` (binding `STATS` in wrangler.jsonc), for the stats page's past-boards table.
 
 Nicknames are checked by `nicknameOk` in worker.mjs (digits read as letters, separators and repeated letters folded). Add words there as they come up.

@@ -2582,7 +2582,17 @@
  },
  {
   "group": "Visitor stats (V5.1)",
-  "name": "finishing a Daily sends one anonymous completion: only {\"d\": London date}, plain text (no preflight)",
+  "name": "finishing a Daily sends one anonymous completion: {d, s, t, k} only (date, score, 7 tiers, streak), plain text (no preflight)",
+  "ok": true
+ },
+ {
+  "group": "Visitor stats (V5.1)",
+  "name": "starting a Daily sends one anonymous start ping {d, e:\"start\"} (V5.17)",
+  "ok": true
+ },
+ {
+  "group": "Visitor stats (V5.1)",
+  "name": "the Share button sends one {d, e:\"share\"} ping per day, however often it is tapped (V5.17)",
   "ok": true
  },
  {
@@ -2603,6 +2613,11 @@
  {
   "group": "Visitor stats (V5.1)",
   "name": "with the Worker switched off (AI_URL empty) nothing is sent",
+  "ok": true
+ },
+ {
+  "group": "Visitor stats (V5.1)",
+  "name": "an unfinished Daily is reported once as {d, e:\"left\", n: answers} on a visit 2+ days later, then never again (V5.17)",
   "ok": true
  },
  {
@@ -2637,12 +2652,12 @@
  },
  {
   "group": "Stats page (V5.2)",
-  "name": "table: one row per London day for the last 30 days (21 Nov to 20 Dec), completions, visits, page views; 0 where none",
+  "name": "table: one row per London day for the last 30 days (21 Nov to 20 Dec): started, finished, visits, page views, shares; 0 where none",
   "ok": true
  },
  {
   "group": "Stats page (V5.2)",
-  "name": "two labelled charts (completions; visits and page views), every bar with a hover title",
+  "name": "Overview: two labelled charts (finished and started; visits and page views), every bar with a hover title",
   "ok": true
  },
  {
@@ -2668,6 +2683,61 @@
  {
   "group": "Stats page (V5.2)",
   "name": "if Cloudflare refuses the visitor query, completions still show and the page names the error and the permission to check",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "five tabs (Overview, Players, Prompts, Answers, Leaderboard); Overview open, only the open tab in the Tab order",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "Overview tiles: finished, started, finish rate against visits",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "arrow keys move between tabs, show one panel and put it in the address (#players)",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "Players: sources named (TikTok, no referrer), phones, countries by name, streak bands, shares per 100 finishes, event table",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "Prompts: the latest Daily with its seven real prompt texts, average points, share with no score, hardest flagged",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "Prompts: score spread for that Daily and where unfinished Dailies stopped",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "Answers: AI checks chart and today's count; new answers listed with the prompt text, as text (no HTML injected)",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "Leaderboard: past boards with players, top and average score",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "the period picker changes every view (7 days: 7 rows, 7 bars)",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "reloading keeps the open tab from the address",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "no console errors while using every tab",
   "ok": true
  },
  {
@@ -3092,6 +3162,21 @@
  },
  {
   "group": "AI checker: Worker (mocked API)",
+  "name": "done (V5.17): a detailed finish writes one done row with streak and score bands plus one tier row per prompt, nothing else",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "done (V5.17): start, share and left pings; left may be up to 9 days old",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "done (V5.17): malformed details are refused and write nothing",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
   "name": "done: without the Analytics Engine binding it answers {ok:false} and still writes no KV",
   "ok": true
  },
@@ -3118,6 +3203,21 @@
  {
   "group": "AI checker: Worker (mocked API)",
   "name": "traffic: a Cloudflare permission error is passed on in words (so the page can say what to change)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "traffic (V5.17): also returns top sources, devices and countries; if that part fails the daily numbers still come back",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "log (V5.17): the stats page may read /log from the site with the admin key (CORS for the site only)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "ai counter (V5.17): each model call is also counted in Analytics Engine by London day",
   "ok": true
  },
  {
@@ -3652,7 +3752,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 8cbcff6 5.16 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 9ead5b4 5.16 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

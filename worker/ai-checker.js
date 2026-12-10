@@ -5,7 +5,8 @@
 // Bindings (see SETUP-AI-CHECKER.md):
 //   VERDICTS         KV namespace: shared verdict cache, daily call counter, and the learning log
 //   ANTHROPIC_API_KEY  secret
-//   ADMIN_KEY          secret, for GET /log
+//   ADMIN_KEY          secret, for the owner's stats page (GET /stats, /traffic, /log)
+//   STATS            Analytics Engine dataset giffen_dailies: anonymous counts for the stats page (no ids, no answers)
 //   KILL             optional text variable; "1" switches the checker off at once
 //   DAILY_CAP        optional, model calls per UTC day (default 220: even at the worst-case $0.0003 a call that stays under the $2/month API limit; see docs/BRIEF.md)
 //   BANK_URL         optional, default https://giffen-game.github.io/bank.json
@@ -196,6 +197,7 @@ async function spent(env) {
 async function count(env) {
   const k = `n:${day()}:${Math.floor(Math.random() * SHARDS)}`, v = parseInt(await env.VERDICTS.get(k), 10) || 0;
   await env.VERDICTS.put(k, String(v + 1), { expirationTtl: 172800 });
+  try { env.STATS?.writeDataPoint({ blobs: ['ai', LONDON.format(new Date())], doubles: [1], indexes: ['ai'] }); } catch (e) {}
 }
 
 async function check(req, env, ctx, origin) {
@@ -267,15 +269,37 @@ async function fresh(env, ctx, b, a, key, bankP, typed) {
 // (free plan: 100,000 a day); no KV write, so the verdict cache keeps its 1,000. Nothing about the player is stored:
 // no id, no answers, no IP (the IP is only used, in memory, for the rate limit). Counts are best effort, not proof.
 const DAY_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+// V5.17: the game's anonymous finish and progress pings. No id, no answers, nothing that tells players apart:
+//   {d}                        a finished Daily (games before V5.17)
+//   {d, s, t:[7 tiers], k}     a finished Daily: score, each prompt's tier (0 = no score) and the streak length
+//   {d, e:'start'}             a Daily started        {d, e:'share'}  the Share button
+//   {d, e:'left', n}           a Daily left unfinished after n answers, sent on a later visit
+// Each becomes Analytics Engine rows (blob1 = kind, blob2 = London date); the streak and score are stored only as bands.
+const STREAK_BANDS = [[1, '1'], [2, '2-6'], [7, '7-29'], [30, '30+']];
+const band = (n, bands) => bands.reduce((b, [min, name]) => (n >= min ? name : b), bands[0][1]);
+const scoreBand = s => { const b = Math.min(700, Math.floor(s / 100) * 100); return b === 700 ? '700+' : b + '-' + (b + 99); };
+const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+function pings(b) {
+  if (!b || typeof b !== 'object' || Array.isArray(b) || typeof b.d !== 'string' || !DAY_RE.test(b.d)) return null;
+  const keys = Object.keys(b).sort().join(), d = b.d, idx = [d];
+  if (keys === 'd') return [{ blobs: ['done', d], doubles: [1], indexes: idx }];
+  if (keys === 'd,k,s,t' && int(b.s, 0, 2000) && int(b.k, 1, 10000) && Array.isArray(b.t) && b.t.length === 7 && b.t.every(t => int(t, 0, 5)))
+    return [{ blobs: ['done', d, band(b.k, STREAK_BANDS), scoreBand(b.s)], doubles: [1, b.s], indexes: idx },
+      ...b.t.map((t, i) => ({ blobs: ['tier', d, String(i), String(t)], doubles: [1], indexes: idx }))];
+  if (keys === 'd,e' && (b.e === 'start' || b.e === 'share')) return [{ blobs: [b.e, d], doubles: [1], indexes: idx }];
+  if (keys === 'd,e,n' && b.e === 'left' && int(b.n, 0, 6)) return [{ blobs: ['left', d, String(b.n)], doubles: [1], indexes: idx }];
+  return null;
+}
 async function done(req, env, origin) {
   const raw = await req.text();
   let b; try { b = JSON.parse(raw); } catch (e) { b = null; }
-  const d = b && typeof b === 'object' && Object.keys(b).length === 1 && typeof b.d === 'string' ? b.d : '';
-  const now = Date.now(), near = k => Math.abs(Date.parse(k + 'T12:00:00Z') - now) <= 2 * 86400000;
-  if (raw.length > 64 || !DAY_RE.test(d) || !near(d)) return json({ error: 'bad request' }, 400, origin);
+  const pts = raw.length <= 200 ? pings(b) : null;
+  // A finish or start counts within 2 days of its date; a left-unfinished Daily is reported up to 9 days later.
+  const now = Date.now(), far = pts && pts[0].blobs[0] === 'left' ? 9 : 2, near = k => Math.abs(Date.parse(k + 'T12:00:00Z') - now) <= far * 86400000;
+  if (!pts || !near(b.d)) return json({ error: 'bad request' }, 400, origin);
   if (limited(req.headers.get('cf-connecting-ip') || 'x', num(env.RATE_PER_MIN, DEFAULTS.RATE_PER_MIN))) return json({ ok: false, error: 'slow down' }, 429, origin);
   if (!env.STATS || typeof env.STATS.writeDataPoint !== 'function') return json({ ok: false }, 200, origin);
-  try { env.STATS.writeDataPoint({ blobs: ['done', d], doubles: [1], indexes: [d] }); } catch (e) { return json({ ok: false }, 200, origin); }
+  try { for (const p of pts) env.STATS.writeDataPoint(p); } catch (e) { return json({ ok: false }, 200, origin); }
   return json({ ok: true }, 200, origin);
 }
 // GET /stats with "Authorization: Bearer ADMIN_KEY": completed Dailies per London day (Analytics Engine keeps 3 months).
@@ -292,37 +316,53 @@ function admin(req, env, cors) {
   g.n++; if (g.n >= FAIL_MAX) g.until = now + FAIL_MS; FAILS.set(ip, g); if (FAILS.size > 5000) FAILS.clear();
   return json({ error: 'unauthorised' }, 401, cors);
 }
+// V5.17: one query returns every kind of row, grouped. rows: [kind, day, blob3, blob4, count, sum of double2, max of double2].
+// Kinds: done (blob3 streak band, blob4 score band), tier (prompt 0-6, tier), start, share, left (answers), ai, join (leaderboard).
+// aiToday is today's live model-call count from the KV counter.
 async function stats(req, env, cors) {
   if (!env.CF_ACCOUNT_ID || !env.CF_API_TOKEN) return json({ error: 'set CF_ACCOUNT_ID and the CF_API_TOKEN secret' }, 503, cors);
-  const q = "SELECT blob2 AS day, SUM(_sample_interval) AS n FROM giffen_dailies WHERE blob1 = 'done' AND timestamp > NOW() - INTERVAL '92' DAY GROUP BY day ORDER BY day";
+  const q = "SELECT blob1 AS kind, blob2 AS day, blob3 AS a, blob4 AS b, SUM(_sample_interval) AS n, SUM(_sample_interval * double2) AS total, MAX(double2) AS top FROM giffen_dailies WHERE timestamp > NOW() - INTERVAL '92' DAY GROUP BY kind, day, a, b ORDER BY day";
   try {
-    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/analytics_engine/sql`, { method: 'POST', headers: { authorization: 'Bearer ' + env.CF_API_TOKEN }, body: q });
+    const [r, aiToday] = await Promise.all([
+      fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/analytics_engine/sql`, { method: 'POST', headers: { authorization: 'Bearer ' + env.CF_API_TOKEN }, body: q }),
+      env.VERDICTS ? spent(env).catch(() => null) : null]);
     if (!r.ok) return json({ error: 'analytics query failed', status: r.status }, 502, cors);
-    const j = await r.json();
-    return json({ days: (j.data || []).map(x => ({ day: String(x.day), completed: Math.round(Number(x.n) || 0) })) }, 200, cors);
+    const j = await r.json(), N = v => Math.round(Number(v) || 0);
+    const rows = (j.data || []).map(x => [String(x.kind), String(x.day), String(x.a || ''), String(x.b || ''), N(x.n), N(x.total), N(x.top)]);
+    const days = new Map();
+    for (const x of rows) if (x[0] === 'done') days.set(x[1], (days.get(x[1]) || 0) + x[4]);
+    return json({ days: [...days].map(([day, completed]) => ({ day, completed })), rows, aiToday }, 200, cors);
   } catch (e) { return json({ error: 'analytics query failed' }, 502, cors); }
 }
 // GET /traffic: Cloudflare Web Analytics for the site, last 31 days, as visits and page views per London day.
 // Uses the same CF_API_TOKEN (Account Analytics: Read) through the GraphQL API; hourly rows are summed into London days.
 const TRAFFIC_Q = `query($account: String!, $since: Time!, $until: Time!, $host: String!) { viewer { accounts(filter: { accountTag: $account }) {
   rows: rumPageloadEventsAdaptiveGroups(limit: 1000, filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host }) { count sum { visits } dimensions { datetimeHour } } } } }`;
+const BREAKDOWN_Q = `query($account: String!, $since: Time!, $until: Time!, $host: String!) { viewer { accounts(filter: { accountTag: $account }) {
+  sources: rumPageloadEventsAdaptiveGroups(limit: 12, orderBy: [count_DESC], filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host }) { count sum { visits } dimensions { name: refererHost } }
+  devices: rumPageloadEventsAdaptiveGroups(limit: 6, orderBy: [count_DESC], filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host }) { count sum { visits } dimensions { name: deviceType } }
+  countries: rumPageloadEventsAdaptiveGroups(limit: 10, orderBy: [count_DESC], filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host }) { count sum { visits } dimensions { name: countryName } } } } }`;
 const LONDON = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' });
 async function traffic(req, env, cors) {
   if (!env.CF_ACCOUNT_ID || !env.CF_API_TOKEN) return json({ error: 'set CF_ACCOUNT_ID and the CF_API_TOKEN secret' }, 503, cors);
   const until = new Date(), since = new Date(until.getTime() - 31 * 86400000);
+  const ask = query => fetch('https://api.cloudflare.com/client/v4/graphql', { method: 'POST', headers: { authorization: 'Bearer ' + env.CF_API_TOKEN, 'content-type': 'application/json' },
+    body: JSON.stringify({ query, variables: { account: env.CF_ACCOUNT_ID, since: since.toISOString(), until: until.toISOString(), host: env.SITE_HOST || 'giffen-game.github.io' } }) })
+    .then(async r => ({ r, j: await r.json().catch(() => null) }));
   try {
-    const r = await fetch('https://api.cloudflare.com/client/v4/graphql', { method: 'POST', headers: { authorization: 'Bearer ' + env.CF_API_TOKEN, 'content-type': 'application/json' },
-      body: JSON.stringify({ query: TRAFFIC_Q, variables: { account: env.CF_ACCOUNT_ID, since: since.toISOString(), until: until.toISOString(), host: env.SITE_HOST || 'giffen-game.github.io' } }) });
-    const j = await r.json().catch(() => null);
+    const [{ r, j }, bd] = await Promise.all([ask(TRAFFIC_Q), ask(BREAKDOWN_Q).catch(() => null)]);
     if (!r.ok || !j || (j.errors && j.errors.length) || !j.data) return json({ error: 'cloudflare', detail: String((j && j.errors && j.errors[0] && j.errors[0].message) || 'HTTP ' + r.status).slice(0, 300) }, 502, cors);
     const by = new Map();
     for (const x of ((j.data.viewer.accounts[0] || {}).rows || [])) { const d = LONDON.format(new Date(x.dimensions.datetimeHour)), o = by.get(d) || { day: d, visits: 0, views: 0 }; o.visits += Number(x.sum && x.sum.visits) || 0; o.views += Number(x.count) || 0; by.set(d, o); }
-    return json({ days: [...by.values()].sort((a, b) => (a.day < b.day ? -1 : 1)) }, 200, cors);
+    const out = { days: [...by.values()].sort((a, b) => (a.day < b.day ? -1 : 1)) }, acc = bd && bd.r.ok && bd.j && !(bd.j.errors && bd.j.errors.length) && bd.j.data && bd.j.data.viewer.accounts[0];
+    if (acc) for (const k of ['sources', 'devices', 'countries']) out[k] = (acc[k] || []).map(x => ({ name: String(x.dimensions.name || ''), visits: Number(x.sum && x.sum.visits) || 0, views: Number(x.count) || 0 }));
+    else out.breakdownError = String((bd && bd.j && bd.j.errors && bd.j.errors[0] && bd.j.errors[0].message) || 'unavailable').slice(0, 300);
+    return json(out, 200, cors);
   } catch (e) { return json({ error: 'cloudflare', detail: 'request failed' }, 502, cors); }
 }
 
 // Accepted "match" and "new" verdicts, for folding into the static list (with the owner's OK).
-async function log(req, env) {
+async function log(req, env, cors) {
   const auth = req.headers.get('authorization') || '';
   if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 16 || !safeEq(auth, 'Bearer ' + env.ADMIN_KEY)) return json({ error: 'unauthorised' }, 401);
   const u = new URL(req.url), want = (u.searchParams.get('verdicts') || 'match,new').split(',');
@@ -331,21 +371,21 @@ async function log(req, env) {
     const [, rev, id, h] = k.name.split(':');
     return { rev: +rev, prompt: +id, h, answer: k.metadata.a, verdict: k.metadata.v, listed: k.metadata.id, at: new Date(k.metadata.t).toISOString() };
   });
-  return json({ items, cursor: r.list_complete ? null : r.cursor });
+  return json({ items, cursor: r.list_complete ? null : r.cursor }, 200, cors);
 }
 function safeEq(a, b) { if (a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; }
 
 export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url), allowed = env.ALLOWED_ORIGIN || DEFAULTS.ALLOWED_ORIGIN, origin = req.headers.get('origin');
-    // Admin endpoints. The stats page (stats.html on the site) calls /stats and /traffic from the browser, so they answer
-    // CORS for the site's origin only; /log stays curl-only. Every one needs ADMIN_KEY and shares the failed-key lockout.
+    // Admin endpoints. The stats page (stats.html on the site) calls them from the browser, so they answer CORS for the
+    // site's origin only. Every one needs ADMIN_KEY and shares the failed-key lockout.
     if (['/log', '/stats', '/traffic'].includes(u.pathname)) {
-      const cors = u.pathname !== '/log' && origin === allowed ? allowed : null;
+      const cors = origin === allowed ? allowed : null;
       if (req.method === 'OPTIONS') return cors ? new Response(null, { status: 204, headers: { 'access-control-allow-origin': allowed, 'access-control-allow-methods': 'GET', 'access-control-allow-headers': 'authorization', 'access-control-max-age': '86400', vary: 'Origin' } }) : json({ error: 'forbidden' }, 403);
       if (req.method !== 'GET') return json({ error: 'method' }, 405, cors);
       const denied = admin(req, env, cors); if (denied) return denied;
-      if (u.pathname === '/log') return log(req, env);
+      if (u.pathname === '/log') return log(req, env, cors);
       return u.pathname === '/stats' ? stats(req, env, cors) : traffic(req, env, cors);
     }
     // Service-binding requests have no browser Origin. Only return a confirmation for

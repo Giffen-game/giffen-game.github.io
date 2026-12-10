@@ -98,3 +98,12 @@ Read the counts: `curl -H "Authorization: Bearer YOUR_ADMIN_KEY" https://giffen-
 ## Stats page (V5.2)
 
 Open https://giffen-game.github.io/stats.html and enter your ADMIN_KEY. It stays in that tab only. Visitor numbers use the same CF_API_TOKEN (Account Analytics: Read). If the page says Cloudflare refused the visitor query, edit that token so it has Account → Account Analytics → Read for the account that owns the Web Analytics site giffen-game.github.io. Five wrong keys lock the page out for 15 minutes.
+
+## Stats page tabs (V5.17)
+
+The page now has five tabs: Overview, Players, Prompts, Answers and Leaderboard, with a period picker (7, 30 or 90 days). To fill them, after you say "merge":
+
+1. Redeploy `worker/ai-checker.js` to `giffen-checker` (same bindings and secrets as now). This adds the richer counts, the visitor sources and lets the page read the new-answer log.
+2. Redeploy the leaderboard from `worker/leaderboard` with `npx wrangler deploy`. Its `wrangler.jsonc` now adds an Analytics Engine binding `STATS` to the same dataset `giffen_dailies`, so past boards are counted.
+
+Nothing new is stored about players: the game sends the date, score, the seven tiers and a streak length, with no id and no answers. Most new numbers start from the day V5.17 goes live.

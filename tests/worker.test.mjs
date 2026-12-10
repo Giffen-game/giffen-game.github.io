@@ -382,6 +382,29 @@ test('done: bad or far-off dates, extra fields and other origins are refused and
   eq((await done(s, { d: today() }, { origin: 'https://evil.test' })).status, 403);
   eq(A.pts.length, 0);
 });
+// V5.17: finish details (score, tiers, streak as bands) and start / share / left-unfinished pings.
+const ago = n => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+test('done (V5.17): a detailed finish writes one done row with streak and score bands plus one tier row per prompt, nothing else', async () => {
+  const A = ae(), s = setup({ env: { STATS: A } }), d = today();
+  eq((await done(s, { d, s: 345, t: [0, 1, 2, 3, 4, 5, 5], k: 9 })).j, { ok: true });
+  eq(A.pts[0], { blobs: ['done', d, '7-29', '300-399'], doubles: [1, 345], indexes: [d] });
+  eq(A.pts.slice(1).map(p => p.blobs), [0, 1, 2, 3, 4, 5, 5].map((t, i) => ['tier', d, String(i), String(t)]));
+  await done(s, { d, s: 1000, t: [5, 5, 5, 5, 5, 5, 5], k: 1 }); await done(s, { d, s: 0, t: [0, 0, 0, 0, 0, 0, 0], k: 30 });
+  eq([A.pts[8].blobs.slice(2), A.pts[16].blobs.slice(2)], [['1', '700+'], ['30+', '0-99']]);
+});
+test('done (V5.17): start, share and left pings; left may be up to 9 days old', async () => {
+  const A = ae(), s = setup({ env: { STATS: A } });
+  for (const b of [{ d: today(), e: 'start' }, { d: today(), e: 'share' }, { d: ago(8), e: 'left', n: 3 }]) eq((await done(s, b)).j, { ok: true });
+  eq(A.pts.map(p => p.blobs), [['start', today()], ['share', today()], ['left', ago(8), '3']]);
+});
+test('done (V5.17): malformed details are refused and write nothing', async () => {
+  const A = ae(), s = setup({ env: { STATS: A } }), d = today();
+  for (const b of [{ d, s: 10, t: [1, 2, 3], k: 1 }, { d, s: 10, t: [1, 2, 3, 4, 5, 6, 7], k: 1 }, { d, s: -1, t: [0, 0, 0, 0, 0, 0, 0], k: 1 }, { d, s: 10, t: [0, 0, 0, 0, 0, 0, 0], k: 0 },
+    { d, s: 10, t: [0, 0, 0, 0, 0, 0, 0], k: 1, name: 'x' }, { d, s: '10', t: [0, 0, 0, 0, 0, 0, 0], k: 1 }, { d, e: 'hack' }, { d, e: 'left', n: 7 }, { d, e: 'left' },
+    { d: ago(4), e: 'start' }, { d: ago(12), e: 'left', n: 1 }, { d, e: 'start', x: 'y'.repeat(300) }])
+    if ((await done(s, b)).status !== 400) throw new Error('accepted ' + JSON.stringify(b));
+  eq(A.pts.length, 0);
+});
 test('done: without the Analytics Engine binding it answers {ok:false} and still writes no KV', async () => {
   const store = kv(), s = setup({ kvStore: store });
   eq((await done(s, { d: today() })).j, { ok: false }); eq(store.puts, 0);
@@ -394,12 +417,15 @@ test('done: per-IP rate limit applies', async () => {
 test('stats: needs ADMIN_KEY; returns completions per London day from the Analytics Engine SQL API', async () => {
   const s = setup({ env: { CF_ACCOUNT_ID: 'acc123', CF_API_TOKEN: 'tok456' } }), sql = [];
   const f0 = globalThis.fetch;
-  globalThis.fetch = async (url, init = {}) => { if (String(url).startsWith('https://api.cloudflare.com/')) { sql.push({ url: String(url), auth: init.headers.authorization, body: init.body }); return new Response(JSON.stringify({ data: [{ day: '2026-12-05', n: '41' }, { day: '2026-12-06', n: 57 }] })); } return f0(url, init); };
+  globalThis.fetch = async (url, init = {}) => { if (String(url).startsWith('https://api.cloudflare.com/')) { sql.push({ url: String(url), auth: init.headers.authorization, body: init.body }); return new Response(JSON.stringify({ data: [
+    { kind: 'done', day: '2026-12-05', a: '', b: '', n: '30', total: '0', top: '0' }, { kind: 'done', day: '2026-12-05', a: '1', b: '200-299', n: '11', total: '2750', top: '290' },
+    { kind: 'start', day: '2026-12-05', a: '', b: '', n: 50, total: 0, top: 0 }, { kind: 'done', day: '2026-12-06', a: '2-6', b: '300-399', n: 57, total: 19000, top: 399 }] })); } return f0(url, init); };
   eq((await s.send(null, { method: 'GET', path: '/stats' })).status, 401);
   const r = await s.send(null, { method: 'GET', path: '/stats', headers: { authorization: 'Bearer admin-key-0123456789' } });
-  eq(r.j, { days: [{ day: '2026-12-05', completed: 41 }, { day: '2026-12-06', completed: 57 }] });
+  eq(r.j.days, [{ day: '2026-12-05', completed: 41 }, { day: '2026-12-06', completed: 57 }]);
+  eq(r.j.rows[1], ['done', '2026-12-05', '1', '200-299', 11, 2750, 290]); eq(r.j.rows[2][0], 'start'); eq(r.j.aiToday, 0);
   eq([sql.length, sql[0].url, sql[0].auth], [1, 'https://api.cloudflare.com/client/v4/accounts/acc123/analytics_engine/sql', 'Bearer tok456']);
-  if (!/FROM giffen_dailies/.test(sql[0].body) || !/blob1 = 'done'/.test(sql[0].body) || !/_sample_interval/.test(sql[0].body)) throw new Error(sql[0].body);
+  if (!/FROM giffen_dailies/.test(sql[0].body) || !/GROUP BY kind, day/.test(sql[0].body) || !/SUM\(_sample_interval\)/.test(sql[0].body)) throw new Error(sql[0].body);
   globalThis.fetch = f0;
 });
 test('stats: without the account settings it says what is missing (no secrets echoed)', async () => {
@@ -417,9 +443,9 @@ test('traffic: needs ADMIN_KEY; asks Cloudflare GraphQL for Web Analytics of gif
     { count: 7, sum: { visits: 3 }, dimensions: { datetimeHour: '2026-07-01T23:00:00Z' } }] }] } } }));
   eq((await s.send(null, { method: 'GET', path: '/traffic' })).status, 401);
   const r = await s.send(null, { method: 'GET', path: '/traffic', headers: ADMIN }); G.restore();
-  eq(r.j, { days: [{ day: '2026-07-02', visits: 3, views: 7 }, { day: '2026-12-05', visits: 6, views: 15 }] });
-  const q = G.calls[0];
-  eq([G.calls.length, q.auth, q.b.variables.account, q.b.variables.host], [1, 'Bearer tok456', 'acc123', 'giffen-game.github.io']);
+  eq(r.j.days, [{ day: '2026-07-02', visits: 3, views: 7 }, { day: '2026-12-05', visits: 6, views: 15 }]);
+  const q = G.calls.find(c => /datetimeHour/.test(c.b.query));
+  eq([G.calls.length, q.auth, q.b.variables.account, q.b.variables.host], [2, 'Bearer tok456', 'acc123', 'giffen-game.github.io']);
   if (!/rumPageloadEventsAdaptiveGroups/.test(q.b.query) || !/requestHost/.test(q.b.query) || !/datetimeHour/.test(q.b.query)) throw new Error(q.b.query);
   if (Date.parse(q.b.variables.until) - Date.parse(q.b.variables.since) > 32 * 86400000) throw new Error('more than ~31 days asked');
 });
@@ -428,6 +454,29 @@ test('traffic: a Cloudflare permission error is passed on in words (so the page 
   const G = gql(() => ({ data: null, errors: [{ message: 'not authorized for that account' }] }));
   const r = await s.send(null, { method: 'GET', path: '/traffic', headers: ADMIN }); G.restore();
   eq([r.status, r.j], [502, { error: 'cloudflare', detail: 'not authorized for that account' }]);
+});
+test('traffic (V5.17): also returns top sources, devices and countries; if that part fails the daily numbers still come back', async () => {
+  const s = setup({ env: { CF_ACCOUNT_ID: 'acc123', CF_API_TOKEN: 'tok456' } }), day = { rows: [{ count: 10, sum: { visits: 4 }, dimensions: { datetimeHour: '2026-12-05T10:00:00Z' } }] };
+  let G = gql(b => /refererHost/.test(b.query) ? { data: { viewer: { accounts: [{ sources: [{ count: 9, sum: { visits: 3 }, dimensions: { name: 'www.tiktok.com' } }, { count: 2, sum: { visits: 1 }, dimensions: { name: '' } }],
+    devices: [{ count: 8, sum: { visits: 3 }, dimensions: { name: 'mobile' } }], countries: [{ count: 9, sum: { visits: 4 }, dimensions: { name: 'GB' } }] }] } } } : { data: { viewer: { accounts: [day] } } });
+  let r = await s.send(null, { method: 'GET', path: '/traffic', headers: ADMIN }); G.restore();
+  eq([r.j.days.length, r.j.sources, r.j.devices, r.j.countries], [1, [{ name: 'www.tiktok.com', visits: 3, views: 9 }, { name: '', visits: 1, views: 2 }], [{ name: 'mobile', visits: 3, views: 8 }], [{ name: 'GB', visits: 4, views: 9 }]]);
+  G = gql(b => /refererHost/.test(b.query) ? { data: null, errors: [{ message: 'unknown field' }] } : { data: { viewer: { accounts: [day] } } });
+  r = await s.send(null, { method: 'GET', path: '/traffic', headers: ADMIN }); G.restore();
+  eq([r.status, r.j.days.length, r.j.breakdownError, 'sources' in r.j], [200, 1, 'unknown field', false]);
+});
+test('log (V5.17): the stats page may read /log from the site with the admin key (CORS for the site only)', async () => {
+  const s = setup();
+  const pre = await s.send(null, { method: 'OPTIONS', path: '/log', headers: { 'access-control-request-method': 'GET', 'access-control-request-headers': 'authorization' } });
+  eq([pre.status, pre.r.headers.get('access-control-allow-origin')], [204, ORIGIN]);
+  eq((await s.send(null, { method: 'OPTIONS', path: '/log', origin: 'https://evil.test' })).status, 403);
+  const r = await s.send(null, { method: 'GET', path: '/log', headers: ADMIN });
+  eq([r.status, r.r.headers.get('access-control-allow-origin')], [200, ORIGIN]);
+});
+test('ai counter (V5.17): each model call is also counted in Analytics Engine by London day', async () => {
+  const A = ae(), s = setup({ env: { STATS: A } });
+  await s.send(ask('the cost of rival goods'));
+  eq(A.pts.map(p => p.blobs[0]), ['ai']);
 });
 test('stats page CORS: the site may call /stats and /traffic with an Authorization header; other origins may not', async () => {
   const s = setup();

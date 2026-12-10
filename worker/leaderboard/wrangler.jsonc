@@ -5,6 +5,7 @@
   "build": { "command": "node ../../tools/build-leaderboard-rules.cjs" },
   "durable_objects": { "bindings": [{ "name": "BOARDS", "class_name": "DailyBoard" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DailyBoard"] }],
+  "analytics_engine_datasets": [{ "binding": "STATS", "dataset": "giffen_dailies" }],
   "services": [{ "binding": "CHECKER", "service": "giffen-checker" }],
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }, { "name": "IP_LIMIT", "namespace_id": "1002", "simple": { "limit": 600, "period": 60 } }]
 }

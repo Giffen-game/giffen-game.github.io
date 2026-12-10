@@ -518,6 +518,8 @@ async function aiGame(reply, opts = {}) {
   const g = await H.openGame({ time: NOON('2026-12-03'), mutate: AI_ON, ...opts });
   g.hits = [];
   if (reply) await g.page.route('https://ai.test/**', async route => {
+    // The anonymous stats pings (/done: finished, and since V5.17 started) are not answer checks.
+    if (new URL(route.request().url()).pathname === '/done') return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' });
     g.hits.push(JSON.parse(route.request().postData() || '{}'));
     const r = await reply(route, g.hits.length);
     if (r !== 'hang') await route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(r) });
@@ -953,20 +955,34 @@ async function statsTests() {
     await g.page.waitForSelector('#end:not([hidden])'); await g.page.waitForTimeout(300);
     g.saved = await g.page.evaluate(() => JSON.stringify(Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)]))));
     return g; };
-  const a = await run();
-  check(G, 'finishing a Daily sends one anonymous completion: only {"d": London date}, plain text (no preflight)', a.done.length === 1 && a.done[0].body === '{"d":"2026-12-05"}' && /^text\/plain/.test(a.done[0].type), a.done);
+  const fin = g => g.done.filter(x => !/"e":/.test(x.body || x)), kinds = g => g.done.map(x => (JSON.parse(x.body || x).e) || 'done');
+  const a = await run(), a1 = fin(a)[0] && JSON.parse(fin(a)[0].body);
+  // V5.17: the finish also carries the score, the seven tiers and the streak length, and nothing else (no id, no answers).
+  check(G, 'finishing a Daily sends one anonymous completion: {d, s, t, k} only (date, score, 7 tiers, streak), plain text (no preflight)', fin(a).length === 1 && a1 && Object.keys(a1).sort().join() === 'd,k,s,t' && a1.d === '2026-12-05' && a1.s === 0 && a1.t.length === 7 && a1.t.every(t => t === 0) && a1.k === 1 && /^text\/plain/.test(fin(a)[0].type), a.done);
+  check(G, 'starting a Daily sends one anonymous start ping {d, e:"start"} (V5.17)', a.done.filter(x => x.body === '{"d":"2026-12-05","e":"start"}').length === 1 && kinds(a).join() === 'start,done', kinds(a));
+  await a.page.click('#share').catch(() => {}); await a.page.click('#share').catch(() => {}); await a.page.waitForTimeout(200);
+  check(G, 'the Share button sends one {d, e:"share"} ping per day, however often it is tapped (V5.17)', a.done.filter(x => x.body === '{"d":"2026-12-05","e":"share"}').length === 1, kinds(a));
   check(G, 'the page loads the analytics beacon without console errors', a.beacon >= 1 && !a.errors.length, { beacon: a.beacon, errors: a.errors });
   await a.page.reload(); await a.page.waitForFunction(() => window.__G && __G.Q); await a.page.waitForTimeout(300);
-  check(G, 'not sent again after a reload (once per device per Daily)', a.done.length === 1, a.done.length); await a.close();
+  check(G, 'not sent again after a reload (once per device per Daily)', fin(a).length === 1, a.done.length); await a.close();
   const p = await run({ mode: 'practice' }); check(G, 'Practice rounds send nothing', p.done.length === 0, p.done); await p.close();
   const off = await run({ mutate: AI_OFF }); check(G, 'with the Worker switched off (AI_URL empty) nothing is sent', off.done.length === 0, off.done); await off.close();
   // A failed send (old Worker: 404) is retried on the next load, then stops once accepted.
   const f = await run({ reply: () => 404 }); const st = JSON.parse(f.saved); await f.close();
+  // V5.17: a Daily started but not finished is reported once, on a visit 2 or more days later, with how many prompts were answered.
+  const lst = JSON.parse(JSON.stringify(st)), key = Object.keys(lst).find(k => /"daily"/.test(lst[k]) && /2026-12-05/.test(lst[k]));
+  if (key) { const o = JSON.parse(lst[key]); o.daily['2026-12-05'].done = false; o.daily['2026-12-05'].res = o.daily['2026-12-05'].res.slice(0, 3); lst[key] = JSON.stringify(o); }
+  const lv = []; for (const t of ['2026-12-07T18:00:00Z', '2026-12-08T18:00:00Z']) { const g2 = await H.openGame({ time: t, mutate: AI_ON, storage: lv.length ? lv.at(-1).saved : lst }); g2.done = [];
+    await g2.page.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
+    await g2.page.route('https://ai.test/**', r => { g2.done.push(r.request().postData()); return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }); });
+    await g2.page.reload(); await g2.page.waitForFunction(() => window.__G && __G.Q); await g2.page.waitForTimeout(300);
+    lv.push({ done: g2.done, saved: await g2.page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map(k => [k, localStorage.getItem(k)]))) }); await g2.close(); }
+  check(G, 'an unfinished Daily is reported once as {d, e:"left", n: answers} on a visit 2+ days later, then never again (V5.17)', !!key && lv[0].done.includes('{"d":"2026-12-05","e":"left","n":3}') && !lv[1].done.some(b => /"left"/.test(b)), lv.map(x => x.done));
   const f2 = await H.openGame({ time: '2026-12-05T18:00:00Z', mutate: AI_ON, storage: st }); f2.done = [];
   await f2.page.route('https://static.cloudflareinsights.com/**', r => r.fulfill({ status: 200, contentType: 'text/javascript', body: '' }));
   await f2.page.route('https://ai.test/**', r => { f2.done.push(r.request().postData()); return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }); });
   await f2.page.reload(); await f2.page.waitForFunction(() => window.__G && __G.Q); await f2.page.waitForTimeout(300);
-  check(G, 'a completion the Worker did not accept is retried on the next visit (same day or the next)', f2.done.length === 1 && f2.done[0] === '{"d":"2026-12-05"}', f2.done);
+  check(G, 'a completion the Worker did not accept is retried on the next visit (same day or the next)', f2.done.length === 1 && /^\{"d":"2026-12-05","s":0,"t":\[0,0,0,0,0,0,0\],"k":1\}$/.test(f2.done[0]), f2.done);
   await f2.close();
 }
 
@@ -1001,9 +1017,9 @@ async function statsPageTests() {
   check(G, 'the key goes only in the Authorization header, to /stats and /traffic; not in any URL or localStorage, kept in sessionStorage', ok.some(r => r.url.endsWith('/stats')) && ok.some(r => r.url.endsWith('/traffic')) && g.reqs.every(r => !r.url.includes(KEY)) && !st.url.includes(KEY) && st.ls === 0 && st.ss.includes(KEY), { reqs: g.reqs, st });
   const rows = await g.page.$$eval('#table tbody tr', trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
   const r5 = rows.find(r => r[0].includes('5 Dec')), rT = rows[rows.length - 1];
-  check(G, 'table: one row per London day for the last 30 days (21 Nov to 20 Dec), completions, visits, page views; 0 where none', rows.length === 30 && /21 Nov/.test(rows[0][0]) && /20 Dec/.test(rT[0]) && r5 && r5.slice(1).join() === '41,60,150' && rT.slice(1).join() === '12,20,31' && rows.filter(r => r.slice(1).join() === '0,0,0').length === 28, { first: rows[0], r5, last: rT, n: rows.length });
-  const charts = await g.page.$$eval('svg[role=img]', ss => ss.map(s => ({ label: s.getAttribute('aria-label'), bars: s.querySelectorAll('rect.bar').length, titles: s.querySelectorAll('title').length })));
-  check(G, 'two labelled charts (completions; visits and page views), every bar with a hover title', charts.length === 2 && charts.every(c => c.label && c.bars >= 30 && c.titles >= 30) && /complet/i.test(charts[0].label) && /visit/i.test(charts[1].label) && /page view/i.test(charts[1].label), charts);
+  check(G, 'table: one row per London day for the last 30 days (21 Nov to 20 Dec): started, finished, visits, page views, shares; 0 where none', rows.length === 30 && /21 Nov/.test(rows[0][0]) && /20 Dec/.test(rT[0]) && r5 && r5.slice(1).join() === '0,41,60,150,0' && rT.slice(1).join() === '0,12,20,31,0' && rows.filter(r => r.slice(1).join() === '0,0,0,0,0').length === 28, { first: rows[0], r5, last: rT, n: rows.length });
+  const charts = await g.page.$$eval('#p-overview svg[role=img]', ss => ss.map(s => ({ label: s.getAttribute('aria-label'), bars: s.querySelectorAll('rect.bar').length, titles: s.querySelectorAll('title').length })));
+  check(G, 'Overview: two labelled charts (finished and started; visits and page views), every bar with a hover title', charts.length === 2 && charts.every(c => c.label && c.bars >= 30 && c.titles >= 30) && /finish/i.test(charts[0].label) && /start/i.test(charts[0].label) && /visit/i.test(charts[1].label) && /page view/i.test(charts[1].label), charts);
   const n0 = g.reqs.length; await g.page.reload(); await g.page.waitForTimeout(400);
   check(G, 'reloading in the same tab reloads the data from sessionStorage without retyping', g.reqs.length > n0 && (await g.page.$$('#table tbody tr')).length === 30, g.reqs.length - n0);
   await g.page.click('#forget'); const after = await g.page.evaluate(() => sessionStorage.length);
@@ -1017,12 +1033,56 @@ async function statsPageTests() {
   check(G, 'if Cloudflare refuses the visitor query, completions still show and the page names the error and the permission to check', drows.length === 30 && /not authorized for that account/.test(dm) && /Account Analytics/.test(dm), dm); await d.close();
 }
 
+// ---------- V5.17 stats page: tabs, players, prompts, answers, past boards ----------
+async function statsTabsTests() {
+  const G = 'Stats page tabs (V5.17)', KEY = require('node:crypto').randomUUID(), T = '2026-12-20', path = require('path');
+  const rules = await import(path.join(H.ROOT, 'worker/leaderboard/rules.mjs')), ids = rules.dailyIds('2026-12-19'), rev = rules.bankVersionFor('2026-12-19');
+  const bank = JSON.parse(require('fs').readFileSync(path.join(H.ROOT, 'bank.json'), 'utf8'));
+  const rows = [['done', '2026-12-19', '1', '200-299', 6, 1500, 290], ['done', '2026-12-19', '7-29', '300-399', 4, 1400, 380], ['start', '2026-12-19', '', '', 20, 0, 0], ['share', '2026-12-19', '', '', 3, 0, 0],
+    ['ai', '2026-12-19', '', '', 42, 0, 0], ['join', '2026-12-19', '', '', 5, 1500, 410], ['left', '2026-12-18', '2', '', 4, 0, 0],
+    ...[0, 1, 2, 3, 4, 5, 6].map(i => ['tier', '2026-12-19', String(i), i === 3 ? '0' : '5', 10, 0, 0])];
+  const g = await H.openGame({ time: T + 'T12:00:00Z' }); g.reqs = [];
+  await g.page.route('https://giffen-checker.giffen-game.workers.dev/**', r => { const u = new URL(r.request().url()); g.reqs.push(u.pathname);
+    const send = b => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b) });
+    if (u.pathname === '/stats') return send({ days: [{ day: '2026-12-19', completed: 10 }], rows, aiToday: 7 });
+    if (u.pathname === '/traffic') return send({ days: [{ day: '2026-12-19', visits: 40, views: 90 }], sources: [{ name: 'www.tiktok.com', visits: 30, views: 60 }, { name: '', visits: 10, views: 30 }], devices: [{ name: 'mobile', visits: 35, views: 80 }], countries: [{ name: 'GB', visits: 40, views: 90 }] });
+    if (u.pathname === '/log') return send({ items: [{ rev, prompt: ids[0], h: 'x', answer: 'A <b>brand</b> new answer', verdict: 'new', listed: null, at: '2026-12-19T10:00:00.000Z' }], cursor: null });
+    return send({}); });
+  await g.page.route('https://giffen-leaderboard.giffen-game.workers.dev/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"entries":[]}' }));
+  await g.page.goto('http://giffen.test/stats.html'); await g.page.fill('#key', KEY); await g.page.press('#key', 'Enter'); await g.page.waitForTimeout(500);
+  const tabs = await g.page.$$eval('[role=tab]', b => b.map(x => [x.textContent, x.getAttribute('aria-selected'), x.tabIndex]));
+  check(G, 'five tabs (Overview, Players, Prompts, Answers, Leaderboard); Overview open, only the open tab in the Tab order', tabs.map(t => t[0]).join() === 'Overview,Players,Prompts,Answers,Leaderboard' && tabs.filter(t => t[1] === 'true').length === 1 && tabs[0][1] === 'true' && tabs.filter(t => t[2] === 0).length === 1, tabs);
+  check(G, 'Overview tiles: finished, started, finish rate against visits', (await g.page.textContent('#tDone')) === '10' && (await g.page.textContent('#tStart')) === '20' && (await g.page.textContent('#tRate')) === '25%', null);
+  await g.page.focus('#t-overview'); await g.page.keyboard.press('ArrowRight');
+  const kb = await g.page.evaluate(() => ({ hash: location.hash, focus: document.activeElement.id, shown: [...document.querySelectorAll('[role=tabpanel]')].filter(p => !p.hidden).map(p => p.id) }));
+  check(G, 'arrow keys move between tabs, show one panel and put it in the address (#players)', kb.hash === '#players' && kb.focus === 't-players' && kb.shown.join() === 'p-players', kb);
+  const pl = await g.page.evaluate(() => ({ src: document.getElementById('sources').textContent, dev: document.getElementById('devices').textContent, co: document.getElementById('countries').textContent, st: document.getElementById('streaks').textContent, sh: document.getElementById('tShareRate').textContent, ev: document.querySelectorAll('#events tbody tr').length }));
+  check(G, 'Players: sources named (TikTok, no referrer), phones, countries by name, streak bands, shares per 100 finishes, event table', /TikTok/.test(pl.src) && /No referrer/.test(pl.src) && /Phone/.test(pl.dev) && /United Kingdom/.test(pl.co) && /First day of a streak\s*6/.test(pl.st) && /7 to 29 days in a row\s*4/.test(pl.st) && pl.sh === '30' && pl.ev >= 1, pl);
+  await g.page.click('#t-prompts'); await g.page.waitForTimeout(200);
+  const pr = await g.page.$$eval('#prompts tbody tr', trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
+  check(G, 'Prompts: the latest Daily with its seven real prompt texts, average points, share with no score, hardest flagged', pr.length === 7 && pr[0][1].startsWith(bank.revs[rev][ids[0]].q) && pr[3][3] === '100%' && /Hardest/.test(pr[3][1]) && pr[0][3] === '0%' && pr[0][4] === '100%', pr);
+  const pp = await g.page.evaluate(() => [document.getElementById('spread').textContent, document.getElementById('left').textContent]);
+  check(G, 'Prompts: score spread for that Daily and where unfinished Dailies stopped', /200 to 299 points\s*6/.test(pp[0]) && /Stopped after 2 of 7\s*4/.test(pp[1]), pp);
+  await g.page.click('#t-answers'); await g.page.waitForTimeout(300);
+  const an = await g.page.evaluate(() => ({ rows: [...document.querySelectorAll('#newAnswers tbody tr')].map(tr => [...tr.cells].map(c => c.textContent)), html: document.querySelector('#newAnswers tbody').innerHTML, note: document.getElementById('aiNote').textContent, bars: document.querySelectorAll('#chart3 rect.bar').length }));
+  check(G, 'Answers: AI checks chart and today\'s count; new answers listed with the prompt text, as text (no HTML injected)', an.bars === 30 && /Today so far: 7/.test(an.note) && an.rows.length === 1 && an.rows[0][1] === bank.revs[rev][ids[0]].q && an.rows[0][2] === 'A <b>brand</b> new answer' && !/<b>/.test(an.html) && g.reqs.includes('/log'), an);
+  await g.page.click('#t-board'); await g.page.waitForTimeout(200);
+  const pb = await g.page.$$eval('#pastBoard tbody tr', trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
+  check(G, 'Leaderboard: past boards with players, top and average score', pb.length === 1 && /19 Dec/.test(pb[0][0]) && pb[0].slice(1).join() === '5,410,300', pb);
+  await g.page.selectOption('#range', '7'); await g.page.click('#t-overview'); await g.page.waitForTimeout(200);
+  check(G, 'the period picker changes every view (7 days: 7 rows, 7 bars)', (await g.page.$$('#table tbody tr')).length === 7 && (await g.page.$$('#chart1 rect.bar')).length === 7, null);
+  await g.page.reload(); await g.page.waitForTimeout(500);
+  check(G, 'reloading keeps the open tab from the address', await g.page.evaluate(() => !document.getElementById('p-overview').hidden && document.getElementById('t-overview').getAttribute('aria-selected') === 'true'), null);
+  const errs = g.errors.filter(e => !/status of 401/.test(e));
+  check(G, 'no console errors while using every tab', !errs.length, errs); await g.close();
+}
+
 (async () => {
   const t0 = Date.now();
   try {
     if (process.env.ONLY === 'p1') { const g = await H.openGame({ time: NOON('2026-12-03') }); await g.page.evaluate(PAGE_HELPERS); await matcherTests(g.page); await dailyTests(g.page); await p1BankTests(g.page); await p1RotationTests(g.page); await p1ShareSweep(g.page); await g.close(); await p1FrozenRevs(); await p1ScheduleFrozen(); await p1SiteTests(); await p1UiTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'wrapped') { await wrappedTests(); throw 'ONLY'; }
-    if (process.env.ONLY === 'ai') { await aiTests(); await statsTests(); await statsPageTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
+    if (process.env.ONLY === 'ai') { await aiTests(); await statsTests(); await statsPageTests(); await statsTabsTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
     const g = await H.openGame({ time: NOON('2026-12-03') });
     await g.page.evaluate(PAGE_HELPERS);
     const now = await matcherTests(g.page);
@@ -1091,7 +1151,7 @@ async function statsPageTests() {
     await contrarianUI();
     await aiTests();
     await statsTests();
-    await statsPageTests();
+    await statsPageTests(); await statsTabsTests();
     { const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); }
     await scheduleVsDeployed();
     await scheduleMutation();

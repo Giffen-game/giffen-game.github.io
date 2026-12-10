@@ -48,17 +48,46 @@ svg text{font:11px var(--tx);fill:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 th:first-child,td:first-child{text-align:left}
-th{font:13px var(--px);letter-spacing:.06em;color:var(--muted);font-weight:normal}
-tbody tr:last-child td{color:var(--amber)}
+th{font:13px/1.35 var(--px);letter-spacing:.06em;color:var(--muted);font-weight:normal}
+#table tbody tr:last-child td{color:var(--amber)}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 [hidden]{display:none!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* V5.17: tabs, a period picker, bar lists and wide tables */
+.nav{background:var(--bg);padding:8px 0 10px;margin:0 0 14px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+@media(min-width:700px){.nav{position:sticky;top:0;z-index:2}}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{min-height:44px;padding:0 12px;font-size:14px;background:transparent;color:var(--muted);border:2px solid var(--line);box-shadow:none}
+.tabs button[aria-selected=true]{background:var(--amber);color:#120d00;border-color:var(--amber)}
+.period{display:flex;align-items:center;gap:8px}
+.period label{margin:0}
+select{min-height:44px;background:#0c0f14;color:var(--cream);border:2px solid var(--line);font:15px var(--tx);padding:0 8px;border-radius:0}
+select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.intro{color:var(--muted);margin:0 0 16px}
+.tile small{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.up{color:var(--green)!important}.down{color:var(--red)!important}
+.wide{overflow-x:auto}
+.wide th,.wide td{white-space:nowrap}
+.hb{list-style:none;margin:0;padding:0}
+.hb li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;margin:0 0 10px}
+.hb .v{color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.hb .t{grid-column:1/-1;height:10px;background:var(--grid)}
+.hb .t i{display:block;height:100%;background:var(--s1)}
+.cols{display:grid;gap:18px}
+@media(min-width:900px){.cols{grid-template-columns:1fr 1fr}.cols>.panel{margin:0}}
+.tag{display:inline-block;font:12px/1.6 var(--px);letter-spacing:.06em;padding:0 6px;margin-left:6px;background:var(--red);color:#120d00;vertical-align:middle}
+.wide .q,.q{text-align:left;white-space:normal;min-width:150px}
+details summary{cursor:pointer;font:16px/1.3 var(--px);letter-spacing:.06em;color:var(--amber);min-height:32px}
+details summary:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+.empty{color:var(--muted);font-style:italic;margin:4px 0}
+@media(max-width:600px){th,td{padding:6px 5px;font-size:14px}.wide th{white-space:normal}.wide .q,.q{min-width:110px}}
+[role=tabpanel]:focus-visible{outline:3px solid var(--amber);outline-offset:4px}
 </style>
 </head>
 <body>
 <main>
-<div class="top"><div><h1>GIFFEN · STATS</h1><p class="sub">Last 30 days, by London day. Only for the game's owner.</p></div>
+<div class="top"><div><h1>GIFFEN · STATS</h1><p class="sub">Only for the game's owner. Days are London days.</p></div>
 <button class="alt" id="forget" type="button" hidden>Forget key</button></div>
 
 <form class="panel" id="login" autocomplete="off">
@@ -68,54 +97,201 @@ tbody tr:last-child td{color:var(--amber)}
   <p id="msg" role="alert"></p>
 </form>
 
-<section id="data" hidden aria-live="polite">
-  <div class="tiles">
-    <div class="tile"><b id="tDone">0</b><span>Dailies completed</span></div>
-    <div class="tile"><b id="tVisits">0</b><span>Visits</span></div>
-    <div class="tile"><b id="tViews">0</b><span>Page views</span></div>
+<section id="data" hidden>
+  <div class="nav">
+    <div class="tabs" role="tablist" aria-label="Stats sections">
+      <button type="button" role="tab" id="t-overview" aria-controls="p-overview">Overview</button>
+      <button type="button" role="tab" id="t-players" aria-controls="p-players">Players</button>
+      <button type="button" role="tab" id="t-prompts" aria-controls="p-prompts">Prompts</button>
+      <button type="button" role="tab" id="t-answers" aria-controls="p-answers">Answers</button>
+      <button type="button" role="tab" id="t-board" aria-controls="p-board">Leaderboard</button>
+    </div>
+    <div class="period"><label for="range">Period</label>
+      <select id="range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option></select></div>
   </div>
-  <div class="panel"><h2>Daily completions</h2><div id="chart1"></div>
-    <p class="note">One per device per Daily, counted when it finishes.</p></div>
-  <div class="panel"><h2>Visits and page views</h2>
-    <div class="legend"><span><i style="background:var(--s2)"></i>Page views</span><span><i class="ln" style="background:var(--s1)"></i>Visits</span></div>
-    <div id="chart2"></div>
-    <p class="note" id="trafficNote">From Cloudflare Web Analytics (cookieless). A visit is one browsing session; the last day is still filling in.</p></div>
-  <div class="panel"><h2>By day</h2>
-    <table id="table"><thead><tr><th scope="col">Day</th><th scope="col">Completed Dailies</th><th scope="col">Visits</th><th scope="col">Page views</th></tr></thead><tbody></tbody></table></div>
-  <div class="panel"><h2>Today’s leaderboard</h2>
-    <table id="board"><thead><tr><th scope="col">Nickname</th><th scope="col">Score</th><th scope="col"><span class="sr">Remove</span></th></tr></thead><tbody></tbody></table>
-    <p class="note" id="boardNote">Remove a nickname to take it off today’s board. That browser can’t post again today.</p></div>
+  <p id="status" class="sr" aria-live="polite"></p>
+
+  <div role="tabpanel" id="p-overview" aria-labelledby="t-overview" tabindex="0">
+    <p class="intro">How many people visit, start and finish the Daily.</p>
+    <div class="tiles">
+      <div class="tile"><b id="tDone">0</b><span>Dailies finished</span><small id="cDone"></small></div>
+      <div class="tile"><b id="tStart">0</b><span>Dailies started</span><small id="cStart"></small></div>
+      <div class="tile"><b id="tRate">–</b><span>Visits that ended in a finished Daily</span><small id="cRate"></small></div>
+      <div class="tile"><b id="tVisits">0</b><span>Visits</span><small id="cVisits"></small></div>
+    </div>
+    <div class="panel"><h2>Started and finished</h2>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Finished</span><span><i class="ln" style="background:var(--s2)"></i>Started</span></div>
+      <div id="chart1"></div>
+      <p class="note">One per device per Daily. Starts are counted from V5.17 on.</p></div>
+    <div class="panel"><h2>Visits and page views</h2>
+      <div class="legend"><span><i style="background:var(--s2)"></i>Page views</span><span><i class="ln" style="background:var(--s1)"></i>Visits</span></div>
+      <div id="chart2"></div>
+      <p class="note" id="trafficNote">From Cloudflare Web Analytics (cookieless). A visit is one browsing session; today is still filling in.</p></div>
+    <div class="panel"><details id="byDay"><summary>Day by day</summary>
+      <div class="wide"><table id="table"><thead><tr><th scope="col">Day</th><th scope="col">Started</th><th scope="col">Finished</th><th scope="col">Visits</th><th scope="col">Page views</th><th scope="col">Shares</th></tr></thead><tbody></tbody></table></div></details></div>
+  </div>
+
+  <div role="tabpanel" id="p-players" aria-labelledby="t-players" tabindex="0" hidden>
+    <p class="intro">Where visitors come from, whether players come back, and which events they like.</p>
+    <div class="cols">
+      <div class="panel"><h2>Where visits come from</h2><div id="sources"></div><p class="note" id="srcNote">Last 31 days. Apps such as TikTok and Instagram often hide the link a visit came from, so it counts as “No referrer (app or typed in)”.</p></div>
+      <div class="panel"><h2>Phone or computer</h2><div id="devices"></div><h2 style="margin-top:18px">Countries</h2><div id="countries"></div></div>
+    </div>
+    <div class="cols" style="margin-top:18px">
+      <div class="panel"><h2>Coming back</h2><div id="streaks"></div><p class="note">Each finished Daily, by the player's streak that day. Counted from V5.17 on.</p></div>
+      <div class="panel"><h2>Sharing</h2><div class="tiles" style="margin:0"><div class="tile"><b id="tShares">0</b><span>Share button taps</span></div><div class="tile"><b id="tShareRate">–</b><span>Taps per 100 finished Dailies</span></div></div><p class="note">At most one tap counted per device per day.</p></div>
+    </div>
+    <div class="panel" style="margin-top:18px"><h2>Event days</h2><div class="wide"><table id="events"><thead><tr><th scope="col">Event</th><th scope="col">Days</th><th scope="col">Finished/day</th><th scope="col">Visits/day</th><th scope="col">Avg score</th></tr></thead><tbody></tbody></table></div>
+      <p class="note">Averages over the days in the period that had each event. Scores are counted from V5.17 on.</p></div>
+  </div>
+
+  <div role="tabpanel" id="p-prompts" aria-labelledby="t-prompts" tabindex="0" hidden>
+    <p class="intro">How hard each of a day's seven prompts was, the spread of scores, and where unfinished Dailies stopped. Counted from V5.17 on.</p>
+    <div class="panel"><div class="period" style="margin-bottom:12px"><label for="pday">Daily</label><select id="pday"></select></div>
+      <p class="note" id="pEvent" style="margin:0 0 10px"></p>
+      <div class="wide"><table id="prompts"><thead><tr><th scope="col">#</th><th scope="col" class="q">Prompt</th><th scope="col">Avg points</th><th scope="col">No score</th><th scope="col">Veblen/Giffen</th></tr></thead><tbody></tbody></table></div>
+      <p class="note">“No score” is a wrong answer, a pass or running out of time.</p></div>
+    <div class="cols">
+      <div class="panel"><h2>Score spread</h2><div id="spread"></div><p class="note">That Daily's finished scores.</p></div>
+      <div class="panel"><h2>Where players stopped</h2><div id="left"></div><p class="note">Dailies started but not finished in the period, by how many prompts were answered. Reported when the player next visits, two or more days later, so players who never return aren't counted.</p></div>
+    </div>
+  </div>
+
+  <div role="tabpanel" id="p-answers" aria-labelledby="t-answers" tabindex="0" hidden>
+    <p class="intro">The AI checker: how often it's used and the new answers it accepted.</p>
+    <div class="panel"><h2>AI checks a day</h2><div id="chart3"></div><p class="note" id="aiNote"></p></div>
+    <div class="panel"><h2>New answers the AI accepted</h2>
+      <p class="note" style="margin:0 0 10px">Correct answers players typed that aren't in the answer bank yet. Candidates to add; adding them is a separate job.</p>
+      <div class="wide"><table id="newAnswers"><thead><tr><th scope="col">Date</th><th scope="col" class="q">Prompt</th><th scope="col" class="q">Answer</th></tr></thead><tbody></tbody></table></div>
+      <p class="note" id="logNote">Loading…</p><button class="alt" id="more" type="button" hidden>Show 50 more</button></div>
+  </div>
+
+  <div role="tabpanel" id="p-board" aria-labelledby="t-board" tabindex="0" hidden>
+    <p class="intro">Today's leaderboard, and how busy past boards were.</p>
+    <div class="panel"><h2>Today’s leaderboard</h2>
+      <table id="board"><thead><tr><th scope="col">Nickname</th><th scope="col">Score</th><th scope="col"><span class="sr">Remove</span></th></tr></thead><tbody></tbody></table>
+      <p class="note" id="boardNote">Remove a nickname to take it off today’s board. That browser can’t post again today.</p></div>
+    <div class="panel"><h2>Past boards</h2><div class="wide"><table id="pastBoard"><thead><tr><th scope="col">Day</th><th scope="col">Players</th><th scope="col">Top</th><th scope="col">Average</th></tr></thead><tbody></tbody></table></div>
+      <p class="note">Boards are deleted two days after they close; these counts are kept for 3 months. Counted from V5.17 on.</p></div>
+  </div>
 </section>
 </main>
 <script>
 {
-const WORKER='https://giffen-checker.giffen-game.workers.dev',SKEY='giffen-admin-key',DAYS=30;
+const WORKER='https://giffen-checker.giffen-game.workers.dev',SKEY='giffen-admin-key',TABS=['overview','players','prompts','answers','board'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // The key lives only in this tab's sessionStorage and only ever travels in the Authorization header.
 const getKey=()=>{try{return sessionStorage.getItem(SKEY)||''}catch(e){return ''}};
 const setKey=k=>{try{k?sessionStorage.setItem(SKEY,k):sessionStorage.removeItem(SKEY)}catch(e){}};
 const LDN=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'});
-function lastDays(){const today=LDN.format(new Date()),d=new Date(today+'T12:00:00Z'),out=[];for(let i=DAYS-1;i>=0;i--){const x=new Date(d);x.setUTCDate(d.getUTCDate()-i);out.push(x.toISOString().slice(0,10))}return out}
+function lastDays(n,back=0){const today=LDN.format(new Date()),d=new Date(today+'T12:00:00Z'),out=[];for(let i=n-1+back;i>=back;i--){const x=new Date(d);x.setUTCDate(d.getUTCDate()-i);out.push(x.toISOString().slice(0,10))}return out}
 const label=k=>new Date(k+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
 const short=k=>new Date(k+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
 const fmt=n=>Number(n).toLocaleString('en-GB');
+const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–';
+const sum=(m,days)=>days.reduce((a,d)=>a+(m.get(d)||0),0);
 function say(t){$('msg').textContent=t}
-function hideData(){$('data').hidden=true;$('table').tBodies[0].innerHTML='';$('board').tBodies[0].innerHTML='';$('chart1').innerHTML='';$('chart2').innerHTML='';$('forget').hidden=true;$('login').hidden=false}
+const D={};// everything loaded: stats rows, traffic, rules, bank, AI log
+function hideData(){$('data').hidden=true;for(const id of ['table','board','prompts','events','pastBoard','newAnswers'])$(id).tBodies[0].innerHTML='';for(const id of ['chart1','chart2','chart3','sources','devices','countries','streaks','spread','left'])$(id).innerHTML='';$('forget').hidden=true;$('login').hidden=false;for(const k in D)delete D[k]}
 async function get(path,key){const r=await fetch(WORKER+path,{headers:{authorization:'Bearer '+key},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});let j=null;try{j=await r.json()}catch(e){}return{status:r.status,j}}
 // A bar chart (optionally with a line series on the same axis). Values: [{k, v, w?}], one per day.
 function chart(rows,{name,barName,lineName,barColor,lineColor}){
-  const W=900,H=240,L=44,R=10,T=10,B=28,pw=W-L-R,ph=H-T-B,n=rows.length,step=pw/n,bw=Math.max(4,step-4);
+  const W=900,H=240,L=44,R=10,T=10,B=28,pw=W-L-R,ph=H-T-B,n=rows.length,step=pw/n,bw=Math.max(2,step-(n>40?1:4)),every=n>40?15:n>10?5:1;
   const max=Math.max(1,...rows.map(r=>Math.max(r.v,r.w||0))),nice=(()=>{const p=Math.pow(10,Math.floor(Math.log10(max))),m=max/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p})();
   const y=v=>T+ph-(v/nice)*ph;let g='';
   for(const t of [0,nice/2,nice]){g+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)" stroke-width="1"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${fmt(Math.round(t))}</text>`}
   rows.forEach((r,i)=>{const x=L+i*step+(step-bw)/2,h=Math.max(r.v?2:0,(r.v/nice)*ph),tip=`${label(r.k)}: ${fmt(r.v)} ${barName}${lineName?`, ${fmt(r.w||0)} ${lineName}`:''}`;
-    g+=`<rect class="bar" x="${x}" y="${T+ph-h}" width="${bw}" height="${h}" rx="2" fill="${barColor}" tabindex="-1"><title>${esc(tip)}</title></rect>`;
+    g+=`<rect class="bar" x="${x}" y="${T+ph-h}" width="${bw}" height="${h}" rx="1" fill="${barColor}" tabindex="-1"><title>${esc(tip)}</title></rect>`;
     g+=`<rect x="${L+i*step}" y="${T}" width="${step}" height="${ph}" fill="transparent"><title>${esc(tip)}</title></rect>`;
-    if(i%5===4||i===n-1)g+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle">${esc(short(r.k))}</text>`});
+    if((n-1-i)%every===0)g+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle">${esc(short(r.k))}</text>`});
   if(lineName){const pts=rows.map((r,i)=>`${L+i*step+step/2},${y(r.w||0)}`);g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${lineColor}" stroke-width="2" stroke-linejoin="round"/>`;
-    rows.forEach((r,i)=>{g+=`<circle cx="${L+i*step+step/2}" cy="${y(r.w||0)}" r="4" fill="${lineColor}" stroke="var(--panel)" stroke-width="2"><title>${esc(label(r.k)+': '+fmt(r.w||0)+' '+lineName)}</title></circle>`})}
+    if(n<=40)rows.forEach((r,i)=>{g+=`<circle cx="${L+i*step+step/2}" cy="${y(r.w||0)}" r="4" fill="${lineColor}" stroke="var(--panel)" stroke-width="2"><title>${esc(label(r.k)+': '+fmt(r.w||0)+' '+lineName)}</title></circle>`})}
   return`<svg role="img" aria-label="${esc(name)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}</svg>`}
+// A list of labelled horizontal bars; every value is also written out as text.
+function hbars(items,empty){const tot=items.reduce((a,x)=>a+x.n,0),max=Math.max(1,...items.map(x=>x.n));
+  if(!tot)return`<p class="empty">${esc(empty||'No data in this period yet.')}</p>`;
+  return'<ul class="hb">'+items.map(x=>`<li><span class="l">${esc(x.label)}</span><span class="v">${fmt(x.n)} · ${pct(x.n,tot)}</span><span class="t" aria-hidden="true"><i style="width:${(100*x.n/max).toFixed(1)}%${x.color?';background:'+x.color:''}"></i></span></li>`).join('')+'</ul>'}
+// Change against the previous period of the same length, when that period is inside the data kept.
+function change(el,now,prev,ok){el.className='';el.textContent='';if(!ok||!prev)return;const p=Math.round(100*(now-prev)/prev);el.textContent=`${p>0?'▲ +':p<0?'▼ ':''}${p}% on the previous ${RANGE()} days`;el.className=p>0?'up':p<0?'down':''}
+const RANGE=()=>+$('range').value;
+// Stats rows from the Worker: [kind, day, a, b, count, total, top].
+const rowsOf=kind=>(D.rows||[]).filter(r=>r[0]===kind);
+const perDay=kind=>{const m=new Map();for(const r of rowsOf(kind))m.set(r[1],(m.get(r[1])||0)+r[4]);return m};
+const SRC=[[/tiktok/,'TikTok'],[/instagram/,'Instagram'],[/(^|\.)google\./,'Google'],[/bing\./,'Bing'],[/(^|\.)(t\.co|twitter\.com|x\.com)$/,'X (Twitter)'],[/snapchat/,'Snapchat'],[/youtube/,'YouTube'],[/facebook|fb\.com/,'Facebook'],[/reddit/,'Reddit'],[/whatsapp/,'WhatsApp'],[/giffen-game\.github\.io/,'Giffen itself (between pages)']];
+const srcName=h=>!h?'No referrer (app or typed in)':(SRC.find(([re])=>re.test(h))||[0,h])[1];
+const DEV={mobile:'Phone',desktop:'Computer',tablet:'Tablet'};
+const region=(()=>{try{const n=new Intl.DisplayNames(['en-GB'],{type:'region'});return c=>{try{return n.of(c)||c}catch(e){return c||'Unknown'}}}catch(e){return c=>c||'Unknown'}})();
+function grouped(list,name){const m=new Map();for(const x of list||[]){const k=name(x.name);m.set(k,(m.get(k)||0)+x.visits)}return[...m].map(([label,n])=>({label,n})).sort((a,b)=>b.n-a.n)}
+
+function renderOverview(){
+  const R=RANGE(),days=lastDays(R),prev=lastDays(R,R),done=perDay('done'),start=perDay('start'),share=perDay('share'),tr=new Map(((D.traffic&&D.traffic.days)||[]).map(x=>[x.day,x]));
+  const vis=d=>(tr.get(d)||{}).visits||0,views=d=>(tr.get(d)||{}).views||0,tot=(f,ds)=>ds.reduce((a,d)=>a+f(d),0);
+  const fin=sum(done,days),st=sum(start,days),v=tot(vis,days),pf=sum(done,prev),ps=sum(start,prev),pv=tot(vis,prev),aeOk=2*R<=92,trOk=2*R<=31;
+  $('tDone').textContent=fmt(fin);$('tStart').textContent=fmt(st);$('tVisits').textContent=fmt(v);$('tRate').textContent=pct(fin,v);
+  change($('cDone'),fin,pf,aeOk);change($('cStart'),st,ps,aeOk);change($('cVisits'),v,pv,trOk);
+  $('cRate').className='';$('cRate').textContent=st?`${pct(fin,st)} of started Dailies were finished`:'';
+  $('chart1').innerHTML=chart(days.map(k=>({k,v:done.get(k)||0,w:start.get(k)||0})),{name:`Dailies finished (bars) and started (line) per London day, last ${R} days`,barName:'finished',lineName:'started',barColor:'var(--s1)',lineColor:'var(--s2)'});
+  const tdays=days.slice(-31);
+  $('chart2').innerHTML=chart(tdays.map(k=>({k,v:views(k),w:vis(k)})),{name:`Website visits (line) and page views (bars) per London day, last ${tdays.length} days`,barName:'page views',lineName:'visits',barColor:'var(--s2)',lineColor:'var(--s1)'});
+  $('table').tBodies[0].innerHTML=days.map(k=>`<tr><td>${esc(label(k))}</td><td>${fmt(start.get(k)||0)}</td><td>${fmt(done.get(k)||0)}</td><td>${fmt(vis(k))}</td><td>${fmt(views(k))}</td><td>${fmt(share.get(k)||0)}</td></tr>`).join('');
+  const t=D.traffic||{},note=$('trafficNote');
+  if(D.trafficStatus!==200){note.className='note warn';note.textContent=D.statsStatus===200?`Visitor numbers are unavailable: Cloudflare said “${t.detail||D.trafficStatus}”. Check that the CF_API_TOKEN token has Account → Account Analytics → Read for this account, and that Web Analytics is set up for giffen-game.github.io.`:''}
+  else{note.className='note';note.textContent='From Cloudflare Web Analytics (cookieless). A visit is one browsing session; today is still filling in.'+(R>31?' Cloudflare keeps visits for 31 days here, so this chart shows the last 31.':'')}}
+
+function renderPlayers(){
+  const R=RANGE(),days=lastDays(R),set=new Set(days),t=D.traffic||{};
+  if(t.sources){$('sources').innerHTML=hbars(grouped(t.sources,srcName).slice(0,8));$('devices').innerHTML=hbars(grouped(t.devices,n=>DEV[n]||n||'Unknown'));$('countries').innerHTML=hbars(grouped(t.countries,region).slice(0,8))}
+  else{const m=`<p class="empty">Unavailable${t.breakdownError?': Cloudflare said “'+esc(t.breakdownError)+'”':''}.</p>`;$('sources').innerHTML=$('devices').innerHTML=$('countries').innerHTML=m}
+  const sb=new Map();for(const r of rowsOf('done'))if(set.has(r[1])&&r[2])sb.set(r[2],(sb.get(r[2])||0)+r[4]);
+  $('streaks').innerHTML=hbars([['1','First day of a streak'],['2-6','2 to 6 days in a row'],['7-29','7 to 29 days in a row'],['30+','30 days or more']].map(([k,l],i)=>({label:l,n:sb.get(k)||0,color:['var(--s2)','var(--s1)','var(--amber)','var(--green)'][i]})));
+  const fin=sum(perDay('done'),days),sh=sum(perDay('share'),days);$('tShares').textContent=fmt(sh);$('tShareRate').textContent=fin?fmt(Math.round(100*sh/fin)):'–';
+  const tb=$('events').tBodies[0];
+  if(!D.rules){tb.innerHTML='<tr><td colspan="5">The game rules didn’t load, so events can’t be shown.</td></tr>';return}
+  const done=perDay('done'),tr=new Map(((t.days)||[]).map(x=>[x.day,x])),ev=new Map(),scored=new Map();
+  for(const r of rowsOf('done'))if(set.has(r[1])&&r[3]){const o=scored.get(r[1])||{n:0,s:0};o.n+=r[4];o.s+=r[5];scored.set(r[1],o)}
+  for(const d of days){const e=D.rules.eventFor(d),o=ev.get(e.id)||{name:e.name,days:0,fin:0,vis:0,vd:0,n:0,s:0};o.days++;o.fin+=done.get(d)||0;if(tr.has(d)){o.vis+=tr.get(d).visits;o.vd++}const sc=scored.get(d);if(sc){o.n+=sc.n;o.s+=sc.s}ev.set(e.id,o)}
+  tb.innerHTML=[...ev.values()].sort((a,b)=>b.fin/b.days-a.fin/a.days).map(o=>`<tr><td>${esc(o.name)}</td><td>${o.days}</td><td>${fmt(Math.round(o.fin/o.days))}</td><td>${o.vd?fmt(Math.round(o.vis/o.vd)):'–'}</td><td>${o.n?fmt(Math.round(o.s/o.n)):'–'}</td></tr>`).join('')}
+
+function renderPrompts(){
+  const sel=$('pday'),days=[...new Set(rowsOf('tier').map(r=>r[1]))].sort().reverse(),keep=sel.value;
+  sel.innerHTML=days.length?days.map(d=>`<option value="${d}">${esc(label(d))}</option>`).join(''):'<option value="">No Dailies yet</option>';
+  if(days.includes(keep))sel.value=keep;
+  const d=sel.value,tb=$('prompts').tBodies[0],rules=D.rules,ev=rules&&d?rules.eventFor(d):null;
+  $('pEvent').textContent=ev?`Event: ${ev.name}. ${ev.rule}`:'';
+  if(!d){tb.innerHTML='<tr><td colspan="5">No finished Dailies with prompt details yet. They start arriving once V5.17 is live and the checker Worker is updated.</td></tr>'}
+  else{const ids=rules?rules.dailyIds(d):[],rev=rules?rules.bankVersionFor(d):0,bank=D.bank&&D.bank.revs&&D.bank.revs[rev];
+    const P=Array.from({length:7},()=>[0,0,0,0,0,0]);for(const r of rowsOf('tier'))if(r[1]===d&&+r[2]>=0&&+r[2]<7&&+r[3]>=0&&+r[3]<=5)P[+r[2]][+r[3]]+=r[4];
+    const out=P.map((t,i)=>{const n=t.reduce((a,b)=>a+b,0),pts=rules&&n?t.reduce((a,c,k)=>a+c*rules.evPts(ev,k,i,7),0)/n:null;return{i,n,t,pts,q:bank&&bank[ids[i]]?bank[ids[i]].q:`Prompt ${i+1}`}});
+    const hard=out.filter(o=>o.n).reduce((a,o)=>!a||o.t[0]/o.n>a.t[0]/a.n?o:a,null);
+    tb.innerHTML=out.map(o=>`<tr><td>${o.i+1}</td><td class="q">${esc(o.q)}${o===hard&&o.t[0]?'<span class="tag">Hardest</span>':''}</td><td>${o.pts==null?'–':fmt(Math.round(o.pts))}</td><td>${pct(o.t[0],o.n)}</td><td>${pct(o.t[4]+o.t[5],o.n)}</td></tr>`).join('')}
+  const sp=new Map();for(const r of rowsOf('done'))if(r[1]===d&&r[3])sp.set(r[3],(sp.get(r[3])||0)+r[4]);
+  $('spread').innerHTML=hbars(['0-99','100-199','200-299','300-399','400-499','500-599','600-699','700+'].map(k=>({label:k.replace('-',' to ')+' points',n:sp.get(k)||0})),'No scores for this Daily yet.');
+  const set=new Set(lastDays(RANGE())),lf=new Map();for(const r of rowsOf('left'))if(set.has(r[1]))lf.set(r[2],(lf.get(r[2])||0)+r[4]);
+  $('left').innerHTML=hbars([0,1,2,3,4,5,6].map(n=>({label:n?`Stopped after ${n} of 7`:'Opened but answered none',n:lf.get(String(n))||0})),'No unfinished Dailies reported in this period.')}
+
+function renderAnswers(){
+  const R=RANGE(),days=lastDays(R),ai=perDay('ai');
+  $('chart3').innerHTML=chart(days.map(k=>({k,v:ai.get(k)||0})),{name:`AI checks per London day, last ${R} days`,barName:'AI checks',barColor:'var(--s2)'});
+  $('aiNote').textContent=(D.aiToday!=null?`Today so far: ${fmt(D.aiToday)} (the checker's own counter, which resets at midnight UTC). `:'')+'The daily history is counted from V5.17 on. Answers already checked once are answered from memory and not counted.';
+  if(!D.log)return loadLog();
+  const tb=$('newAnswers').tBodies[0],items=D.log.items,shown=Math.min(items.length,D.logShown);
+  tb.innerHTML=items.slice(0,shown).map(x=>{const q=D.bank&&D.bank.revs&&D.bank.revs[x.rev]&&D.bank.revs[x.rev][x.prompt];return`<tr><td>${esc(short(x.at.slice(0,10)))}</td><td class="q">${esc(q?q.q:'Prompt '+x.prompt)}</td><td class="q">${esc(x.answer||'')}</td></tr>`}).join('');
+  $('logNote').className='note';$('logNote').textContent=items.length?`Showing ${shown} of ${items.length}, newest first.${D.log.partial?' Only the first few thousand stored checks were searched.':''}`:'No new answers yet.';
+  $('more').hidden=shown>=items.length}
+async function loadLog(){
+  if(D.logLoading)return;D.logLoading=true;$('logNote').textContent='Loading…';
+  try{let items=[],cursor=null,pages=0;
+    do{const r=await get('/log?verdicts=new'+(cursor?'&cursor='+encodeURIComponent(cursor):''),getKey());if(r.status!==200)throw r.status;items=items.concat(r.j.items||[]);cursor=r.j.cursor;pages++}while(cursor&&pages<5);
+    D.log={items:items.sort((a,b)=>a.at<b.at?1:-1),partial:!!cursor};D.logShown=50;renderAnswers()}
+  catch(e){$('logNote').className='note warn';$('logNote').textContent=e===429?'Too many wrong keys from this connection. Try again in 15 minutes.':'Couldn’t load the answer log ('+e+'). Update the checker Worker to V5.17 to allow it.'}
+  finally{D.logLoading=false}}
+$('more').addEventListener('click',()=>{D.logShown+=50;renderAnswers()});
+
+function renderBoardHistory(){
+  const days=lastDays(RANGE()).reverse(),j=new Map(rowsOf('join').map(r=>[r[1],r]));
+  const rows=days.filter(d=>j.has(d)).map(d=>{const r=j.get(d);return`<tr><td>${esc(label(d))}</td><td>${fmt(r[4])}</td><td>${fmt(r[6])}</td><td>${fmt(Math.round(r[5]/Math.max(1,r[4])))}</td></tr>`});
+  $('pastBoard').tBodies[0].innerHTML=rows.join('')||'<tr><td colspan="4">No scores posted in this period yet.</td></tr>'}
 const BOARD='https://giffen-leaderboard.giffen-game.workers.dev/';
 async function board(action,id){
   const note=$('boardNote'),body=$('board').tBodies[0];
@@ -128,25 +304,36 @@ async function board(action,id){
   }catch(e){note.className='note warn';note.textContent='Couldn’t reach the leaderboard.'}
 }
 $('board').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(b&&confirm(`Remove “${b.dataset.name}” from today’s board?`))board('admin-remove',+b.dataset.remove)});
+
+const RENDER={overview:renderOverview,players:renderPlayers,prompts:renderPrompts,answers:renderAnswers,board:renderBoardHistory};
+function current(){const h=location.hash.slice(1);return TABS.includes(h)?h:'overview'}
+function show(name,focus){
+  for(const t of TABS){const on=t===name,b=$('t-'+t);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('p-'+t).hidden=!on}
+  if(focus)$('t-'+name).focus();
+  if(location.hash.slice(1)!==name)history.replaceState(null,'','#'+name);
+  if(D.ready)RENDER[name]()}
+$('data').querySelector('[role=tablist]').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)show(b.id.slice(2))});
+$('data').querySelector('[role=tablist]').addEventListener('keydown',e=>{const i=TABS.indexOf(current()),n=TABS.length,to={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[e.key];if(to==null)return;e.preventDefault();show(TABS[to],true)});
+addEventListener('hashchange',()=>show(current()));
+$('range').addEventListener('change',()=>{RENDER[current()]();$('status').textContent=`Showing the last ${RANGE()} days.`});
+$('pday').addEventListener('change',renderPrompts);
+
 async function load(){
   const key=getKey();if(!key)return hideData();
   say('');$('login').querySelector('button').disabled=true;
+  // The game's own rules (schedule, events, points) and answer bank name each day's prompts; the page still works without them.
+  const extras=Promise.all([import('./worker/leaderboard/rules.mjs').catch(()=>null),fetch('bank.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)]);
   let s,t;try{[s,t]=await Promise.all([get('/stats',key),get('/traffic',key)])}catch(e){$('login').querySelector('button').disabled=false;hideData();return say('Couldn’t reach the stats service. Check your connection and try again.')}
   $('login').querySelector('button').disabled=false;
   if(s.status===429||t.status===429){setKey('');hideData();const m=(s.j&&s.j.retryAfterMinutes)||(t.j&&t.j.retryAfterMinutes)||15;return say(`Too many wrong keys from this connection. Try again in ${m} minutes.`)}
   if(s.status===401||t.status===401){setKey('');hideData();$('key').value='';$('key').focus();return say('That key didn’t match. Check it (it’s the ADMIN_KEY secret on the Worker) and try again.')}
   if(s.status!==200&&t.status!==200){hideData();return say('The stats service answered with an error ('+s.status+'). Try again in a minute.')}
-  const days=lastDays(),done=new Map(((s.j&&s.j.days)||[]).map(x=>[x.day,x.completed])),tr=new Map(((t.j&&t.j.days)||[]).map(x=>[x.day,x]));
-  const rows=days.map(k=>({k,done:done.get(k)||0,visits:(tr.get(k)||{}).visits||0,views:(tr.get(k)||{}).views||0}));
-  $('tDone').textContent=fmt(rows.reduce((a,r)=>a+r.done,0));$('tVisits').textContent=fmt(rows.reduce((a,r)=>a+r.visits,0));$('tViews').textContent=fmt(rows.reduce((a,r)=>a+r.views,0));
-  $('chart1').innerHTML=chart(rows.map(r=>({k:r.k,v:r.done})),{name:'Daily completions per London day, last 30 days',barName:'completed',barColor:'var(--s1)'});
-  $('chart2').innerHTML=chart(rows.map(r=>({k:r.k,v:r.views,w:r.visits})),{name:'Website visits (line) and page views (bars) per London day, last 30 days',barName:'page views',lineName:'visits',barColor:'var(--s2)',lineColor:'var(--s1)'});
-  $('table').tBodies[0].innerHTML=rows.map(r=>`<tr><td>${esc(label(r.k))}</td><td>${fmt(r.done)}</td><td>${fmt(r.visits)}</td><td>${fmt(r.views)}</td></tr>`).join('');
-  const note=$('trafficNote');
-  if(t.status!==200){note.className='note warn';note.textContent=s.status===200?`Visitor numbers are unavailable: Cloudflare said “${(t.j&&t.j.detail)||t.status}”. Check that the CF_API_TOKEN token has Account → Account Analytics → Read for this account, and that Web Analytics is set up for giffen-game.github.io.`:''}
-  else{note.className='note';note.textContent='From Cloudflare Web Analytics (cookieless). A visit is one browsing session; today is still filling in.'}
+  [D.rules,D.bank]=await extras;
+  // An older checker Worker sends only {days}; turn those into rows so the page still shows completions.
+  D.rows=s.status===200?(s.j.rows||(s.j.days||[]).map(x=>['done',x.day,'','',x.completed,0,0])):[];D.aiToday=s.status===200?s.j.aiToday:null;
+  D.statsStatus=s.status;D.traffic=t.j||{};D.trafficStatus=t.status;D.ready=true;
   if(s.status!==200)say('Completion counts are unavailable right now ('+((s.j&&s.j.error)||s.status)+').');
-  $('data').hidden=false;$('forget').hidden=false;$('login').hidden=true;board('admin-list')}
+  $('data').hidden=false;$('forget').hidden=false;$('login').hidden=true;show(current());board('admin-list')}
 $('login').addEventListener('submit',e=>{e.preventDefault();const k=$('key').value.trim();if(!k)return;setKey(k);$('key').value='';load()});
 $('forget').addEventListener('click',()=>{setKey('');hideData();say('');$('key').focus()});
 if(getKey())load();
