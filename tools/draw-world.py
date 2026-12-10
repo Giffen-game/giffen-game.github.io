@@ -27,8 +27,9 @@ def canvas(w, h, bg):
     return im, box, px
 
 
-def street():
-    """Embankment: granite parapet at the river's edge, lamps, railings and a bench on paving, the road, then the ground cut away to the exchange ceiling."""
+def street(strip=False):
+    """Embankment: granite parapet at the river's edge, lamps, railings and a bench on paving, the road, then the ground cut away to the exchange ceiling.
+    strip=True: the home page's street strip (strip.png), without the phone box and cab, which index.html draws and animates."""
     W, H = 192, 84
     im, box, px = canvas(W, H, NAVY)
     R = random.Random(7)
@@ -69,10 +70,11 @@ def street():
         for yy in range(23, 26): px(x - 3 + (yy - 23), yy, "#3a3326")
     for x in (24, 120): lamp(x)
     # red telephone box
-    box(92, 4, 9, 20, "#8f1d22"); box(92, 4, 9, 1, "#b8282d"); box(93, 5, 7, 2, "#ffcf5a")
-    box(93, 8, 7, 13, "#6a1519")
-    for yy in range(9, 20, 3): box(94, yy, 5, 2, "#d9b46a")
-    box(91, 23, 11, 1, INK)
+    if not strip: box(92, 4, 9, 20, "#8f1d22"); box(92, 4, 9, 1, "#b8282d"); box(93, 5, 7, 2, "#ffcf5a")
+    if not strip:
+        box(93, 8, 7, 13, "#6a1519")
+        for yy in range(9, 20, 3): box(94, yy, 5, 2, "#d9b46a")
+        box(91, 23, 11, 1, INK)
     # kerb and road
     box(0, 24, W, 2, STONE2); box(0, 26, W, 1, INK)
     box(0, 27, W, 13, "#14171d")
@@ -82,8 +84,15 @@ def street():
     def cab(x):
         box(x + 2, 29, 10, 3, "#111"); box(x, 32, 16, 4, "#151820"); box(x + 3, 30, 4, 2, "#2c3a4c"); box(x + 8, 30, 3, 2, "#2c3a4c")
         px(x + 15, 33, GLOW); px(x, 33, RED); box(x + 2, 36, 3, 2, INK); box(x + 11, 36, 3, 2, INK)
-    cab(140)
+    if not strip: cab(140)
     box(0, 40, W, 1, STONE2); box(0, 41, W, 1, INK)
+    if strip:  # far kerb, then a stone cornice where the strip meets the exchange below
+        out = im.crop((0, 0, W, 48)); d = ImageDraw.Draw(out)
+        d.rectangle((0, 42, W - 1, 43), fill=STONE3); d.rectangle((0, 44, W - 1, 44), fill=STONE)
+        for x in range(0, W, 4): d.rectangle((x, 45, x + 1, 46), fill=STONE2); d.rectangle((x + 2, 45, x + 3, 46), fill="#2b2b31")
+        d.rectangle((0, 47, W - 1, 47), fill=INK)
+        out.save(OUT / "strip.png", optimize=True)
+        return
     # ground cut away: soil and brick with pipes and a cable
     for y in range(42, 62):
         for x in range(W):
@@ -119,17 +128,18 @@ def floor():
     for x in range(0, W, 6): box(x, 0, 1, 40, "#121721")
     # quote board between pilasters
     box(14, 6, 68, 28, INK); box(14, 6, 68, 1, BRASS); box(14, 33, 68, 1, BRASSD); box(14, 6, 1, 28, BRASSD); box(81, 6, 1, 28, BRASSD)
-    for j in range(4):
-        y = 9 + j * 6
-        for i in range(8):
-            x = 17 + i * 8
-            up = R.random() < .6
-            col = GREEND if up else REDD
-            box(x, y, 6, 4, "#0c0f14")
-            for k in range(R.randrange(2, 5)):
-                px(x + k + 1, y + 1 + R.randrange(2), col)
-            px(x + 5, y + (0 if up else 3), GREEN if up else RED)
-        box(16, y + 4, 64, 1, "#0d1016")
+    rows = [[(R.random() < .6, [(k, R.randrange(2)) for k in range(R.randrange(2, 5))]) for i in range(8)] for j in range(4)]
+    def quotes(f):
+        for j in range(4):
+            y = 9 + j * 6
+            for i, (up, ks) in enumerate(rows[(j + f) % 4]):
+                x = 17 + i * 8
+                col = GREEND if up else REDD
+                box(x, y, 6, 4, "#0c0f14")
+                for k, dy in ks: px(x + k + 1, y + 1 + dy, col)
+                px(x + 5, y + (0 if up else 3), GREEN if up else RED)
+            box(16, y + 4, 64, 1, "#0d1016")
+    quotes(0)
     # pilasters with capitals and bases
     for x in (2, 86):
         box(x, 2, 8, 38, STONE); box(x + 1, 2, 1, 38, STONE2); box(x + 6, 2, 1, 38, "#2b2b31")
@@ -154,6 +164,20 @@ def floor():
     box(0, 57, W, 1, "#5a4430")
     box(0, 63, W, 1, INK)
     im.save(OUT / "floor.png", optimize=True)
+    for f in (1, 2, 3):  # styles.css swaps these in on the home page so the prices scroll
+        quotes(f); im.save(OUT / f"floor{f}.png", optimize=True)
+
+
+def wall():
+    """Embankment wall tile behind the Daily card on the home page, down to the street strip."""
+    W, H = 32, 12
+    im, box, px = canvas(W, H, "#24242a")
+    for y0, off in ((0, 0), (6, 16)):
+        box(0, y0 + 5, W, 1, "#18181d")
+        for x in range(off, off + W, 32): box(x % W, y0, 1, 5, "#18181d")
+        box(0, y0, W, 1, "#2c2c33")
+    for x, y in ((5, 2), (21, 8), (12, 3), (27, 9)): px(x, y, "#1d1d22")
+    im.save(OUT / "wall.png", optimize=True)
 
 
 def vault():
@@ -255,6 +279,6 @@ def medals():
     im.save(OUT / "medals.png", optimize=True)
 
 
-for f in (street, floor, vault, frame, medals):
+for f in (street, lambda: street(strip=True), floor, wall, vault, frame, medals):
     f()
 print("drew", ", ".join(p.name for p in sorted(OUT.glob("*.png"))))

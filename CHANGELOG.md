@@ -1,5 +1,15 @@
 # Changelog
 
+## V5.14: a living street, and three easter eggs (design only; gameplay, scoring, matching, saves, schedule and bank unchanged)
+- Home page scenery: the Daily card now sits on the embankment wall; below it a full-width street strip shows the embankment (pigeons on the railing, passers-by, a black cab, a tea board, a potato stall and a red phone box); below the footer a window looks into the vault and its printing press. The exchange's quote boards scroll on the home page. New art from `tools/draw-world.py`: `strip.png`, `wall.png`, `floor1-3.png` (`floor.png` unchanged).
+- Animation runs at about 7 frames a second on two small canvases, only on the home screen, in a visible tab and while on screen; it stops during a round and with reduced motion (system or Settings). Quote boards are a CSS frame swap every 1.5 s, home only.
+- Easter eggs (buttons with plain labels, reachable by keyboard, results announced to screen readers; state resets on reload):
+  - Sack of potatoes: each click raises the price 10p and the queue gets longer (a Giffen good).
+  - Printing press: banknotes flutter out and every price on the street (potato tag, tea board) rises 1p.
+  - Telephone box: rings now and then (a small shake, and a quiet ring only with sound on); click for a quote: Keynes 1923 and 1936, Friedman 1963, Adam Smith 1776, Solow 1987.
+- Nothing covers buttons or text, nothing shifts layout, nothing runs during a round. New regression group "Street and vault" (animates on home, eggs work without layout shift, nothing moves or rings in a round, reduced motion keeps it still). Regression 714/716 (2 known frozen-schedule items), worker 92/92, leaderboard unit, local Wrangler and browser, first-player and score-invite pass.
+- GAME_VERSION 5.14, `?v=5.14`, service-worker cache `giffen-static-v5-14-20261210` with the new art.
+
 ## V5.13: clearer answer-checker failures
 - Checker failures now say why, briefly: "Too many checks on this network. Wait a minute." (HTTP 429, many players on one Wi-Fi), "Can’t reach the answer checker. Your network may block it." (offline, or a school filter or blocker stopping workers.dev), "Answer checker timed out. Try again." and "Answer checker unavailable. Try another answer." All keep the player's check allowance and record no rejection. Final-guess failures of the new kinds are kept in saves.
 - Checker Worker: raise RATE_PER_MIN from the default 12 to 60 in the dashboard (no code change), so a class on one Wi-Fi isn't throttled. DAILY_CAP is 300 (set in the dashboard in V5.10).

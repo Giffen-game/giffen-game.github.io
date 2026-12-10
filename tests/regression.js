@@ -322,6 +322,38 @@ async function liftTests() {
   await g.close();
 }
 
+async function fxTests() {
+  // V5.14 street and vault: they animate only on the home screen with motion allowed, and the eggs never run in a round.
+  const g = await H.openGame({ time: NOON('2026-12-03'), viewport: { width: 1280, height: 900 } });
+  const { page } = g;
+  const anim = p => p.evaluate(() => getComputedStyle(document.querySelector('.world')).animationName);
+  await page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+  await page.locator('#street').scrollIntoViewIfNeeded();
+  const f0 = await page.evaluate(() => __G.FX.frame); await page.clock.runFor(2000);
+  const f1 = await page.evaluate(() => __G.FX.frame);
+  check('Street and vault', 'the street animates on the home screen', f1 > f0, { f0, f1 });
+  check('Street and vault', 'the quote boards scroll on the home screen', await anim(page) === 'quotes', await anim(page));
+  const top = await page.evaluate(() => (document.getElementById('tab-practice').getBoundingClientRect().top + scrollY));
+  await page.click('#eggPotato'); await page.click('#eggPhone'); await page.click('#eggPress');
+  const after = await page.evaluate(() => ({ top: (document.getElementById('tab-practice').getBoundingClientRect().top + scrollY), pot: __G.FX.potato, q: __G.FX.queue, tea: __G.FX.tea, quote: document.getElementById('phoneBubble').textContent }));
+  check('Street and vault', 'eggs: dearer potatoes lengthen the queue, the press adds 1p to street prices, the phone gives a quote, nothing shifts', after.top === top && after.pot === 111 && after.q === 3 && after.tea === 121 && /long run/.test(after.quote), after);
+  // In a round: nothing moves, the phone never rings and the eggs can't be reached.
+  await page.evaluate(() => { __G.start('practice'); __G.FX.nextRing = 1; __G.FX.ring = 0; });
+  const p0 = await page.evaluate(() => __G.FX.frame); await page.clock.runFor(3000);
+  const inRound = await page.evaluate(() => ({ frames: __G.FX.frame, ring: __G.FX.ring, eggs: ['eggPotato', 'eggPhone', 'eggPress'].some(id => document.getElementById(id).getClientRects().length) }));
+  check('Street and vault', 'nothing animates or rings during a round, and the eggs are out of reach', inRound.frames === p0 && !inRound.ring && !inRound.eggs, { p0, ...inRound });
+  check('Street and vault', 'the quote boards stop during a round', await anim(page) === 'none', await anim(page));
+  await g.close();
+  // Reduced motion: still pictures and no ringing; the eggs still work, without flying notes.
+  const r = await H.openGame({ time: NOON('2026-12-03'), viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' });
+  await r.page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __G.FX.nextRing = 1; });
+  await r.page.locator('#street').scrollIntoViewIfNeeded(); await r.page.clock.runFor(3000);
+  await r.page.click('#eggPress');
+  const rm = await r.page.evaluate(() => ({ frames: __G.FX.frame, ring: __G.FX.ring, notes: __G.FX.notes.length, tea: __G.FX.tea }));
+  check('Street and vault', 'reduced motion: no animation, ringing or flying notes (prices still tick up)', rm.frames === 0 && !rm.ring && !rm.notes && rm.tea === 121 && await anim(r.page) === 'none', rm);
+  await r.close();
+}
+
 async function historyTests() {
   // Every committed version that served a given London day must produce the same seven prompts and event as V4.4.
   const { execSync } = require('child_process');
@@ -1060,6 +1092,7 @@ async function statsPageTests() {
     await midnightStraddle();
     await flowTests();
     await liftTests();
+    await fxTests();
     await migrationTests();
     await historyTests();
   } catch (e) { if (e !== 'ONLY') check('Harness', 'suite ran to completion', false, String(e.stack || e)); }

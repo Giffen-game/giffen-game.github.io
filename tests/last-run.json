@@ -3376,6 +3376,36 @@
   "ok": true
  },
  {
+  "group": "Street and vault",
+  "name": "the street animates on the home screen",
+  "ok": true
+ },
+ {
+  "group": "Street and vault",
+  "name": "the quote boards scroll on the home screen",
+  "ok": true
+ },
+ {
+  "group": "Street and vault",
+  "name": "eggs: dearer potatoes lengthen the queue, the press adds 1p to street prices, the phone gives a quote, nothing shifts",
+  "ok": true
+ },
+ {
+  "group": "Street and vault",
+  "name": "nothing animates or rings during a round, and the eggs are out of reach",
+  "ok": true
+ },
+ {
+  "group": "Street and vault",
+  "name": "the quote boards stop during a round",
+  "ok": true
+ },
+ {
+  "group": "Street and vault",
+  "name": "reduced motion: no animation, ringing or flying notes (prices still tick up)",
+  "ok": true
+ },
+ {
   "group": "Save migration",
   "name": "oldest commit cf13cf1 via scarcity-v1: no repair issues reported",
   "ok": true
@@ -3612,7 +3642,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version e90e881 5.12 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 7abba67 5.13 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

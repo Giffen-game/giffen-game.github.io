@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
-const NAMES = ['Q','Q4','Q35','RAW','BATCHES','RETIRED','ACTIVE','TIERS','TOPICS','EVENTS','GAME_VERSION','BANK_REV',
+const NAMES = ['FX','Q','Q4','Q35','RAW','BATCHES','RETIRED','ACTIVE','TIERS','TOPICS','EVENTS','GAME_VERSION','BANK_REV',
  'bankFor','bankVersionFor','aiSig','AI_URL','match','multi','norm','dailyIds','DAYNO','evPts','evMax','evById','hash','ldnKey','nextMidnight',
  'shareText','challenge','streaks','repairSave','validateSave','unpack','pack','start','guess','settle','finish','showSaved',
  'sessionMax','sessionVerdict','targetFor','rankOf','CAREER','LS','OLD_LS','TROPHIES','renderHome','rollDay','persist','matchV35','v4Match','looseMatch','guard43','qaExact','qaTypo','qaNormal','qaWrapper','semanticMatch','legacyMatch','parse','qaGuard','bestOf','clauses','SCHEDULE','correct','epochFrom','shiftKey','AI_BLOCK','AI_LUX_FROM','aiFix','aiBlocked','V6_MISS','wrappedData','wrappedText','openWrapped','CITY_NAMES','V6_WORDING','shownQ','WORDING_FROM','SCHEDULE','dailyIds','bankFor'];

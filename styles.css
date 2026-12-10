@@ -482,3 +482,26 @@ button.logo {background:none;border:0;color:inherit;cursor:pointer;padding:0}
 .daily-board .btn:not(.alt){color:#090b0e}
 /* results screen: the leaderboard link, countdown and buttons share one board instead of floating on the world */
 #end>.endBtns{padding:14px 14px 10px;border:calc(var(--f)*4) solid #6b4b22;border-image:url(art/frame.png) 4 repeat;background-color:var(--board);box-shadow:0 var(--s) 0 #000a}
+
+/* V5.14 home scenery: the Daily card sits on the embankment wall, then a full-width street strip (with the phone box,
+   potato stall and passers-by drawn live in index.html), the exchange floors, and a window into the vault at the bottom. */
+.world{position:relative;isolation:isolate;overflow:clip}
+.ticketP::after{content:"";position:absolute;z-index:-1;left:50%;width:100vw;top:-100vh;bottom:calc(-1*(var(--f)*4 + var(--s)*8));transform:translateX(-50%);
+  background:url(art/wall.png) center top/calc(var(--s)*32) calc(var(--s)*12);pointer-events:none}
+.street{position:relative;margin-inline:calc(50% - 50vw);height:calc(var(--s)*48);background:url(art/strip.png) center top/calc(var(--s)*192) calc(var(--s)*48) repeat-x;image-rendering:pixelated}
+.vaultview{position:relative;height:calc(var(--s)*44)}
+body[data-screen=home] .world{padding-bottom:0}
+body:not([data-screen=home]) .vaultview{display:none}
+.street canvas,.vaultview canvas{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated}
+.egg{position:absolute;margin:0;padding:0;border:0;background:transparent;cursor:pointer;min-height:0}
+.bubble{position:absolute;z-index:1;margin:0;max-width:min(240px,54vw);padding:5px 8px;background:#f3ecd9;color:#090b0e;font:13px/1.3 var(--tx);
+  border:3px solid #090b0e;box-shadow:3px 3px 0 #000a;pointer-events:none}
+.bubble:empty{display:none}
+.bubble small{display:block;margin-top:3px;font:11px/1.2 var(--px);letter-spacing:.06em;color:#5c3d00}
+.bubble::after{content:"";position:absolute;right:10px;bottom:-9px;width:6px;height:6px;background:#f3ecd9;border:3px solid #090b0e;border-top:0;border-left:0}
+/* the exchange's quote boards scroll on the home page (four frames from tools/draw-world.py) */
+@keyframes quotes{0%{background-image:url(art/street.png),url(art/vault.png),url(art/floor.png)}25%{background-image:url(art/street.png),url(art/vault.png),url(art/floor1.png)}
+  50%{background-image:url(art/street.png),url(art/vault.png),url(art/floor2.png)}75%{background-image:url(art/street.png),url(art/vault.png),url(art/floor3.png)}}
+body[data-screen=home] .world{animation:quotes 6s steps(1) infinite}
+body.v4-reduced .world{animation:none}
+@media(prefers-reduced-motion:reduce){.world{animation:none!important}}

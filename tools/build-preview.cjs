@@ -36,7 +36,7 @@ html = html.replace(/<link rel="stylesheet" href="styles\.css[^"]*">/, () => `<s
 html = html.replace(/<script src="leaderboard\.js[^"]*"><\/script>/, () => `<script>${safeJs(read('leaderboard.js'))}</script>`);
 html = html.replace(/<script src="question-bank\.js[^"]*"><\/script>/, () => `<script>${safeJs(read('question-bank.js'))}</script>`);
 html = html.replace(/<script defer src='https:\/\/static\.cloudflareinsights[^\n]*<\/script>/, '');
-html = html.replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\n?/g, '');
+html = html.replace(/<link rel="(manifest|icon|apple-touch-icon|preload)"[^>]*>\n?/g, '');
 html = html.replace('<head>', '<head>\n' + shim);
 // The sample leaderboard reads the bank through these getters (the same hook the regression harness uses).
 const end = html.lastIndexOf('\n}\n</script>');
