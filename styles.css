@@ -516,11 +516,16 @@ body.v4-reduced .world{animation:none}
   #reveal>:not(.res){grid-column:2}
   #reveal>.better{margin-top:14px}
 }
+/* Home: the Daily card hangs straight on the embankment wall (dark and calm, so text stays readable); its header bar keeps its back. */
+.panel.ticketP{background:none;border-image:none;border-color:transparent;box-shadow:none}
 /* Phones: no black box around the menu; each tab is its own brass-edged button and only the open page keeps a solid back. */
 @media(max-width:600px){
   .panel.desk{background:none;border:0;border-image:none;box-shadow:none;padding:0}
   .panel.desk .tabs{gap:6px;margin:0 0 10px;background:none;border:0}
   .panel.desk .tab:nth-child(n){border:2px solid #6b4b22;background:#120e0b;box-shadow:0 3px 0 #000a}
   .panel.desk .tab[aria-selected=true]{background:var(--amber);border-color:var(--gold)}
-  .panel.desk .tp:not([hidden]){border:calc(var(--f)*4) solid #6b4b22;border-image:url(art/frame.png) 4 repeat;background-color:var(--board);box-shadow:0 var(--s) 0 #000a;padding:14px}
+  /* Price list and Trophies are made of solid cards, so they sit on the scenery too; their title stays on its own solid label. */
+  #tp-prices .terminal-head,#tp-trophies .terminal-head{box-shadow:0 3px 0 #000a}
+  .panel.desk .tp:not([hidden]):not(#tp-prices):not(#tp-trophies){border:calc(var(--f)*4) solid #6b4b22;border-image:url(art/frame.png) 4 repeat;background-color:var(--board);box-shadow:0 var(--s) 0 #000a;padding:14px}
 }
+@media(min-width:700px){.panel.ticketP .tk{align-items:start}}

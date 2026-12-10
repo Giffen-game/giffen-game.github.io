@@ -4,6 +4,8 @@
 - Prompts are set in Pixelify Sans, a pixel font with proper lowercase (SIL Open Font License, `fonts/OFL.txt`; 8 KB Latin file `fonts/pixelify-sans-400.woff2`, preloaded and cached offline). The rest of the text keeps its V4.7 fonts.
 - Desktop (900 px and wider): the result splits into two columns. The lift, score and Next button stay on the left; rarer answers, the analyst's note, the accepted-answer list and the feedback link move into the space on the right. Phones keep one column.
 - Phones (600 px and narrower): the solid box around the menu is gone. Each tab is its own brass-edged button over the scenery, and only the open page keeps a framed, solid back so its text stays easy to read.
+- Home: the Daily card has no box of its own; it hangs straight on the dark embankment wall (its header bar keeps its back; the small grey text measures about 5.4:1 against the wall's brightest stones). On desktop its headline sits at the top.
+- Phones: the Price list and Trophies pages also drop their box, because each is made of solid cards; their title keeps its own solid label. The round, the result and the text-heavy pages (Practice, Archive, Portfolio, City, Settings) keep solid framed backs.
 - The V4.7 font check now leaves out the prompt, and a new check confirms the prompt uses Pixelify Sans. Regression 715/717 (2 known frozen-schedule items), worker 92/92, leaderboard unit, local Wrangler and browser, first-player and score-invite pass.
 - GAME_VERSION 5.15, `?v=5.15`, service-worker cache `giffen-static-v5-15-20261210` with the font.
 
