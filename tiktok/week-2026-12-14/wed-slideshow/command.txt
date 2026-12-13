@@ -1,4 +1,4 @@
 Guess the tier (Tue 15 Daily)
-Make it on the morning of 2026-12-16, after midnight (the Daily it covers has closed by then):
-  node tools/tiktok-guess.js 2026-12-15 --post 2026-12-16
-The slides and caption.txt (the description to paste) appear in tiktok/guess/2026-12-15/
+Already made in advance and sent to Noah (not committed, so nothing is spoiled). To remake it, run:
+  node tools/tiktok-guess.js 2026-12-15 --post 2026-12-16 --early
+The slides and caption.txt (the description to paste) appear in (don't commit them before the post goes out) tiktok/guess/2026-12-15/

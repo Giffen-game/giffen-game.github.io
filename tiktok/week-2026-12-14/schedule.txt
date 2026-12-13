@@ -1,5 +1,5 @@
 Giffen TikTok week 14-20 December 2026. All times are Europe/London (GMT).
-Videos: the file and caption are in the folder named. Slideshows: run the command on the morning of the post; it writes the slides and caption.txt.
+Videos: the file and caption are in the folder named. Slideshows: made in advance and sent to Noah directly (never committed, to avoid spoilers). To remake one, run its command (guess and prompt need --early before the Daily has closed).
 
 Mon 2026-12-14 16:00  (meme, already scheduled)
 
@@ -11,7 +11,9 @@ Mon 2026-12-14 20:30  mon-video/10-or-100-1-loans.mp4
 Tue 2026-12-15 16:00  tue-slideshow: Yesterday's answers (Mon 14 Daily)
   command: node tools/tiktok-daily.js 2026-12-14
   caption:
-    (made on the day: see tiktok/daily/2026-12-14/caption.txt)
+    Giffen #14 was a Quantitative easing day. Every accepted answer earns 10 extra points. A pass still earns 0. Here are the rarest answers to all 7 prompts. Did you get any Giffen goods? 👀
+    Play today's Daily: https://giffen-game.github.io
+    #economics #alevel #alevels #dailygames #puzzletok #studytok
 
 Tue 2026-12-15 20:30  tue-video/tea-vs-potatoes.mp4
   caption:
@@ -19,9 +21,11 @@ Tue 2026-12-15 20:30  tue-video/tea-vs-potatoes.mp4
     #alevels #economics #alevelEconomics #econtok #studytok #revision
 
 Wed 2026-12-16 16:00  wed-slideshow: Guess the tier (Tue 15 Daily)
-  command: node tools/tiktok-guess.js 2026-12-15 --post 2026-12-16
+  command: node tools/tiktok-guess.js 2026-12-15 --post 2026-12-16 --early
   caption:
-    (made on the day: see tiktok/guess/2026-12-15/caption.txt)
+    Guess the tier: 6 real answers from Giffen #15 (Tuesday 15 December). Textbook or deep cut? Comment 10, 25, 45, 70 or 100 for each before you swipe.
+    Play today's Daily: https://giffen-game.github.io
+    #economics #alevel #alevels #dailygames #puzzletok #studytok
 
 Wed 2026-12-16 20:30  wed-video/phone-box-1.mp4
   caption:
@@ -31,7 +35,9 @@ Wed 2026-12-16 20:30  wed-video/phone-box-1.mp4
 Thu 2026-12-17 16:00  thu-slideshow: Yesterday's answers (Wed 16 Daily)
   command: node tools/tiktok-daily.js 2026-12-16
   caption:
-    (made on the day: see tiktok/daily/2026-12-16/caption.txt)
+    Giffen #16 was a Recession day. Free Goods (the most common answers) earn 0 points. Giffen Goods (the rarest) earn 150. Think beyond the obvious. Here are the rarest answers to all 7 prompts. Did you get any Giffen goods? 👀
+    Play today's Daily: https://giffen-game.github.io
+    #economics #alevel #alevels #dailygames #puzzletok #studytok
 
 Thu 2026-12-17 20:30  thu-video/10-or-100-2-government-revenue.mp4
   caption:
@@ -39,9 +45,11 @@ Thu 2026-12-17 20:30  thu-video/10-or-100-2-government-revenue.mp4
     #alevels #economics #macroeconomics #econtok #studytok
 
 Fri 2026-12-18 16:00  fri-slideshow: One prompt (Thu 17 Daily)
-  command: node tools/tiktok-prompt.js 2026-12-17 --post 2026-12-18
+  command: node tools/tiktok-prompt.js 2026-12-17 --post 2026-12-18 --early
   caption:
-    (made on the day: see tiktok/prompt/2026-12-17-<n>/caption.txt)
+    Name a measure of a firm's size. 4 of 12 right answers score 100. Comment your answer before you swipe: I'll reply with its tier 👇 Send this to whoever's revising with you tonight. (Giffen #17, prompt 5)
+    Play 7 new prompts every day: https://giffen-game.github.io
+    #economics #alevel #alevels #aleveleconomics #dailygames #puzzletok #studytok
 
 Fri 2026-12-18 20:30  fri-video/money-printer.mp4
   caption:
@@ -51,7 +59,9 @@ Fri 2026-12-18 20:30  fri-video/money-printer.mp4
 Sat 2026-12-19 16:00  sat-slideshow: Yesterday's answers (Fri 18 Daily)
   command: node tools/tiktok-daily.js 2026-12-18
   caption:
-    (made on the day: see tiktok/daily/2026-12-18/caption.txt)
+    Giffen #18 was an Opening bell day. Only prompt 1 pays double its usual points. Here are the rarest answers to all 7 prompts. Did you get any Giffen goods? 👀
+    Play today's Daily: https://giffen-game.github.io
+    #economics #alevel #alevels #dailygames #puzzletok #studytok
 
 Sat 2026-12-19 20:30  sat-video/phone-box-2.mp4
   caption:
@@ -61,7 +71,9 @@ Sat 2026-12-19 20:30  sat-video/phone-box-2.mp4
 Sun 2026-12-20 16:00  sun-slideshow: Next week's market events (21-27 Dec)
   command: node tools/tiktok-week.js 2026-12-21
   caption:
-    (made on the day: see tiktok/week/2026-12-21/caption.txt)
+    This week in Giffen (21–27 Dec): Windfall tax, Recession, Bull run, Opening bell and more. Which day are you saving your best answers for?
+    Play the Daily: https://giffen-game.github.io
+    #economics #alevel #alevels #dailygames #puzzletok #studytok
 
 Sun 2026-12-20 20:30  sun-video/10-or-100-3-price-discrimination.mp4
   caption:

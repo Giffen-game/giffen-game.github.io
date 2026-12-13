@@ -12,12 +12,14 @@
 const fs = require('fs'), path = require('path');
 const T = require('./tiktok-style'), { E } = T, { daily, played, lookCtx } = require('./tiktok-art'), H = require('../tests/harness');
 const argv = process.argv.slice(2), opt = (f, v) => { const i = argv.indexOf(f); if (i < 0) return null; const r = v ? argv[i + 1] : true; argv.splice(i, v ? 2 : 1); if (v && (r === undefined || r.startsWith('--'))) { console.error(f + ' needs a value'); process.exit(2); } return r; };
-const TEACH = !!opt('--teacher'), PLAYED = opt('--played', 1), SERIES = opt('--series', 1), SHOUT = opt('--shoutout', 1), ID = opt('--id', 1), POST = opt('--post', 1);
+const TEACH = !!opt('--teacher'), PLAYED = opt('--played', 1), SERIES = opt('--series', 1), SHOUT = opt('--shoutout', 1), ID = opt('--id', 1), POST = opt('--post', 1), EARLY = !!opt('--early');
 const [DATE, NARG] = argv, URL_ = 'giffen-game.github.io', WINDOW = 30;
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
 if (POST !== null && (!/^\d{4}-\d{2}-\d{2}$/.test(POST) || POST < today)) { console.error('--post needs a date from today on'); process.exit(2); }
 const BASE = POST || today;
-if (DATE && (DATE > today || DATE >= BASE)) { console.error(`refusing ${DATE}: the Daily must be played before posting (today ${today}, posting ${BASE})`); process.exit(2); }
+// --early: make it before the Daily has closed, for scheduling ahead (needs --post); keep the output out of git until it's posted
+if (EARLY && !(POST && DATE && DATE < POST)) { console.error('--early needs a date and --post with a later posting day'); process.exit(2); }
+if (DATE && !EARLY && (DATE > today || DATE >= BASE)) { console.error(`refusing ${DATE}: the Daily must be played before posting (today ${today}, posting ${BASE})`); process.exit(2); }
 const usage = () => { console.error('usage: node tools/tiktok-prompt.js YYYY-MM-DD [1-7] | --id N  [--teacher] [--series TEXT] [--shoutout NAME] [--played N]'); process.exit(2); };
 if (PLAYED !== null && !/^\d+$/.test(PLAYED)) { console.error('--played needs a whole number (Daily completions from the stats page)'); process.exit(2); }
 if (ID !== null ? !/^\d+$/.test(ID) || DATE : !/^\d{4}-\d{2}-\d{2}$/.test(DATE || '') || isNaN(Date.parse(DATE)) || (NARG && !/^[1-9]$/.test(NARG))) usage();

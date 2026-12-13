@@ -1,4 +1,4 @@
 Next week's market events (21-27 Dec)
-Make it on the morning of 2026-12-20, after midnight (the Daily it covers has closed by then):
+Already made in advance and sent to Noah (not committed, so nothing is spoiled). To remake it, run:
   node tools/tiktok-week.js 2026-12-21
-The slides and caption.txt (the description to paste) appear in tiktok/week/2026-12-21/
+The slides and caption.txt (the description to paste) appear in (don't commit them before the post goes out) tiktok/week/2026-12-21/
