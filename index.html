@@ -33,7 +33,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Giffen","alternateName":"Giffen Game","url":"https://giffen-game.github.io/"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Giffen","alternateName":"Giffen Game","url":"https://giffen-game.github.io/","description":"A free daily economics word game. Seven open-ended prompts a day with unlimited guesses: the less obvious your right answer, the more it scores.","genre":["Puzzle","Word game","Educational"],"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","playMode":"SinglePlayer","inLanguage":"en-GB","isAccessibleForFree":true,"image":"https://giffen-game.github.io/og.png","audience":{"@type":"Audience","audienceType":"A-level economics students and daily puzzle players"},"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}</script>
 <meta name="google-site-verification" content="6tdoBm5yxOzwZHPGOQ914oRmTAMxYNtd8AqaMRmZ4OY">
-<link rel="stylesheet" href="styles.css?v=5.18">
+<link rel="stylesheet" href="styles.css?v=5.19">
 <link rel="preload" as="image" href="art/floor1.png"><link rel="preload" as="image" href="art/floor2.png"><link rel="preload" as="image" href="art/floor3.png">
 <link rel="preload" as="font" type="font/woff2" href="fonts/pixelify-sans-400.woff2" crossorigin>
 </head>
@@ -131,7 +131,7 @@
   </div>
 </section>
 </main>
-<footer class="foot"><p class="v4-version">GIFFEN · BANK REVISION 6</p><p>A fan-made game about A-level economics. Not affiliated with any exam board. No accounts: your game is saved on this device.</p><details class="priv"><summary>Privacy and answers</summary><p id="privNote">No accounts. Your game is saved on this device. Cloudflare Web Analytics counts visits anonymously, with no cookies. Leaderboard verification sends anonymous, sealed prompt results during play. Using the optional leaderboard sends your Daily result for verification when you compare or add a score. Joining lists your nickname and score, and finishers can compare the top three players’ accepted answers.</p><p>Valid specialist examples beyond the syllabus can score where the prompt permits them.</p></details><p><a class="mlink" id="footMail" href="mailto:giffen.game@gmail.com">Report a problem</a></p></footer>
+<footer class="foot"><p class="v4-version">GIFFEN V5.19 · BANK REVISION 6</p><p>A fan-made game about A-level economics. Not affiliated with any exam board. No accounts: your game is saved on this device.</p><details class="priv"><summary>Privacy and answers</summary><p id="privNote">No accounts. Your game is saved on this device. Cloudflare Web Analytics counts visits anonymously, with no cookies. Leaderboard verification sends anonymous, sealed prompt results during play. Using the optional leaderboard sends your Daily result for verification when you compare or add a score. Joining lists your nickname and score, and finishers can compare the top three players’ accepted answers.</p><p>Valid specialist examples beyond the syllabus can score where the prompt permits them.</p></details><p><a class="mlink" id="footMail" href="mailto:giffen.game@gmail.com">Report a problem</a></p></footer>
 <div class="vaultview" id="vaultView"><canvas id="vaultFx" aria-hidden="true"></canvas><button type="button" class="egg" id="eggPress" aria-label="Printing press"></button><button type="button" class="egg" id="eggGold" aria-label="Gold bars"></button><p class="bubble" id="vaultBubble" aria-live="polite"></p><p class="sr" id="eggSay" aria-live="polite"></p></div>
 </div>
 <dialog class="v4-building-dialog" id="buildingDialog" aria-labelledby="buildingTitle"><h2 id="buildingTitle"></h2><canvas id="buildingPortrait" aria-hidden="true"></canvas><p id="buildingDescription"></p><p id="buildingDate" class="note"></p><button class="btn" type="button" id="buildingClose">Close</button></dialog>
@@ -159,8 +159,8 @@
   <button class="btn" id="introOk" type="button">Got it</button>
 </dialog>
 
-<script src="leaderboard.js?v=5.18"></script>
-<script src="question-bank.js?v=5.18"></script>
+<script src="leaderboard.js?v=5.19"></script>
+<script src="question-bank.js?v=5.19"></script>
 <script>
 {
 const TOPICS={basics:'Economic problem',markets:'Markets and failure',firms:'Firms and structures',labour:'Labour market',macro:'Macro and policy',global:'Global economy',finance:'Financial sector',behaviour:'Behavioural economics',develop:'Development economics'};
@@ -542,7 +542,7 @@ function qaKey(n){const p=parse(n,false);return{n,nc:n.replace(/ /g,''),core:p.c
 function qaKeys(parts,pairs){let v=parts.flatMap(x=>{const p=String(x).split(/\s+and\s+/i);return pairs&&p.length===2?[x,p[1]+' and '+p[0]]:[x]});return [...new Set(v.map(norm).filter(Boolean))].map(qaKey)}
 // Primary-name duplicates are merged. A primary name beats a shared alias; otherwise retain the earliest
 // original entry's tier and assign that spelling to one owner. Distinct economic concepts are not blindly merged.
-const GAME_VERSION='5.18',BANK_REV=6,BANK_EFFECTIVE='2026-12-04',BANK5_EFFECTIVE='2026-12-05',BANK6_EFFECTIVE='2027-01-01';
+const GAME_VERSION='5.19',BANK_REV=6,BANK_EFFECTIVE='2026-12-04',BANK5_EFFECTIVE='2026-12-05',BANK6_EFFECTIVE='2027-01-01';
 const V41_ADDITIONS={"162":[[5,"Lombard loan","lombard lending","lombard credit","securities-backed loan","securities backed lending","securities-based lending","securities based loan","investment-backed loan","portfolio-backed loan","share-backed loan","loan secured against an investment portfolio","loan against securities","loan backed by shares","loan against shares","Lombard facility","SBLOC","securities based line of credit"],[5,"Margin loan","margin lending","margin credit","broker margin loan","margin financing","borrowing to buy securities on margin"],[5,"Syndicated loan","loan syndication","syndicated lending","syndicated credit facility"],[5,"Mezzanine loan","mezzanine debt","mezzanine lending"],[3,"Construction loan","construction finance","building development loan","property development loan"],[5,"Acquisition loan","acquisition financing","buyout loan"],[5,"Bullet loan","bullet repayment loan","balloon repayment loan","balloon loan"],[3,"Interest-only loan","interest only borrowing"],[3,"Fixed-rate loan","fixed interest rate loan","fixed rate borrowing"],[3,"Variable-rate loan","floating-rate loan","floating interest rate loan","adjustable rate loan","variable rate borrowing"],[5,"Demand loan","call loan","on demand loan","loan repayable on demand"],[3,"Term loan","fixed term loan","term lending"],[4,"Amortising loan","amortizing loan","amortised loan","amortized loan","repayment loan"],[5,"Subordinated loan","junior loan","subordinated lending"],[5,"Senior loan","senior debt loan"],[5,"Non-recourse loan","nonrecourse loan","non recourse lending"],[5,"Recourse loan","full recourse loan"],[5,"Project finance loan","project financing loan","nonrecourse project loan"],[5,"Export credit loan","export buyer credit","export finance loan"],[5,"Import finance loan","import financing loan"],[5,"Concessional loan","soft loan","below market rate loan"],[4,"Emergency loan","emergency credit facility"],[3,"Debt consolidation loan","consolidation loan","loan to consolidate debt"],[4,"Home equity line of credit","HELOC","home equity credit line"],[5,"Second-charge mortgage","second charge mortgage loan","second lien mortgage"],[3,"Buy-to-let mortgage","BTL mortgage","buy to let loan"],[5,"Shared-equity loan","shared equity mortgage loan"],[3,"Agricultural loan","farm loan","agricultural credit","farm financing"],[3,"Equipment loan","equipment financing loan","machinery loan"],[3,"Medical loan","medical financing loan","healthcare loan"],[4,"Salary advance","pay advance","wage advance","earned wage advance"],[5,"Tax anticipation loan","tax refund anticipation loan","refund anticipation loan"],[4,"Cash advance","credit card cash advance"],[5,"Bilateral loan","bilateral lending"],[5,"Cross-border loan","international loan","cross border lending"],[5,"Foreign-currency loan","foreign currency borrowing","foreign currency denominated loan"],[5,"Convertible loan","convertible debt","convertible loan note"],[5,"Islamic interest-free loan","qard hasan","qard hassan","qard al hasan"],[3,"Loan from family or friends","family loan","loan from relatives","borrowing from friends","friend loan"],[4,"Unsecured line of credit","unsecured credit line"],[4,"Secured line of credit","secured credit line"],[4,"Installment loan","instalment loan","installment credit","instalment credit"],[4,"Debt refinancing loan","refinancing loan"],[3,"Credit builder loan","credit building loan"],[3,"Home improvement loan","renovation loan"],[3,"Wedding loan"],[3,"Holiday loan","vacation loan"]],"161":[[5,"Floating-rate note","FRN","floating rate bond"],[5,"Commercial paper","short term commercial paper"],[5,"Banker's acceptance","bankers acceptance","bank acceptance"],[5,"Municipal bond","muni bond","local government bond"],[5,"Agency bond","government agency bond"],[5,"Sovereign Eurobond","sovereign euro bond"],[5,"Perpetual bond","perpetuity bond","consol"],[5,"Strip bond","STRIPS","stripped bond"],[5,"High-yield bond","junk bond","speculative grade bond"],[5,"Asset-backed security","ABS","asset backed securities"],[5,"Commercial mortgage-backed security","CMBS","commercial mortgage backed securities"],[5,"Collateralised debt obligation","CDO","collateralized debt obligation"],[5,"Credit-linked note","CLN","credit linked notes"],[5,"Structured note","structured investment note"],[5,"Warrant","stock warrant","share warrant"],[5,"Real estate investment trust shares","REIT","REIT shares"],[5,"Investment trust shares","investment trust"],[5,"Open-ended investment company shares","OEIC","open ended investment company"],[5,"Cash management account","cash management savings account"],[5,"Fixed-term savings bond","fixed rate savings bond","fixed term deposit account"],[5,"Notice savings account","notice account"],[5,"Junior ISA","JISA","junior individual savings account"],[5,"Lifetime ISA","LISA","lifetime individual savings account"],[5,"Cash ISA","cash individual savings account"],[5,"Stocks and shares ISA","stocks & shares ISA","investment ISA"],[5,"Innovative finance ISA","IFISA"],[5,"Savings certificate","National Savings certificate","NS&I savings certificate"]],"160":[[5,"Premises and equipment","property plant and equipment","PP&E"],[5,"Deferred tax asset","deferred tax assets"],[5,"Deferred tax liability","deferred tax liabilities"],[5,"Accrued interest receivable","interest receivable"],[5,"Accrued interest payable","interest payable"],[5,"Lease liability","lease obligations"],[5,"Right-of-use asset","right of use assets"],[5,"Repo borrowing liability","repurchase agreement liability","repurchase agreements payable"],[5,"Non-controlling interest","minority interest"],[5,"Cash collateral receivable","cash collateral posted"],[5,"Cash collateral payable","cash collateral received"],[5,"Reserves for unrealised gains","fair value reserves","other comprehensive income reserves"],[5,"Intangible assets excluding goodwill","capitalised software assets"]],"326":[[5,"Investment portfolio","portfolio of securities","investment fund portfolio"],[5,"Life insurance cash surrender value","cash value life insurance policy"],[5,"Precious metals","gold bullion","silver bullion"],[5,"Artwork","fine art","paintings"],[5,"Jewellery","jewelry","diamonds"],[5,"Shipping vessel","commercial ship","vessel"],[5,"Railway rolling stock","rail vehicles"],[5,"Livestock","cattle as collateral"],[5,"Standing timber","timber rights"],[5,"Crop inventory","harvested crops"],[5,"Patents","patent rights"],[5,"Trademark rights","trade marks"],[5,"Copyright royalties","copyright rights"],[5,"Machinery leasing receivables","lease receivables"]],"329":[[5,"Open banking payment","pay by bank","payment initiation service"],[5,"QR code payment","QR payments"],[5,"Prepaid card","prepaid payment card"],[5,"Postal order","post office money order"],[5,"Money order","bank money order"],[5,"Bank draft","bankers draft","cashier's cheque","cashier's check"],[5,"International remittance service","money remittance service"],[5,"Mobile money","mobile money transfer","M-Pesa"],[5,"Contactless payment","contactless card payment"],[5,"ACH transfer","automated clearing house transfer"],[5,"TARGET2 payment","T2 payment","TARGET payment"],[5,"Fedwire","Fedwire funds service"],[5,"CHIPS payment","clearing house interbank payments system"],[5,"SEPA instant credit transfer","SCT Inst","SEPA Instant"]],"320":[[5,"Lombard loan balance","securities-backed borrowing","portfolio backed loan"],[5,"Margin debt","margin loan balance"],[5,"Unpaid rent arrears","rent arrears"],[5,"Outstanding utility debt","utility bill arrears"],[5,"Outstanding council tax","council tax arrears"],[5,"Payday loan balance","payday borrowing"],[5,"Guarantor loan balance","guarantor loan debt"],[5,"Pawnbroker loan balance","pawn loan debt"],[5,"Unpaid medical bill","medical debt"],[5,"Court judgment debt","judgment debt"]],"321":[[5,"Loan origination fees","arrangement fees","loan setup fees"],[5,"Credit card annual fees","card membership fees"],[5,"Interchange income","interchange fees"],[5,"Safe deposit box fees","safe deposit rental fees"],[5,"Foreign exchange commissions","currency conversion commissions"],[5,"Securities dealing commission","brokerage commissions"],[5,"Asset management fees","fund management fees"],[5,"Cash management fees","treasury management fees"],[5,"Letter of credit fees","documentary credit fees"],[5,"Guarantee fees","bank guarantee fees"],[5,"Early repayment charges","prepayment fees"],[5,"ATM operator fees","cash machine fees"]],"205":[[5,"Lombard borrowing","securities backed business loan","loan secured on investments"],[5,"Syndicated borrowing","syndicated loan"],[5,"Project finance","project financing"],[5,"Export credit","export finance"],[5,"Commercial paper issuance","issue commercial paper"],[5,"Convertible debt","convertible bonds","convertible loan notes"],[5,"Sale and leaseback","sale leaseback"],[5,"Supplier finance","reverse factoring"],[5,"Revenue-based financing","revenue based finance"],[5,"Customer deposits","advance payments from customers"],[5,"Community shares","community share issue"]],"231":[[5,"Commercial paper market","CP market"],[5,"Treasury bill market","T-bill market"],[5,"Municipal bond market","municipal debt market"],[5,"Covered bond market","covered bonds market"],[5,"Syndicated loan market","loan syndication market"],[5,"Credit derivatives market","credit default swap market","CDS market"],[5,"Interest rate swap market","IRS market"],[5,"Currency swap market","FX swap market"],[5,"Mortgage-backed securities market","MBS market"],[5,"Private credit market","private debt market"],[5,"Private equity market","private capital equity market"],[5,"Venture capital market","VC market"],[5,"Certificate of deposit market","CD market"],[5,"Insurance-linked securities market","catastrophe bond market"]],"3":[[4,"Commercial bakery mixer","industrial dough mixer"],[4,"Commercial espresso grinder","cafe coffee grinder"],[4,"Commercial food slicer","industrial food slicer"],[4,"Commercial sewing machine","industrial sewing machine"],[4,"Industrial compressor","factory air compressor"],[4,"Hydraulic press","industrial hydraulic press"],[4,"Commercial ice machine","industrial ice maker"],[4,"Commercial food processor","industrial food processor"],[5,"Distillation column","industrial distillation tower"],[5,"Autoclave","industrial steriliser","industrial sterilizer"],[5,"Commercial greenhouse","horticultural greenhouse"],[5,"Anaerobic digester","industrial biogas digester"],[5,"Industrial kiln","cement kiln"],[5,"Container handling equipment","container straddle carrier"],[5,"Tunnel boring machine","TBM"],[5,"Mobile harbour crane","harbor crane"],[5,"Industrial heat exchanger","process heat exchanger"],[5,"Industrial centrifuge","commercial centrifuge"],[5,"Automated optical inspection machine","AOI equipment"],[5,"Laser cutting machine","industrial laser cutter"],[5,"Commercial lithographic press","offset printing press"],[5,"Injection moulding machine","injection molding machine"],[5,"Industrial vacuum furnace","vacuum furnace"]],"61":[[3,"Laser printer and toner","printer and toner","toner and laser printer","printer and toner cartridge"],[3,"Laptop and docking station","laptop and dock"],[3,"Bed and mattress","bed frame and mattress"],[3,"Shoes and insoles","shoes and shoe inserts"],[3,"Glasses and spectacle case","spectacles and glasses case"],[3,"Flour and yeast"],[3,"Cereal and yoghurt","cereal and yogurt"],[3,"Scones and clotted cream","scone and cream"],[3,"Jam and scones","scones and jam"],[4,"Suit and tie","shirt and tie"],[4,"Curtains and curtain rail","curtains and curtain rod"],[4,"Blinds and window brackets","window blinds and brackets"],[4,"Watercolour paint and paper","watercolor paint and paper"],[4,"Paint roller and paint","paint and paint roller"],[4,"Wood and wood glue","timber and wood glue"],[4,"Chisel and mallet"],[4,"Socket wrench and sockets","ratchet and sockets"],[4,"Climbing shoes and chalk","rock climbing shoes and chalk"],[4,"Climbing rope and belay device","rope and belay device"],[4,"Scuba cylinder and regulator","scuba tank and regulator"],[4,"Golf club and golf ball","golf clubs and golf balls"],[4,"Badminton racket and shuttlecock","badminton racquet and shuttlecock"],[4,"Table tennis bat and ball","ping pong paddle and ball"],[4,"Violin and bow","violin and violin bow"],[4,"Trumpet and mouthpiece"],[4,"Drum kit and drumsticks","drums and drum sticks"],[4,"Record player and vinyl records","turntable and records"],[4,"Cassette player and cassettes","tape player and cassette tapes"],[4,"Waffle iron and waffle batter"],[4,"Pancakes and maple syrup"],[4,"Crisps and dip","chips and dip"],[4,"Nachos and salsa"],[4,"Toilet and toilet paper"],[4,"Hand soap and soap dispenser"],[4,"Shaver and shaving foam","razor and shaving cream","razor and shaving gel"],[4,"Mop and bucket"],[4,"Iron and ironing board"],[4,"Sewing needle and thread","needle and thread"],[5,"Soldering iron and solder"],[5,"Multimeter and test probes","multimeter and probes"],[5,"Oscilloscope and probe","oscilloscope and probes"],[5,"Bread maker and bread mix","bread machine and bread mix"],[5,"Pressure washer and detergent"],[5,"Lathe and cutting tool","lathe and tooling"],[5,"Welding torch and shielding gas","welder and shielding gas"],[5,"Laboratory pipette and pipette tips","pipette and tips"],[5,"Chromatograph and chromatography column","chromatography instrument and column"],[5,"Dialysis machine and dialyser","dialysis machine and dialyzer"]],"88":[[3,"Tea and hot chocolate"],[3,"Sparkling water and still water"],[3,"Chicken and tofu"],[3,"Cheese and vegan cheese"],[3,"Cow milk and goat milk","cows milk and goats milk"],[3,"Honey and maple syrup"],[3,"Lemon juice and lime juice"],[3,"Oranges and mandarins"],[3,"Pears and peaches"],[3,"Strawberries and raspberries"],[3,"Crackers and breadsticks"],[3,"Jam and marmalade"],[3,"Chickpeas and lentils"],[3,"Potatoes and sweet potatoes"],[3,"Quinoa and couscous"],[3,"Cornflakes and rice krispies"],[3,"Butter and olive oil for cooking"],[4,"Shoe polish and shoe cream"],[4,"Electric kettle and stovetop kettle"],[4,"Induction hob and gas hob"],[4,"Air fryer and convection oven"],[4,"Wired headphones and wireless headphones"],[4,"Mechanical keyboard and membrane keyboard"],[4,"E-reader and tablet for reading"],[4,"Portable speaker and soundbar"],[4,"Digital camera and smartphone camera"],[4,"Electric toothbrush and manual toothbrush"],[4,"Disposable razor and electric shaver"],[4,"Reusable water bottle and disposable water bottle"],[4,"Contact lenses and prescription glasses","contact lenses and spectacles"],[4,"Electric bike and ordinary bicycle"],[4,"Coach travel and rail travel"],[4,"Car rental and car sharing"],[4,"Hotel and holiday apartment"],[4,"Train and ferry for the same route"],[4,"Wood flooring and laminate flooring"],[4,"Ceramic tiles and vinyl flooring"],[4,"Wallpaper and wall paint"],[4,"Glass bottle and aluminium can for packaging"],[4,"Cotton bag and jute bag"],[4,"Solar power and wind power for electricity"]],"63":[[4,"Apple juice and apple pomace"],[4,"Tomato juice and tomato pulp"],[4,"Salmon fillets and fish trimmings"],[4,"Turkey meat and feathers"],[4,"Duck meat and down feathers"],[5,"Lead and silver from polymetallic ore"],[5,"Zinc and cadmium from zinc ore"],[5,"Copper and molybdenum from porphyry ore"],[5,"Nickel and cobalt from laterite ore"],[5,"Sodium hydroxide and chlorine","caustic soda and chlorine"],[5,"Sugar and bagasse","cane sugar and sugarcane bagasse"],[5,"Ethanol and carbon dioxide from fermentation","ethanol and fermentation CO2"],[5,"Beer and spent grain","beer and brewers spent grain"],[5,"Corn oil and corn gluten feed"],[5,"Potato starch and potato pulp"],[5,"Crude glycerol and biodiesel","glycerol and biodiesel"],[5,"Sodium carbonate and calcium chloride from Solvay process","soda ash and calcium chloride"]],"62":[[4,"Bamboo"],[4,"Hemp"],[4,"Flax"],[4,"Clay"],[4,"Salt"],[4,"Sand"],[4,"Fish"],[4,"Honey"],[5,"Titanium"],[5,"Magnesium"],[5,"Chromium"],[5,"Zinc"],[5,"Tin"],[5,"Silver"],[5,"Gold"],[5,"Indium"],[5,"Gallium"],[5,"Germanium"],[5,"Tantalum"],[5,"Niobium"],[5,"Tellurium"],[5,"Selenium"],[5,"Bismuth"],[5,"Antimony"],[5,"Arsenic"]],"82":[[3,"Electric fan"],[3,"Toaster"],[3,"Food blender","blender"],[3,"Hair dryer","hairdryer"],[3,"Hair straightener"],[3,"Electric shaver"],[3,"Electric toothbrush"],[3,"Computer monitor"],[3,"Digital watch","smartwatch"],[3,"Wardrobe"],[3,"Desk"],[3,"Sofa","couch"],[4,"Garden shed"],[4,"Wheelbarrow"],[4,"Ladder"],[4,"Pressure washer"],[4,"Robot vacuum","robot vacuum cleaner"],[4,"Induction hob"],[4,"Home security camera"],[4,"Digital piano"],[4,"Electric guitar"],[4,"Fishing rod"],[4,"Camping tent"],[4,"Kayak"],[4,"Ski equipment","skis"],[4,"Telescope"],[4,"Microscope"],[4,"Bread maker"],[4,"Stand mixer"],[4,"Food processor"],[4,"Portable power station"],[4,"Air fryer"]],"79":[[5,"Tantalum ore","coltan"],[5,"Niobium ore","pyrochlore"],[5,"Lead ore","galena"],[5,"Mercury ore","cinnabar"],[5,"Titanium ore","rutile","ilmenite"],[5,"Magnesium ore","magnesite"],[5,"Barite","barytes"],[5,"Celestite","strontium sulphate ore"],[5,"Borate mineral","borax deposits"],[5,"Perlite deposits"],[5,"Pumice deposits"],[5,"Diatomite deposits"],[5,"Trona deposits"],[5,"Rock salt deposits","halite deposits"]],"80":[[4,"Sisal fibre","sisal"],[4,"Kenaf"],[4,"Rattan"],[4,"Natural silk","silk from silkworms"],[4,"Reed biomass","reeds"],[4,"Rice straw"],[4,"Wheat straw"],[4,"Corn stover","maize stover"],[5,"Anaerobic digestion feedstock","organic waste for anaerobic digestion"],[5,"Sustainably harvested reed beds"],[5,"Sustainably harvested mangrove wood"],[5,"Sustainably farmed shellfish","farmed mussels","farmed oysters"],[5,"Jatropha seed oil"],[5,"Camelina seed oil"]],"180":[[5,"Subgame perfect equilibrium","SPNE","subgame-perfect Nash equilibrium"],[5,"Bayesian Nash equilibrium","BNE"],[5,"Perfect Bayesian equilibrium","PBE"],[5,"Correlated equilibrium"],[5,"Evolutionarily stable strategy","ESS"],[5,"Focal point","Schelling point"],[5,"Best response","best-response function"],[5,"Strictly dominated strategy"],[5,"Weakly dominated strategy"],[5,"Iterated elimination of dominated strategies","IESDS"],[5,"Normal form game","strategic form game"],[5,"Extensive form game","game tree"],[5,"Signalling game","signaling game"],[5,"Screening game"],[5,"Bargaining game","Nash bargaining game"],[5,"War of attrition"],[5,"Coordination game"],[5,"Anti-coordination game"],[5,"Stackelberg game"],[5,"Cournot game"],[5,"Bertrand game"],[5,"Folk theorem","folk theorem in repeated games"],[5,"Grim trigger strategy","grim trigger"],[5,"Common knowledge"],[5,"Payoff dominance"],[5,"Risk dominance"]],"169":[[4,"Default paperless billing","paperless billing by default"],[4,"Default smaller portion","smaller default portion"],[4,"Prompt to bring reusable bag","reusable bag reminder"],[4,"Reminders to book vaccination","vaccination reminders"],[4,"Prescription refill reminders","medication refill reminder"],[4,"Default automatic savings transfer","automatic savings opt out"],[4,"Simplified comparison of energy tariffs","simplified energy comparison"],[4,"Placement of healthier menu items first","healthy options first"],[5,"Descriptive social norm on towel reuse","hotel towel reuse norm message"],[5,"Visual electricity consumption feedback","real time energy feedback"],[5,"Default appointment booking with opt out","prebooked appointment opt out"],[5,"Personalised calorie feedback at point of choice"],[5,"Cooling-off prompt before an online purchase"],[5,"Reminder of annual subscription cost before renewal"],[5,"Prompt to set a savings goal before payday"],[5,"Public commitment prompt to reduce waste"],[5,"Traffic-light nutrition labelling","traffic light food labels"]],"182":[[5,"Under-five mortality rate","child mortality under five"],[5,"Neonatal mortality rate","newborn mortality rate"],[5,"Adolescent birth rate","teenage fertility rate"],[5,"Total fertility rate"],[5,"Stunting prevalence","child stunting rate"],[5,"Wasting prevalence","child wasting rate"],[5,"Prevalence of undernourishment","undernourishment rate"],[5,"School completion rate","primary school completion rate"],[5,"Secondary enrolment rate","secondary school enrollment rate"],[5,"Learning-adjusted years of schooling","LAYS"],[5,"Human Capital Index","HCI"],[5,"Universal health coverage service coverage index","UHC service coverage index"],[5,"Out-of-pocket health spending share"],[5,"Mobile broadband penetration"],[5,"Access to safely managed sanitation","safely managed sanitation access"],[5,"Access to clean cooking fuels","clean cooking access"],[5,"Informal employment share","informal employment rate"],[5,"Financial account ownership rate","bank account ownership rate"],[5,"Youth NEET rate"],[5,"Female labour force participation rate","female labor force participation rate"],[5,"Global Gender Gap Index"],[5,"Gender Inequality Index","GII"],[5,"Social Progress Index","SPI"],[5,"Environmental Performance Index","EPI"],[5,"Disability-adjusted life years per capita","DALYs per capita"]],"199":[[5,"Mean log deviation","MLD","Theil L index"],[5,"Generalised entropy index","generalized entropy index"],[5,"Coefficient of variation of income","income coefficient of variation"],[5,"Robin Hood index","Hoover index","Pietra index"],[5,"P90/P50 ratio","90th to 50th percentile ratio","90/50 ratio"],[5,"P50/P10 ratio","50th to 10th percentile ratio","50/10 ratio"],[5,"P75/P25 ratio","75th to 25th percentile ratio","75/25 ratio"],[5,"Top 0.1 percent income share","top 0.1% income share"],[5,"Severe material deprivation rate"],[5,"Social exclusion rate","at risk of poverty or social exclusion","AROPE"],[5,"Persistent poverty rate"],[5,"Relative median poverty gap"],[5,"Food insecurity prevalence","food insecurity rate"],[5,"Basic needs poverty line","cost of basic needs poverty line"],[5,"Subjective poverty rate","self reported poverty rate"]],"413":[[5,"Cross-currency interest rate swap","cross currency swap"],[5,"Non-deliverable forward","NDF","non deliverable forward contract"],[5,"Money market hedge","money-market hedge"],[5,"Currency collar","foreign exchange collar","FX collar"],[5,"Currency option spread","FX option spread"],[5,"Rolling hedge","rolling currency hedging"],[5,"Proxy hedge","cross hedge","proxy currency hedge"],[5,"Currency risk-sharing clause","exchange rate adjustment clause"],[5,"Matching currency receivables and payables","matching foreign currency receivables and payables"],[5,"Currency diversification of cash balances"]],"395":[[5,"Import deposit requirement","advance import deposit"],[5,"Exchange restrictions on imports","foreign exchange allocation restrictions"],[5,"Import reference pricing","minimum import price"],[5,"Pre-shipment inspection requirement","preshipment inspection"],[5,"Restrictive labelling rules","restrictive labeling rules"],[5,"Discriminatory testing requirements"],[5,"Discriminatory distribution restrictions"],[5,"Import monopoly","state import monopoly"],[5,"Restrictive packaging standards"],[5,"Mandatory domestic joint venture requirement"],[5,"Administrative customs valuation delays"]]};
 const V4_ADDITIONS={61:[[2,'Computer and mouse','desktop computer and mouse','computer and computer mouse','pc and mouse'],[2,'Computer mouse and keyboard','keyboard and mouse','computer keyboard and mouse']]};
 // Bank revision 6. V6_SPLIT: [answer that had both, new answer, its keys moved out, extra spellings]; the new answer keeps the old tier.
@@ -674,6 +674,518 @@ const V6_RANKED={156:[
  [5,'United Arab Emirates','uae','emirates','the emirates','the uae','u.a.e.'],[5,'Australia','commonwealth of australia','oz'],[5,'Denmark','danmark'],[5,'South Korea','korea','republic of korea','s korea'],[5,'South Africa','rsa','republic of south africa']]},
  AI_CLOSED={156:6};
 const V6_DROP={168:['present bias rather than later','thinking optimism bias']},V6_MISS=[];
+// V5.19 audit manifest. Names are exact pre-audit labels. The first slot survives a
+// merge. Zero removes a group. Keep old slots unnumbered rather than recycling IDs.
+const AUDIT519={
+  3: [
+    {"names": ["Industrial freezer", "Commercial refrigeration system", "Industrial refrigeration system"], "points": 45},
+    {"names": ["CNC machine"], "points": 70},
+    {"names": ["CNC milling centre"], "points": 70},
+    {"names": ["Machinery", "Factory machinery"], "points": 10}
+  ],
+  4: [
+    {"names": ["Proportion of income spent", "Price of the product relative to income"], "points": 25}
+  ],
+  6: [
+    {"names": ["Weather"], "points": 25},
+    {"names": ["Weather damage to crops"], "points": 25},
+    {"names": ["Exchange rates", "Exchange-rate changes affecting imported inputs"], "points": 70}
+  ],
+  8: [
+    {"names": ["Network externalities not fully internalised", "Network externalities not priced"], "points": 70},
+    {"names": ["Thin markets"], "points": 100}
+  ],
+  9: [
+    {"names": ["Deposit-return scheme for packaging", "Deposit return scheme"], "points": 70},
+    {"names": ["Extended producer responsibility", "Producer responsibility for electronic waste"], "points": 100}
+  ],
+  11: [
+    {"names": ["Breastfeeding support"], "points": 100}
+  ],
+  15: [
+    {"names": ["Supermarket own-brand food", "Basic own-brand groceries", "Economy supermarket ranges"], "points": 10},
+    {"names": ["Instant noodles", "Instant noodles for a household that trades up as income rises"], "points": 25},
+    {"names": ["Cheap cuts of meat", "Lower-quality cuts of meat for a household that trades up"], "points": 45},
+    {"names": ["Used cars", "Second-hand cars for consumers who switch to new cars as income rises"], "points": 70}
+  ],
+  16: [
+    {"names": ["First-class long-haul air travel"], "points": 45},
+    {"names": ["Private art collections"], "points": 70},
+    {"names": ["Yachts", "Superyachts"], "points": 45}
+  ],
+  18: [
+    {"names": ["Litter from takeaway packaging"], "points": 45},
+    {"names": ["Antibiotic resistance", "Antimicrobial resistance from unnecessary antibiotic use"], "points": 70},
+    {"names": ["Light pollution", "Light pollution from excessive outdoor lighting"], "points": 70}
+  ],
+  19: [
+    {"names": ["Private flood-resilience measures reducing runoff onto neighbouring properties"], "points": 70}
+  ],
+  21: [
+    {"names": ["Financial economies", "Economies from large-scale financing"], "points": 25},
+    {"names": ["Specialisation", "Labour specialisation"], "points": 45},
+    {"names": ["Indivisibilities", "Indivisibility economies", "Economies from indivisible infrastructure"], "points": 70},
+    {"names": ["Compliance economies", "Economies from spreading compliance costs", "Economies from shared compliance teams"], "points": 100},
+    {"names": ["Distribution economies"], "points": 45},
+    {"names": ["Economies from shared logistics"], "points": 45},
+    {"names": ["Transport economies"], "points": 45},
+    {"names": ["Economies of scope"], "points": 0, "block": ["economies of scope", "scope economies", "producing several products together", "economy of scope"]}
+  ],
+  22: [
+    {"names": ["Long internal approval chains"], "points": 45},
+    {"names": ["Slow internal decision-making"], "points": 45},
+    {"names": ["Overloaded central management", "Overstretched managers"], "points": 70}
+  ],
+  23: [
+    {"names": ["Improving product quality", "Quality maximisation"], "points": 45},
+    {"names": ["Maintaining founder control", "Founder independence"], "points": 100},
+    {"names": ["Innovation", "Increasing innovation output"], "points": 45},
+    {"names": ["Minimising environmental footprint"], "points": 45}
+  ],
+  24: [
+    {"names": ["Legal restrictions", "Legal barriers"], "points": 25},
+    {"names": ["Strong incumbent reputation", "Reputation of incumbents"], "points": 45},
+    {"names": ["High sunk costs", "Sunk costs"], "points": 25},
+    {"names": ["High switching costs", "Switching costs"], "points": 45},
+    {"names": ["Exclusive data access"], "points": 70},
+    {"names": ["Data advantages"], "points": 70},
+    {"names": ["Exclusive access to distribution", "Access to distribution channels"], "points": 45},
+    {"names": ["Platform lock-in", "Consumer ecosystem lock-in"], "points": 70}
+  ],
+  26: [
+    {"names": ["Card payments"], "points": 70},
+    {"names": ["Credit rating agencies", "UK commercial credit-rating services"], "points": 100},
+    {"names": ["Water companies"], "points": 0, "block": ["water companies", "water company", "water industry", "water suppliers", "water supplier"]}
+  ],
+  27: [
+    {"names": ["Game theory"], "points": 70, "rename": "Strategic interdependence", "aliases": ["game theory"]}
+  ],
+  30: [
+    {"names": ["External costs"], "points": 0, "block": ["external costs", "external cost", "costs to third parties"]},
+    {"names": ["Social costs"], "points": 0, "block": ["social costs", "social cost", "full cost to society"]}
+  ],
+  38: [
+    {"names": ["Hysteresis"], "points": 0, "block": ["hysteresis", "long term scarring", "scarring effects", "skills decay"]},
+    {"names": ["Natural rate of unemployment"], "points": 0, "block": ["natural rate of unemployment", "NAIRU", "natural rate"]}
+  ],
+  39: [
+    {"names": ["Low and stable inflation", "Low inflation and stable prices"], "points": 10},
+    {"names": ["Stable public finances", "Sustainable public finances"], "points": 25},
+    {"names": ["Balance of payments equilibrium", "Balance of payments stability", "External balance"], "points": 25},
+    {"names": ["Sustainable current account position"], "points": 25},
+    {"names": ["Regional convergence"], "points": 70},
+    {"names": ["Regional balance"], "points": 70},
+    {"names": ["Intergenerational equity", "Intergenerational fairness"], "points": 100}
+  ],
+  41: [
+    {"names": ["Standing deposit facility"], "points": 100},
+    {"names": ["Standing lending facility"], "points": 100}
+  ],
+  44: [
+    {"names": ["Purchasing power parity"], "points": 70, "rename": "PPP-adjusted income per person", "aliases": ["PPP adjusted income per capita", "PPP adjusted income", "income per capita adjusted for purchasing power parity", "purchasing power adjusted income"], "block": ["purchasing power parity", "ppp", "real purchasing power"]}
+  ],
+  46: [
+    {"names": ["Strong exchange rate"], "points": 25},
+    {"names": ["Weak productivity", "Low productivity"], "points": 25},
+    {"names": ["Relatively high inflation", "High relative inflation"], "points": 25},
+    {"names": ["Poor non-price competitiveness", "Weak non-price competitiveness"], "points": 45},
+    {"names": ["Low export competitiveness", "Lack of competitiveness"], "points": 25},
+    {"names": ["Low savings", "Low domestic saving"], "points": 70},
+    {"names": ["High foreign tourism spending by residents", "Tourism spending overseas"], "points": 70},
+    {"names": ["Strong domestic demand"], "points": 25}
+  ],
+  48: [
+    {"names": ["Import quota", "Quotas"], "points": 10},
+    {"names": ["Government procurement preference", "Public procurement preference", "Buy national procurement"], "points": 70},
+    {"names": ["Government procurement exclusion"], "points": 70},
+    {"names": ["Administrative barriers", "Administrative trade barriers"], "points": 70},
+    {"names": ["Rules of origin", "Rules-of-origin restriction"], "points": 70},
+    {"names": ["Foreign exchange controls", "Exchange controls"], "points": 70},
+    {"names": ["Sanitary or phytosanitary measure", "Sanitary and phytosanitary rules"], "points": 100},
+    {"names": ["Embargo", "Embargoes"], "points": 25},
+    {"names": ["Import licensing", "Import licences"], "points": 45},
+    {"names": ["Countervailing duty"], "points": 100}
+  ],
+  53: [
+    {"names": ["Mortgage bank"], "points": 45},
+    {"names": ["Asset managers", "Asset management company"], "points": 45},
+    {"names": ["Development finance institution"], "points": 70},
+    {"names": ["Custodian bank"], "points": 100}
+  ],
+  56: [
+    {"names": ["No shortages"], "points": 100, "rename": "Price adjustment reduces persistent shortages", "aliases": ["price adjustment clears shortages", "prices clear markets"], "block": ["no shortages", "no queues"]}
+  ],
+  61: [
+    {"names": ["Computer and mouse", "Laptop and computer mouse"], "points": 25},
+    {"names": ["Printers and ink", "Industrial printer and specialist ink"], "points": 10}
+  ],
+  62: [
+    {"names": ["Graphite"], "points": 100}
+  ],
+  63: [
+    {"names": ["Rapeseed oil and rapeseed meal", "Canola oil and canola meal"], "points": 100}
+  ],
+  64: [
+    {"names": ["Default enrolment", "Opt-out enrolment"], "points": 70},
+    {"names": ["Free provision", "Free-at-point-of-use provision"], "points": 10}
+  ],
+  65: [
+    {"names": ["Tax passed on to consumers"], "points": 45},
+    {"names": ["Higher prices for consumers"], "points": 45}
+  ],
+  76: [
+    {"names": ["Liquidity", "Liquidity for investors"], "points": 70}
+  ],
+  79: [
+    {"names": ["Copper", "Copper ore"], "points": 45},
+    {"names": ["Nickel", "Nickel ore"], "points": 70},
+    {"names": ["Phosphate", "Phosphate rock"], "points": 70},
+    {"names": ["Molybdenum", "Molybdenum ore"], "points": 100},
+    {"names": ["Rare earth metals", "Rare earth elements"], "points": 100},
+    {"names": ["Potash", "Potash deposits"], "points": 100},
+    {"names": ["Helium", "Helium from finite geological reserves"], "points": 100},
+    {"names": ["Tungsten", "Tungsten ore"], "points": 100},
+    {"names": ["Manganese ore"], "points": 100},
+    {"names": ["Chromium ore"], "points": 100},
+    {"names": ["Vanadium ore"], "points": 100},
+    {"names": ["Fossil groundwater", "Groundwater in deep aquifers"], "points": 100, "aliases": ["non-recharging deep aquifers", "groundwater in non-recharging deep aquifers", "non-renewable groundwater", "non-recharging groundwater"], "block": ["groundwater in deep aquifers", "deep aquifers", "deep aquifer"]}
+  ],
+  80: [
+    {"names": ["Cork"], "points": 100}
+  ],
+  98: [
+    {"names": ["Fish stocks", "Fishing grounds"], "points": 10}
+  ],
+  101: [
+    {"names": ["Cartel"], "points": 0, "block": ["cartel", "cartels", "colluding firms"]}
+  ],
+  103: [
+    {"names": ["Water supply", "Water distribution networks", "Local water mains"], "points": 10},
+    {"names": ["National Grid", "Electricity transmission grids", "High-voltage electricity transmission network"], "points": 10},
+    {"names": ["Sewerage", "Sewerage networks", "Regional sewerage network"], "points": 45},
+    {"names": ["Regional water and wastewater infrastructure"], "points": 45},
+    {"names": ["Rail track", "Railway track infrastructure"], "points": 25},
+    {"names": ["Gas pipelines", "Gas distribution pipelines", "Gas distribution network"], "points": 25},
+    {"names": ["Electricity distribution", "Electricity distribution networks", "Electricity distribution cables"], "points": 25},
+    {"names": ["District heating", "District heating networks", "District heating pipe network"], "points": 70},
+    {"names": ["Underground railways", "Underground metro infrastructure", "Metro rail networks"], "points": 70},
+    {"names": ["Long-distance oil pipeline", "Oil pipelines"], "points": 70}
+  ],
+  106: [
+    {"names": ["Market share by volume"], "points": 25}
+  ],
+  108: [
+    {"names": ["Increase market power", "Gain market power"], "points": 25},
+    {"names": ["Enter a new market", "Access to new markets"], "points": 25},
+    {"names": ["Acquire technology", "Acquire new technology"], "points": 45},
+    {"names": ["Tax advantages", "Tax benefits"], "points": 70},
+    {"names": ["Acquire a skilled workforce", "Acquire skilled staff"], "points": 70},
+    {"names": ["Enter a new geographic market", "Geographic expansion"], "points": 45},
+    {"names": ["Access distribution networks", "Gain access to a sales network"], "points": 45}
+  ],
+  111: [
+    {"names": ["Reduced consumer choice", "Less choice"], "points": 25},
+    {"names": ["Less consumer surplus", "Loss of consumer surplus", "Reduced consumer surplus"], "points": 45},
+    {"names": ["Dynamic inefficiency", "Lower dynamic efficiency"], "points": 45},
+    {"names": ["Poor customer service"], "points": 70},
+    {"names": ["Less pressure to improve service"], "points": 70},
+    {"names": ["Higher barriers to entry created by incumbency", "Barriers to new entrants"], "points": 70}
+  ],
+  115: [
+    {"names": ["Delivery costs", "Carriage costs"], "points": 45}
+  ],
+  128: [
+    {"names": ["Higher incomes"], "points": 10},
+    {"names": ["Less poverty", "Lower poverty"], "points": 25},
+    {"names": ["Higher profits", "More business profits"], "points": 45},
+    {"names": ["Higher confidence", "Improved confidence"], "points": 70},
+    {"names": ["Greater consumer choice", "More consumer choice"], "points": 70},
+    {"names": ["Lower debt to GDP ratio", "Reduced relative debt burden"], "points": 70},
+    {"names": ["Stronger international influence", "Improved international influence"], "points": 100}
+  ],
+  129: [
+    {"names": ["Skills bottlenecks", "Skills shortages"], "points": 45},
+    {"names": ["Inflationary pressure"], "points": 10},
+    {"names": ["Stress", "Work-related stress"], "points": 45},
+    {"names": ["Increased waste generation", "Waste"], "points": 45},
+    {"names": ["Opportunity cost of investment"], "points": 45},
+    {"names": ["Higher resource conflicts", "Resource conflict"], "points": 100}
+  ],
+  132: [
+    {"names": ["Interest rates can't go below zero"], "points": 70, "rename": "Effective lower bound on nominal interest rates", "aliases": ["effective lower bound", "effective lower bound on interest rates"], "block": ["interest rates can't go below zero", "interest rates cannot go below zero"]}
+  ],
+  135: [
+    {"names": ["Machines replace workers", "Technology"], "points": 25}
+  ],
+  139: [
+    {"names": ["High imports", "Spending on imports by an open economy"], "points": 10}
+  ],
+  147: [
+    {"names": ["Baby bonds", "Child trust or baby-bond endowment"], "points": 100},
+    {"names": ["Universal childcare provision"], "points": 70}
+  ],
+  160: [
+    {"names": ["Fixed assets"], "points": 70},
+    {"names": ["Premises and equipment"], "points": 70}
+  ],
+  161: [
+    {"names": ["Covered bond"], "points": 100}
+  ],
+  168: [
+    {"names": ["Ambiguity aversion", "Ambiguity effect"], "points": 70},
+    {"names": ["Base-rate neglect"], "points": 100},
+    {"names": ["Omission bias"], "points": 100}
+  ],
+  169: [
+    {"names": ["Plastic bag charge"], "points": 0, "block": ["plastic bag charge", "plastic bag tax", "5p bag charge", "carrier bag charge", "bag charge", "plastic bag levy"]}
+  ],
+  195: [
+    {"names": ["Sugar", "Fairtrade-certified cane sugar products"], "points": 25},
+    {"names": ["Nuts", "Fairtrade-certified nuts"], "points": 70},
+    {"names": ["Quinoa", "Fairtrade-certified quinoa products"], "points": 100},
+    {"names": ["Spices", "Fairtrade-certified spices"], "points": 70},
+    {"names": ["Turmeric"], "points": 100},
+    {"names": ["Cardamom"], "points": 100}
+  ],
+  196: [
+    {"names": ["Myrdal's cumulative causation"], "points": 100},
+    {"names": ["Fei-Ranis model"], "points": 100}
+  ],
+  197: [
+    {"names": ["Concessional climate lending"], "points": 100},
+    {"names": ["Green infrastructure bonds"], "points": 100}
+  ],
+  199: [
+    {"names": ["Material deprivation", "Material deprivation index"], "points": 70}
+  ],
+  202: [
+    {"names": ["Consumer sovereignty", "Consumer-led allocation"], "points": 25}
+  ],
+  217: [
+    {"names": ["Progressive income tax", "Progressive tax bands"], "points": 10}
+  ],
+  239: [
+    {"names": ["Germanium"], "points": 100, "rename": "Germanium-bearing ore", "aliases": ["germanium ore", "mined germanium ore", "extraction of germanium"], "block": ["germanium"]}
+  ],
+  249: [
+    {"names": ["Terracing", "Terraced hillside fields"], "points": 45}
+  ],
+  257: [
+    {"names": ["Lottery", "Random ballot"], "points": 10},
+    {"names": ["Priority by need", "Needs-based triage"], "points": 45}
+  ],
+  260: [
+    {"names": ["Emission limits", "Emission standards"], "points": 10}
+  ],
+  267: [
+    {"names": ["Contract penalty", "Early termination fee"], "points": 10}
+  ],
+  269: [
+    {"names": ["Low income elasticity"], "points": 0, "block": ["low income elasticity", "low YED", "income inelastic", "income inelastic demand", "YED between 0 and 1"]}
+  ],
+  270: [
+    {"names": ["Sticky prices", "Nominal rigidities"], "points": 10}
+  ],
+  289: [
+    {"names": ["Warranty", "Long warranty"], "points": 10}
+  ],
+  293: [
+    {"names": ["Attract customers", "Acquire new customers"], "points": 10},
+    {"names": ["Increase footfall"], "points": 10}
+  ],
+  294: [
+    {"names": ["Design", "Product aesthetics"], "points": 10}
+  ],
+  299: [
+    {"names": ["Technology licensing"], "points": 25}
+  ],
+  304: [
+    {"names": ["Outside options"], "points": 25}
+  ],
+  305: [
+    {"names": ["Dominant local employer"], "points": 10},
+    {"names": ["Geographical isolation", "Local labour market isolation"], "points": 25}
+  ],
+  306: [
+    {"names": ["Lower turnover", "Improved worker retention"], "points": 25}
+  ],
+  308: [
+    {"names": ["Dangerous work", "Hazard exposure"], "points": 10}
+  ],
+  309: [
+    {"names": ["Part-time workers wanting more hours", "Involuntary short hours"], "points": 25}
+  ],
+  313: [
+    {"names": ["Growth of platform work"], "points": 45}
+  ],
+  315: [
+    {"names": ["Task complementarity"], "points": 45}
+  ],
+  316: [
+    {"names": ["Equality laws", "Anti-discrimination legislation"], "points": 10}
+  ],
+  317: [
+    {"names": ["Training time", "Long education requirements"], "points": 10},
+    {"names": ["Doctors"], "points": 0, "block": ["doctors", "doctor", "surgeon", "surgeons", "pilot", "pilots", "lawyer", "lawyers"]}
+  ],
+  320: [
+    {"names": ["Outstanding utility debt"], "points": 45}
+  ],
+  322: [
+    {"names": ["Rumours", "Social media rumours"], "points": 25}
+  ],
+  325: [
+    {"names": ["Probability of default"], "points": 10},
+    {"names": ["Credit history"], "points": 25, "rename": "Credit history helps predict repayment", "aliases": ["predict repayment", "predicting repayment from credit history", "assess repayment using credit history"], "block": ["credit history", "credit score", "credit rating", "credit record", "credit check"]}
+  ],
+  327: [
+    {"names": ["Avoid rising interest rates", "Protection from rate increases"], "points": 25}
+  ],
+  333: [
+    {"names": ["Voting dilution"], "points": 10}
+  ],
+  334: [
+    {"names": ["Spread across industries", "Hold different sectors"], "points": 25},
+    {"names": ["Broad market tracking"], "points": 25}
+  ],
+  337: [
+    {"names": ["Absorb losses", "Loss-absorbing capacity"], "points": 10}
+  ],
+  338: [
+    {"names": ["Excess", "Deductible"], "points": 10}
+  ],
+  345: [
+    {"names": ["Locked account", "Restricted-access savings pot"], "points": 25}
+  ],
+  346: [
+    {"names": ["Choice avoidance"], "points": 45},
+    {"names": ["Choice paralysis"], "points": 45}
+  ],
+  349: [
+    {"names": ["Limited stock", "Only a few left"], "points": 10}
+  ],
+  350: [
+    {"names": ["Wait before buying", "Cooling-off period"], "points": 25}
+  ],
+  351: [
+    {"names": ["Limited time", "Time pressure"], "points": 10},
+    {"names": ["Bounded rationality"], "points": 25}
+  ],
+  352: [
+    {"names": ["Concentrated portfolio", "Under-diversification"], "points": 10}
+  ],
+  356: [
+    {"names": ["Implied recommendation", "Perceived endorsement"], "points": 25}
+  ],
+  361: [
+    {"names": ["Social norms", "Norm compliance"], "points": 25}
+  ],
+  366: [
+    {"names": ["Low import intensity"], "points": 45}
+  ],
+  368: [
+    {"names": ["Positive output gap"], "points": 0, "block": ["positive output gap", "positive output gaps"]}
+  ],
+  369: [
+    {"names": ["Below-target inflation"], "points": 10}
+  ],
+  370: [
+    {"names": ["Time lags"], "points": 0, "block": ["time lags", "time lag"]}
+  ],
+  373: [
+    {"names": ["Stable expectations", "Anchor inflation expectations"], "points": 25}
+  ],
+  374: [
+    {"names": ["Different spending patterns", "Different consumption baskets", "Different expenditure weights"], "points": 10}
+  ],
+  376: [
+    {"names": ["Indexation", "Wage indexation clauses"], "points": 45}
+  ],
+  377: [
+    {"names": ["Reduce inequality", "Reduce post-tax income dispersion"], "points": 10}
+  ],
+  382: [
+    {"names": ["Competition for funds", "Loanable funds pressure"], "points": 25}
+  ],
+  386: [
+    {"names": ["Improved job matching", "Improved matching efficiency"], "points": 10}
+  ],
+  387: [
+    {"names": ["Skill loss", "Human-capital depreciation"], "points": 25}
+  ],
+  389: [
+    {"names": ["Job insecurity", "Uncertainty about future employment"], "points": 10}
+  ],
+  398: [
+    {"names": ["Inelastic demand", "Low price responsiveness"], "points": 10},
+    {"names": ["Supply-chain capacity constraints"], "points": 45}
+  ],
+  404: [
+    {"names": ["Independent monetary policy", "Monetary autonomy"], "points": 10},
+    {"names": ["Absorb shocks", "External shock absorption"], "points": 25}
+  ],
+  407: [
+    {"names": ["Lower currency conversion fees"], "points": 10},
+    {"names": ["Price transparency", "Greater cross-border price comparability"], "points": 25}
+  ],
+  408: [
+    {"names": ["Cannot devalue"], "points": 10}
+  ],
+  409: [
+    {"names": ["Lower import prices", "Reduced import price index"], "points": 10},
+    {"names": ["Higher export prices", "Export price index rises relative to import price index"], "points": 10}
+  ],
+  411: [
+    {"names": ["Reduce dependence on one country", "Reduce concentration of foreign demand"], "points": 25},
+    {"names": ["Reduce dependence on a dominant buyer"], "points": 25}
+  ],
+  413: [
+    {"names": ["Matching currency receivables and payables"], "points": 45}
+  ],
+  418: [
+    {"names": ["Lower healthcare costs", "Reduced medical expenditure"], "points": 25},
+    {"names": ["Less disease", "Reduced waterborne disease burden"], "points": 10}
+  ],
+  420: [
+    {"names": ["Lack of collateral", "Inability to use assets as collateral"], "points": 45}
+  ],
+  427: [
+    {"names": ["Brain drain", "Loss of trained professionals"], "points": 10}
+  ],
+  431: [
+    {"names": ["Tied aid", "Procurement tied to donor firms"], "points": 25}
+  ]
+};
+const excluded519=new Map();
+function excludes519(q,input){
+  if(q.revision!==6||!AUDIT519[q.id])return false;
+  if(!excluded519.has(q.id))excluded519.set(q.id,new Set(AUDIT519[q.id].flatMap(r=>r.block||[]).map(norm)));
+  const set=excluded519.get(q.id);
+  return set.size>0 && set.has(norm(qaWrapper(input)));
+}
+function apply519(active,id,pairs){
+  const used=new Set();
+  for(const {names,points,rename,aliases=[],block=[]} of AUDIT519[id]||[]){
+    const tier=[0,10,25,45,70,100].indexOf(points);
+    const group=names.map(name=>active.find(a=>a.name===name));
+    if(tier<0||!group.length||group.some(a=>!a||used.has(a))){
+      V6_MISS.push('5.19 '+id+' '+names.join(' / '));continue;
+    }
+    group.forEach(a=>used.add(a));
+    const keep=group[0];
+    for(const a of group.slice(tier?1:0))active.splice(active.indexOf(a),1);
+    if(!tier)continue;
+    const drop=new Set(block.map(norm));
+    const keys=group.flatMap(a=>a.keys).concat(qaKeys([rename||keep.name,...aliases],pairs));
+    keep.keys=[...new Map(keys.filter(k=>!drop.has(k.n)).map(k=>[k.nc,k])).values()];
+    keep.tier=tier;
+    if(rename){
+      keep.name=rename;
+      const p=parse(norm(rename),false);
+      keep.dsig=p.sig;keep.nsig=p.sig;keep.nag=agentCore(p.core);
+    }
+  }
+}
 function qaClean(ans,id,pairs,revision=4){
   const legacy=ans.map(a=>({name:a.name,tier:a.tier,idx:a.idx}));
   const edits=QA_EDITS[id]||{};
@@ -732,6 +1244,7 @@ function qaClean(ans,id,pairs,revision=4){
       active.splice(0,active.length,...keep)}
     const tt=V6_TIER[id]||{};for(const nm in tt){const a=active.find(x=>x.name===nm);if(a&&a.tier===1)a.tier=tt[nm];else V6_MISS.push(id+' tier '+nm)}
     const dr=new Set((V6_DROP[id]||[]).flatMap(x=>[norm(x).replace(/ /g,''),x.toLowerCase().replace(/ /g,'')]));if(dr.size)for(const a of active)a.keys=a.keys.filter(k=>!dr.has(k.nc)&&!dr.has(k.n.replace(/ /g,'')))}
+  if(revision===6)apply519(active,id,pairs);
   // New saves still use the original index; historical records are read from the legacy table.
   return{ans:active,legacy,slots:new Map(active.map(a=>[a.idx,a]))};
 }
@@ -1370,7 +1883,7 @@ function distinctClash(input,answer){
   return source.length>0 && result.length>0 && !result.some(i=>source.includes(i));
 }
 function match0(input,q){return(q.revision===35?matchV35(input,q):v4Match(input,q))||looseMatch(input,q)}
-function match(input,q){let m=match0(input,q);
+function match(input,q){if(excludes519(q,input))return null;let m=match0(input,q);
   // "cut income tax to increase incentives to work": if the whole sentence isn't listed, the instrument alone may be,
   // provided the purpose states a direction and doesn't contradict the prompt's goal.
   if(!m&&!q.pairs){const n=norm(input),pm=PURPOSE.exec(' '+n+' ');if(pm){const t=' '+n+' ',inst=t.slice(0,pm.index).trim(),goal=t.slice(pm.index+pm[0].length).trim();
@@ -2158,7 +2671,7 @@ function guess(text,timeout){
   const m=match(input,q);
   if(m&&!m.want)return settle({input,m,fin},timeout?'timeout':'hit');
   if(!m&&(!timeout||fin)){const fix=aiFix(input);
-    if(fix!==input.toLowerCase()){const m2=match(fix,q);if(m2&&!m2.want&&!distinctClash(input,m2.a.name))return settle({input,m:m2,fin},'hit')}
+    if(!excludes519(q,input)&&fix!==input.toLowerCase()){const m2=match(fix,q);if(m2&&!m2.want&&!distinctClash(input,m2.a.name))return settle({input,m:m2,fin},'hit')}
     // multi() only spots lists of listed answers; a list of unlisted words would otherwise use up an answer check.
     if(listLike(input)){if(timeout)return settle(null,'timeout');say('One answer at a time','miss');shake();SFX.no();retype();return}
     // The final guess can't stall the clock, so the per-prompt check limit doesn't apply to it.
@@ -2196,7 +2709,11 @@ const AI_BLOCK={224:['playgrounds','playground'],98:['playgrounds','playground']
   7:['supply side shocks','supply-side shocks'],196:['financial instability hypothesis'],356:['availability bias'],373:['reduce systemic risk'],315:['higher luxury goods demand'],
   65:['may lead to further negative externalities'],172:['student pricing'],360:['bulk deals']};
  for(const id in b5)AI_BLOCK[id]=(AI_BLOCK[id]||[]).concat(b5[id])}
-const aiN=x=>String(x).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),aiBlocked=(q,...xs)=>q.revision>=(AI_CLOSED[q.id]??99)||(AI_BLOCK[q.id]||[]).some(b=>xs.some(x=>aiN(x)===aiN(b)));
+function aiExcluded(q){
+  const extra=q.revision===6?AUDIT519[q.id]?.flatMap(r=>r.block||[]):null;
+  return extra?.length?[...new Set([...(AI_BLOCK[q.id]||[]),...extra])]:AI_BLOCK[q.id];
+}
+const aiN=x=>String(x).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),aiBlocked=(q,...xs)=>q.revision>=(AI_CLOSED[q.id]??99)||xs.some(x=>excludes519(q,x))||(AI_BLOCK[q.id]||[]).some(b=>xs.some(x=>aiN(x)===aiN(b)));
 // Spelling correction before any AI call: each word of 4+ letters that isn't a known word becomes the one known word within one
 // typo (two for 8+ letters; two swapped neighbours count as one). Known words come from the whole bank, so "securoty" becomes
 // "security". The corrected text is tried on the local list first, then sent with the original, so a typo never changes a verdict.
