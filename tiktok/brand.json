@@ -1,0 +1,134 @@
+{
+ "name": "Giffen",
+ "title": "Giffen | Daily A-Level Economics Game & Quiz",
+ "tagline": "Name the answer nobody else thinks of.",
+ "description": "A free daily A-level economics game. Seven prompts, unlimited guesses: the less obvious your right answer, the more it scores. Play today’s Giffen.",
+ "meta": {
+  "og:title": "Giffen | Daily A-Level Economics Game & Quiz",
+  "og:description": "A free daily A-level economics game. Seven prompts, unlimited guesses: the less obvious your right answer, the more it scores. Play today’s Giffen.",
+  "og:type": "website",
+  "og:url": "https://giffen-game.github.io/",
+  "og:site_name": "Giffen",
+  "og:image": "https://giffen-game.github.io/og.png",
+  "og:image:type": "image/png",
+  "og:image:width": "1200",
+  "og:image:height": "630",
+  "og:image:alt": "Giffen: a pixel City of London skyline at night under the GIFFEN logo, with the line Name the answer nobody else thinks of.",
+  "twitter:card": "summary_large_image",
+  "twitter:title": "Giffen | Daily A-Level Economics Game & Quiz",
+  "twitter:description": "A free daily A-level economics game. Seven prompts, unlimited guesses: the less obvious your right answer, the more it scores. Play today’s Giffen.",
+  "twitter:image": "https://giffen-game.github.io/og.png",
+  "twitter:image:alt": "Giffen: a pixel City of London skyline at night under the GIFFEN logo, with the line Name the answer nobody else thinks of."
+ },
+ "theme_color": "#090b0e",
+ "colours_css_variables": {
+  "--bg": "#090b0e",
+  "--panel": "#10141a",
+  "--panel2": "#0c0f14",
+  "--line": "#2a333f",
+  "--amber": "#ffb000",
+  "--amberD": "#c88a00",
+  "--cream": "#f3ecd9",
+  "--muted": "#9aa5b1",
+  "--green": "#39d353",
+  "--red": "#ff5a4f",
+  "--gold": "#ffd84a",
+  "--pink": "#ff8ad8",
+  "--px": "Bourse,ui-monospace,monospace",
+  "--tx": "ui-monospace,\"Cascadia Mono\",\"SFMono-Regular\",Consolas,\"Liberation Mono\",\"Courier New\",monospace",
+  "--edge": "#465263",
+  "--inset": "#080c12",
+  "--grid": "#18202c",
+  "--brass": "#6d501f",
+  "--ui": "var(--tx)"
+ },
+ "fonts": {
+  "faces": [
+   {
+    "family": "Bourse",
+    "weight": "normal",
+    "style": "normal",
+    "file": "fonts/Bourse.ttf",
+    "src": "embedded data URI in index.html"
+   }
+  ],
+  "css_roles": {
+   "pixel_headings_var": "--px",
+   "text_var": "--tx",
+   "logo": "Bourse, ui-monospace, monospace",
+   "prompt": "ui-monospace, \"Cascadia Mono\", SFMono-Regular, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+   "body": "ui-monospace, \"Cascadia Mono\", SFMono-Regular, Consolas, \"Liberation Mono\", \"Courier New\", monospace"
+  },
+  "note": "Bourse is the only self-hosted font (pixel font for the logo, headings and buttons; embedded in index.html, extracted to fonts/Bourse.ttf). Prompts and body text use the device monospace stack in --tx (no font file)."
+ },
+ "logo": {
+  "wordmark_text": "Giffen",
+  "wordmark_style": {
+   "font": "Bourse, ui-monospace, monospace",
+   "colour": "rgb(255, 176, 0)",
+   "size": "24px",
+   "letter_spacing": "3px",
+   "note": "Pixel candle-chart icon to the left, gap 12px"
+  },
+  "icon_svg": "logo-candles.svg",
+  "favicon_svg": "favicon.svg",
+  "png": [
+   "favicon.png",
+   "pwa-192.png",
+   "pwa-512.png"
+  ],
+  "social_card": "og.png"
+ },
+ "tiers": [
+  {
+   "tier": 1,
+   "name": "Free good",
+   "points": 10,
+   "colour": "#b4c2d1",
+   "icon": "air",
+   "icon_svg": "icons/tier1-air.svg",
+   "description": "Like air: no opportunity cost, so it trades for almost nothing."
+  },
+  {
+   "tier": 2,
+   "name": "Normal good",
+   "points": 25,
+   "colour": "#f0b56a",
+   "icon": "loaf",
+   "icon_svg": "icons/tier2-loaf.svg",
+   "description": "Demand rises with income, and most players buy one."
+  },
+  {
+   "tier": 3,
+   "name": "Luxury good",
+   "points": 45,
+   "colour": "#7fd6ff",
+   "icon": "watch",
+   "icon_svg": "icons/tier3-watch.svg",
+   "description": "Demand grows faster than income. You reached a little further."
+  },
+  {
+   "tier": 4,
+   "name": "Veblen good",
+   "points": 70,
+   "colour": "#ff8ad8",
+   "icon": "diamond",
+   "icon_svg": "icons/tier4-diamond.svg",
+   "description": "The higher the price, the more people want it."
+  },
+  {
+   "tier": 5,
+   "name": "Giffen good",
+   "points": 100,
+   "colour": "#ffd84a",
+   "icon": "potato",
+   "icon_svg": "icons/tier5-potato.svg",
+   "description": "So rare that economists still argue over whether it exists."
+  }
+ ],
+ "no_score": {
+  "name": "No score",
+  "points": 0,
+  "colour": "#ff5a4f"
+ }
+}

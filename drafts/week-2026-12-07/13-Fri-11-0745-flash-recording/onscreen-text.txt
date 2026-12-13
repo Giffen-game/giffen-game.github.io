@@ -1,0 +1,22 @@
+Film Thursday's Flash trading Daily on Thu 10, post it Fri 11 at 07:45: posting it on Thursday would show that day's live prompts. No voiceover: a plain screen recording, with the trending sound as the only audio and on-screen text carrying the story.
+
+ON-SCREEN TEXT (rough timestamps; add each with TikTok's Text tool and 'Set duration'):
+- 0:00-0:02 (first prompt on screen, timer running): 20 SECONDS PER PROMPT
+- 0:02-0:05 (while you type the first answer): OBVIOUS ANSWER = 10
+- 0:05-0:08 (as a rarer answer goes in): RARE ANSWER = 100
+- 0:08-0:11 (on the next prompt): NO TIME TO THINK
+- on a rejected guess, if you get one, about 1 s: NOPE
+- on your best (highest-tier) answer, about 2 s: LOCKED IN
+- last 3 s (end-of-day score screen): CAN YOU BEAT MY SCORE?
+- last 3 s, smaller, under it: LINK IN BIO
+
+FILMING
+1. In Giffen, turn the game's sound off (the SOUND button, top right) so nothing but TikTok's sound plays.
+2. Phone: Do Not Disturb on, brightness up, notifications off.
+3. Start the screen recording with the MICROPHONE OFF (iPhone: long-press the record button in Control Centre and tap the mic so it's off; Android: choose 'no audio' / 'none').
+4. Open Thursday's Daily (Flash trading, 20 seconds a prompt) and play it normally.
+5. Stop the recording on the end-of-day score screen.
+6. In TikTok: upload the clip, trim to 20-30 s (first prompt to your best answer, then 2-3 s of the score screen).
+7. Add the sound from sound.txt, then set 'Original sound' to 0 so the trending sound is the only audio.
+8. Add each line of on-screen text with the Text tool and set its duration to the timestamps above (tap the text, 'Set duration').
+9. Paste caption.txt, post, then pin pinned.txt.

@@ -1,0 +1,630 @@
+{
+ "source": "index.html: TROPHIES, sessionAwards(), award() calls in reveal and guess, SPR/SPAL sprites, CAREER, CITY_NAMES (V5.4)",
+ "notes": [
+  "The game calls them trophies; the cabinet shows all 16 in this order, with a counter \"n/16\".",
+  "None is hidden or secret: locked trophies show their name and description, with a dimmed icon (locked palette, 65% opacity). Names are gold #ffd84a when unlocked, grey #9aa5b1 when locked.",
+  "No rarity or category is defined in the code; \"category\" below (answer, session, long-term) is a grouping derived from when each is checked.",
+  "A newly won trophy shows a gold toast: \"Trophy unlocked\", the icon at 4x, name and description, with a sound.",
+  "Icons: one character per pixel, \".\" transparent; drawn at 3x in the cabinet and 4x in the toast."
+ ],
+ "count": 16,
+ "trophies": [
+  {
+   "id": "giffen",
+   "name": "Giffen hunter",
+   "description": "Three Giffen goods in one session.",
+   "unlock_condition": "Finish a session (Daily, Practice or Margin Call; not Archive) with at least 3 answers at Giffen good tier (100). Answers accepted by the AI checker do not count.",
+   "category_derived": "session",
+   "hidden": false,
+   "colour": {
+    "name_unlocked": "#ffd84a",
+    "name_locked": "#9aa5b1"
+   },
+   "unlocks": "Skyline: a small brass statue on the embankment at the left (8% of the width).",
+   "icon": {
+    "width": 12,
+    "height": 12,
+    "grid": ["........k...", "........k...", "......kkWkk.", "........k...", "...pppp.k...", "..pffffpp...", ".pffefffffp.", ".pfffffeffp.", ".pffffffffp.", ".pfeffffffp.", "..pffffffp..", "...pppppp..."],
+    "palette": {
+     "W": "#fff6c2",
+     "e": "#6e4a22",
+     "f": "#c9a064",
+     "k": "#ffd84a",
+     "p": "#6e4a22"
+    }
+   },
+   "icon_locked": {
+    "width": 12,
+    "height": 12,
+    "grid": ["........k...", "........k...", "......kkWkk.", "........k...", "...pppp.k...", "..pffffpp...", ".pffefffffp.", ".pfffffeffp.", ".pffffffffp.", ".pfeffffffp.", "..pffffffp..", "...pppppp..."],
+    "palette": {
+     "W": "#656c75",
+     "e": "#414851",
+     "f": "#545b64",
+     "k": "#5e656e",
+     "p": "#414851"
+    }
+   }
+  },
+  {
+   "id": "perfect",
+   "name": "Perfect information",
+   "description": "Every prompt in a full session right on the first guess.",
+   "unlock_condition": "Finish a session of 5 or more prompts where every prompt was answered correctly at a scoring tier on the very first guess: no rejected guesses, no appeals, no AI-accepted answers. (Not Archive.)",
+   "category_derived": "session",
+   "hidden": false,
+   "colour": {
+    "name_unlocked": "#ffd84a",
+    "name_locked": "#9aa5b1"
+   },
+   "unlocks": null,
+   "icon": {
+    "width": 12,
+    "height": 12,
+    "grid": ["............", "............", "...oooooo...", "..o......o..", ".o..bbbb..o.", "o..bbkkbb..o", "o..bbkwbb..o", ".o..bbbb..o.", "..o......o..", "...oooooo...", "............", "............"],
+    "palette": {
+     "b": "#3fb7e0",
+     "k": "#0b1016",
+     "o": "#f3ecd9",
+     "w": "#ffffff"
+    }
+   },
+   "icon_locked": {
+    "width": 12,
+    "height": 12,
+    "grid": ["............", "............", "...oooooo...", "..o......o..", ".o..bbbb..o.", "o..bbkkbb..o", "o..bbkwbb..o", ".o..bbbb..o.", "..o......o..", "...oooooo...", "............", "............"],
+    "palette": {
+     "b": "#515861",
+     "k": "#333a43",
+     "o": "#636a73",
+     "w": "#686f78"
+    }
+   }
+  },
+  {
+   "id": "swan",
+   "name": "Black swan",
+   "description": "A Giffen good with under 3 seconds left.",
+   "unlock_condition": "Score a Giffen good (tier 5) with less than 3 seconds left on the clock, timer on, not AI-accepted, not Archive. A listed answer left in the box when time runs out does not count; quirk in the code: a left-in-the-box guess that only matches after spelling correction is judged as a normal hit at 0 seconds left, so it can earn it.",
+   "category_derived": "answer",
+   "hidden": false,
+   "colour": {
+    "name_unlocked": "#ffd84a",
+    "name_locked": "#9aa5b1"
+   },
+   "unlocks": null,
+   "icon": {
+    "width": 12,
+    "height": 12,
+    "grid": ["............", "...kkk......", "..kkwkr.....", "..kk..rr....", "..kk........", "...kk.......", "...kk..kkk..", "..kkkkkkkkk.", ".kkkkkkkkkk.", "..kkkkkkkk..", "bbbbbbbbbbbb", ".b.bb.b.bb.b"],
+    "palette": {
+     "b": "#3fb7e0",
+     "k": "#566273",
+     "r": "#ff5a4f",
+     "w": "#f3ecd9"
+    }
+   },
+   "icon_locked": {
+    "width": 12,
+    "height": 12,
+    "grid": ["............", "...kkk......", "..kkwkr.....", "..kk..rr....", "..kk........", "...kk.......", "...kk..kkk..", "..kkkkkkkkk.", ".kkkkkkkkkk.", "..kkkkkkkk..", "bbbbbbbbbbbb", ".b.bb.b.bb.b"],
+    "palette": {
+     "b": "#515861",
+     "k": "#454c55",
+     "r": "#4e555e",
+     "w": "#636a73"
+    }
+   }
+  },
+  {
+   "id": "crash",
+   "name": "Market crash",
+   "description": "A full session where every trade pays 0.",
+   "unlock_condition": "Finish a session of 5 or more prompts in which every prompt scored 0 points (any mode except Archive).",
+   "category_derived": "session",
+   "hidden": false,
+   "colour": {
+    "name_unlocked": "#ffd84a",
+    "name_locked": "#9aa5b1"
+   },
+   "unlocks": null,
+   "icon": {
+    "width": 12,
+    "height": 12,
+    "grid": ["r...........", "rr..........", "r.r...r.....", "r..r.r.r....", "r...r...r...", "r........r..", "r.........r.", "r......r..r.", "r.......rrr.", "r.......rrr.", "r...........", "cccccccccccc"],
+    "palette": {
+     "c": "#9aa5b1",
+     "r": "#ff5a4f"
+    }
+   },
+   "icon_locked": {
+    "width": 12,
+    "height": 12,
+    "grid": ["r...........", "rr..........", "r.r...r.....", "r..r.r.r....", "r...r...r...", "r........r..", "r.........r.", "r......r..r.", "r.......rrr.", "r.......rrr.", "r...........", "cccccccccccc"],
+    "palette": {
+     "c": "#535a63",
+     "r": "#4e555e"
+    }
+   }
+  },
+  {
+   "id": "veblen",
+   "name": "Conspicuous consumption",
+   "description": "Three Veblen goods in one session.",
+   "unlock_condition": "Finish a session with at least 3 answers at Veblen good tier (70). AI-accepted answers do not count. (Not Archive.)",
+   "category_derived": "session",
+   "hidden": false,
+   "colour": {
+    "name_unlocked": "#ffd84a",
+    "name_locked": "#9aa5b1"
+   },
+   "unlocks": null,
+   "icon": {
+    "width": 12,
+    "height": 12,
+    "grid": ["....llll....", "...lddddl...", "..ldcdcddl..", "...ldddd....", "....ldd.....", "....gggg....", "...g....g...", "..g......g..", "..g......g..", "..g......g..", "...g....g...", "....gggg...."],
+    "palette": {
+     "c": "#8fe3ff",
+     "d": "#3fb7e0",
+     "g": "#ffd84a",
+     "l": "#e6fbff"
+    }
+   },
+   "icon_locked": {
+    "width": 12,
+    "height": 12,
+    "grid": ["....llll....", "...lddddl...", "..ldcdcddl..", "...ldddd....", "....ldd.....", "....gggg....", "...g....g...", "..g......g..", "..g......g..", "..g......g..", "...g....g...", "....gggg...."],
+    "palette": {
+     "c": "#5d646d",
+     "d": "#515861",
+     "g": "#5e656e",
+     "l": "#656c75"
+    }
+   }
+  },
+  {
+   "id": "free",
+   "name": "Free rider",
+   "description": "A full session of nothing but Free goods.",
+   "unlock_condition": "Finish a session of 5 or more prompts where every answer is a Free good (tier 1). AI-accepted answers count as unscored, so they break it. (Not Archive.)",
+   "category_derived": "session",
+   "hidden": false,
+   "colour": {
+    "name_unlocked": "#ffd84a",
+    "name_locked": "#9aa5b1"
+   },
+   "unlocks": null,
+   "icon": {
+    "width": 12,
+    "height": 12,
+    "grid": ["............", "........hh..", "...ss....h..", "....s...h...", "....bbbbh...", "...b.b..bh..", ".ooob..ooobo", "o..b.oo..obo", "o...ob...o.o", "o...o....o.o", ".ooo......oo", "............"],
+    "palette": {
+     "b": "#39d353",
+     "h": "#f3ecd9",
+     "o": "#b4c2d1",
+     "s": "#f3ecd9"
+    }
+   },
+   "icon_locked": {
+    "width": 12,
+    "height": 12,
+    "grid": ["............", "........hh..", "...ss....h..", "....s...h...", "....bbbbh...", "...b.b..bh..", ".ooob..ooobo", "o..b.oo..obo", "o...ob...o.o", "o...o....o.o", ".ooo......oo", "............"],
+    "palette": {
+     "b": "#515861",
+     "h": "#636a73",
+     "o": "#5a616a",
+     "s": "#636a73"
+    }
+   }
+  },
+  {
+   "id": "hft",
+   "name": "High-frequency trader",
+   "description": "A scoring answer inside 3 seconds.",
+   "unlock_condition": "Get any scoring answer within the first 3 seconds of a prompt, with the timer on (not AI-accepted, not Archive).",
+   "category_derived": "answer",
+   "hidden": false,
+   "colour": {
+    "name_unlocked": "#ffd84a",
+    "name_locked": "#9aa5b1"
+   },
+   "unlocks": null,
+   "icon": {
+    "width": 12,
+    "height": 12,
+    "grid": [".......yyy..", "......yyy...", ".....yyy....", "....yyy.....", "...yyyyyy...", "..yyyyyyy...", "......yyy...", ".....yyy....", "....yyy.....", "...yy.......", "..y.........", "............"],
+    "palette": {
+     "y": "#ffb000"
+    }
+   },
+   "icon_locked": {
+    "width": 12,
+    "height": 12,
+    "grid": [".......yyy..", "......yyy...", ".....yyy....", "....yyy.....", "...yyyyyy...", "..yyyyyyy...", "......yyy...", ".....yyy....", "....yyy.....", "...yy.......", "..y.........", "............"],
+    "palette": {
+     "y": "#575e67"
+    }
+   }
+  },
+  {
+   "id": "contra",
+   "name": "Contrarian",
+   "description": "Right idea, wrong direction.",
+   "unlock_condition": "Type an answer the game recognises as a listed idea stated the wrong way round (\"Right idea, wrong direction\"), judged by the game's own matcher, not the AI checker. Any mode except Archive.",
+   "category_derived": "answer",
+   "hidden": false,
+   "colour": {
+    "name_unlocked": "#ffd84a",
+    "name_locked": "#9aa5b1"
+   },
+   "unlocks": null,
+   "icon": {
+    "width": 12,
+    "height": 12,
+    "grid": ["..gg........", ".gggg.......", "gggggg......", "..gg........", "..gg....rr..", "..gg....rr..", "..gg....rr..", "..gg....rr..", "......rrrrrr", ".......rrrr.", "........rr..", "............"],
+    "palette": {
+     "g": "#39d353",
+     "r": "#ff5a4f"
+    }
+   },
+   "icon_locked": {
+    "width": 12,
+    "height": 12,
+    "grid": ["..gg........", ".gggg.......", "gggggg......", "..gg........", "..gg....rr..", "..gg....rr..", "..gg....rr..", "..gg....rr..", "......rrrrrr", ".......rrrr.", "........rr..", "............"],
+    "palette": {
+     "g": "#515861",
+     "r": "#4e555e"
+    }
+   }
+  },
+  {
+   "id": "discovery",
+   "name": "Price discovery",
+   "description": "A correct answer after 10 or more rejected guesses on one prompt.",
+   "unlock_condition": "Score on a prompt after 10 or more rejected guesses on that same prompt (not AI-accepted, not Archive).",
+   "category_derived": "answer",
+   "hidden": false,
+   "colour": {
+    "name_unlocked": "#ffd84a",
+    "name_locked": "#9aa5b1"
+   },
+   "unlocks": null,
+   "icon": {
+    "width": 12,
+    "height": 12,
+    "grid": [".cccc.......", "c....c......", "c.kk.c......", "c.k..c......", "ckkk.c......", "c.k..c......", ".ckkcc......", "......hh....", ".......hh...", "........hh..", ".........hh.", "............"],
+    "palette": {
+     "c": "#b4c2d1",
+     "h": "#c99a1a",
+     "k": "#ffd84a"
+    }
+   },
+   "icon_locked": {
+    "width": 12,
+    "height": 12,
+    "grid": [".cccc.......", "c....c......", "c.kk.c......", "c.k..c......", "ckkk.c......", "c.k..c......", ".ckkcc......", "......hh....", ".......hh...", "........hh..", ".........hh.", "............"],
+    "palette": {
+     "c": "#5a616a",
+     "h": "#515861",
+     "k": "#5e656e"
+    }
+   }
+  },
+  {
+   "id": "bull",
+   "name": "Bull market",
+   "description": "Close a session at 57.2% or more of its available maximum (400/700 equivalent).",
+   "unlock_condition": "Finish a session scoring at least 400/700 (57.2%) of that session's maximum available points (the maximum includes the day's market event). AI-accepted answers count as 0 here. (Not Archive.)",
+   "category_derived": "session",
+   "hidden": false,
+   "colour": {
+    "name_unlocked": "#ffd84a",
+    "name_locked": "#9aa5b1"
+   },
+   "unlocks": null,
+   "icon": {
+    "width": 12,
+    "height": 12,
+    "grid": ["h..........h", "hh........hh", ".hh......hh.", "..hbbbbbbh..", "...bbbbbb...", "..bwbbbbwb..", "..bbbbbbbb..", "...bbbbbb...", "...nnnnnn...", "...nonnon...", "....nnnn....", "............"],
+    "palette": {
+     "b": "#39d353",
+     "h": "#f3ecd9",
+     "n": "#2a9d43",
+     "o": "#0b1016",
+     "w": "#0b1016"
+    }
+   },
+   "icon_locked": {
+    "width": 12,
+    "height": 12,
+    "grid": ["h..........h", "hh........hh", ".hh......hh.", "..hbbbbbbh..", "...bbbbbb...", "..bwbbbbwb..", "..bbbbbbbb..", "...bbbbbb...", "...nnnnnn...", "...nonnon...", "....nnnn....", "............"],
+    "palette": {
+     "b": "#515861",
+     "h": "#636a73",
+     "n": "#484f58",
+     "o": "#333a43",
+     "w": "#333a43"
+    }
+   }
+  },
+  {
+   "id": "longrun",
+   "name": "In the long run",
+   "description": "Close seven daily sessions.",
+   "unlock_condition": "Complete 7 Daily puzzles in total (any dates; checked when a session ends).",
+   "category_derived": "long-term",
+   "hidden": false,
+   "colour": {
+    "name_unlocked": "#ffd84a",
+    "name_locked": "#9aa5b1"
+   },
+   "unlocks": null,
+   "icon": {
+    "width": 12,
+    "height": 12,
+    "grid": ["wwwwwwwwwwww", ".w........w.", ".w.ssssss.w.", "..w.ssss.w..", "...w.ss.w...", "....w..w....", "....w..w....", "...w..s.w...", "..w..sss.w..", ".w.ssssss.w.", ".w.ssssss.w.", "wwwwwwwwwwww"],
+    "palette": {
+     "s": "#ffd84a",
+     "w": "#c99a1a"
+    }
+   },
+   "icon_locked": {
+    "width": 12,
+    "height": 12,
+    "grid": ["wwwwwwwwwwww", ".w........w.", ".w.ssssss.w.", "..w.ssss.w..", "...w.ss.w...", "....w..w....", "....w..w....", "...w..s.w...", "..w..sss.w..", ".w.ssssss.w.", ".w.ssssss.w.", "wwwwwwwwwwww"],
+    "palette": {
+     "s": "#5e656e",
+     "w": "#515861"
+    }
+   }
+  },
+  {
+   "id": "streak14",
+   "name": "Compound interest",
+   "description": "Maintain a 14-day daily streak.",
+   "unlock_condition": "Reach a best Daily streak of 14 consecutive London days (a Daily counts for its day if finished by the end of the next day).",
+   "category_derived": "long-term",
+   "hidden": false,
+   "colour": {
+    "name_unlocked": "#ffd84a",
+    "name_locked": "#9aa5b1"
+   },
+   "unlocks": "Skyline: a flag on the embankment at the right (92% of the width).",
+   "icon": {
+    "width": 12,
+    "height": 12,
+    "grid": ["..........gg", "..........gg", "..........gg", "..........gg", ".......gg.gg", ".......gg.gg", ".......gg.gg", "....gg.gg.gg", "....gg.gg.gg", ".gg.gg.gg.gg", ".gg.gg.gg.gg", "cccccccccccc"],
+    "palette": {
+     "c": "#9aa5b1",
+     "g": "#39d353"
+    }
+   },
+   "icon_locked": {
+    "width": 12,
+    "height": 12,
+    "grid": ["..........gg", "..........gg", "..........gg", "..........gg", ".......gg.gg", ".......gg.gg", ".......gg.gg", "....gg.gg.gg", "....gg.gg.gg", ".gg.gg.gg.gg", ".gg.gg.gg.gg", "cccccccccccc"],
+    "palette": {
+     "c": "#535a63",
+     "g": "#515861"
+    }
+   }
+  },
+  {
+   "id": "streak30",
+   "name": "Long position",
+   "description": "Maintain a 30-day daily streak.",
+   "unlock_condition": "Reach a best Daily streak of 30 consecutive London days.",
+   "category_derived": "long-term",
+   "hidden": false,
+   "colour": {
+    "name_unlocked": "#ffd84a",
+    "name_locked": "#9aa5b1"
+   },
+   "unlocks": null,
+   "icon": {
+    "width": 12,
+    "height": 12,
+    "grid": ["..r......r..", "kkrkkkkkkrkk", "kkkkkkkkkkkk", "wwwwwwwwwwww", "wwwwwooowwww", "wwwwooyoowww", "wwwoyyyyyoww", "wwwoyyhyyoww", "wwwoyhhhyoww", "wwwwoyhyowww", "wwwwwooowwww", "wwwwwwwwwwww"],
+    "palette": {
+     "h": "#ffd84a",
+     "k": "#ff5a4f",
+     "o": "#ff5a4f",
+     "r": "#9aa5b1",
+     "w": "#f3ecd9",
+     "y": "#ffb000"
+    }
+   },
+   "icon_locked": {
+    "width": 12,
+    "height": 12,
+    "grid": ["..r......r..", "kkrkkkkkkrkk", "kkkkkkkkkkkk", "wwwwwwwwwwww", "wwwwwooowwww", "wwwwooyoowww", "wwwoyyyyyoww", "wwwoyyhyyoww", "wwwoyhhhyoww", "wwwwoyhyowww", "wwwwwooowwww", "wwwwwwwwwwww"],
+    "palette": {
+     "h": "#5e656e",
+     "k": "#4e555e",
+     "o": "#4e555e",
+     "r": "#535a63",
+     "w": "#636a73",
+     "y": "#575e67"
+    }
+   }
+  },
+  {
+   "id": "coverage100",
+   "name": "Broad portfolio",
+   "description": "Encounter 100 distinct active prompts.",
+   "unlock_condition": "Have seen 100 different prompts from the active bank (any mode except Archive).",
+   "category_derived": "long-term",
+   "hidden": false,
+   "colour": {
+    "name_unlocked": "#ffd84a",
+    "name_locked": "#9aa5b1"
+   },
+   "unlocks": null,
+   "icon": {
+    "width": 12,
+    "height": 12,
+    "grid": ["....aaaa....", "..aaaaaabb..", ".aaaaaaabbb.", ".aaaaaabbbb.", "aaaaaaabbbbb", "aaaaaaabbbbb", "ccccccc.dddd", "ccccccc.dddd", ".cccccc.ddd.", ".cccccc.ddd.", "..cccccddd..", "....cccd...."],
+    "palette": {
+     "a": "#ffb000",
+     "b": "#3fb7e0",
+     "c": "#39d353",
+     "d": "#ff5a4f"
+    }
+   },
+   "icon_locked": {
+    "width": 12,
+    "height": 12,
+    "grid": ["....aaaa....", "..aaaaaabb..", ".aaaaaaabbb.", ".aaaaaabbbb.", "aaaaaaabbbbb", "aaaaaaabbbbb", "ccccccc.dddd", "ccccccc.dddd", ".cccccc.ddd.", ".cccccc.ddd.", "..cccccddd..", "....cccd...."],
+    "palette": {
+     "a": "#575e67",
+     "b": "#515861",
+     "c": "#515861",
+     "d": "#4e555e"
+    }
+   }
+  },
+  {
+   "id": "coverage300",
+   "name": "Diversified portfolio",
+   "description": "Encounter 300 distinct active prompts.",
+   "unlock_condition": "Have seen 300 different prompts from the active bank.",
+   "category_derived": "long-term",
+   "hidden": false,
+   "colour": {
+    "name_unlocked": "#ffd84a",
+    "name_locked": "#9aa5b1"
+   },
+   "unlocks": null,
+   "icon": {
+    "width": 12,
+    "height": 12,
+    "grid": ["....bbbb....", "...b....b...", "...b....b...", "bbbbbbbbbbbb", "bllllllllllb", "bllllllllllb", "bbbbbggbbbbb", "bllllggllllb", "bllllllllllb", "bllllllllllb", "bllllllllllb", "bbbbbbbbbbbb"],
+    "palette": {
+     "b": "#6b4a2a",
+     "g": "#ffd84a",
+     "l": "#a8743f"
+    }
+   },
+   "icon_locked": {
+    "width": 12,
+    "height": 12,
+    "grid": ["....bbbb....", "...b....b...", "...b....b...", "bbbbbbbbbbbb", "bllllllllllb", "bllllllllllb", "bbbbbggbbbbb", "bllllggllllb", "bllllllllllb", "bllllllllllb", "bllllllllllb", "bbbbbbbbbbbb"],
+    "palette": {
+     "b": "#414851",
+     "g": "#5e656e",
+     "l": "#4b525b"
+    }
+   }
+  },
+  {
+   "id": "career80k",
+   "name": "Market legend",
+   "description": "Reach 80,000 lifetime points.",
+   "unlock_condition": "Reach 80,000 lifetime points (all modes except Archive; event bonuses count).",
+   "category_derived": "long-term",
+   "hidden": false,
+   "colour": {
+    "name_unlocked": "#ffd84a",
+    "name_locked": "#9aa5b1"
+   },
+   "unlocks": "Nothing directly; 80,000 lifetime points is also the threshold for the top rank, Market legend, which builds the Giffen grand exchange.",
+   "icon": {
+    "width": 12,
+    "height": 12,
+    "grid": ["............", ".g...g...g..", ".gg.ggg.gg..", ".ggggggggg..", ".gggrgbgggg.", ".ggggggggg..", ".gggggggggg.", ".wwwwwwwwww.", ".gggggggggg.", "............", "............", "............"],
+    "palette": {
+     "b": "#3fb7e0",
+     "g": "#ffd84a",
+     "r": "#ff5a4f",
+     "w": "#c99a1a"
+    }
+   },
+   "icon_locked": {
+    "width": 12,
+    "height": 12,
+    "grid": ["............", ".g...g...g..", ".gg.ggg.gg..", ".ggggggggg..", ".gggrgbgggg.", ".ggggggggg..", ".gggggggggg.", ".wwwwwwwwww.", ".gggggggggg.", "............", "............", "............"],
+    "palette": {
+     "b": "#515861",
+     "g": "#5e656e",
+     "r": "#4e555e",
+     "w": "#515861"
+    }
+   }
+  }
+ ],
+ "rank_ladder": {
+  "how": "Rank is set by lifetime points (store.life, all modes except Archive). Each promotion shows a green \"Promoted\" toast and constructs that rank's skyline building (with a crane animation the first time). Ranks never drop.",
+  "ranks": [
+   {
+    "rank": 0,
+    "name": "Intern",
+    "lifetime_points": 0,
+    "skyline_building": null,
+    "building_description": "An illustrative view of the starting skyline; Intern adds no new building."
+   },
+   {
+    "rank": 1,
+    "name": "Analyst",
+    "lifetime_points": 500,
+    "skyline_building": "Analyst trading tower",
+    "building_description": "A striped glass office tower with a green market-arrow sign, metal cornices and illuminated trading floors."
+   },
+   {
+    "rank": 2,
+    "name": "Trader",
+    "lifetime_points": 1500,
+    "skyline_building": "Stepped exchange tower",
+    "building_description": "A three-level stepped tower with a live-market ticker, recessed windows and a rooftop antenna."
+   },
+   {
+    "rank": 3,
+    "name": "Fund manager",
+    "lifetime_points": 3500,
+    "skyline_building": "Twin portfolio towers",
+    "building_description": "Two asymmetric glass office towers linked by a detailed, illuminated skybridge."
+   },
+   {
+    "rank": 4,
+    "name": "Governor",
+    "lifetime_points": 7000,
+    "skyline_building": "Central bank hall",
+    "building_description": "A classical columned hall with carved stone trim, a stepped portico and gilded roof crest."
+   },
+   {
+    "rank": 5,
+    "name": "Senior governor",
+    "lifetime_points": 12000,
+    "skyline_building": "Copper market arcade",
+    "building_description": "A copper-roofed brick market arcade with vaulted windows and a clock turret."
+   },
+   {
+    "rank": 6,
+    "name": "Chief economist",
+    "lifetime_points": 20000,
+    "skyline_building": "Economics observatory",
+    "building_description": "A terraced research institute with planted roofs, a domed observatory and a telescope."
+   },
+   {
+    "rank": 7,
+    "name": "Market strategist",
+    "lifetime_points": 32000,
+    "skyline_building": "Crystal strategy spire",
+    "building_description": "An angular glass spire with exposed diagonal bracing and a luminous tip."
+   },
+   {
+    "rank": 8,
+    "name": "Global portfolio chief",
+    "lifetime_points": 50000,
+    "skyline_building": "Global exchange ring",
+    "building_description": "Two sweeping towers linked by a suspended golden exchange ring."
+   },
+   {
+    "rank": 9,
+    "name": "Market legend",
+    "lifetime_points": 80000,
+    "skyline_building": "Giffen grand exchange",
+    "building_description": "A monumental Art Deco skyscraper with stepped stone facades, a gilded crown and a glowing central spine."
+   }
+  ]
+ }
+}

@@ -1,0 +1,1178 @@
+{
+ "date_london": "2026-12-04",
+ "puzzle_number": 4,
+ "title": "Giffen #4",
+ "bank_revision": 4,
+ "event": {
+  "id": "rush",
+  "name": "Flash trading",
+  "rule": "20 seconds a prompt.",
+  "ticker": "FLASH TRADING ▶ 20 SECONDS A PROMPT"
+ },
+ "time_limit_seconds_per_prompt": 20,
+ "note": "Answers are sorted rarest first (Giffen → Free good), as the results screen lists them; within a tier, in the game's list order. points = base tier points; points_with_event applies that day's market event to that prompt position.",
+ "prompts": [
+  {
+   "number": 1,
+   "id": 26,
+   "category": "Firms and structures",
+   "topic_key": "firms",
+   "prompt": "Name a UK market that is an oligopoly.",
+   "time_limit_seconds": 20,
+   "answer_count": 38,
+   "answers": [
+    {
+     "name": "Commercial aircraft",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Card payments",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Record labels",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Microchips",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Cinema chains",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Credit rating agencies",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Water companies",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Pharmaceuticals",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Building materials",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Streaming services",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Beer",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "UK commercial credit-rating services",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "UK airport ground-handling services at major airports",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Broadband",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Smartphones",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Games consoles",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Car manufacturing",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Coffee shops",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Rail companies",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Search engines",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "UK private medical insurance",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "UK payment card schemes",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Airlines",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Accountancy",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Soft drinks",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Social media",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Newspapers",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "UK parcel delivery services",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "UK car-rental market",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Energy suppliers",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Mobile phone networks",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Petrol",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "UK cloud infrastructure services",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "UK premium sports television rights",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Supermarkets",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    },
+    {
+     "name": "Banking",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    },
+    {
+     "name": "UK online search advertising",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    },
+    {
+     "name": "UK digital display advertising",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "id": 379,
+   "category": "Macro and policy",
+   "topic_key": "macro",
+   "prompt": "Name a reason public debt may be sustainable despite a high debt-to-GDP ratio.",
+   "time_limit_seconds": 20,
+   "answer_count": 16,
+   "answers": [
+    {
+     "name": "Interest-growth differential",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Deep domestic bond market",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Stable demand for safe assets",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "High domestic savings",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Credible fiscal framework",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Low refinancing risk",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Own-currency borrowing",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Primary budget surplus",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Stable institutions",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Central bank support",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Inflation erodes debt",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Long debt maturity",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Strong tax base",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Investor confidence",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Low interest rates",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    },
+    {
+     "name": "Economic growth",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "id": 16,
+   "category": "Markets and failure",
+   "topic_key": "markets",
+   "prompt": "Name a good likely to have income elastic demand (YED above 1).",
+   "time_limit_seconds": 20,
+   "answer_count": 38,
+   "answers": [
+    {
+     "name": "Caviar",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Organic food",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Cosmetic surgery",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Fur coats",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Personal trainers",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Theatre tickets",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Gadgets",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Superyachts",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Private art collections",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "First-class long-haul air travel",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Luxury villa rentals",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Yachts",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Fine art",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Private healthcare",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Spa treatments",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Second homes",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Bespoke tailoring",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Private helicopter travel",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Luxury safari holidays",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Champagne",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Private education",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Eating out",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "First class travel",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Electric cars",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Private island holidays",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Rare collectibles",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Premium sports memberships",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Foreign holidays",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Jewellery",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Luxury watches",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Premium cosmetics",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "High-end audio equipment",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Fine dining experiences",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Sports cars",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    },
+    {
+     "name": "Designer clothes",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    },
+    {
+     "name": "Luxury hotel stays",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    },
+    {
+     "name": "Luxury cruises",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    },
+    {
+     "name": "Designer shoes",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "id": 85,
+   "category": "Economic problem",
+   "topic_key": "basics",
+   "prompt": "Name a disadvantage of a free market economy.",
+   "time_limit_seconds": 20,
+   "answer_count": 16,
+   "answers": [
+    {
+     "name": "Exploitation of workers",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Factor immobility",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Basic needs not met",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Overuse of common resources",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Lack of healthcare for the poor",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Boom and bust",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Unemployment",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Short-termism",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Merit goods underprovided",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Demerit goods overconsumed",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Information failure",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Underprovision of public goods",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Negative externalities",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Monopolies",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Inequality",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    },
+    {
+     "name": "Market failure",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "id": 86,
+   "category": "Economic problem",
+   "topic_key": "basics",
+   "prompt": "Name an advantage of a planned economy.",
+   "time_limit_seconds": 20,
+   "answer_count": 16,
+   "answers": [
+    {
+     "name": "Resources directed to national priorities",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Economic stability",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Demerit goods restricted",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "No wasteful advertising",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Social objectives prioritised",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Rapid industrialisation",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "No monopoly profits",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Avoids wasteful duplication",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Long-term planning",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Fewer externalities",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Stable prices",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Public goods provided",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Merit goods provided",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Basic needs met",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Equality",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    },
+    {
+     "name": "Full employment",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "id": 217,
+   "category": "Macro and policy",
+   "topic_key": "macro",
+   "prompt": "Name an example of an automatic stabiliser.",
+   "time_limit_seconds": 20,
+   "answer_count": 15,
+   "answers": [
+    {
+     "name": "Progressive tax bands",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "In-work benefits",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Automatic fiscal transfers to low-income households",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Automatic tax allowances",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Unemployment insurance",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "VAT receipts changing with spending",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Housing Benefit",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Income-based tax credits",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Social assistance payments",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Universal Credit",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Corporation tax receipts",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "National Insurance contributions",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Progressive income tax",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    },
+    {
+     "name": "Unemployment benefits",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    },
+    {
+     "name": "Means-tested welfare benefits",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "id": 271,
+   "category": "Markets and failure",
+   "topic_key": "markets",
+   "prompt": "Name a good or service with derived demand.",
+   "time_limit_seconds": 20,
+   "answer_count": 16,
+   "answers": [
+    {
+     "name": "Semiconductor fabrication equipment",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Aircraft landing slots",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Container handling",
+     "tier": 5,
+     "tier_name": "Giffen good",
+     "points": 100,
+     "points_with_event": 100
+    },
+    {
+     "name": "Data centre cooling",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Industrial chemicals",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Warehouse space",
+     "tier": 4,
+     "tier_name": "Veblen good",
+     "points": 70,
+     "points_with_event": 70
+    },
+    {
+     "name": "Aircraft maintenance",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Commercial electricity",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Freight transport",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Cotton",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Flour",
+     "tier": 3,
+     "tier_name": "Luxury good",
+     "points": 45,
+     "points_with_event": 45
+    },
+    {
+     "name": "Steel for cars",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Packaging",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Fertiliser",
+     "tier": 2,
+     "tier_name": "Normal good",
+     "points": 25,
+     "points_with_event": 25
+    },
+    {
+     "name": "Construction labour",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    },
+    {
+     "name": "Petrol",
+     "tier": 1,
+     "tier_name": "Free good",
+     "points": 10,
+     "points_with_event": 10
+    }
+   ]
+  }
+ ]
+}

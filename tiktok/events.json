@@ -1,0 +1,483 @@
+{
+ "source": "index.html: EVENTS, evPts(), evMax(), evTag(), renderTape(), TODAY_EV (V5.4)",
+ "how_chosen": "Every Daily has exactly one event. For London date k (YYYY-MM-DD) it is EVENTS[hash('event|'+k) % 7], where hash is 32-bit FNV-1a over the string. It is stored with the day when the Daily is first opened, so it never changes for that day. Practice, Margin Call and other non-dated rounds have no event.",
+ "frequency": {
+  "expected": "1 day in 7 each (about 14.3%), pseudo-random, so repeats and gaps happen",
+  "days_2026_12_01_to_2036_11_27": {
+   "bull": 520,
+   "bell": 520,
+   "recession": 518,
+   "windfall": 519,
+   "floor": 517,
+   "qe": 531,
+   "rush": 525
+  },
+  "days_first_400_from_2026_12_01": {
+   "bull": 57,
+   "bell": 51,
+   "recession": 57,
+   "windfall": 60,
+   "floor": 59,
+   "qe": 59,
+   "rush": 57
+  }
+ },
+ "calendar_first_62_days": {
+  "2026-12-01": "qe",
+  "2026-12-02": "windfall",
+  "2026-12-03": "bell",
+  "2026-12-04": "rush",
+  "2026-12-05": "floor",
+  "2026-12-06": "recession",
+  "2026-12-07": "bull",
+  "2026-12-08": "recession",
+  "2026-12-09": "bull",
+  "2026-12-10": "rush",
+  "2026-12-11": "bell",
+  "2026-12-12": "windfall",
+  "2026-12-13": "qe",
+  "2026-12-14": "qe",
+  "2026-12-15": "bull",
+  "2026-12-16": "recession",
+  "2026-12-17": "floor",
+  "2026-12-18": "bell",
+  "2026-12-19": "windfall",
+  "2026-12-20": "qe",
+  "2026-12-21": "windfall",
+  "2026-12-22": "recession",
+  "2026-12-23": "bull",
+  "2026-12-24": "rush",
+  "2026-12-25": "floor",
+  "2026-12-26": "windfall",
+  "2026-12-27": "bell",
+  "2026-12-28": "bull",
+  "2026-12-29": "qe",
+  "2026-12-30": "floor",
+  "2026-12-31": "rush",
+  "2027-01-01": "rush",
+  "2027-01-02": "bull",
+  "2027-01-03": "recession",
+  "2027-01-04": "qe",
+  "2027-01-05": "bull",
+  "2027-01-06": "bell",
+  "2027-01-07": "windfall",
+  "2027-01-08": "rush",
+  "2027-01-09": "bell",
+  "2027-01-10": "recession",
+  "2027-01-11": "bull",
+  "2027-01-12": "rush",
+  "2027-01-13": "floor",
+  "2027-01-14": "bell",
+  "2027-01-15": "rush",
+  "2027-01-16": "qe",
+  "2027-01-17": "windfall",
+  "2027-01-18": "floor",
+  "2027-01-19": "recession",
+  "2027-01-20": "windfall",
+  "2027-01-21": "qe",
+  "2027-01-22": "bull",
+  "2027-01-23": "recession",
+  "2027-01-24": "floor",
+  "2027-01-25": "rush",
+  "2027-01-26": "bell",
+  "2027-01-27": "windfall",
+  "2027-01-28": "bell",
+  "2027-01-29": "windfall",
+  "2027-01-30": "floor",
+  "2027-01-31": "recession"
+ },
+ "normal_day": {
+  "exists_in_daily": false,
+  "note": "There is no event-free Daily. Base scoring (Practice and Margin Call, which have no event): Free good 10, Normal good 25, Luxury good 45, Veblen good 70, Giffen good 100, wrong or no answer 0; 25 seconds a prompt; 7 prompts.",
+  "plain": "No twist: normal points and 25 seconds per question.",
+  "points_by_tier_and_position": [
+   {
+    "tier": "Free good",
+    "base": 10,
+    "first": 10,
+    "middle": 10,
+    "last": 10
+   },
+   {
+    "tier": "Normal good",
+    "base": 25,
+    "first": 25,
+    "middle": 25,
+    "last": 25
+   },
+   {
+    "tier": "Luxury good",
+    "base": 45,
+    "first": 45,
+    "middle": 45,
+    "last": 45
+   },
+   {
+    "tier": "Veblen good",
+    "base": 70,
+    "first": 70,
+    "middle": 70,
+    "last": 70
+   },
+   {
+    "tier": "Giffen good",
+    "base": 100,
+    "first": 100,
+    "middle": 100,
+    "last": 100
+   }
+  ],
+  "max_7_prompts": 700,
+  "time_limit_seconds": 25
+ },
+ "scoring_notes": [
+  "No score (wrong, passed or out of time) is 0 under every event.",
+  "An AI-checker 'new' answer is scored at its tier (Luxury from 5 Dec 2026), then the event applies as for any answer.",
+  "max_7_prompts assumes a Giffen-tier answer on every prompt; the game computes each day's real maximum from each prompt's best tier."
+ ],
+ "visuals": {
+  "ticker": "The LED ticker leads with 'GIFFEN #<n>: <ticker text>' in gold #ffd84a (Bourse 24px/36px, letter-spacing 0.125em) ahead of the amber #ffb000 market items; it scrolls right to left in steps, and is paused during play and with reduced motion.",
+  "home_screen": "Box under the intro: 2px dashed border #c88a00, cream #f3ecd9 text; label 'EVENT' (Bourse 16px, gold #ffd84a), then the bold name and the rule. The intro says '20 seconds each' on Flash trading days, otherwise 25.",
+  "play_screen": "Gold #ffd84a line beside the topic: 'EVENT' (Bourse 16px) plus a tag. Bull run: 'Bull run: the last prompt pays double' on prompts 1-6, 'Bull run: this prompt pays double' on prompt 7. Opening bell: 'Opening bell: this prompt pays double' on prompt 1 only. Others: '<name>: <rule>'. Flash trading's timer bar has 20 segments instead of 25.",
+  "results_and_share": "Results header 'Giffen #<n>: <name>'; share text 'Giffen #<n> · <name>'; an answer whose points the event changed shows '(<name>)' after its points.",
+  "icons_animations": "No event has its own icon, colour or animation beyond the above."
+ },
+ "events": [
+  {
+   "id": "bull",
+   "name": "Bull run",
+   "rule": "The last prompt pays double.",
+   "ticker": "BULL RUN ▶ LAST PROMPT PAYS DOUBLE",
+   "applies_to": "the last prompt only (prompt 7 of 7)",
+   "scoring": "points x2 on the last prompt (Free 20, Normal 50, Luxury 90, Veblen 140, Giffen 200); other prompts unchanged",
+   "time_limit_seconds": 25,
+   "plain": "The final question pays double, so save your best for last.",
+   "points_by_tier_and_position": [
+    {
+     "tier": "Free good",
+     "base": 10,
+     "first": 10,
+     "middle": 10,
+     "last": 20
+    },
+    {
+     "tier": "Normal good",
+     "base": 25,
+     "first": 25,
+     "middle": 25,
+     "last": 50
+    },
+    {
+     "tier": "Luxury good",
+     "base": 45,
+     "first": 45,
+     "middle": 45,
+     "last": 90
+    },
+    {
+     "tier": "Veblen good",
+     "base": 70,
+     "first": 70,
+     "middle": 70,
+     "last": 140
+    },
+    {
+     "tier": "Giffen good",
+     "base": 100,
+     "first": 100,
+     "middle": 100,
+     "last": 200
+    }
+   ],
+   "max_7_prompts": 800
+  },
+  {
+   "id": "bell",
+   "name": "Opening bell",
+   "rule": "The first prompt pays double.",
+   "ticker": "OPENING BELL ▶ FIRST PROMPT PAYS DOUBLE",
+   "applies_to": "the first prompt only (prompt 1 of 7)",
+   "scoring": "points x2 on the first prompt; other prompts unchanged",
+   "time_limit_seconds": 25,
+   "plain": "The first question pays double, so start strong.",
+   "points_by_tier_and_position": [
+    {
+     "tier": "Free good",
+     "base": 10,
+     "first": 20,
+     "middle": 10,
+     "last": 10
+    },
+    {
+     "tier": "Normal good",
+     "base": 25,
+     "first": 50,
+     "middle": 25,
+     "last": 25
+    },
+    {
+     "tier": "Luxury good",
+     "base": 45,
+     "first": 90,
+     "middle": 45,
+     "last": 45
+    },
+    {
+     "tier": "Veblen good",
+     "base": 70,
+     "first": 140,
+     "middle": 70,
+     "last": 70
+    },
+    {
+     "tier": "Giffen good",
+     "base": 100,
+     "first": 200,
+     "middle": 100,
+     "last": 100
+    }
+   ],
+   "max_7_prompts": 800
+  },
+  {
+   "id": "recession",
+   "name": "Recession",
+   "rule": "Free goods pay 0. Giffen goods pay 150.",
+   "ticker": "RECESSION ▶ FREE GOODS 0, GIFFEN GOODS 150",
+   "applies_to": "every prompt",
+   "scoring": "Free good 10 -> 0; Giffen good 100 -> 150; Normal 25, Luxury 45 and Veblen 70 unchanged",
+   "time_limit_seconds": 25,
+   "plain": "Obvious answers earn nothing, but the rarest answers pay 150.",
+   "points_by_tier_and_position": [
+    {
+     "tier": "Free good",
+     "base": 10,
+     "first": 0,
+     "middle": 0,
+     "last": 0
+    },
+    {
+     "tier": "Normal good",
+     "base": 25,
+     "first": 25,
+     "middle": 25,
+     "last": 25
+    },
+    {
+     "tier": "Luxury good",
+     "base": 45,
+     "first": 45,
+     "middle": 45,
+     "last": 45
+    },
+    {
+     "tier": "Veblen good",
+     "base": 70,
+     "first": 70,
+     "middle": 70,
+     "last": 70
+    },
+    {
+     "tier": "Giffen good",
+     "base": 100,
+     "first": 150,
+     "middle": 150,
+     "last": 150
+    }
+   ],
+   "max_7_prompts": 1050
+  },
+  {
+   "id": "windfall",
+   "name": "Windfall tax",
+   "rule": "Anything over 70 is capped at 70.",
+   "ticker": "WINDFALL TAX ▶ EVERYTHING CAPPED AT 70",
+   "applies_to": "every prompt",
+   "scoring": "each answer capped at 70: Giffen good 100 -> 70; everything else unchanged",
+   "time_limit_seconds": 25,
+   "plain": "Nothing pays more than 70, so a Veblen answer is as good as it gets.",
+   "points_by_tier_and_position": [
+    {
+     "tier": "Free good",
+     "base": 10,
+     "first": 10,
+     "middle": 10,
+     "last": 10
+    },
+    {
+     "tier": "Normal good",
+     "base": 25,
+     "first": 25,
+     "middle": 25,
+     "last": 25
+    },
+    {
+     "tier": "Luxury good",
+     "base": 45,
+     "first": 45,
+     "middle": 45,
+     "last": 45
+    },
+    {
+     "tier": "Veblen good",
+     "base": 70,
+     "first": 70,
+     "middle": 70,
+     "last": 70
+    },
+    {
+     "tier": "Giffen good",
+     "base": 100,
+     "first": 70,
+     "middle": 70,
+     "last": 70
+    }
+   ],
+   "max_7_prompts": 490
+  },
+  {
+   "id": "floor",
+   "name": "Price floor",
+   "rule": "Every scoring answer pays at least 25.",
+   "ticker": "PRICE FLOOR ▶ EVERY SCORE AT LEAST 25",
+   "applies_to": "every prompt",
+   "scoring": "each scoring answer pays at least 25: Free good 10 -> 25; everything else unchanged",
+   "time_limit_seconds": 25,
+   "plain": "Every correct answer pays at least 25, even the obvious ones.",
+   "points_by_tier_and_position": [
+    {
+     "tier": "Free good",
+     "base": 10,
+     "first": 25,
+     "middle": 25,
+     "last": 25
+    },
+    {
+     "tier": "Normal good",
+     "base": 25,
+     "first": 25,
+     "middle": 25,
+     "last": 25
+    },
+    {
+     "tier": "Luxury good",
+     "base": 45,
+     "first": 45,
+     "middle": 45,
+     "last": 45
+    },
+    {
+     "tier": "Veblen good",
+     "base": 70,
+     "first": 70,
+     "middle": 70,
+     "last": 70
+    },
+    {
+     "tier": "Giffen good",
+     "base": 100,
+     "first": 100,
+     "middle": 100,
+     "last": 100
+    }
+   ],
+   "max_7_prompts": 700
+  },
+  {
+   "id": "qe",
+   "name": "Quantitative easing",
+   "rule": "Every scoring answer pays 10 extra.",
+   "ticker": "QE ▶ +10 ON EVERY SCORE",
+   "applies_to": "every prompt",
+   "scoring": "+10 on every scoring answer (20, 35, 55, 80, 110)",
+   "time_limit_seconds": 25,
+   "plain": "Every correct answer gets a free 10-point bonus.",
+   "points_by_tier_and_position": [
+    {
+     "tier": "Free good",
+     "base": 10,
+     "first": 20,
+     "middle": 20,
+     "last": 20
+    },
+    {
+     "tier": "Normal good",
+     "base": 25,
+     "first": 35,
+     "middle": 35,
+     "last": 35
+    },
+    {
+     "tier": "Luxury good",
+     "base": 45,
+     "first": 55,
+     "middle": 55,
+     "last": 55
+    },
+    {
+     "tier": "Veblen good",
+     "base": 70,
+     "first": 80,
+     "middle": 80,
+     "last": 80
+    },
+    {
+     "tier": "Giffen good",
+     "base": 100,
+     "first": 110,
+     "middle": 110,
+     "last": 110
+    }
+   ],
+   "max_7_prompts": 770
+  },
+  {
+   "id": "rush",
+   "name": "Flash trading",
+   "rule": "20 seconds a prompt.",
+   "ticker": "FLASH TRADING ▶ 20 SECONDS A PROMPT",
+   "applies_to": "every prompt",
+   "scoring": "points unchanged",
+   "time_limit_seconds": 20,
+   "plain": "Only 20 seconds per question instead of 25.",
+   "points_by_tier_and_position": [
+    {
+     "tier": "Free good",
+     "base": 10,
+     "first": 10,
+     "middle": 10,
+     "last": 10
+    },
+    {
+     "tier": "Normal good",
+     "base": 25,
+     "first": 25,
+     "middle": 25,
+     "last": 25
+    },
+    {
+     "tier": "Luxury good",
+     "base": 45,
+     "first": 45,
+     "middle": 45,
+     "last": 45
+    },
+    {
+     "tier": "Veblen good",
+     "base": 70,
+     "first": 70,
+     "middle": 70,
+     "last": 70
+    },
+    {
+     "tier": "Giffen good",
+     "base": 100,
+     "first": 100,
+     "middle": 100,
+     "last": 100
+    }
+   ],
+   "max_7_prompts": 700
+  }
+ ]
+}
