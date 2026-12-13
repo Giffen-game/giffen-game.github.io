@@ -1,13 +1,12 @@
-# TikTok maker
+# TikTok video maker
 
-Makes Giffen's TikTok videos and slideshows from the game's own pixel art: the real skyline, street, vault and trading floor, its fonts, tier colours and sprites. Nothing is screen-recorded; every frame is drawn, so motion is smooth and renders are identical every time.
+Makes Giffen's TikTok videos from the game's own pixel art: the real skyline, street, vault and trading floor, its fonts, tier colours and sprites. Nothing is screen-recorded; every frame is drawn, so motion is smooth and renders are identical every time.
 
 ```
-OUT=preview/tiktok node tools/tiktok/make.cjs 10-or-100-1-loans tea-vs-potatoes covers
+OUT=preview/tiktok node tools/tiktok-video/make.cjs 10-or-100-1-loans tea-vs-potatoes
 ```
 
 - **Videos** are `scenes/<name>.js` and come out as `<OUT>/<name>.mp4`: 1080 x 1920, 30 fps, with sound effects (and a voice for the scenes listed in `VO` in `make.cjs`).
-- **Slideshows** are `slides/<name>.js` and come out as `<OUT>/<name>/01.png, 02.png ...`.
 - `OUT` defaults to `preview/tiktok`, which git ignores.
 
 ## Rules every post follows
@@ -21,14 +20,9 @@ OUT=preview/tiktok node tools/tiktok/make.cjs 10-or-100-1-loans tea-vs-potatoes 
 
 - `eng.js`: the drawing engine (panels, text, score plate, people, confetti, watermark, safe-zone check).
 - `scenes/_ten.js`: the "10 points or 100?" template. `scenes/_phone.js`: the "Which economist is calling?" template. Other scenes are one-offs.
-- `slides/_looks.js`: the five slideshow looks, each with its own background, accent colour and cover:
-  - Yesterday's answers: trading floor, green.
-  - Guess the tier: vault, pink.
-  - Climb the price list: street by day, blue.
-  - Who said it?: phone box at night, red.
-  - Next week: skyline at dusk, orange.
+- `backdrops.js`: the game-art backgrounds behind the slideshows (the looks in `tools/tiktok-style.js`). The slideshows themselves are made by `tools/tiktok-*.js` (see `tiktok/README.md`).
 - `sfx.py`: makes the chiptune sound effects into `sfx/` (runs by itself the first time).
-- `say.py`: the voice (Kokoro, British voice `bm_george`). It needs `pip install kokoro-onnx soundfile` and the two model files in `tools/tiktok/.tts/` (or `TTS_MODELS`):
+- `say.py`: the voice (Kokoro, British voice `bm_george`). It needs `pip install kokoro-onnx soundfile` and the two model files in `tools/tiktok-video/.tts/` (or `TTS_MODELS`):
   - https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx saved as `kokoro.onnx`
   - https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin saved as `voices.bin`
 

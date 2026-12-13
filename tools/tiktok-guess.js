@@ -6,7 +6,7 @@
 // answer, so the reveal lines describe the answer only.
 'use strict';
 const fs = require('fs'), path = require('path');
-const T = require('./tiktok-style'), { E } = T, { daily, played } = require('./tiktok-art'), H = require('../tests/harness');
+const T = require('./tiktok-style'), { E } = T, { daily, played, lookCtx } = require('./tiktok-art'), H = require('../tests/harness');
 const POSTI = process.argv.indexOf('--post'), POST = POSTI > 0 ? process.argv.splice(POSTI, 2)[1] : null;
 const DATE = process.argv[2], URL_ = 'giffen-game.github.io';
 if (!/^\d{4}-\d{2}-\d{2}$/.test(DATE || '') || isNaN(Date.parse(DATE))) { console.error('usage: node tools/tiktok-guess.js YYYY-MM-DD'); process.exit(2); }
@@ -50,10 +50,10 @@ const GCSS = `.qsmall{font-size:32px;line-height:1.35;color:#9aa5b1;margin-top:2
 
 (async () => {
   // Spoiler guard (--post YYYY-MM-DD: the posting day, default today): no answer from a prompt back in a Daily within 7 days of posting (only single answers are shown).
-  const d = await daily(DATE), pl = await played(POST || today); await H.closeAll();
+  const d = await daily(DATE), pl = await played(POST || today), LK = await lookCtx('guess'); await H.closeAll();
   const skip = new Set(pl.list.filter(x => x.next && (Date.parse(x.next) - Date.parse(POST || today)) / 864e5 <= 7).map(x => x.id));
   const sel = pick(d, skip), N = sel.length, tier = t => d.tiers[t - 1];
-  const ctx = { fontUrl: T.font(), css: GCSS, candles: T.houseCandles(d.candles), tape: d.tape };
+  const ctx = { fontUrl: T.font(), css: GCSS, candles: T.houseCandles(d.candles), tape: d.tape, ...LK };
   const S = [], pg = (head, alt, body) => S.push(T.page(ctx, head, alt, body));
   const points = `<div class="pts px">${d.tiers.map(t => `<span style="color:${t.hex}">${t.p}</span>`).join('')}</div>`;
   pg(`GIFFEN #${d.no} ▶ GUESS THE TIER`, 'GUESS THE TIER', `<p class="kick px">GIFFEN #${d.no} · ${N} REAL ANSWERS</p><h1 class="px fit" data-max="110" data-lines="2">Guess the tier</h1>
@@ -66,12 +66,12 @@ const GCSS = `.qsmall{font-size:32px;line-height:1.35;color:#9aa5b1;margin-top:2
       <div class="art" data-w="12" data-h="12"><img src="${svgUrl(t.svg1)}" alt="${E(t.name)} icon"></div>
       <p class="tname px" style="color:${t.hex}">${E(t.name)}</p><p class="tpts px" style="color:${t.hex}">${t.p} POINTS</p><p class="whyl">${E(why(a.name, a.t))}</p>`); });
   pg('GIFFEN ▶ PLAY TODAY', 'GIFFEN', `<p class="kick px">GIFFEN #${d.no}</p><h1 class="px fit" data-max="104" data-lines="3">How many did you get right?</h1>
-    <div class="panel" style="margin-top:40px;padding:26px 28px"><p class="px gold" style="font-size:44px;line-height:1.2">${URL_}</p></div><p class="px amber" style="margin-top:34px;font-size:48px">Link in bio ▶</p>`);
+    <div class="panel" style="margin-top:40px;padding:26px 28px"><p class="px gold" style="font-size:44px;line-height:1.2">${URL_}</p></div><p class="px amber" style="margin-top:34px;font-size:48px">Search: Giffen game ▶</p>`);
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   const fails = await T.render(S, OUT);
   const when = new Date(DATE + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/London' });
   fs.writeFileSync(path.join(OUT, 'caption.txt'), `Guess the tier: ${N} real answers from Giffen #${d.no} (${when}). Textbook or deep cut? Comment 10, 25, 45, 70 or 100 for each before you swipe.\nPlay today's Daily: https://${URL_}\n#economics #alevel #alevels #dailygames #puzzletok #studytok\n`);
-  fs.writeFileSync(path.join(OUT, 'pinned.txt'), `Play today's 7 prompts free: ${URL_} (link in bio). How many tiers did you guess right? 👇\n`);
+  fs.writeFileSync(path.join(OUT, 'pinned.txt'), `Play today's 7 prompts free: ${URL_}. How many tiers did you guess right? 👇\n`);
   fs.writeFileSync(path.join(OUT, 'answers.txt'), sel.map((a, k) => `${k + 1}. ${a.q} | ${a.name} | ${tier(a.t).name} ${tier(a.t).p}`).join('\n') + '\n');
   if (fails.length) { console.error('SAFE-ZONE CHECK FAILED\n' + fails.join('\n')); process.exit(1); }
   console.log(`${S.length} slides + caption.txt in ${path.relative(T.ROOT, OUT)}`);

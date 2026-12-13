@@ -55,7 +55,7 @@ const GCSS = `.body{font-size:var(--f);line-height:1.42;color:#f3ecd9;margin-top
   const rows = [['air', 'Like air: no opportunity cost.'], ['loaf', 'Demand rises with income.'], ['watch', 'Demand rises faster than income.'], ['diamond', 'Wanted more because it costs more: a status symbol.'], ['potato', 'Bought more as the price rises, because buyers are poor.']];
   pg('GIFFEN ▶ FIVE TIERS', `${h1('Every tier is real economics')}<div class="scale" data-max="36" style="--f:32px"><div class="tiers panel">${rows.map(([ic, line]) => { const t = tier[ic];
     return `<div class="tr"><img src="${t.url}" alt=""><div class="t"><div class="h px"><span style="color:${t.hex}">${E(t.name)}</span><span class="gold">${t.p}</span></div><p class="l">${E(line)}</p></div></div>`; }).join('')}</div></div>`);
-  pg('GIFFEN ▶ PLAY TODAY', `${h1('Now go find a Giffen good.', 96)}<div class="panel" style="margin-top:36px;padding:26px 28px"><p class="px gold" style="font-size:44px;line-height:1.2">giffen-game.github.io</p></div><p class="px amber" style="margin-top:34px;font-size:40px;line-height:1.35">Link in bio · a new Daily every midnight</p>`, sky);
+  pg('GIFFEN ▶ PLAY TODAY', `${h1('Now go find a Giffen good.', 96)}<div class="panel" style="margin-top:36px;padding:26px 28px"><p class="px gold" style="font-size:44px;line-height:1.2">giffen-game.github.io</p></div><p class="px amber" style="margin-top:34px;font-size:40px;line-height:1.35">Search: Giffen game · a new Daily every midnight</p>`, sky);
 
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   const fails = await T.render(P, OUT);

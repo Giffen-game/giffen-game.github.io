@@ -21,11 +21,11 @@ const ACSS = `.tr{display:flex;gap:28px;align-items:center;padding:calc(var(--f)
       <div class="panel list" data-max="44" style="margin-top:24px">${tr.slice(i, i + per).map(t => `<div class="tr">${icon(t.icon, 1)}<div><p class="tn px">${E(t.name)}</p><p class="td">${E(t.description)}</p></div></div>`).join('')}</div>`); }
   pg('GIFFEN ▶ NEW PROMPTS DAILY', 'GIFFEN', `<p class="kick px">WHICH IS HARDEST?</p><h1 class="px fit" data-max="96" data-lines="4">Comment the one you'll never get.</h1>
     <div class="panel" style="margin-top:40px;padding:26px 28px"><p class="px gold" style="font-size:44px;line-height:1.2">${URL_}</p><p class="desc muted" style="margin-top:12px">7 new prompts every day at midnight, London time.</p></div>
-    <p class="px amber" style="margin-top:34px;font-size:46px">Link in bio ▶</p>`);
+    <p class="px amber" style="margin-top:34px;font-size:46px">Search: Giffen game ▶</p>`);
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   const fails = await T.render(S, OUT);
   fs.writeFileSync(path.join(OUT, 'caption.txt'), `All ${N} Giffen trophies. How many have you got? Comment your count, and the one you'll never get 👇\nPlay free: https://${URL_}\n#economics #alevel #alevels #aleveleconomics #dailygames\n`);
-  fs.writeFileSync(path.join(OUT, 'pinned.txt'), `Which trophy is hardest? Comment it 👇 Play free: ${URL_} (link in bio)\n`);
+  fs.writeFileSync(path.join(OUT, 'pinned.txt'), `Which trophy is hardest? Comment it 👇 Play free: ${URL_}\n`);
   if (fails.length) { console.error('SAFE-ZONE CHECK FAILED\n' + fails.join('\n')); process.exit(1); }
   console.log(`${S.length} slides + caption.txt in ${path.relative(T.ROOT, OUT)}`);
 })().catch(e => { console.error(e); process.exit(1); });

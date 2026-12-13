@@ -42,11 +42,11 @@ const WCSS = `.big{font-size:180px;line-height:1;color:#ffd84a}.lab{font-size:48
     <p class="desc gold" style="margin-top:30px;font-size:40px;margin-bottom:auto">${n(hundreds)} of them worth 100 points.</p>`);
   pg('GIFFEN ▶ NEW PROMPTS DAILY', 'GIFFEN', `<p class="kick px">YOUR WRAPPED</p><h1 class="px fit" data-max="96" data-lines="4">Comment your best answer of the week.</h1>
     <div class="panel" style="margin-top:40px;padding:26px 28px"><p class="px gold" style="font-size:44px;line-height:1.2">${URL_}</p><p class="desc muted" style="margin-top:12px">7 new prompts every day at midnight, London time.</p></div>
-    <p class="px amber" style="margin-top:34px;font-size:46px">Link in bio ▶</p>`);
+    <p class="px amber" style="margin-top:34px;font-size:46px">Search: Giffen game ▶</p>`);
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   const fails = await T.render(S, OUT);
   fs.writeFileSync(path.join(OUT, 'caption.txt'), `Giffen Wrapped, ${span}: ${n(total)} Dailies finished ${dayRange}. Comment your best answer of the week 👇\nPlay free: https://${URL_}\n#economics #alevel #aleveleconomics #spotifywrapped #wrapped #december\n`);
-  fs.writeFileSync(path.join(OUT, 'pinned.txt'), `Best answer of the week in the comments gets a shoutout 👀 Play free: ${URL_} (link in bio)\n`);
+  fs.writeFileSync(path.join(OUT, 'pinned.txt'), `Best answer of the week in the comments gets a shoutout 👀 Play free: ${URL_}\n`);
   if (fails.length) { console.error('SAFE-ZONE CHECK FAILED\n' + fails.join('\n')); process.exit(1); }
   console.log(`${S.length} slides + caption.txt in ${OUT}`);
 })().catch(e => { console.error(e); process.exit(1); });

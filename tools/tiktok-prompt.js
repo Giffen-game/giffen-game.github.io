@@ -10,7 +10,7 @@
 // Spoiler guard: refuses a prompt that comes back in a Daily within 30 days (the frozen December schedule repeats some soon).
 'use strict';
 const fs = require('fs'), path = require('path');
-const T = require('./tiktok-style'), { E } = T, { daily, played } = require('./tiktok-art'), H = require('../tests/harness');
+const T = require('./tiktok-style'), { E } = T, { daily, played, lookCtx } = require('./tiktok-art'), H = require('../tests/harness');
 const argv = process.argv.slice(2), opt = (f, v) => { const i = argv.indexOf(f); if (i < 0) return null; const r = v ? argv[i + 1] : true; argv.splice(i, v ? 2 : 1); if (v && (r === undefined || r.startsWith('--'))) { console.error(f + ' needs a value'); process.exit(2); } return r; };
 const TEACH = !!opt('--teacher'), PLAYED = opt('--played', 1), SERIES = opt('--series', 1), SHOUT = opt('--shoutout', 1), ID = opt('--id', 1), POST = opt('--post', 1);
 const [DATE, NARG] = argv, URL_ = 'giffen-game.github.io', WINDOW = 30;
@@ -37,7 +37,7 @@ const PCSS = `.q{font-weight:600;letter-spacing:-.02em;line-height:1.22;color:#f
 
 (async () => {
   const yday = new Date(Date.parse(today + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
-  const pl = await played(BASE), d = await daily(DATE || yday); await H.closeAll();
+  const pl = await played(BASE), d = await daily(DATE || yday), LK = await lookCtx('prompt'); await H.closeAll();
   const top = p => (p.tiers.find(x => x.t === 5) || { names: [] }).names.length, all = p => p.tiers.reduce((a, x) => a + x.names.length, 0);
   const soon = id => { const x = pl.list.find(x => x.id === id); return x && x.next && days(BASE, x.next) <= WINDOW ? x.next : null; };
   let p, n, label;
@@ -51,7 +51,7 @@ const PCSS = `.q{font-weight:600;letter-spacing:-.02em;line-height:1.22;color:#f
   }
   const back = soon(p.id); if (back) { console.error(`refusing: "${p.q}" is in the ${back} Daily (within ${WINDOW} days of ${BASE}), so posting its answers would spoil it`); process.exit(2); }
   const OUT = path.join(T.ROOT, 'tiktok', 'prompt', (ID !== null ? `id-${ID}` : `${DATE}-${n}`) + (TEACH ? '-teacher' : ''));
-  const ctx = { fontUrl: T.font(), css: PCSS, candles: T.houseCandles(d.candles), tape: d.tape };
+  const ctx = { fontUrl: T.font(), css: PCSS, candles: T.houseCandles(d.candles), tape: d.tape, ...LK };
   const S = [], pg = (head, alt, body) => S.push(T.page(ctx, head, alt, body));
   const groups = (ts, head = true) => p.tiers.filter(x => ts.includes(x.t)).sort((a, b) => a.t - b.t).map(x => { const t = d.tiers[x.t - 1];
     return `<div class="grp">${head ? `<div class="gh px">${t.iconS}<span style="color:${t.hex}">${E(t.name)}</span><span class="muted">${t.p} PTS</span></div>` : ''}<p class="gl">${x.names.map(E).join(x.names.length > 6 ? '<i> · </i>' : '<br>')}</p></div>`; }).join('');
@@ -77,7 +77,7 @@ const PCSS = `.q{font-weight:600;letter-spacing:-.02em;line-height:1.22;color:#f
     <p class="px amber" style="margin-top:34px;font-size:46px">Share with your department ▶</p>` : `<p class="kick px">GOT ONE WE MISSED?</p><h1 class="px fit" data-max="96" data-lines="4">Comment it. I'll reply with its tier.</h1>
     <p class="desc" style="margin-top:30px;font-size:38px;color:#ffd84a">${E(share)}</p>
     <div class="panel" style="margin-top:34px;padding:26px 28px"><p class="px gold" style="font-size:44px;line-height:1.2">${URL_}</p><p class="desc muted" style="margin-top:12px">7 new prompts every day at midnight, London time.</p></div>
-    <p class="px amber" style="margin-top:30px;font-size:46px">Link in bio ▶</p>`);
+    <p class="px amber" style="margin-top:30px;font-size:46px">Search: Giffen game ▶</p>`);
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   const fails = await T.render(S, OUT);
   const tags = '#economics #alevel #alevels #aleveleconomics #dailygames #puzzletok #studytok' + (TEACH ? ' #teachersoftiktok #economicsteacher' : '') + (SERIES && /mock/i.test(SERIES) ? ' #mocks #revision' : '');
@@ -86,7 +86,7 @@ const PCSS = `.q{font-weight:600;letter-spacing:-.02em;line-height:1.22;color:#f
     : `${p.q} ${stat} Comment your answer before you swipe: I'll reply with its tier 👇 ${share}`) + (label ? ` (${label})` : '') + `\nPlay 7 new prompts every day: https://${URL_}\n${tags}\n`);
   fs.writeFileSync(path.join(OUT, 'pinned.txt'), TEACH
     ? `Free, no sign-up: ${URL_} · a new set of 7 A-level prompts every day. Teachers: tell me which topics you want covered 👇\n`
-    : `First 100-pointer in the comments gets a shoutout on tomorrow's post 👀 Play today's 7 prompts free: ${URL_} (link in bio)\n`);
+    : `First 100-pointer in the comments gets a shoutout on tomorrow's post 👀 Play today's 7 prompts free: ${URL_}\n`);
   if (fails.length) { console.error('SAFE-ZONE CHECK FAILED\n' + fails.join('\n')); process.exit(1); }
   console.log(`${S.length} slides + caption.txt in ${path.relative(T.ROOT, OUT)} ("${p.q}")`);
 })().catch(e => { console.error(e); process.exit(1); });

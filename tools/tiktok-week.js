@@ -3,7 +3,7 @@
 // -> tiktok/week/<monday>/01.png..04.png + caption.txt. Same style and safe zone as the other renderers.
 'use strict';
 const fs = require('fs'), path = require('path');
-const T = require('./tiktok-style'), { E } = T, { art, events, SKY_SCALE } = require('./tiktok-art'), H = require('../tests/harness');
+const T = require('./tiktok-style'), { E } = T, { art, events, SKY_SCALE, lookCtx } = require('./tiktok-art'), H = require('../tests/harness');
 const MON = process.argv[2], URL_ = 'giffen-game.github.io';
 if (!/^\d{4}-\d{2}-\d{2}$/.test(MON || '') || isNaN(Date.parse(MON))) { console.error('usage: node tools/tiktok-week.js YYYY-MM-DD (a Monday)'); process.exit(2); }
 const d0 = new Date(MON + 'T12:00:00Z');
@@ -25,9 +25,9 @@ const WCSS = `.cal,.watch{display:flex;flex-direction:column;gap:calc(var(--f)*.
 .watch{gap:calc(var(--f)*.5)}.watch .er{color:#f3ecd9;font-size:.85em}
 `;
 (async () => {
-  const W = await events(DATES), A = await art(); await H.closeAll();
+  const W = await events(DATES), A = await art(), LK = await lookCtx('week'); await H.closeAll();
   for (const x of W.days) if (!x.name || !x.rule) throw new Error('missing event for ' + x.date);
-  const ctx = { fontUrl: T.font(), css: WCSS, candles: T.houseCandles(W.candles), tape: W.tape };
+  const ctx = { fontUrl: T.font(), css: WCSS, candles: T.houseCandles(W.candles), tape: W.tape, ...LK };
   const S = [], pg = (head, alt, body, under) => S.push(T.page(ctx, head, alt, body, under));
   const day = x => fmt(x.date, { weekday: 'short' }).toUpperCase(), dm = x => fmt(x.date, { day: 'numeric', month: 'short' });
   pg(`GIFFEN ▶ WEEK OF ${span.toUpperCase()}`, 'THIS WEEK', `<p class="kick px">GIFFEN #${W.days[0].no}–#${W.days[6].no}</p>
@@ -41,7 +41,7 @@ const WCSS = `.cal,.watch{display:flex;flex-direction:column;gap:calc(var(--f)*.
     : `<p class="desc" style="margin-top:30px;font-size:40px">No big swings this week: every day plays close to normal.</p>`));
   const sky = `<div class="skyline" data-scale="${SKY_SCALE}" data-rows="${A.scene.H}" data-min="${A.scene.base}"><img src="${A.scene.url}" style="width:${A.scene.W * SKY_SCALE}px;height:${A.scene.H * SKY_SCALE}px"></div>`;
   pg('GIFFEN ▶ NEW DAILY AT MIDNIGHT', 'GIFFEN', `<p class="kick px">EVERY DAY · UK TIME</p><h1 class="px fit" data-max="110" data-lines="3">See you at midnight</h1>
-    <div class="panel" style="margin-top:40px;padding:26px 28px"><p class="px gold" style="font-size:44px;line-height:1.2">${URL_}</p></div><p class="px amber" style="margin-top:34px;font-size:48px">Link in bio ▶</p>`, sky);
+    <div class="panel" style="margin-top:40px;padding:26px 28px"><p class="px gold" style="font-size:44px;line-height:1.2">${URL_}</p></div><p class="px amber" style="margin-top:34px;font-size:48px">Search: Giffen game ▶</p>`, sky);
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   const fails = await T.render(S, OUT);
   const names = [...new Set(big.map(x => x.name))];

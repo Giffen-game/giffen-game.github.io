@@ -35,7 +35,7 @@ table{border-collapse:collapse;width:100%}td{font-size:calc(var(--f)*.9);line-he
       <p class="bname px">${E(i === 0 ? 'Starting skyline' : A.names[i])}</p><p class="desc2">${E(A.desc[i])}</p>`); });
   pg('GIFFEN ▶ WHAT RANK ARE YOU?', 'WHAT RANK ARE YOU?', `<p class="kick px">YOUR MOVE</p><h1 class="px fit" data-max="104" data-lines="2">What rank are you?</h1>
     <div class="panel" style="margin-top:36px;padding:26px 28px"><p class="px gold" style="font-size:44px;line-height:1.2">giffen-game.github.io</p><p class="desc muted" style="margin-top:10px">Free daily A-level economics game. 7 prompts. The less obvious your right answer, the more it scores.</p></div>
-    <p class="px amber" style="margin-top:34px;font-size:48px">LINK IN BIO ▶</p>`, sky);
+    <p class="px amber" style="margin-top:34px;font-size:48px">Search: Giffen game ▶</p>`, sky);
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   const fails = await T.render(P, OUT);
   if (fails.length) { console.error('SAFE-ZONE CHECK FAILED\n' + fails.join('\n')); process.exit(1); }

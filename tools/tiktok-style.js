@@ -6,7 +6,17 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const W = 1080, H = 1920, SAFE = { top: 300, bottom: 460, left: 90, right: 160 };
-const TICKER_TOP = SAFE.top + 86;           // logo (56 px) + gap, then the ticker band
+const TICKER_TOP = SAFE.top + 86;
+// Looks: each slideshow format gets its own game-art backdrop (drawn by tools/tiktok-video/backdrops.js) and accent colour,
+// so the formats are told apart at a glance. Text always sits on a solid brass-framed panel over the art.
+const LOOKS = {
+  daily: { bg: 'floor', acc: '#39d353' },   // Yesterday's answers: the trading floor, green
+  guess: { bg: 'vault', acc: '#ff8ad8' },   // Guess the tier: the vault, pink
+  prompt: { bg: 'street', acc: '#7fd6ff' }, // one prompt / lesson starter: the street by day, blue
+  wrong: { bg: 'night', acc: '#ff5a4f' },   // Wrong answers only: the phone box at night, red
+  week: { bg: 'dusk', acc: '#f0b56a' },     // this week's events: the skyline at dusk, orange
+};
+const frameUrl = () => 'data:image/png;base64,' + fs.readFileSync(path.join(ROOT, 'art', 'frame.png')).toString('base64');           // logo (56 px) + gap, then the ticker band
 const E = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const font = () => 'data:font/ttf;base64,' + fs.readFileSync(path.join(ROOT, 'tiktok', 'fonts', 'Bourse.ttf')).toString('base64');
 // house style: the 3-candle logo with the right-hand candle amber (the game draws it green)
@@ -27,14 +37,20 @@ svg{shape-rendering:crispEdges;flex:none}
 .kick{color:#ffd84a;font-size:36px;line-height:1.2}
 h1{font-size:84px;line-height:1.12;color:#f3ecd9;margin-top:12px}
 .panel{background:#10141a;border:2px solid #2a333f}
-.desc{font-size:30px;line-height:1.4}
+.desc{font-size:32px;line-height:1.4}
 .muted{color:#9aa5b1}.gold{color:#ffd84a}.amber{color:#ffb000}
 .skyline{position:absolute;left:0;bottom:0;width:${W}px;overflow:hidden}
 .skyline img{position:absolute;left:0;bottom:0;image-rendering:pixelated;display:block}
-${extra}`;
+body.look{background-repeat:no-repeat;background-size:${W}px ${H}px;image-rendering:pixelated}
+.look .logo{align-self:flex-start;background:#06090f;padding:4px 14px;border:3px solid var(--acc)}
+.look .ticker{border-color:var(--acc)}.look .ticker .ev{color:var(--acc)}
+.look .below{flex:0 1 auto;background:#0b0f15;border:20px solid transparent;border-image:var(--frame) 4 / 20px;padding:18px 22px;margin-top:${TICKER_TOP - SAFE.top + 60 + 16}px;image-rendering:auto}
+.look .below svg,.look .below img{image-rendering:pixelated}
+.look .kick{color:var(--acc)}.look .acc{color:var(--acc)}
+${extra}`
 const ticker = (head, alt, items) => `<div class="ticker"><div class="in px"><span class="ev" data-alt="${E(alt || '')}">${E(head)}</span>${items.map(t => `<span class="it">${E(t)}</span>`).join('')}</div></div>`;
-const page = ({ fontUrl, css = '', candles, tape }, head, alt, body, under = '') =>
-  `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${CSS(fontUrl, css)}</style></head><body>${under}${ticker(head, alt, tape)}<div class="safe"><div class="logo px">${candles}GIFFEN</div><div class="below">${body}</div></div></body></html>`;
+const page = ({ fontUrl, css = '', candles, tape, look, bg, frame }, head, alt, body, under = '') =>
+  `<!DOCTYPE html><html><head><meta charset="utf-8"><style>${CSS(fontUrl, css)}</style></head><body${look ? ` class="look" style="--acc:${LOOKS[look].acc};--frame:url(${frame});background-image:url(${bg})"` : ''}>${under}${ticker(head, alt, tape)}<div class="safe"><div class="logo px">${candles}GIFFEN</div><div class="below">${body}</div></div></body></html>`;
 
 // Runs in the page: fits text and art to the safe zone, sizes the decorative skyline, then checks everything.
 function layoutAndCheck(SAFE) {
@@ -99,4 +115,4 @@ async function render(pages, outDir, log = console.log) {
   await br.close();
   return fails;
 }
-module.exports = { W, H, SAFE, E, font, houseCandles, page, render, ROOT };
+module.exports = { W, H, SAFE, E, font, houseCandles, page, render, ROOT, LOOKS, frameUrl };

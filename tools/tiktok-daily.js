@@ -6,7 +6,7 @@
 'use strict';
 const T = require('./tiktok-style'), { E } = T;
 const fs = require('fs'), path = require('path');
-const H = require('../tests/harness'), { daily, played } = require('./tiktok-art');
+const H = require('../tests/harness'), { daily, played, lookCtx } = require('./tiktok-art');
 const ROOT = path.resolve(__dirname, '..');
 const DATE = process.argv[2];
 if (!/^\d{4}-\d{2}-\d{2}$/.test(DATE || '') || isNaN(Date.parse(DATE))) { console.error('usage: node tools/tiktok-daily.js YYYY-MM-DD'); process.exit(2); }
@@ -25,19 +25,19 @@ const DCSS = `.tierrow{display:flex;align-items:center;gap:22px;padding:calc(var
 .gl{font-size:var(--f);line-height:1.38;color:#f3ecd9;margin-top:calc(var(--f)*.25)}
 .gl i{font-style:normal;color:#9aa5b1}
 `;
-const ST = T; const page = (d, head, alt, body) => ST.page({ fontUrl: d.font, css: DCSS, candles: d.candlesH, tape: d.tape }, head, alt, body);
+const ST = T; const page = (d, head, alt, body) => ST.page({ fontUrl: d.font, css: DCSS, candles: d.candlesH, tape: d.tape, ...d.lk }, head, alt, body);
 const longDate = k => new Date(k + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' });
 const adjText = (base, adj) => adj === base ? '' : adj === base * 2 ? `x2 today: ${adj}` : `${adj} today`;
 
 function slides(d) {
   const S = [], P = d.prompts.length, ev = d.ev, evName = ev ? ev.name : 'No event';
-  // 01 title
+  // 01 cover: what this post is (yesterday's answers), which day, which event
   S.push(page(d, `GIFFEN #${d.no}: ${ev ? ev.tape : 'DAILY'}`, `GIFFEN #${d.no}`, `
-    <p class="kick px">DAILY A-LEVEL ECONOMICS</p>
-    <h1 class="px fit" data-max="84" data-lines="3">Name the answer nobody else thinks of.</h1>
-    <p class="desc muted" style="margin-top:24px">${P} prompts, unlimited guesses: the less obvious your right answer, the more it scores.</p>
-    <div class="panel scale" data-max="34" style="margin-top:28px;--f:34px">${d.tiers.slice().reverse().map(t => `<div class="tierrow">${t.icon}<span class="nm px" style="color:${t.hex}">${E(t.name)}</span><span class="pt px">${t.p}</span></div>`).join('')}</div>
-    <p class="px gold" style="margin-top:auto;font-size:34px;line-height:1.45">Yesterday's answers<br>Giffen #${d.no} · ${E(evName)}<br><span class="amber">${E(longDate(DATE))}</span></p>`));
+    <p class="kick px">GIFFEN #${d.no} · A-LEVEL ECONOMICS</p>
+    <h1 class="px fit" data-max="104" data-lines="3" style="line-height:1.05">Yesterday's <span class="acc">answers</span></h1>
+    <p class="px gold" style="font-size:48px;line-height:1.2;margin-top:18px">${E(longDate(DATE))}</p>
+    ${ev ? `<div class="panel" style="margin-top:22px;padding:18px 22px;border-color:var(--acc,#2a333f)"><p class="px acc" style="font-size:44px;line-height:1.15">${E(ev.name)}</p><p class="desc" style="margin-top:8px">${E(ev.rule)}</p></div>` : ''}
+    <p class="px acc" style="font-size:44px;margin-top:26px">Every answer, all ${P} prompts ▶</p>`));
   d.prompts.forEach((p, i) => {
     const n = `${i + 1}/${P}`;
     S.push(page(d, `GIFFEN #${d.no} ▶ PROMPT ${n}`, `PROMPT ${n}`, `
@@ -56,16 +56,16 @@ function slides(d) {
   });
   S.push(page(d, `GIFFEN ▶ PLAY TODAY'S DAILY`, 'GIFFEN', `
     <p class="kick px">GIFFEN #${d.no} · ${E(evName.toUpperCase())}</p>
-    <h1 class="px" style="font-size:104px">How many did you get?</h1>
+    <h1 class="px fit" data-max="104" data-lines="2">How many did you get?</h1>
     <div class="panel" style="margin-top:46px;padding:30px 28px"><p class="px gold" style="font-size:44px;line-height:1.2">${URL_}</p><p class="desc muted" style="margin-top:12px">A new set of ${P} prompts every day at midnight, London time.</p></div>
-    <p class="px amber" style="margin-top:40px;font-size:44px;line-height:1.35">Link in bio · follow for tomorrow's answers</p>`));
+    <p class="px amber" style="margin-top:40px;font-size:44px;line-height:1.35">Search: Giffen game · follow for tomorrow&apos;s answers</p>`));
   return S;
 }
 
 (async () => {
   const d = await daily(DATE);
   // house style: the 3-candle logo with the right-hand candle amber (the game draws it green)
-  d.candlesH = T.houseCandles(d.candles); d.clock = d.clock.replace('<svg class=""', '<svg'); d.font = T.font();
+  d.candlesH = T.houseCandles(d.candles); d.clock = d.clock.replace('<svg class=""', '<svg'); d.font = T.font(); d.lk = await lookCtx('daily');
   // These slides reveal every answer. Warn (not refuse: the game shows them after playing too) when a prompt returns within 30 days.
   { const nx = new Date(Date.parse(DATE + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10), pl = await played(nx);
     for (const p of d.prompts) { const x = pl.list.find(x => x.id === p.id); if (x && x.next && (Date.parse(x.next) - Date.parse(nx)) / 864e5 <= 30) console.error(`warning: "${p.q}" returns in the ${x.next} Daily`); } }

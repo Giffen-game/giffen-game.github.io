@@ -1,5 +1,8 @@
 # TikTok content
 
+Looks: every slideshow format has its own game-art backdrop and accent colour (`LOOKS` in `tools/tiktok-style.js`, drawn by `tools/tiktok-video/backdrops.js`), with the text on a solid brass-framed panel: Daily answers on the trading floor (green), Guess the tier in the vault (pink), one prompt / lesson starter on the street (blue), Wrong answers only by the phone box at night (red), the week's events over the skyline at dusk (orange). Slides never say "link in bio" (it can't be clicked on this account); they say "Search: Giffen game" and show the address.
+Videos: `node tools/tiktok-video/make.cjs <scene>` (see `tools/tiktok-video/README.md`).
+
 Daily answers slides: `node tools/tiktok-daily.js YYYY-MM-DD` writes `tiktok/daily/YYYY-MM-DD/01.png`–`16.png` (1080x1920) and `caption.txt` from the real game, and exits 1 if any text leaves the safe zone.
 Ranks slideshow: `node tools/tiktok-ranks.js` rewrites `tiktok/ranks/01.png`–`13.png`. Shared style and safe zone (top 300, bottom 460, left 90, right 160, measured on an iPhone) are in `tools/tiktok-style.js`.
 Why is it called Giffen?: `node tools/tiktok-giffen-name.js` writes `tiktok/giffen-name/01.png`–`09.png` and `caption.txt`.

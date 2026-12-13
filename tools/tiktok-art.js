@@ -72,4 +72,14 @@ async function art() {
   await g.close(); await H.closeAll(); return r;
 }
 
-module.exports = { art, daily, events, played, SKY_SCALE };
+// A look's backdrop (tools/tiktok-style.js LOOKS) as a 1080 x 1920 PNG data URL, drawn from the game's own art by the video engine.
+async function backdrop(look) {
+  const { LOOKS } = require('./tiktok-style'), { openCanvas } = require('./tiktok-video/make.cjs'), bg = LOOKS[look].bg;
+  const g = await openCanvas({ night: bg === 'night', scripts: [require('path').join(__dirname, 'tiktok-video', 'backdrops.js')] });
+  const url = await g.page.evaluate(b => { ENG.bg(); BACKDROP[b](); return document.getElementById('cv').toDataURL(); }, bg);
+  await g.close(); return url;
+}
+// Everything a generator passes to page() for a look.
+async function lookCtx(look) { const T = require('./tiktok-style'); return { look, bg: await backdrop(look), frame: T.frameUrl() }; }
+
+module.exports = { art, daily, events, played, SKY_SCALE, backdrop, lookCtx };
