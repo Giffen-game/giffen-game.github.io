@@ -13,13 +13,15 @@ OUT=preview/tiktok node tools/tiktok-video/make.cjs 10-or-100-1-loans tea-vs-pot
 
 - Hook on screen from the first frame; videos 7 to 12 seconds, no end card.
 - "PLAY FREE: GIFFEN-GAME.GITHUB.IO" stays on screen the whole time (the bio link can't be clicked).
-- TikTok's safe zone: nothing important in the top 150 px, the bottom 400 px or the right 130 px. Every render checks this and prints `safe zone ok` or the parts that break it (`ENG.keep`).
+- TikTok's safe zone (measured on an iPhone): nothing important in the top 300 px, the bottom 460 px, the left 90 px or the right 160 px. Every render checks this and prints `safe zone ok` or the parts that break it (`ENG.keep`).
+- Voiced videos get burned-in captions (2-3 words at a time, the word being said in gold) in the band above the watermark. Their timing is measured from the voice audio itself (`say.py --words`), not guessed.
+- The viewer plays: ask first (a countdown), then the answer.
 - Scores, tiers, events and quotes must match the game (`question-bank.js`, `EVENTS`, `QUOTES`). Tiers are hand-curated estimates, never player data. Don't post a prompt that is in the Daily within the next few months.
 
 ## Files
 
-- `eng.js`: the drawing engine (panels, text, score plate, people, confetti, watermark, safe-zone check).
-- `scenes/_ten.js`: the "10 points or 100?" template. `scenes/_phone.js`: the "Which economist is calling?" template. Other scenes are one-offs.
+- `eng.js`: the drawing engine (panels, text, big hooks, captions, people, confetti, watermark, safe-zone check).
+- `scenes/_rapid.js`: the "10 points or 100?" templates: `RAPID` (say your answer, then answers slam in, the 100 last) and `PICK` (four answers, which one scores 100?). `scenes/_phone.js`: "Who said it?" (one quote, three names, a countdown). Other scenes are one-offs.
 - `backdrops.js`: the game-art backgrounds behind the slideshows (the looks in `tools/tiktok-style.js`). The slideshows themselves are made by `tools/tiktok-*.js` (see `tiktok/README.md`).
 - `sfx.py`: makes the chiptune sound effects into `sfx/` (runs by itself the first time).
 - `say.py`: the voice (Kokoro, British voice `bm_george`). It needs `pip install kokoro-onnx soundfile` and the two model files in `tools/tiktok-video/.tts/` (or `TTS_MODELS`):

@@ -1,3 +1,2 @@
-PHONE({ calls: [
-  { q: 'Consumption is the sole end and purpose of all production.', names: ['M. FRIEDMAN', 'J. M. KEYNES', 'ADAM SMITH'], who: 2, yr: '1776' },
-  { q: 'You can see the computer age everywhere but in the productivity statistics.', names: ['ROBERT SOLOW', 'M. FRIEDMAN', 'J. M. KEYNES'], who: 0, yr: '1987' }] });
+// Friedman, Inflation: Causes and Consequences (1963); as in the game's QUOTES list.
+PHONE({ hook: ['GUESS WHO.'], q: 'Inflation is always and everywhere a monetary phenomenon.', names: ['J. M. KEYNES', 'MILTON FRIEDMAN', 'ADAM SMITH'], who: 1, yr: '1963', src: 'Inflation: Causes and Consequences' });

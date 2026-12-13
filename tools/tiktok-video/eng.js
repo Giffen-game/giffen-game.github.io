@@ -61,6 +61,24 @@ function watermark() {
   g.fillStyle = '#06090f'; g.fillRect(x - 4, y - 4, w + 8, h + 8); g.fillStyle = '#0b0f15'; g.fillRect(x, y, w, h); g.strokeStyle = '#e6b85d'; g.lineWidth = 5; g.strokeRect(x + 2.5, y + 2.5, w - 5, h - 5);
   text(a, x + 22, y + 50, { size: 34, col: '#f3ecd9', shadow: false }); text(b, x + 22 + wa, y + 50, { size: 34, col: '#ffd84a', shadow: false }); keep('watermark', x, y, w, h);
 }
+// burned-in captions for the voice: 2-3 words at a time, the word being said in gold, on a dark band just above the
+// watermark. Word times come from the audio (window.VOW, measured by say.py --words); voAt is when each line starts.
+const CAP = { y: 1262, h: 108 };
+function captions(t, voAt) {
+  const VOW = window.VOW || []; let cur = null;
+  voAt.forEach((t0, i) => { const ws = VOW[i] || []; const chunks = []; let sent = [];
+    // sentences first, then each split into balanced groups of at most 3 words
+    ws.forEach((w, k) => { sent.push(w); if (/[.,?!]$/.test(w.w) || k === ws.length - 1) { const n = Math.ceil(sent.length / 3); for (let j = 0, a = 0; j < n; j++) { const b = a + Math.round((sent.length - a) / (n - j)); chunks.push(sent.slice(a, b)); a = b; } sent = []; } });
+    chunks.forEach((c, j) => { const a = t0 + c[0].s, b = j + 1 < chunks.length ? t0 + chunks[j + 1][0].s : Math.min(t0 + c.at(-1).e + .35, voAt[i + 1] ?? 1e9); if (t >= a && t < b) cur = { c, t0, a }; }); });
+  if (!cur) return;
+  const words = cur.c.map(w => w.w.toUpperCase()); let size = 66;
+  for (;;) { g.font = `${size}px ${FONT.px}`; if (size <= 36 || g.measureText(words.join(' ')).width <= 770) break; size -= 2; }
+  const sp = g.measureText(' ').width, tw = g.measureText(words.join(' ')).width, p = E.out(E.seg(t, cur.a, cur.a + .1)), sc = 1.08 - .08 * p, x = 90, w = 830, { y, h } = CAP;
+  g.save(); g.translate(505, y + h / 2); g.scale(sc, sc); g.translate(-505, -(y + h / 2));
+  g.fillStyle = '#06090ff0'; g.fillRect(x, y, w, h); g.fillStyle = '#f3ecd9'; g.fillRect(x, y, 6, h); g.fillRect(x + w - 6, y, 6, h);
+  const now = cur.c.findLastIndex(wd => t >= cur.t0 + wd.s); let xx = 505 - tw / 2; cur.c.forEach((wd, k) => { ENG.text(words[k], xx, y + h / 2 + size * .36, { size, col: k === now ? '#ffd84a' : '#f3ecd9' }); xx += g.measureText(words[k]).width + sp; });
+  g.restore(); keep('captions', x, y, w, h);
+}
 // a big score plate in a tier colour
 const TIER = { 0: ['NO SCORE', '#ff5a4f'], 1: ['FREE GOOD', '#b4c2d1'], 2: ['NORMAL GOOD', '#f0b56a'], 3: ['LUXURY GOOD', '#7fd6ff'], 4: ['VEBLEN GOOD', '#ff8ad8'], 5: ['GIFFEN GOOD', '#ffd84a'], 9: ['', '#8d96a3'] };
 function plate(cx, cy, num, tier, scale = 1, sub = true) {
@@ -88,5 +106,5 @@ function confetti(t, t0, x, y, n = 70, seed = 7) {
 function bg(col = '#0b0f15') { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = col; g.fillRect(0, 0, W, H); }
 // the game's 3x5 price glyphs (MINI + £ . T E A +), drawn on a sign
 function sign(ox, oy, s, str, fg = '#8f1d22', back = '#f3ecd9') { const p = pen(ox, oy, s), w = X.fxTextW(str) + 4; p(0, 0, w, 7, '#090b0e'); p(1, 1, w - 2, 5, back); X.fxText(p, str, 2, 1, fg); return w; }
-window.ENG = { W, H, S, SAFE, g, E, IMG, X, bigHook, pen, img, tile, tileX, panel, text, wrap, hook, watermark, plate, person, shake, flash, confetti, bg, sign, keep, BAD, rng, TIER };
+window.ENG = { W, H, S, SAFE, CAP, captions, g, E, IMG, X, bigHook, pen, img, tile, tileX, panel, text, wrap, hook, watermark, plate, person, shake, flash, confetti, bg, sign, keep, BAD, rng, TIER };
 })();

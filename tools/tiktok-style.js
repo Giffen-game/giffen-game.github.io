@@ -115,4 +115,13 @@ async function render(pages, outDir, log = console.log) {
   await br.close();
   return fails;
 }
-module.exports = { W, H, SAFE, E, font, houseCandles, page, render, ROOT, LOOKS, frameUrl };
+// Split tier groups ([{ t, names, ... }], in order) across slides of at most `max` answers each, as evenly as possible,
+// so answer slides stay big and readable. Returns one list of groups per slide.
+function chunkTiers(groups, max = 6) {
+  const flat = groups.flatMap(x => x.names.map(n => ({ x, n }))), k = Math.max(1, Math.ceil(flat.length / max)), out = [];
+  for (let i = 0, a = 0; i < k; i++) { const b = a + Math.round((flat.length - a) / (k - i));
+    out.push(flat.slice(a, b).reduce((gs, f) => { const l = gs.at(-1); if (l && l.t === f.x.t) l.names.push(f.n); else gs.push({ ...f.x, names: [f.n] }); return gs; }, [])); a = b; }
+  return out;
+}
+{ const c = chunkTiers([{ t: 1, names: 'abcdefg'.split('') }, { t: 5, names: ['h', 'i'] }]); console.assert(c.length === 2 && c.every(s => s.flatMap(g => g.names).length <= 6) && c.flatMap(s => s.flatMap(g => g.names)).join('') === 'abcdefghi', 'chunkTiers'); }
+module.exports = { W, H, SAFE, E, font, houseCandles, page, render, ROOT, LOOKS, frameUrl, chunkTiers };

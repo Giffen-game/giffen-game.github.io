@@ -53,8 +53,11 @@ const PCSS = `.q{font-weight:600;letter-spacing:-.02em;line-height:1.22;color:#f
   const OUT = path.join(T.ROOT, 'tiktok', 'prompt', (ID !== null ? `id-${ID}` : `${DATE}-${n}`) + (TEACH ? '-teacher' : ''));
   const ctx = { fontUrl: T.font(), css: PCSS, candles: T.houseCandles(d.candles), tape: d.tape, ...LK };
   const S = [], pg = (head, alt, body) => S.push(T.page(ctx, head, alt, body));
-  const groups = (ts, head = true) => p.tiers.filter(x => ts.includes(x.t)).sort((a, b) => a.t - b.t).map(x => { const t = d.tiers[x.t - 1];
-    return `<div class="grp">${head ? `<div class="gh px">${t.iconS}<span style="color:${t.hex}">${E(t.name)}</span><span class="muted">${t.p} PTS</span></div>` : ''}<p class="gl">${x.names.map(E).join(x.names.length > 6 ? '<i> · </i>' : '<br>')}</p></div>`; }).join('');
+  // answers in slides of at most 6, so the type stays big
+  const parts = ts => T.chunkTiers(p.tiers.filter(x => ts.includes(x.t)).sort((a, b) => a.t - b.t));
+  const groups = (gs, head = true) => gs.map(x => { const t = d.tiers[x.t - 1];
+    return `<div class="grp">${head ? `<div class="gh px">${t.iconS}<span style="color:${t.hex}">${E(t.name)}</span><span class="muted">${t.p} PTS</span></div>` : ''}<p class="gl">${x.names.map(E).join('<br>')}</p></div>`; }).join('');
+  const of = (k, n) => n > 1 ? ` · ${k + 1}/${n}` : '';
   const count = ts => p.tiers.filter(x => ts.includes(x.t)).reduce((a, x) => a + x.names.length, 0);
   const g = d.tiers[4], tot = count([1, 2, 3, 4, 5]), hundred = count([5]), share = SHARE[p.id % SHARE.length];
   const stat = `${hundred * 4 <= tot ? 'Only ' : ''}${hundred} of ${tot} right answers score 100.` + (PLAYED ? ` ${Number(PLAYED).toLocaleString('en-GB')} players tried it.` : '');
@@ -65,13 +68,13 @@ const PCSS = `.q{font-weight:600;letter-spacing:-.02em;line-height:1.22;color:#f
     <p class="px gold" style="font-size:46px;line-height:1.3;margin-top:34px">${E(stat)}</p>
     ${SHOUT ? `<p class="desc" style="margin-top:22px;font-size:36px">Yesterday's first 100-pointer in the comments: <span class="amber">${E(SHOUT)}</span></p>` : ''}
     <div class="panel cta px" style="margin-top:auto">${TEACH ? 'Class: 2 minutes, write down the rarest answer you can' : 'Comment your answer before you swipe'}</div>`);
-  pg('THE OBVIOUS ANSWERS ▶ 10-25 PTS', 'OBVIOUS', `<p class="kick px">THE OBVIOUS ONES · ${count([1, 2])}</p><p class="qs">${E(p.q)}</p>
-    <div class="list" data-max="46" style="margin-top:30px">${groups([1, 2])}</div><p class="px amber" style="margin-top:auto;font-size:40px">Keep swiping ▶</p>`);
-  pg('THE GOOD ANSWERS ▶ 45-70 PTS', 'GOOD', `<p class="kick px">THE RARER ONES · ${count([3, 4])}</p><p class="qs">${E(p.q)}</p>
-    <div class="list" data-max="46" style="margin-top:30px">${groups([3, 4])}</div><p class="px amber" style="margin-top:auto;font-size:40px">Now the 100s ▶</p>`);
-  pg('THE GIFFEN ANSWERS ▶ 100 PTS', 'GIFFEN', `<p class="kick px">THE DEEPEST CUTS · ${hundred}</p><p class="qs">${E(p.q)}</p>
+  parts([1, 2]).forEach((gs, k, A) => pg('THE OBVIOUS ANSWERS ▶ 10-25 PTS', 'OBVIOUS', `<p class="kick px">THE OBVIOUS ONES · ${count([1, 2])}${of(k, A.length)}</p><p class="qs">${E(p.q)}</p>
+    <div class="list" data-max="60" style="margin-top:30px">${groups(gs)}</div><p class="px amber" style="margin-top:auto;font-size:40px">Keep swiping ▶</p>`));
+  parts([3, 4]).forEach((gs, k, A) => pg('THE GOOD ANSWERS ▶ 45-70 PTS', 'GOOD', `<p class="kick px">THE RARER ONES · ${count([3, 4])}${of(k, A.length)}</p><p class="qs">${E(p.q)}</p>
+    <div class="list" data-max="60" style="margin-top:30px">${groups(gs)}</div><p class="px amber" style="margin-top:auto;font-size:40px">${k + 1 < A.length ? 'Keep swiping ▶' : 'Now the 100s ▶'}</p>`));
+  parts([5]).forEach((gs, k, A) => pg('THE GIFFEN ANSWERS ▶ 100 PTS', 'GIFFEN', `<p class="kick px">THE DEEPEST CUTS · ${hundred}${of(k, A.length)}</p><p class="qs">${E(p.q)}</p>
     <div style="display:flex;align-items:center;gap:24px;margin-top:30px">${g.icon}<p class="px" style="font-size:64px;line-height:1.1;color:${g.hex}">${E(g.name)}<br><span class="muted" style="font-size:44px">${g.p} POINTS</span></p></div>
-    <div class="list" data-max="72" style="margin-top:26px">${groups([5], false)}</div>`);
+    <div class="list" data-max="72" style="margin-top:26px">${groups(gs, false)}</div>`));
   pg('GIFFEN ▶ NEW PROMPTS DAILY', 'GIFFEN', TEACH ? `<p class="kick px">FOR TEACHERS</p><h1 class="px fit" data-max="96" data-lines="4">Free, no sign-up, a new set every day.</h1>
     <div class="panel" style="margin-top:40px;padding:26px 28px"><p class="px gold" style="font-size:44px;line-height:1.2">${URL_}</p><p class="desc muted" style="margin-top:12px">Put a prompt on the board, give the class two minutes, then score the answers by rarity.</p></div>
     <p class="px amber" style="margin-top:34px;font-size:46px">Share with your department ▶</p>` : `<p class="kick px">GOT ONE WE MISSED?</p><h1 class="px fit" data-max="96" data-lines="4">Comment it. I'll reply with its tier.</h1>

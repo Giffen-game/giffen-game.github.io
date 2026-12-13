@@ -56,11 +56,11 @@ const GCSS = `.qsmall{font-size:32px;line-height:1.35;color:#9aa5b1;margin-top:2
   const ctx = { fontUrl: T.font(), css: GCSS, candles: T.houseCandles(d.candles), tape: d.tape, ...LK };
   const S = [], pg = (head, alt, body) => S.push(T.page(ctx, head, alt, body));
   const points = `<div class="pts px">${d.tiers.map(t => `<span style="color:${t.hex}">${t.p}</span>`).join('')}</div>`;
-  pg(`GIFFEN #${d.no} ▶ GUESS THE TIER`, 'GUESS THE TIER', `<p class="kick px">GIFFEN #${d.no} · ${N} REAL ANSWERS</p><h1 class="px fit" data-max="110" data-lines="2">Guess the tier</h1>
-    <p class="desc" style="margin-top:26px;font-size:38px">Comment 10, 25, 45, 70 or 100 before you swipe</p>
-    <div class="icons">${d.tiers.map(t => `<div class="px"><img src="${svgUrl(t.svg1)}" alt=""><span style="color:${t.hex}">${t.p}</span></div>`).join('')}</div>`);
   sel.forEach((a, k) => { const n = `${k + 1}/${N}`, t = tier(a.t);
-    pg(`GIFFEN #${d.no} ▶ GUESS ${n}`, `GUESS ${n}`, `<p class="kick px">ANSWER ${n}</p><p class="qsmall">${E(a.q)}</p>
+    // the first guess is the cover: the answer itself, huge, is the hook
+    if (k === 0) pg(`GIFFEN #${d.no} ▶ GUESS THE TIER`, 'GUESS THE TIER', `<p class="px acc" style="font-size:64px;line-height:1.1;text-align:center">10 points or 100?</p><p class="qsmall" style="text-align:center">${E(a.q)}</p>
+      <h1 class="ans px fit" data-max="170" data-lines="3">${E(a.name)}</h1>${points}<div class="panel cta px" style="margin-top:28px">Guess all ${N}: comment before you swipe ▶</div>`);
+    else pg(`GIFFEN #${d.no} ▶ GUESS ${n}`, `GUESS ${n}`, `<p class="kick px">ANSWER ${n}</p><p class="qsmall">${E(a.q)}</p>
       <h1 class="ans px fit" data-max="120" data-lines="4">${E(a.name)}</h1>${points}<div class="panel cta px" style="margin-top:28px">What tier? Comment your guess</div>`);
     pg(`GIFFEN #${d.no} ▶ REVEAL ${n}`, `REVEAL ${n}`, `<p class="kick px">ANSWER ${n}</p><p class="qsmall">${E(a.q)}</p><p class="px" style="font-size:44px;line-height:1.2;margin-top:16px;color:#f3ecd9">${E(a.name)}</p>
       <div class="art" data-w="12" data-h="12"><img src="${svgUrl(t.svg1)}" alt="${E(t.name)} icon"></div>
