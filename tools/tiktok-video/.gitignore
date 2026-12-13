@@ -1,3 +1,4 @@
 sfx/
 frames/
 .tts/
+__pycache__/
