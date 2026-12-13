@@ -10,7 +10,7 @@ const game=[fs.readFileSync('question-bank.js','utf8'),line('const TIERS='),line
  section('const { BATCHES','const COUNT='),line('const keyDate='),line('const shiftKey='),line('const DAYNO='),
  section('function rng(seed)','/* ---------- pixel sprites'),section('const EVENTS=[','const evById='),line('const evById='),line('function evPts('),line('const evMax='),
  section('const AI_LUX_FROM=', '// Spelling correction before'),line('const aiSig='),
- 'globalThis.__G={Q,ACTIVE,RETIRED,bankFor,bankVersionFor,GAME_VERSION,aiSig,aiExcluded,aiBlocked,norm,match,multi,TIERS,evPts,evById,evMax,EVENTS,dailyIds,hash,DAYNO,shiftKey,unpack,pack,AUDIT519,V6_MISS,aiNewTier};'].join('\n');
+ 'globalThis.__G={Q,ACTIVE,RETIRED,bankFor,bankVersionFor,GAME_VERSION,aiSig,aiExcluded,aiBlocked,norm,match,multi,TIERS,evPts,evById,evMax,EVENTS,dailyIds,hash,DAYNO,shiftKey,unpack,pack,AUDIT519,V6_RANKED,V6_MISS,aiNewTier};'].join('\n');
 const context=vm.createContext({console,dated:()=>false});
 vm.runInContext(game,context);
 const G=context.__G;
@@ -28,6 +28,14 @@ const tests=new Function('CASES','check','REVIEW',section('const PAGE_HELPERS','
  if(process.argv.includes('--build'))fs.writeFileSync(build.OUT,text);
  assert.equal(fs.readFileSync(build.OUT,'utf8'),text,'rebuild bank.json');
  const b=JSON.parse(text);
+ for(const [id,ranked] of Object.entries(G.V6_RANKED)){
+  assert.ok(!G.AUDIT519[id],'ranked prompt in rarity audit: '+id);
+  const expected=Array.from(ranked,([tier,name])=>[name,tier]);
+  assert.deepEqual(Array.from(G.Q[id].ans,a=>[a.name,a.tier]),expected,'ranked prompt '+id);
+  assert.deepEqual(b.revs[6][id].ans,expected,'exported ranked prompt '+id);
+ }
+ assert.equal(G.aiBlocked(G.Q[156],'vietnam'),true);
+ assert.equal(G.aiBlocked(G.bankFor(5)[156],'vietnam'),false);
  const frozen=require('node:crypto').createHash('sha256').update(JSON.stringify([35,4,5].map(i=>b.revs[i]))).digest('hex');
  assert.equal(frozen,'42dbad8fcc93e180beb6c7826fadfa3ef52a4e836c6798635cae0b0a01ee13e2','pre-2027 bank changed');
  assert.equal(G.bankVersionFor('2026-12-31'),5);

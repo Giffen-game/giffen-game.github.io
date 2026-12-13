@@ -1556,10 +1556,6 @@ const AUDIT519={
     {"names": ["Energy costs"], "points": 70},
     {"names": ["Exchange rate stability"], "points": 45}
   ],
-  156: [
-    {"names": ["Belgium"], "points": 45},
-    {"names": ["Netherlands"], "points": 25}
-  ],
   160: [
     {"names": ["Fixed assets"], "points": 70},
     {"names": ["Premises and equipment"], "points": 70}
@@ -2386,6 +2382,7 @@ function excludes519(q,input){
   return set.size>0 && set.has(norm(qaWrapper(input)));
 }
 function apply519(active,id,pairs){
+  if(V6_RANKED[id])return; // The ranked list owns both order and tiers.
   const used=new Set();
   for(const {names,points,rename,aliases=[],block=[]} of AUDIT519[id]||[]){
     const tier=[0,10,25,45,70,100].indexOf(points);
