@@ -66,6 +66,7 @@ const tests=new Function('CASES','check','REVIEW',section('const PAGE_HELPERS','
   const a=G.match(n,G.Q[i])?.a;
   check('P1 tiers',n,a?.tier===t&&G.match(n,G.Q[i])?.a.tier===t&&G.bankFor(5)[i].ans.find(x=>x.name===n)?.tier===1,[a?.tier,t]);
  }
+ for(const [i,n,oldTier,newTier] of CASES.P1_RETIERED)check('retiered',n,G.match(n,G.bankFor(5)[i])?.a.tier===oldTier&&G.match(n,G.Q[i])?.a.tier===newTier,i)
  for(const [i,n] of CASES.P1_SAME_TIER)check('unchanged',n,G.match(n,G.Q[i])?.a.tier===G.match(n,G.bankFor(5)[i])?.a.tier,i)
  for(const [i,rows] of Object.entries(G.AUDIT519)){
   const q=G.Q[i];

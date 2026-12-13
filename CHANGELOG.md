@@ -1,9 +1,12 @@
 # Changelog
-## V5.19 (review branch) — answer bank audit, stages 1 and 2
-- Revision 6 only. Consolidate 168 redundant entries into 153 surviving groups, remove 12 ineligible groups and revise six answer labels. The AUDIT519 manifest in index.html records each survivor first, then absorbed labels, points and any replacement or excluded wording.
-- Revision 6 contains 8,877 groups. Practice and Margin Call use it on release. Daily begins using it on 1 January 2027. No schedule, historical bank, stored result, reward threshold or AI Luxury award changes.
+## V5.19 (review branch) — answer bank audit, stages 1–3
+- Stages 1 and 2 affect revision 6 only. Consolidate 168 redundant entries into 153 surviving groups, remove 12 ineligible groups and revise six answer labels. The AUDIT519 manifest in index.html records each survivor first, then absorbed labels, points and any replacement or excluded wording.
+- Stage 3 applies 489 increases, 94 lower-tier reductions and 105 comparator-backed reductions. Keep the 597 withheld scores unchanged. Apply the reviewed batches with Q0 R&D at 25, Q246 farm machinery at 10 and Q174 donating to Wikipedia at 45.
+- Merge Q27 interdependence at 25 and Q101 perfect competition, Q245 volunteering and Q334 diversification at 10. Remove Q370 transmission delays and its variants. Rename Q321 net interest margin to net interest income at 100, retaining NIM and the old name as aliases.
+- Revision 6 contains 8,872 groups. Practice and Margin Call use it on release. Daily begins using it on 1 January 2027. No schedule, historical bank, stored result, reward threshold or AI Luxury award changes.
 - tools/build-bank.js exports the revision-specific exclusions for the AI checker. Rebuild bank.json and worker/leaderboard/rules.mjs together. Preserve the existing December spacing checks even though two fail on the V5.18 baseline.
-- Run node tests/audit519.cjs for headless logic checks and node tests/simulate519.mjs for the scheduled 2027 sensitivity test. These supplement the full browser suite. Stage 3 remains outside the game.
+- Run node tests/audit519.cjs for headless logic checks and node tests/simulate519.mjs for the scheduled 2027 sensitivity test. These supplement the full browser suite. With uniform sampling, 25.31% of simulated games have at least three Giffens. All 365 Daily maxima match V5.18.
+- Follow up separately on replacement ideas for Q368, Q377 and Q420 and duplicate groups in Q349. Stage 3 adds no new answer groups.
 - If release slips to 1 January or later, move these edits to a new dated revision before release.
 
 ## V5.18: AI checker review batch 5 (verdicts from 7 to 10 Dec)

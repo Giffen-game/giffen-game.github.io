@@ -746,6 +746,10 @@ async function p1BankTests(page) {
   await matcherTests(page, 'P1 answers (bank revision 6)', false, CASES.P1);
   const r = await page.evaluate(list => list.map(([id, input]) => { const v6 = __T.verdict(input, __G.bankFor(6)[id]), v5 = __T.verdict(input, __G.bankFor(5)[id]); return { id, input, t6: v6.tier, t5: v5.tier }; }), CASES.P1_SAME_TIER);
   for (const x of r) check('P1 answers (bank revision 6)', `q${x.id} "${x.input}" keeps its revision-5 tier (${x.t5})`, x.t5 && x.t6 === x.t5, x);
+  const changes = await page.evaluate(list => list.map(([id, input, oldTier, newTier]) => ({
+    id, input, oldTier, newTier, t5: __T.verdict(input, __G.bankFor(5)[id]).tier, t6: __T.verdict(input, __G.bankFor(6)[id]).tier
+  })), CASES.P1_RETIERED);
+  for (const x of changes) check('P1 answers (bank revision 6)', `q${x.id} "${x.input}" changes only in revision 6`, x.t5 === x.oldTier && x.t6 === x.newTier, x);
   const rt = await page.evaluate(list => list.map(([id, name, t]) => { const a6 = __G.match(name,__G.bankFor(6)[id])?.a, a5 = __G.bankFor(5)[id].ans.find(a => a.name === name), v = __T.verdict(name, __G.bankFor(6)[id]); return { id, name, t, t6: a6 && a6.tier, t5: a5 && a5.tier, typed: v.tier }; }).filter(x => x.t6 !== x.t || x.t5 !== 1 || x.typed !== x.t), CASES.P1_TIERS);
   check('P1 answers (bank revision 6)', `${CASES.P1_TIERS.length} re-rated long-named answers: new tier in revision 6, typing the name scores it, still 10 points in revision 5`, !rt.length, rt.slice(0, 5));
   const rv = await page.evaluate(() => ({ rev: __G.BANK_REV, v: [['2026-12-31', __G.bankVersionFor('2026-12-31')], ['2027-01-01', __G.bankVersionFor('2027-01-01')]] }));
