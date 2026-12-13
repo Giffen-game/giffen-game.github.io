@@ -1,4 +1,4 @@
 Yesterday's answers (Mon 14 Daily)
 Already made in advance and sent to Noah (not committed, so nothing is spoiled). To remake it, run:
   node tools/tiktok-daily.js 2026-12-14
-The slides and caption.txt (the description to paste) appear in (don't commit them before the post goes out) tiktok/daily/2026-12-14/
+The slides and caption.txt (the description to paste) appear in tiktok/daily/2026-12-14/ (don't commit them before the post goes out)
