@@ -4,9 +4,9 @@
 const W = 1080, H = 1920, S = 6;
 const cv = document.getElementById('cv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
 const X = window.__X, IMG = window.IMG;
-const BAD = []; // safe-zone breaches: TikTok covers the top 150, bottom 400 and right 130 px
-const SAFE = { t: 150, b: H - 400, r: W - 130 };
-function keep(name, x, y, w, h) { if (y < SAFE.t || y + h > SAFE.b || x + w > SAFE.r || x < 0) BAD.push(`${name} [${[x, y, x + w, y + h].map(Math.round)}]`); }
+const BAD = []; // safe-zone breaches: TikTok covers the top 300, bottom 460, left 90 and right 160 px (measured on an iPhone; tools/tiktok-style.js)
+const SAFE = { t: 300, b: H - 460, l: 90, r: W - 160 };
+function keep(name, x, y, w, h) { if (y < SAFE.t - .5 || y + h > SAFE.b + .5 || x + w > SAFE.r + .5 || x < SAFE.l - .5) BAD.push(`${name} [${[x, y, x + w, y + h].map(Math.round)}]`); }
 // seeded random, so every render of a video is identical
 function rng(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const E = {
@@ -45,9 +45,19 @@ function hook(t, s, sub, t0 = 0) {
   if (sub) text(sub, x + w / 2, y + h - 34, { f: 'tx', size: 32, align: 'center', shadow: false });
   g.restore(); keep('hook', x, y, w, h);
 }
+// the big hook: a few words, huge and centred, popping in at t0 (lines given, top at y)
+function bigHook(t, lines, y = 316, { t0 = 0, size = 96, col = '#ffd84a', plate = true } = {}) {
+  const p = E.back(E.seg(t, t0, t0 + .28)); if (p <= 0) return 0;
+  for (;;) { g.font = `${size}px ${FONT.px}`; if (size <= 30 || Math.max(...lines.map(l => g.measureText(l.toUpperCase()).width)) <= 780) break; size -= 2; }
+  const lh = size * 1.08, h = lines.length * lh + 44, w = 830, x = 90;
+  g.save(); g.translate(540, y + h / 2); g.scale(p, p); g.translate(-540, -(y + h / 2));
+  if (plate) { g.fillStyle = '#06090fe6'; g.fillRect(x, y, w, h); g.fillStyle = col; g.fillRect(x, y, w, 8); g.fillRect(x, y + h - 8, w, 8); }
+  lines.forEach((l, i) => text(l, 505, y + 22 + size * .86 + i * lh, { size, col, align: 'center' }));
+  g.restore(); keep('hook', x, y, w, h); return h;
+}
 // "PLAY FREE: GIFFEN-GAME.GITHUB.IO", on screen the whole time (the bio link can't be clicked)
 function watermark() {
-  const x = 70, y = 1420, h = 74; g.font = `34px ${FONT.px}`; const a = 'PLAY FREE: ', b = 'GIFFEN-GAME.GITHUB.IO', wa = g.measureText(a).width, w = wa + g.measureText(b).width + 44;
+  const x = 90, y = 1380, h = 74; g.font = `34px ${FONT.px}`; const a = 'PLAY FREE: ', b = 'GIFFEN-GAME.GITHUB.IO', wa = g.measureText(a).width, w = wa + g.measureText(b).width + 44;
   g.fillStyle = '#06090f'; g.fillRect(x - 4, y - 4, w + 8, h + 8); g.fillStyle = '#0b0f15'; g.fillRect(x, y, w, h); g.strokeStyle = '#e6b85d'; g.lineWidth = 5; g.strokeRect(x + 2.5, y + 2.5, w - 5, h - 5);
   text(a, x + 22, y + 50, { size: 34, col: '#f3ecd9', shadow: false }); text(b, x + 22 + wa, y + 50, { size: 34, col: '#ffd84a', shadow: false }); keep('watermark', x, y, w, h);
 }
@@ -78,5 +88,5 @@ function confetti(t, t0, x, y, n = 70, seed = 7) {
 function bg(col = '#0b0f15') { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.fillStyle = col; g.fillRect(0, 0, W, H); }
 // the game's 3x5 price glyphs (MINI + £ . T E A +), drawn on a sign
 function sign(ox, oy, s, str, fg = '#8f1d22', back = '#f3ecd9') { const p = pen(ox, oy, s), w = X.fxTextW(str) + 4; p(0, 0, w, 7, '#090b0e'); p(1, 1, w - 2, 5, back); X.fxText(p, str, 2, 1, fg); return w; }
-window.ENG = { W, H, S, g, E, IMG, X, pen, img, tile, tileX, panel, text, wrap, hook, watermark, plate, person, shake, flash, confetti, bg, sign, keep, BAD, rng, TIER };
+window.ENG = { W, H, S, SAFE, g, E, IMG, X, bigHook, pen, img, tile, tileX, panel, text, wrap, hook, watermark, plate, person, shake, flash, confetti, bg, sign, keep, BAD, rng, TIER };
 })();

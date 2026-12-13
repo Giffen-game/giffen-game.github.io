@@ -10,7 +10,7 @@ pw.chromium.launch = async o => { const b = await launch(o), nc = b.newContext.b
 const H = require(path.join(ROOT, 'tests/harness.js'));
 // lines each voiced scene speaks; scenes read their lengths from window.VOD
 const VO = {
-  'tea-vs-potatoes': ['Raise the price of tea, and the queue walks off.', 'Raise the price of potatoes, and the queue gets longer.', "That's a Giffen good."],
+  'tea-vs-potatoes': ['Both prices go up.', 'Tea loses its queue. The potato queue grows.', "That's a Giffen good."],
   'money-printer': ['Print more money.', 'Now every price on the street goes up.', "That's inflation."],
 };
 // expose a few of the game's own drawing helpers next to the test harness's export
