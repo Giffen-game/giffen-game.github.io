@@ -1,0 +1,4 @@
+Yesterday's answers (Wed 16 Daily)
+Make it on the morning of 2026-12-17, after midnight (the Daily it covers has closed by then):
+  node tools/tiktok-daily.js 2026-12-16
+The slides and caption.txt (the description to paste) appear in tiktok/daily/2026-12-16/

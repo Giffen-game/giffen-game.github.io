@@ -33,13 +33,16 @@ function slides(d) {
   const S = [], P = d.prompts.length, ev = d.ev, evName = ev ? ev.name : 'No event';
   // 01 cover: curiosity first. The plainest-sounding 100-point answer of the day, huge, then "what else scored?"
   const fancy = n => n.length + 4 * (n.split(/\s+/).length - 1);
-  const star = d.prompts.flatMap(p => (p.tiers.find(x => x.t === 5)?.names || []).map(n => ({ n, q: p.q }))).sort((a, b) => fancy(a.n) - fancy(b.n) || a.n.localeCompare(b.n))[0];
+  // its score is what it actually earned that day: the game's own evPts, so every event (windfall cap, recession 150,
+  // bull run / opening bell double on one prompt, price floor, QE +10) is applied, prompt by prompt
+  const star = d.prompts.flatMap(p => { const x = p.tiers.find(x => x.t === 5); return (x?.names || []).map(n => ({ n, q: p.q, pts: x.adj })); }).sort((a, b) => fancy(a.n) - fancy(b.n) || a.n.localeCompare(b.n))[0];
   const G = d.tiers[4];
   S.push(page(d, `GIFFEN #${d.no}: ${ev ? ev.tape : 'DAILY'}`, `GIFFEN #${d.no}`, star ? `
     <p class="kick px">GIFFEN #${d.no} · YESTERDAY'S ANSWERS</p>
     <p class="prompt" style="font-size:36px;color:#9aa5b1;margin-top:18px">${E(star.q)}</p>
     <h1 class="px fit" data-max="150" data-lines="3" style="line-height:1.05;margin-top:auto;text-align:center;color:#f3ecd9">${E(star.n)}</h1>
-    <div style="display:flex;align-items:center;justify-content:center;gap:22px;margin-top:22px">${G.icon}<p class="px" style="font-size:66px;white-space:nowrap;color:${G.hex}">= 100 POINTS</p></div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:22px;margin-top:22px">${G.icon}<p class="px" style="font-size:66px;white-space:nowrap;color:${G.hex}">= ${star.pts} POINTS</p></div>
+    ${star.pts !== G.p ? `<p class="px muted" style="font-size:34px;text-align:center;margin-top:10px">${E(G.name)} · ${E(ev ? ev.name : '')} (usually ${G.p})</p>` : ''}
     <div class="panel cta px" style="margin-top:auto;text-align:center;font-size:46px">What else scored? The rarest answers to all ${P} prompts ▶</div>
     <p class="px muted" style="font-size:28px;margin-top:16px;text-align:center">${E(new Date(DATE + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' }))}${ev ? ' · ' + E(ev.name) : ''}</p>` : `
     <p class="kick px">GIFFEN #${d.no} · A-LEVEL ECONOMICS</p>
@@ -60,7 +63,7 @@ function slides(d) {
     const total = p.tiers.reduce((a, x) => a + x.names.length, 0), cut = (ts, max = 6) => { let left = max; return ts.map(t => p.tiers.find(x => x.t === t)).filter(Boolean).map(x => { const names = x.names.slice(0, left); left -= names.length; return { ...x, more: x.names.length - names.length, names }; }).filter(x => x.names.length); };
     const shown = [cut([5]), cut([4, 3])].filter(x => x.length), rest = total - shown.flat().reduce((a, x) => a + x.names.length, 0);
     shown.forEach((part, k) => S.push(page(d, `GIFFEN #${d.no} ▶ ANSWERS ${n}`, `ANSWERS ${n}`, `
-      <p class="kick px">ANSWERS ${n} · ${k === 0 && part[0].t === 5 ? 'THE 100s' : 'THE RARE ONES'}</p>
+      <p class="kick px">ANSWERS ${n} · ${k === 0 && part[0].t === 5 ? 'THE GIFFEN GOODS' : 'THE RARE ONES'}</p>
       <p class="prompt" style="font-size:34px;margin-top:14px">${E(p.q)}</p>
       <div class="list" data-max="60" style="margin-top:10px">${part.map(x => { const T = d.tiers[x.t - 1], a = adjText(T.p, x.adj);
         return `<div class="grp"><div class="gh px">${T.iconS}<span style="color:${T.hex}">${E(T.name)}</span><span class="muted">${T.p}</span>${a ? `<span class="adj">${E(a)}</span>` : ''}</div><p class="gl">${x.names.map(E).join('<br>')}${x.more ? `<br><i>+ ${x.more} more</i>` : ''}</p></div>`; }).join('')}</div>
@@ -85,7 +88,7 @@ function slides(d) {
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   const fails = await T.render(list, OUT); await H.closeAll();
   const ev = d.ev, hook = ev ? `Giffen #${d.no} was a ${ev.name} day: ${ev.rule.replace(/\.$/, '').replace(/\. /g, ', ').replace(/^./, c => c.toLowerCase())}.` : `Giffen #${d.no}.`;
-  const caption = `${hook} Here are the rarest answers to all ${d.prompts.length} prompts. Did you get any 100s? 👀\nPlay today's Daily: https://${URL_}\n#economics #alevel #alevels #dailygames #puzzletok #studytok\n`;
+  const caption = `${hook} Here are the rarest answers to all ${d.prompts.length} prompts. Did you get any Giffen goods? 👀\nPlay today's Daily: https://${URL_}\n#economics #alevel #alevels #dailygames #puzzletok #studytok\n`;
   fs.writeFileSync(path.join(OUT, 'caption.txt'), caption);
   if (fails.length) { console.error('SAFE-ZONE CHECK FAILED\n' + fails.join('\n')); process.exit(1); }
   console.log(`${list.length} slides + caption.txt in ${path.relative(ROOT, OUT)} (Giffen #${d.no}, ${ev ? ev.name : 'no event'}, bank ${d.rev})`);

@@ -12,7 +12,7 @@ const H = require(path.join(ROOT, 'tests/harness.js'));
 // timed from word timings measured on the audio itself (say.py --words, window.VOW).
 const VO = {
   'tea-vs-potatoes': ['Both prices go up.', 'Tea loses its queue.', 'The potato queue grows.', "That's a Giffen good."],
-  'money-printer': ["Print money, and everyone's rich?", 'Not quite.', 'Same goods, more money chasing them.', 'So every price goes up.', "That's inflation."],
+  'money-printer': ["Print money, and everyone's rich?", 'Not quite.', 'Your wallet doubles,', 'but so does every price.', "That's inflation."],
 };
 // expose a few of the game's own drawing helpers next to the test harness's export
 const mutate = html => { const m = '\n}\n</script>', at = html.lastIndexOf(m); return html.slice(0, at) + '\n;window.__X={GLYPH,fxPerson,fxText,fxTextW,money,SPR,drawScene,QUOTES,GOLD,EVENTS,TIERS};' + html.slice(at); };

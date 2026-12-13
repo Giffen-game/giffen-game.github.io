@@ -1,0 +1,69 @@
+Giffen TikTok week 14-20 December 2026. All times are Europe/London (GMT).
+Videos: the file and caption are in the folder named. Slideshows: run the command on the morning of the post; it writes the slides and caption.txt.
+
+Mon 2026-12-14 16:00  (meme, already scheduled)
+
+Mon 2026-12-14 20:30  mon-video/10-or-100-1-loans.mp4
+  caption:
+    Say your answer before the timer runs out ⏱️ Name a type of loan or credit. What did you say? 👇
+    #alevels #economics #alevelEconomics #econtok #studytok #finance
+
+Tue 2026-12-15 16:00  tue-slideshow: Yesterday's answers (Mon 14 Daily)
+  command: node tools/tiktok-daily.js 2026-12-14
+  caption:
+    (made on the day: see tiktok/daily/2026-12-14/caption.txt)
+
+Tue 2026-12-15 20:30  tue-video/tea-vs-potatoes.mp4
+  caption:
+    Same 40p rise, opposite reaction ☕🥔 Can you name another Giffen good? 👇
+    #alevels #economics #alevelEconomics #econtok #studytok #revision
+
+Wed 2026-12-16 16:00  wed-slideshow: Guess the tier (Tue 15 Daily)
+  command: node tools/tiktok-guess.js 2026-12-15 --post 2026-12-16
+  caption:
+    (made on the day: see tiktok/guess/2026-12-15/caption.txt)
+
+Wed 2026-12-16 20:30  wed-video/phone-box-1.mp4
+  caption:
+    Who said it? ☎️ Smith, Marx or Keynes? Did you get it? 👇
+    #alevels #economics #keynes #econtok #studytok
+
+Thu 2026-12-17 16:00  thu-slideshow: Yesterday's answers (Wed 16 Daily)
+  command: node tools/tiktok-daily.js 2026-12-16
+  caption:
+    (made on the day: see tiktok/daily/2026-12-16/caption.txt)
+
+Thu 2026-12-17 20:30  thu-video/10-or-100-2-government-revenue.mp4
+  caption:
+    One of these scores 100 in Giffen 🤔 A, B, C or D? 👇
+    #alevels #economics #macroeconomics #econtok #studytok
+
+Fri 2026-12-18 16:00  fri-slideshow: One prompt (Thu 17 Daily)
+  command: node tools/tiktok-prompt.js 2026-12-17 --post 2026-12-18
+  caption:
+    (made on the day: see tiktok/prompt/2026-12-17-<n>/caption.txt)
+
+Fri 2026-12-18 20:30  fri-video/money-printer.mp4
+  caption:
+    Printing money: why doesn't it make everyone rich? 💸 Explain it in five words 👇
+    #alevels #economics #macroeconomics #inflation #econtok #studytok
+
+Sat 2026-12-19 16:00  sat-slideshow: Yesterday's answers (Fri 18 Daily)
+  command: node tools/tiktok-daily.js 2026-12-18
+  caption:
+    (made on the day: see tiktok/daily/2026-12-18/caption.txt)
+
+Sat 2026-12-19 20:30  sat-video/phone-box-2.mp4
+  caption:
+    Guess the economist ☎️ Keynes, Friedman or Smith? Did you get it? 👇
+    #alevels #economics #friedman #inflation #econtok #studytok
+
+Sun 2026-12-20 16:00  sun-slideshow: Next week's market events (21-27 Dec)
+  command: node tools/tiktok-week.js 2026-12-21
+  caption:
+    (made on the day: see tiktok/week/2026-12-21/caption.txt)
+
+Sun 2026-12-20 20:30  sun-video/10-or-100-3-price-discrimination.mp4
+  caption:
+    Name a form of price discrimination before the timer runs out ⏱️ What did you say? 👇
+    #alevels #economics #alevelEconomics #econtok #studytok

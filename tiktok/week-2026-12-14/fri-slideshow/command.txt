@@ -1,0 +1,4 @@
+One prompt (Thu 17 Daily)
+Make it on the morning of 2026-12-18, after midnight (the Daily it covers has closed by then):
+  node tools/tiktok-prompt.js 2026-12-17 --post 2026-12-18
+The slides and caption.txt (the description to paste) appear in tiktok/prompt/2026-12-17-<n>/

@@ -12,7 +12,8 @@ window.PHONE = cfg => {
   const BX = ox + (PH + 4.5) * s, BY = Y0 + 14 * s;
   const QS = ENG.wrap('“' + cfg.q + '”', 760, 68, 'pix').length > 3 ? 60 : 68, QL = ENG.wrap('“' + cfg.q + '”', 760, QS, 'pix'), QLH = QS + 12, QY = 312 + cfg.hook.length * 112 + 64, QH = 50 + QL.length * QLH, NY = QY + QH + 28, NH = 112;
   return window.SCENE = { dur: END, audio: A, draw(t) {
-    ENG.bg('#02040a'); const ringing = t < ASK && (t % 1.2) < .6, z = 1 + .05 * E.seg(t, 0, END) + .06 * (1 - E.out(E.seg(t, LAND, LAND + .4))) * (t >= LAND);
+    ENG.bg('#02040a'); // during the countdown the box rings and shakes nonstop and the camera pushes in on it; a punch when the answer lands
+    const ringing = t < ASK, z = 1 + .12 * E.inOut(E.seg(t, 0, ASK)) + .06 * (1 - E.out(E.seg(t, LAND, LAND + .4))) * (t >= LAND);
     const [sx, sy] = [ENG.shake(t, ASK, 10), ENG.shake(t, LAND, 18)].reduce((a, v) => [a[0] + v[0], a[1] + v[1]], [0, 0]);
     g.setTransform(z, 0, 0, z, BX * (1 - z) + sx, BY * (1 - z) + sy);
     g.drawImage(IMG.sky, -260, Y0 - 60 * 12 + 8 * s, 180 * 12, 60 * 12);
@@ -20,7 +21,7 @@ window.PHONE = cfg => {
     g.fillStyle = '#02040a88'; g.fillRect(-200, Y0, W + 400, 48 * s); g.fillStyle = '#06090f'; g.fillRect(-200, Y0 + 48 * s, W + 400, 900);
     for (const lx of [24, 120]) { const gx = ox + lx * s + s / 2, gy = Y0 + 3 * s, gr = g.createRadialGradient(gx, gy, 10, gx, gy, 260); gr.addColorStop(0, '#ffcf5a55'); gr.addColorStop(1, '#ffcf5a00'); g.fillStyle = gr; g.fillRect(gx - 260, gy - 260, 520, 520); }
     // the red telephone box, as on the game's street; it shakes and sparks while it rings
-    const P = ENG.pen(ox + (ringing && Math.floor(t * 30) % 2 ? s / 2 : 0), Y0, s), x = PH;
+    const jit = ringing ? (Math.floor(t * 30) % 2 ? 1 : -1) * s * ((t % 1.2) < .6 ? .5 : .2) : 0, P = ENG.pen(ox + jit, Y0 - Math.abs(jit) / 2, s), x = PH;
     P(x, 4, 9, 20, '#8f1d22'); P(x, 4, 9, 1, '#b8282d'); P(x + 1, 5, 7, 2, '#ffcf5a'); P(x + 1, 8, 7, 13, '#6a1519');
     for (let yy = 9; yy < 20; yy += 3) P(x + 2, yy, 5, 2, '#ffe9a8'); P(x - 1, 23, 11, 1, '#06090f');
     { const gr = g.createRadialGradient(BX, BY, 20, BX, BY, 260); gr.addColorStop(0, '#ffe9a833'); gr.addColorStop(1, '#ffe9a800'); g.fillStyle = gr; g.fillRect(BX - 260, BY - 260, 520, 520); }
