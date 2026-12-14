@@ -1065,7 +1065,7 @@ async function statsTabsTests() {
   const bank = JSON.parse(require('fs').readFileSync(path.join(H.ROOT, 'bank.json'), 'utf8'));
   const rows = [['done', '2026-12-19', '1', '200-299', 6, 1500, 290], ['done', '2026-12-19', '7-29', '300-399', 4, 1400, 380], ['start', '2026-12-19', '', '', 20, 0, 0], ['share', '2026-12-19', '', '', 3, 0, 0],
     ['ai', '2026-12-19', '', '', 42, 0, 0], ['join', '2026-12-19', '', '', 5, 1500, 410], ['left', '2026-12-18', '2', '', 4, 0, 0],
-    ...[0, 1, 2, 3, 4, 5, 6].map(i => ['tier', '2026-12-19', String(i), i === 3 ? '0' : '5', 10, 0, 0])];
+    ...[0, 1, 2, 3, 4, 5, 6].map(i => ['tier', '2026-12-19', String(i), i === 3 ? '0' : '5', 10, 0, 0]), ...[0, 1, 2, 3, 4, 5, 6].map(i => ['tier', '2026-12-18', String(i), '2', 1, 0, 0])];
   const g = await H.openGame({ time: T + 'T12:00:00Z' }); g.reqs = [];
   await g.page.route('https://giffen-checker.giffen-game.workers.dev/**', r => { const u = new URL(r.request().url()); g.reqs.push(u.pathname);
     const send = b => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b) });
@@ -1086,6 +1086,12 @@ async function statsTabsTests() {
   await g.page.click('#t-prompts'); await g.page.waitForTimeout(200);
   const pr = await g.page.$$eval('#prompts tbody tr', trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
   check(G, 'Prompts: the latest Daily with its seven real prompt texts, average points, share with no score, hardest flagged', pr.length === 7 && pr[0][1].startsWith(bank.revs[rev][ids[0]].q) && pr[3][3] === '100%' && /Hardest/.test(pr[3][1]) && pr[0][3] === '0%' && pr[0][4] === '100%', pr);
+  const smp = await g.page.evaluate(() => document.getElementById('pSample').hidden);
+  check(G, 'Prompts (V5.21): each row says how many finished Dailies it is based on; no small-sample warning at 10', pr.every(r => r[5] === '10') && smp, { pr, smp });
+  await g.page.selectOption('#pday', '2026-12-18'); await g.page.waitForTimeout(100);
+  const few = await g.page.evaluate(() => ({ hidden: document.getElementById('pSample').hidden, text: document.getElementById('pSample').textContent, n: [...document.querySelectorAll('#prompts tbody tr')].map(tr => tr.cells[5].textContent) }));
+  check(G, 'Prompts (V5.21): a Daily with only 1 finish warns that one player can swing a whole row', !few.hidden && /Only 1 finished Daily so far/.test(few.text) && few.n.every(x => x === '1'), few);
+  await g.page.selectOption('#pday', '2026-12-19');
   const pp = await g.page.evaluate(() => [document.getElementById('spread').textContent, document.getElementById('left').textContent]);
   check(G, 'Prompts: score spread for that Daily and where unfinished Dailies stopped', /200 to 299 points\s*6/.test(pp[0]) && /Stopped after 2 of 7\s*4/.test(pp[1]), pp);
   await g.page.click('#t-answers'); await g.page.waitForTimeout(300);

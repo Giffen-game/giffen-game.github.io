@@ -318,10 +318,11 @@ function admin(req, env, cors) {
 }
 // V5.17: one query returns every kind of row, grouped. rows: [kind, day, blob3, blob4, count, sum of double2, max of double2].
 // Kinds: done (blob3 streak band, blob4 score band), tier (prompt 0-6, tier), start, share, left (answers), ai, join (leaderboard).
-// aiToday is today's live model-call count from the KV counter.
+// aiToday is today's live model-call count from the KV counter. Newest day first: if the SQL API ever caps the rows
+// returned, the oldest days are the ones left out, never today's (V5.21).
 async function stats(req, env, cors) {
   if (!env.CF_ACCOUNT_ID || !env.CF_API_TOKEN) return json({ error: 'set CF_ACCOUNT_ID and the CF_API_TOKEN secret' }, 503, cors);
-  const q = "SELECT blob1 AS kind, blob2 AS day, blob3 AS a, blob4 AS b, SUM(_sample_interval) AS n, SUM(_sample_interval * double2) AS total, MAX(double2) AS top FROM giffen_dailies WHERE timestamp > NOW() - INTERVAL '92' DAY GROUP BY kind, day, a, b ORDER BY day";
+  const q = "SELECT blob1 AS kind, blob2 AS day, blob3 AS a, blob4 AS b, SUM(_sample_interval) AS n, SUM(_sample_interval * double2) AS total, MAX(double2) AS top FROM giffen_dailies WHERE timestamp > NOW() - INTERVAL '92' DAY GROUP BY kind, day, a, b ORDER BY day DESC";
   try {
     const [r, aiToday] = await Promise.all([
       fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.CF_ACCOUNT_ID)}/analytics_engine/sql`, { method: 'POST', headers: { authorization: 'Bearer ' + env.CF_API_TOKEN }, body: q }),

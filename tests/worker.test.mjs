@@ -425,7 +425,7 @@ test('stats: needs ADMIN_KEY; returns completions per London day from the Analyt
   eq(r.j.days, [{ day: '2026-12-05', completed: 41 }, { day: '2026-12-06', completed: 57 }]);
   eq(r.j.rows[1], ['done', '2026-12-05', '1', '200-299', 11, 2750, 290]); eq(r.j.rows[2][0], 'start'); eq(r.j.aiToday, 0);
   eq([sql.length, sql[0].url, sql[0].auth], [1, 'https://api.cloudflare.com/client/v4/accounts/acc123/analytics_engine/sql', 'Bearer tok456']);
-  if (!/FROM giffen_dailies/.test(sql[0].body) || !/GROUP BY kind, day/.test(sql[0].body) || !/SUM\(_sample_interval\)/.test(sql[0].body)) throw new Error(sql[0].body);
+  if (!/FROM giffen_dailies/.test(sql[0].body) || !/GROUP BY kind, day/.test(sql[0].body) || !/SUM\(_sample_interval\)/.test(sql[0].body) || !/ORDER BY day DESC/.test(sql[0].body)) throw new Error(sql[0].body);
   globalThis.fetch = f0;
 });
 test('stats: without the account settings it says what is missing (no secrets echoed)', async () => {

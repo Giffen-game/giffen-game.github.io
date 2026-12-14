@@ -1,4 +1,10 @@
 # Changelog
+## V5.21: stats page, prompt results you can trust (stats only; gameplay, scoring, matching, saves, schedule and bank unchanged)
+- The Prompts table gains a Results column: how many finished Dailies each row is based on. When a day has fewer than 10, a warning says one player can swing a whole row, so an early "100% no score" isn't mistaken for a trend.
+- Checked: the game reports each prompt's result in the right order (14 Dec Daily replayed in a test browser) and the stats page reads it correctly. The live figures behind the reported "Hardest, 100% no score" on 14 Dec weren't inspected, since they need the admin key.
+- The checker Worker now returns its stats rows newest day first, so if Cloudflare's SQL API ever caps the rows it returns, the oldest days drop off rather than today's. Takes effect when the checker Worker is redeployed.
+- Two new regression checks in "Stats page tabs (V5.17)" and one in the Worker test. GAME_VERSION 5.21, `?v=5.21`, service-worker cache `giffen-static-v5-21-20261214`.
+
 ## V5.20: practice from the top of the home screen (design only; gameplay, scoring, matching, saves, schedule and bank unchanged)
 - The home screen's top card gains a Practice round button (Resume practice round when one is half-finished). Before the Daily it is a link under Play today's round; once the Daily is done it becomes the main button and "See today's trades" moves to a link. Previously practice was about two screens of scrolling down on a phone.
 - With no topics ticked it opens the Practice tab and shows the "Tick at least one topic" hint rather than doing nothing. The Training floor tab is unchanged.

@@ -149,8 +149,9 @@ details summary:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
     <p class="intro">How hard each of a day's seven prompts was, the spread of scores, and where unfinished Dailies stopped. Counted from V5.17 on.</p>
     <div class="panel"><div class="period" style="margin-bottom:12px"><label for="pday">Daily</label><select id="pday"></select></div>
       <p class="note" id="pEvent" style="margin:0 0 10px"></p>
-      <div class="wide"><table id="prompts"><thead><tr><th scope="col">#</th><th scope="col" class="q">Prompt</th><th scope="col">Avg points</th><th scope="col">No score</th><th scope="col">Veblen/Giffen</th></tr></thead><tbody></tbody></table></div>
-      <p class="note">“No score” is a wrong answer, a pass or running out of time.</p></div>
+      <div class="wide"><table id="prompts"><thead><tr><th scope="col">#</th><th scope="col" class="q">Prompt</th><th scope="col">Avg points</th><th scope="col">No score</th><th scope="col">Veblen/Giffen</th><th scope="col">Results</th></tr></thead><tbody></tbody></table></div>
+      <p class="note" id="pSample" hidden></p>
+      <p class="note">“No score” is a wrong answer, a pass or running out of time. “Results” is how many finished Dailies each row is based on; a finish takes a few minutes to arrive here.</p></div>
     <div class="cols">
       <div class="panel"><h2>Score spread</h2><div id="spread"></div><p class="note">That Daily's finished scores.</p></div>
       <div class="panel"><h2>Where players stopped</h2><div id="left"></div><p class="note">Dailies started but not finished in the period, by how many prompts were answered. Reported when the player next visits, two or more days later, so players who never return aren't counted.</p></div>
@@ -259,12 +260,15 @@ function renderPrompts(){
   if(days.includes(keep))sel.value=keep;
   const d=sel.value,tb=$('prompts').tBodies[0],rules=D.rules,ev=rules&&d?rules.eventFor(d):null;
   $('pEvent').textContent=ev?`Event: ${ev.name}. ${ev.rule}`:'';
-  if(!d){tb.innerHTML='<tr><td colspan="5">No finished Dailies with prompt details yet. They start arriving once V5.17 is live and the checker Worker is updated.</td></tr>'}
+  $('pSample').hidden=true;
+  if(!d){tb.innerHTML='<tr><td colspan="6">No finished Dailies with prompt details yet. They start arriving once V5.17 is live and the checker Worker is updated.</td></tr>'}
   else{const ids=rules?rules.dailyIds(d):[],rev=rules?rules.bankVersionFor(d):0,bank=D.bank&&D.bank.revs&&D.bank.revs[rev];
     const P=Array.from({length:7},()=>[0,0,0,0,0,0]);for(const r of rowsOf('tier'))if(r[1]===d&&+r[2]>=0&&+r[2]<7&&+r[3]>=0&&+r[3]<=5)P[+r[2]][+r[3]]+=r[4];
     const out=P.map((t,i)=>{const n=t.reduce((a,b)=>a+b,0),pts=rules&&n?t.reduce((a,c,k)=>a+c*rules.evPts(ev,k,i,7),0)/n:null;return{i,n,t,pts,q:bank&&bank[ids[i]]?bank[ids[i]].q:`Prompt ${i+1}`}});
     const hard=out.filter(o=>o.n).reduce((a,o)=>!a||o.t[0]/o.n>a.t[0]/a.n?o:a,null);
-    tb.innerHTML=out.map(o=>`<tr><td>${o.i+1}</td><td class="q">${esc(o.q)}${o===hard&&o.t[0]?'<span class="tag">Hardest</span>':''}</td><td>${o.pts==null?'–':fmt(Math.round(o.pts))}</td><td>${pct(o.t[0],o.n)}</td><td>${pct(o.t[4]+o.t[5],o.n)}</td></tr>`).join('')}
+    tb.innerHTML=out.map(o=>`<tr><td>${o.i+1}</td><td class="q">${esc(o.q)}${o===hard&&o.t[0]?'<span class="tag">Hardest</span>':''}</td><td>${o.pts==null?'–':fmt(Math.round(o.pts))}</td><td>${pct(o.t[0],o.n)}</td><td>${pct(o.t[4]+o.t[5],o.n)}</td><td>${fmt(o.n)}</td></tr>`).join('');
+    // With only a handful of finishes one player decides a whole row, so say so rather than let "100%" look like a trend.
+    const few=Math.max(0,...out.map(o=>o.n));$('pSample').hidden=few>=10;$('pSample').className='note warn';$('pSample').textContent=`Only ${fmt(few)} finished Dail${few===1?'y':'ies'} so far for this day, so one player can swing a whole row. Treat these as early signs, not results.`}
   const sp=new Map();for(const r of rowsOf('done'))if(r[1]===d&&r[3])sp.set(r[3],(sp.get(r[3])||0)+r[4]);
   $('spread').innerHTML=hbars(['0-99','100-199','200-299','300-399','400-499','500-599','600-699','700+'].map(k=>({label:k.replace('-',' to ')+' points',n:sp.get(k)||0})),'No scores for this Daily yet.');
   const set=new Set(lastDays(RANGE())),lf=new Map();for(const r of rowsOf('left'))if(set.has(r[1]))lf.set(r[2],(lf.get(r[2])||0)+r[4]);
