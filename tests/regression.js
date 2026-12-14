@@ -848,6 +848,20 @@ async function p1SiteTests() {
   const G = 'P1 search engines', robots = R('robots.txt'), sm = R('sitemap.xml'), html = R('index.html');
   check(G, 'robots.txt allows crawling and names the sitemap', /User-agent:\s*\*/i.test(robots) && /^Allow:\s*\/\s*$/im.test(robots) && /Sitemap:\s*https:\/\/giffen-game\.github\.io\/sitemap\.xml/i.test(robots), robots);
   check(G, 'sitemap has a lastmod date', /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(sm), sm);
+  // V5.22 SEO pages
+  const S = 'Static pages (V5.22)', today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+  const days = fs.existsSync(path.join(H.ROOT, 'answers')) ? fs.readdirSync(path.join(H.ROOT, 'answers')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort() : [];
+  check(S, 'answers archive has past days and never today or a future day', days.length > 0 && days[0] === '2026-12-01' && days.every(d => d < today), { first: days[0], last: days.at(-1), today });
+  const { dailyIds, bankVersionFor } = await import(path.join(H.ROOT, 'worker/leaderboard/rules.mjs')), bank = JSON.parse(R('bank.json')), esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const wrong = days.filter(d => { const p = R(`answers/${d}/index.html`); return !dailyIds(d).every(id => { const q = bank.revs[bankVersionFor(d)][id]; return p.includes(esc(q.q)) && q.ans.every(a => p.includes(esc(a[0]))); }) || !p.includes(`<link rel="canonical" href="https://giffen-game.github.io/answers/${d}/">`); });
+  check(S, 'each answers page lists that day\'s seven Daily prompts and all their accepted answers, with its own canonical URL', days.length && !wrong.length, wrong);
+  const titles = days.map(d => (R(`answers/${d}/index.html`).match(/<title>([^<]+)/) || [])[1]);
+  check(S, 'answers pages have unique titles', new Set(titles).size === days.length && titles.every(Boolean), titles.slice(0, 2));
+  check(S, 'sitemap lists home, how to play, the answers index and every answers page', ['/', '/how-to-play/', '/answers/'].concat(days.map(d => `/answers/${d}/`)).every(u => sm.includes(`<loc>https://giffen-game.github.io${u}</loc>`)) && !new RegExp(`answers/${today}`).test(sm), null);
+  const how = R('how-to-play/index.html'), words = how.slice(how.indexOf('<body')).replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  check(S, `how-to-play page is static text (${words} words), canonical, with a Play link`, words >= 350 && /<link rel="canonical" href="https:\/\/giffen-game\.github\.io\/how-to-play\/">/.test(how) && /<a class="btn" href="\/">Play today/.test(how) && !/<script(?! defer src='https:\/\/static\.cloudflareinsights)/.test(how), words);
+  check(S, 'footer and How to play dialog link to the how-to-play page; footer links past answers', /<footer class="foot">[\s\S]*href="\/how-to-play\/"[\s\S]*href="\/answers\/"[\s\S]*<\/footer>/.test(html) && /<dialog class="intro" id="intro"[\s\S]*?href="\/how-to-play\/"[\s\S]*?<\/dialog>/.test(html), null);
+  check(S, '404.html (noindex, links home) and llms.txt exist', /noindex/.test(R('404.html')) && /href="\/"/.test(R('404.html')) && /^# Giffen/.test(R('llms.txt')), null);
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => { try { return JSON.parse(m[1]); } catch (e) { return { bad: m[1].slice(0, 80) }; } });
   const all = ld.flatMap(x => x['@graph'] || [x]), vg = all.find(x => [].concat(x['@type']).includes('VideoGame'));
   check(G, 'JSON-LD parses and keeps the WebSite entry', ld.length && !ld.some(x => x.bad) && all.some(x => x['@type'] === 'WebSite'), ld);

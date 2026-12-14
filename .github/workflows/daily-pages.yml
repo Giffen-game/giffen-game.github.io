@@ -1,0 +1,30 @@
+# Every night, add yesterday's Daily to /answers/ and refresh sitemap.xml.
+# It only ever publishes days that are over in London (see tools/build-seo-pages.mjs).
+name: Daily answers page and sitemap
+on:
+  schedule:
+    - cron: '20 0 * * *' # 00:20 UTC = 00:20 or 01:20 in London, just after the Daily closes
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: daily-pages
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0 # sitemap lastmod reads git history
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/build-seo-pages.mjs
+      - name: Commit if anything changed
+        run: |
+          git add answers sitemap.xml
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Daily answers page and sitemap for $(date -u -d yesterday +%F)"
+          git push origin HEAD:main

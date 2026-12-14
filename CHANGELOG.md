@@ -1,4 +1,10 @@
 # Changelog
+## V5.22: search pages (gameplay, scoring, matching, saves, schedule and bank unchanged)
+- New static page /how-to-play/ (about 440 words): the daily seven prompts, the five tiers and their points, the timer, market events, Practice and the leaderboard, with Play links. Linked from the home footer and the How to play dialog.
+- New answers archive: /answers/ lists every finished Daily, and /answers/YYYY-MM-DD/ shows that day's seven prompts and all accepted answers by tier, with the day's market event. Built by `node tools/build-seo-pages.mjs` from the game's own schedule (worker/leaderboard/rules.mjs) and bank.json. It only ever writes days that are over in London, never today or later, so the leaderboard can't be spoiled.
+- sitemap.xml now lists the home page, how to play, the answers index and every answers page, with real lastmod dates. A GitHub Action (.github/workflows/daily-pages.yml) reruns the script at 00:20 UTC each night and commits yesterday's page and the new sitemap to main.
+- New llms.txt (a plain-English summary for AI search) and a styled 404.html that links back to the game.
+- New regression group "Static pages (V5.22)" (7 checks): no answers page for today or later, each page matches the game's Daily, unique titles, sitemap coverage, how-to-play links, 404 and llms.txt. GAME_VERSION 5.22, `?v=5.22`, service-worker cache `giffen-static-v5-22-20261214`. The new pages aren't in the service-worker cache: they're plain pages, always fetched fresh.
 ## V5.21: stats page, prompt results you can trust (stats only; gameplay, scoring, matching, saves, schedule and bank unchanged)
 - The Prompts table gains a Results column: how many finished Dailies each row is based on. When a day has fewer than 10, a warning says one player can swing a whole row, so an early "100% no score" isn't mistaken for a trend.
 - Checked: the game reports each prompt's result in the right order (14 Dec Daily replayed in a test browser) and the stats page reads it correctly. The live figures behind the reported "Hardest, 100% no score" on 14 Dec weren't inspected, since they need the admin key.

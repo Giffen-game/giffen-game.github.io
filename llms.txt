@@ -1,0 +1,18 @@
+# Giffen
+
+> Giffen is a free daily economics game for UK A-level Economics students and anyone who likes economics. Each day has seven open-ended prompts, 25 seconds each, and the less obvious your correct answer, the more it scores. Tagline: "Name the answer nobody else thinks of."
+
+- Free to play in the browser. No sign-up, no download; progress is saved on the player's device.
+- Fan-made. Not affiliated with any exam board.
+- Everyone gets the same seven prompts each day; a new round opens at midnight UK time.
+- Prompts are open-ended, for example "Name a cause of inflation" or "Name a pair of complementary goods". Wrong guesses cost nothing; the first accepted answer locks in.
+- Accepted answers are sorted into five rarity tiers named after types of good: Free good (10 points), Normal good (25), Luxury good (45), Veblen good (70) and Giffen good (100). Tiers are hand-curated estimates of how rare an answer is, not live player data.
+- A daily market event changes the rules, for example Flash trading (20 seconds a prompt) or Recession (Free goods 0, Giffen goods 150).
+- Unlimited Practice rounds by A-level topic, an optional daily leaderboard, and an archive of past rounds.
+- Similar in spirit to rare-answer daily trivia games such as Krillion, but about economics.
+
+## Pages
+
+- [Play Giffen](https://giffen-game.github.io/): today's daily round
+- [How to play](https://giffen-game.github.io/how-to-play/): rules, tiers, events, Practice and the leaderboard
+- [Past answers](https://giffen-game.github.io/answers/): every finished Daily's prompts and accepted answers, by tier (today's appear once the day is over)

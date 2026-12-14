@@ -538,3 +538,20 @@ body.v4-reduced .world{animation:none}
   .psign li{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:2px solid #1d2530;font:15px/1 var(--px);letter-spacing:.1em;text-transform:uppercase}
   .psign b{font-weight:400;min-width:3ch;text-align:right;background:#05080c;padding:4px 6px;border:2px solid #222b36}
 }
+
+/* V5.22 static pages: how to play, past answers, 404 (body.sp; the game never uses these classes) */
+.sp-main{max-width:760px;margin:0 auto;padding:24px max(4vw,14px) 8px}
+.sp h1{margin:0 0 12px;color:var(--amber);font:22px/1.3 var(--px);letter-spacing:.1em;text-transform:uppercase}
+.sp h2{margin:14px 0 10px;color:var(--amber);font:16px/1.4 var(--px);letter-spacing:.1em;text-transform:uppercase}
+.sp-q h2{font:17px/1.4 'Pixelify Sans',var(--tx);letter-spacing:0;text-transform:none;color:var(--cream)}
+.sp-q h2 span{display:block;margin-bottom:4px;color:var(--amber);font:13px/1.2 var(--px);letter-spacing:.12em;text-transform:uppercase}
+.sp-head{margin-bottom:18px}.sp-q{margin:0 0 18px}.sp p{margin:0 0 12px}.sp .dim{color:var(--muted)}
+.sp main a:not(.btn):not(.mlink){color:var(--amber);text-underline-offset:3px}
+.sp-kicker{font:13px/1 var(--px);letter-spacing:.12em;text-transform:uppercase}
+.sp-play .btn{display:inline-flex;align-items:center;text-decoration:none}
+.sp-tiers,.sp-days{list-style:none;margin:0;padding:0}
+.sp-tiers li,.sp-days li{padding:8px 0;border-top:1px dashed #29333f}.sp-tiers li:first-child,.sp-days li:first-child{border-top:0}
+.sp-tier{display:block;color:var(--c);font:13px/1.4 var(--px);letter-spacing:.1em;text-transform:uppercase}
+.sp-nav{display:flex;justify-content:space-between;gap:12px;margin:0 0 18px}
+.sp-foot .mlink{font-size:inherit}
+.sp a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
