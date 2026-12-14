@@ -1,4 +1,4 @@
-// Exercise the real Daily completion flow without posting a public score.
+// Exercise the real Daily completion flow against a mocked board: finishing a verified Daily enters you automatically (V5.25).
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { chromium } = require('playwright');
@@ -17,8 +17,8 @@ const origin = 'https://giffen-game.github.io';
         if (url.origin === origin) return route.fulfill({path: path.join(root, url.pathname === '/' ? 'index.html' : url.pathname)});
         if (url.pathname === '/join') {
           joins.push(req.postDataJSON());
-          const {name, score} = joins[0];
-          return route.fulfill({json:{leaders:[], count:1, mine:{name, score, rank:1}}});
+          const last = joins[joins.length-1], name = last.name || 'Elastic Bull';
+          return route.fulfill({json:{leaders:[{id:1,name,score:last.score,rank:1}], count:1, mine:{id:1,name, score:last.score, rank:1, named:!!last.name}}});
         }
         return route.fulfill(url.hostname.includes('cloudflareinsights') ? {body:''} : {json:{leaders:[], count:0, mine:null}});
       });
@@ -31,25 +31,28 @@ const origin = 'https://giffen-game.github.io';
         await page.locator('#next').click();
       }
       const dialog = page.locator('#dailyBoard');
-      assert.equal(joins.length,0);
       if (action === 'opt-out' || action === 'practice') {
         assert.equal(await dialog.isVisible(), false);
+        assert.equal(joins.length,0);
       } else {
         assert.equal(await dialog.isVisible(), true);
         assert.equal(await dialog.locator('.board-invite-score').innerText(), '0 pts');
+        await page.getByText('#1 of 1 · listed as Elastic Bull').waitFor();
+        assert.equal(joins.length,1);
+        assert.equal(joins[0].name,undefined);
+        assert.equal(joins[0].score,0);
         assert.equal(await dialog.evaluate(d=>d.scrollWidth <= d.clientWidth+1),true);
         if (action === 'post') {
           await page.locator('#boardNickname').fill('Test Player');
-          await page.getByRole('button',{name:'Add my score'}).click();
-          await page.getByText('Your score is on the board.').waitFor();
-          assert.equal(joins.length,1);
-          assert.equal(joins[0].name,'Test Player');
-          assert.equal(joins[0].score,0);
+          await page.getByRole('button',{name:'Use this name'}).click();
+          await page.getByText('Your name is on the board.').waitFor();
+          assert.equal(joins.length,2);
+          assert.equal(joins[1].name,'Test Player');
           await page.locator('#boardClose').click();
         } else {
           if (action === 'escape') await page.keyboard.press('Escape');
-          else await page.getByRole('button',{name: action === 'close' ? 'Close' : 'Not now',exact:true}).click();
-          assert.equal(joins.length,0);
+          else await page.getByRole('button',{name: action === 'close' ? 'Close' : 'Keep Elastic Bull',exact:true}).click();
+          assert.equal(joins.length,1);
         }
         assert.equal(await dialog.isVisible(),false);
         await page.reload();

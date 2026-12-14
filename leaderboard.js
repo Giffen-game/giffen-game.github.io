@@ -96,16 +96,17 @@ function setupDailyBoard(getDaily) {
       if(top<0)area.scrollIntoView({block:'start'});
     });
   }
-  function joinForm(invitation=false){
-    const form=element('form',null,'board-form'),label=element('label','Nickname'),input=element('input');
+  // V5.25: everyone who finishes a verified Daily is entered with a generated economics name, and may swap it for their own once.
+  function nameForm(mine,invitation=false){
+    const form=element('form',null,'board-form'),label=element('label','Your own nickname (optional)'),input=element('input');
     input.id='boardNickname';label.htmlFor=input.id;input.maxLength=18;input.minLength=2;input.required=true;
     input.pattern='[A-Za-z0-9][A-Za-z0-9 _\\-]{1,17}';input.autocomplete='off';input.value=stored(nameKey)||'';
-    const submit=element('button','Add my score','btn small');submit.type='submit';
-    form.append(label,input,submit,element('p','Your nickname and score will be public. If you reach the top three, Daily finishers can see your accepted answers.','dim'));
+    const submit=element('button','Use this name','btn small');submit.type='submit';
+    form.append(label,input,submit,element('p','You can change your name once today. Nicknames are public, and if you reach the top 10, Daily finishers can see your accepted answers.','dim'));
     if(invitation){
       form.classList.add('board-invite-form');
       const actions=element('div',null,'row');
-      actions.append(submit,button('Not now','link',()=>dialog.close()));
+      actions.append(submit,button('Keep '+mine.name,'link',()=>dialog.close()));
       form.append(actions);
     }
     form.onsubmit=async event=>{
@@ -115,44 +116,60 @@ function setupDailyBoard(getDaily) {
       await request('join',{name,score:view.score,record:view.record},value=>{
         try{localStorage.setItem(nameKey,value.mine.name)}catch{}
         el('boardTitle').textContent='Today’s leaderboard';
-        render(value);status.textContent='Your score is on the board.';
+        render(value);status.textContent='Your name is on the board.';
       });
       submit.disabled=false;
     };return form;
   }
+  function autoJoin(then){request('join',{score:view.score,record:view.record},then);}
   function render(value){
     content.replaceChildren();
     if(value.count===0)content.append(element('p','No scores posted yet.'));
-    // Pixel podium: rows stay in rank order for screen readers and tests; CSS puts 1st in the middle, raised.
-    const podium=element('div',null,'podium');
+    const eligible=view.record && run()?.date===view.date;
+    // Pixel podium for the top three: rows stay in rank order for screen readers and tests; CSS puts 1st in the middle, raised.
+    // Places 4 to 10 follow as a plain list.
+    const podium=element('div',null,'podium'),rest=element('ol',null,'board-rest');
     value.leaders.forEach((player,place)=>{
-      const label=player.name;
-      const eligible=view.record && run()?.date===view.date;
-      const row=eligible?button(label,'board-player',()=>compare(player)):element('p',label,'board-player');
+      const row=eligible?button(player.name,'board-player',()=>compare(player)):element('p',player.name,'board-player');
+      if(eligible){row.dataset.player=player.id;row.setAttribute('aria-pressed','false');}
+      if(place>=3){
+        row.replaceChildren(element('span','#'+player.rank,'board-rank'),element('strong',player.name),element('b',player.score+' pts'));
+        const item=element('li');item.append(row);rest.append(item);return;
+      }
       const medal=element('span',null,'medal'),step=element('span',String(player.rank),'podium-step');
       medal.setAttribute('aria-hidden','true');step.setAttribute('aria-hidden','true');
       row.replaceChildren(medal,element('span','#'+player.rank,'podium-rank sr'),element('strong',player.name),element('b',player.score+' pts'),step);
       row.dataset.rank=Math.min(3,player.rank);row.dataset.place=place+1;
-      if(eligible){row.dataset.player=player.id;row.setAttribute('aria-pressed','false');}
       podium.append(row);
     });
     if(value.leaders.length)content.append(podium);
-    if(view.record && run()?.date!==view.date){content.append(element('p','This Daily was played without leaderboard verification. You can enter with your next Daily.','dim'));return;}
+    if(value.leaders.length>3)content.append(rest);
+    if(view.record && !eligible){content.append(element('p','This Daily was played without leaderboard verification. You can enter with your next Daily.','dim'));return;}
     if(!view.record){content.append(element('p','Finish today’s Daily to compare answers.','dim'));return;}
     if(value.leaders.length)content.append(element('p','Select a player to compare answers for all seven prompts. Your Daily result is sent for verification.','dim'));
-    if(value.mine)content.append(element('p','You · #'+value.mine.rank+' of '+value.count+' · '+value.mine.score+' pts','board-totals'));
-    else content.append(joinForm());
+    if(value.mine){
+      content.append(element('p','You · '+value.mine.name+' · #'+value.mine.rank+' of '+value.count+' · '+value.mine.score+' pts','board-totals'));
+      if(!value.mine.named)content.append(nameForm(value.mine));
+    } else {
+      content.append(element('p','Adding your score…','dim'));
+      autoJoin(render);
+    }
     const area=element('section');area.id='boardCompare';area.setAttribute('aria-live','polite');content.append(area);
   }
   function invite(date){
     const daily=getDaily();
     if(dialog.open||daily.date!==date||!daily.record||run()?.date!==date)return;
     view=daily;inviting=true;
-    el('boardTitle').textContent='Add your score to today’s leaderboard?';
+    el('boardTitle').textContent='Today’s leaderboard';
     el('boardDate').textContent=date+' · London';
-    content.replaceChildren(element('p',daily.score+' pts','board-invite-score'),joinForm(true));
+    content.replaceChildren(element('p',daily.score+' pts','board-invite-score'));
     status.textContent='';
     dialog.showModal();
+    autoJoin(value=>{
+      el('boardTitle').textContent='You’re on today’s leaderboard';
+      content.append(element('p','#'+value.mine.rank+' of '+value.count+' · listed as '+value.mine.name,'board-totals'));
+      if(!value.mine.named)content.append(nameForm(value.mine,true));
+    });
   }
   function open(){
     inviting=false;el('boardTitle').textContent='Today’s leaderboard';

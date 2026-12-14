@@ -565,3 +565,11 @@ body.v4-reduced #pQ.enter,body.v4-reduced #form.enter{animation:none}
 .dfx-hud{position:absolute;left:8px;right:8px;top:8px;max-width:640px;margin:0 auto;padding:2px 8px 6px;background:var(--panel);background-clip:padding-box;border:12px solid transparent;border-image:url(art/frame.png) 4 repeat;image-rendering:pixelated}
 .dfx-hud b{display:block;font:12px/1.4 var(--px);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
 .dfx-hud span{font:16px/1.35 'Pixelify Sans',var(--tx);color:var(--cream)}
+/* V5.25 leaderboard: places 4 to 10 as a list under the podium */
+.daily-board .board-rest{list-style:none;margin:10px 0 4px;padding:0}
+.daily-board .board-rest .board-player{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:8px;align-items:baseline;margin:4px 0;background:#16202b;border-color:#364553}
+.daily-board .board-rest .board-rank{color:#a5b0bb;font:14px/1 var(--px);letter-spacing:.06em}
+.daily-board .board-rest strong{overflow-wrap:anywhere;font-weight:400;color:var(--cream)}
+.daily-board .board-rest b{color:var(--gold);font:14px/1 var(--px);letter-spacing:.08em;font-weight:400;white-space:nowrap}
+.daily-board .board-rest button.board-player:is(:hover,[aria-pressed=true]){background:#35291a;border-color:var(--amber)}
+.daily-board .board-rest button.board-player:is(:hover,[aria-pressed=true]) strong{color:var(--amber)}

@@ -40,12 +40,18 @@ const local='http://127.0.0.1:'+Number(process.env.GIFFEN_BOARD_PORT||18787);
       }else await page.locator('#pass').click();
       await page.getByRole('button',{name:i===6?'Close the session':'Next prompt',exact:true}).click();
     }
-    await page.getByRole('heading',{name:'Add your score to today’s leaderboard?'}).waitFor();
-    await page.getByRole('button',{name:'Not now'}).click();
-    assert.equal(calls.includes('/join'),false);
+    // V5.25: finishing enters you automatically under a generated economics name.
+    await page.getByRole('heading',{name:'You’re on today’s leaderboard'}).waitFor();
+    const keep=page.getByRole('button',{name:/^Keep [A-Z][a-z]+ [A-Z][a-z]+$/});await keep.waitFor();
+    const generated=(await keep.innerText()).replace('Keep ','');
+    assert.ok(await page.getByText('#5 of 5 · listed as '+generated).isVisible());
+    await keep.click();
+    assert.equal(calls.filter(c=>c==='/join').length,1);
     await page.locator('#endBoard').click();
     const leaders=page.locator('button.board-player');await leaders.first().waitFor();
-    assert.equal(await leaders.count(),3);
+    assert.equal(await leaders.count(),5,'top 3 on the podium, places 4 and 5 in the list');
+    assert.equal(await page.locator('.board-rest li').count(),2);
+    assert.ok(await page.getByText('You · '+generated+' · #5 of 5',{exact:false}).isVisible());
     for(let i=0;i<3;i++){
       await leaders.nth(i).click();
       await page.locator('.board-prompt').last().waitFor();
@@ -58,11 +64,14 @@ const local='http://127.0.0.1:'+Number(process.env.GIFFEN_BOARD_PORT||18787);
     }
     assert.ok(await page.locator('#dailyBoard').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     await page.locator('#boardNickname').fill('Browser Tester');
-    await page.getByRole('button',{name:'Add my score'}).click();
-    await page.getByText('Your score is on the board.').waitFor();
+    await page.getByRole('button',{name:'Use this name'}).click();
+    await page.getByText('Your name is on the board.').waitFor();
+    assert.ok(await page.getByText(/You · Browser Tester · #5 of 5/).isVisible());
+    assert.equal(await page.locator('#boardNickname').count(),0,'one rename only');
+    assert.equal(await page.locator('.board-rest strong').last().innerText(),'Browser Tester');
     await page.setViewportSize({width:1280,height:900});
     await page.locator('#boardClose').click();await page.reload();
-    await page.locator('#homeBoard').click();await page.getByText(/You · #/).waitFor();
+    await page.locator('#homeBoard').click();await page.getByText(/You · Browser Tester · #/).waitFor();
     await page.locator('button.board-player').first().click();await page.locator('.board-prompt').first().waitFor();
     const columns=await page.locator('.board-prompt').first().evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
     assert.equal(columns,2);
@@ -85,6 +94,6 @@ const local='http://127.0.0.1:'+Number(process.env.GIFFEN_BOARD_PORT||18787);
     await page.locator('#endBoard').click();await page.getByText(/played without leaderboard verification/).waitFor();
     assert.equal(await page.locator('button.board-player').count(),0);
     assert.deepEqual(errors,[]);
-    console.log('PASS: mobile and desktop, locked podium, full Daily with refresh, all three individual comparisons before joining, entry, saved rank and outage recovery.');
+    console.log('PASS: mobile and desktop, locked podium, full Daily with refresh, automatic entry with a generated name, top 10 list, comparisons, one rename, saved rank and outage recovery.');
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

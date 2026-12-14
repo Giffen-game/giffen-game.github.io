@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID, createHash } from 'node:crypto';
 import bundled from '../bank.json' with { type: 'json' };
-import { DailyBoard, nicknameOk, currentBank, resetBank } from '../worker/leaderboard/worker.mjs';
+import { DailyBoard, nicknameOk, currentBank, resetBank, economicsName, NAME_PARTS } from '../worker/leaderboard/worker.mjs';
 import { dailyIds, eventFor, evPts, bankVersionFor } from '../worker/leaderboard/rules.mjs';
 
 // Nicknames
@@ -38,17 +38,17 @@ const pts = [], env = { ADMIN_KEY: 'k-' + randomUUID() + '\n ', CHECKER: null, S
 const board = new DailyBoard(fakeCtx(), env);
 const call = async (action, data = {}) => { const r = await board.fetch(new Request('https://board/', { method: 'POST', body: JSON.stringify({ action, date, peer: '1.2.3.4', ...data }) })); return { status: r.status, body: await r.json() }; };
 
-async function play(name, useNew) {
+async function play(name, useNew, c = call) {
   const secret = randomUUID(), salt = randomUUID();
   const record = ids.map((id, i) => {
     const [answer, tier] = useNew && i === 0 ? ['Brand new answer', 5] : bundled.revs[rev][id].ans[0];
     return { id, answer, tier, newAnswer: false };
   });
   const score = record.reduce((n, x, i) => n + evPts(eventFor(date), x.tier, i, 7), 0);
-  assert.equal((await call('seal', { secret, slot: 0, proof: null })).status, 200);
+  assert.equal((await c('seal', { secret, slot: 0, proof: null })).status, 200);
   for (const [i, x] of record.entries()) {
     const proof = createHash('sha256').update(JSON.stringify([salt, date, i, x.id, x.answer, x.tier, x.newAnswer])).digest('hex');
-    assert.equal((await call('seal', { secret, slot: i + 1, proof })).status, 200);
+    assert.equal((await c('seal', { secret, slot: i + 1, proof })).status, 200);
   }
   return { secret, salt, record, score, name };
 }
@@ -76,4 +76,30 @@ assert.equal((await call('list')).body.count, 1);
 for (let i = 0; i < 5; i++) await call('admin-list', { adminKey: 'wrong', peer: '9.9.9.9' });
 assert.equal((await call('admin-list', { adminKey: env.ADMIN_KEY.trim(), peer: '9.9.9.9' })).status, 429, 'lockout after 5 wrong keys');
 assert.equal((await call('admin-list', { adminKey: '', peer: '5.5.5.5' })).status, 401);
-console.log('PASS: join counts for stats, nickname filter, live answer bank with fallback, admin list/remove, no rejoin after removal, wrong-key lockout.');
+
+// V5.25: generated economics names. Every pair is a valid, clean nickname; a taken name is never reused.
+for (const x of NAME_PARTS.adj) for (const y of NAME_PARTS.noun) assert.ok(nicknameOk(x + ' ' + y) && (x + ' ' + y).length <= 18, x + ' ' + y);
+const all = new Set(NAME_PARTS.adj.flatMap(x => NAME_PARTS.noun.map(y => x + ' ' + y)));
+assert.match(economicsName(n => all.has(n)), /^[A-Z][a-z]+ \d{4}$/, 'falls back to noun + number when every pair is taken');
+assert.ok(all.has(economicsName(() => false)));
+// Everyone is entered without typing a name, then may swap the generated name for their own once.
+const next = new DailyBoard(fakeCtx(), env);
+const call2 = async (action, data = {}) => { const r = await next.fetch(new Request('https://board/', { method: 'POST', body: JSON.stringify({ action, date, peer: '1.2.3.4', ...data }) })); return { status: r.status, body: await r.json() }; };
+const p1 = await play(undefined, false, call2), p2 = await play('Taken Name', false, call2);
+const auto = await call2('join', { ...p1, name: undefined });
+assert.equal(auto.status, 200, JSON.stringify(auto.body));
+assert.ok(all.has(auto.body.mine.name) && auto.body.mine.named === false, JSON.stringify(auto.body.mine));
+assert.deepEqual((await call2('join', { ...p1, name: undefined })).body, auto.body, 'auto join is idempotent');
+assert.equal((await call2('join', p2)).status, 200);
+assert.equal((await call2('join', { ...p1, name: 'b1tch' })).status, 400, 'rename still filtered');
+assert.equal((await call2('join', { ...p1, name: 'taken name' })).status, 409, 'rename cannot take a used name');
+const renamed = await call2('join', { ...p1, name: 'Adam S' });
+assert.equal(renamed.body.mine.name, 'Adam S'); assert.equal(renamed.body.mine.named, true);
+assert.equal(renamed.body.mine.id, auto.body.mine.id, 'same entry, same score');
+assert.equal((await call2('join', { ...p1, name: 'Adam Again' })).status, 400, 'only one rename');
+assert.equal((await call2('join', { ...p1, name: 'Adam S' })).status, 200, 'repeating the chosen name is a no-op');
+// Top 10, not 3
+for (let i = 0; i < 10; i++) await call2('join', await play(undefined, false, call2));
+const top = (await call2('list')).body;
+assert.equal(top.count, 12); assert.equal(top.leaders.length, 10);
+console.log('PASS: join counts for stats, nickname filter, live answer bank with fallback, admin list/remove, no rejoin after removal, wrong-key lockout, generated economics names, one-time rename, top 10.');
