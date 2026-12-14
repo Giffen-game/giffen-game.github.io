@@ -1,4 +1,10 @@
 # Changelog
+## V5.20: practice from the top of the home screen (design only; gameplay, scoring, matching, saves, schedule and bank unchanged)
+- The home screen's top card gains a Practice round button (Resume practice round when one is half-finished). Before the Daily it is a link under Play today's round; once the Daily is done it becomes the main button and "See today's trades" moves to a link. Previously practice was about two screens of scrolling down on a phone.
+- With no topics ticked it opens the Practice tab and shows the "Tick at least one topic" hint rather than doing nothing. The Training floor tab is unchanged.
+- New regression group "Practice shortcut (V5.20)" (4 checks). tests/first-player.cjs now names the Training floor button by id, since two buttons share its label. Regression 1086/1088 (2 known frozen-schedule items), worker 98/98, leaderboard unit, local Wrangler and browser, first-player and score-invite pass.
+- GAME_VERSION 5.20, `?v=5.20`, service-worker cache `giffen-static-v5-20-20261214`.
+
 ## V5.19 (review branch) — answer bank audit, stages 1–3
 - Stages 1 and 2 affect revision 6 only. Consolidate 168 redundant entries into 153 surviving groups, remove 12 ineligible groups and revise six answer labels. The AUDIT519 manifest in index.html records each survivor first, then absorbed labels, points and any replacement or excluded wording.
 - Stage 3 applies 487 increases, 94 lower-tier reductions and 105 comparator-backed reductions. Keep the 597 withheld scores unchanged. Apply the reviewed batches with Q0 R&D at 25, Q246 farm machinery at 10 and Q174 donating to Wikipedia at 45.

@@ -566,12 +566,12 @@
  },
  {
   "group": "P0-1 purpose clauses",
-  "name": "195 correct answers + the prompt's own goal never get \"wrong direction\" (Contrarian)",
+  "name": "192 correct answers + the prompt's own goal never get \"wrong direction\" (Contrarian)",
   "ok": true
  },
  {
   "group": "P0-1 purpose clauses",
-  "name": "195 correct answers + the OPPOSITE goal never score",
+  "name": "192 correct answers + the OPPOSITE goal never score",
   "ok": true
  },
  {
@@ -581,7 +581,7 @@
  },
  {
   "group": "Answer recognition: full-bank self-match sweep",
-  "name": "all 29810 active keys accepted",
+  "name": "all 29785 active keys accepted",
   "ok": true
  },
  {
@@ -897,12 +897,12 @@
  },
  {
   "group": "P1 answers (bank revision 6)",
-  "name": "q137 \"tax avoidance\" → {\"tier\":5}",
+  "name": "q137 \"tax avoidance\" → {\"tier\":4}",
   "ok": true
  },
  {
   "group": "P1 answers (bank revision 6)",
-  "name": "q137 \"tax evasion\" → {\"tier\":5}",
+  "name": "q137 \"tax evasion\" → {\"tier\":4}",
   "ok": true
  },
  {
@@ -917,7 +917,7 @@
  },
  {
   "group": "P1 answers (bank revision 6)",
-  "name": "q190 \"tax evasion\" → {\"tier\":2}",
+  "name": "q190 \"tax evasion\" → {\"tier\":3}",
   "ok": true
  },
  {
@@ -1002,21 +1002,6 @@
  },
  {
   "group": "P1 answers (bank revision 6)",
-  "name": "q137 \"tax evasion\" keeps its revision-5 tier (5)",
-  "ok": true
- },
- {
-  "group": "P1 answers (bank revision 6)",
-  "name": "q137 \"tax avoidance\" keeps its revision-5 tier (5)",
-  "ok": true
- },
- {
-  "group": "P1 answers (bank revision 6)",
-  "name": "q190 \"tax evasion\" keeps its revision-5 tier (2)",
-  "ok": true
- },
- {
-  "group": "P1 answers (bank revision 6)",
   "name": "q190 \"tax avoidance\" keeps its revision-5 tier (2)",
   "ok": true
  },
@@ -1052,6 +1037,21 @@
  },
  {
   "group": "P1 answers (bank revision 6)",
+  "name": "q137 \"tax evasion\" changes only in revision 6",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q137 \"tax avoidance\" changes only in revision 6",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q190 \"tax evasion\" changes only in revision 6",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
   "name": "53 re-rated long-named answers: new tier in revision 6, typing the name scores it, still 10 points in revision 5",
   "ok": true
  },
@@ -1072,7 +1072,7 @@
  },
  {
   "group": "V4.9 answers (bank revision 6)",
-  "name": "q271 \"police equipment\" → {\"tier\":1}",
+  "name": "q271 \"police equipment\" → {\"tier\":4}",
   "ok": true
  },
  {
@@ -1132,7 +1132,7 @@
  },
  {
   "group": "V5.3 answers (bank revision 6)",
-  "name": "q426 \"larger consumer base\" → {\"tier\":1}",
+  "name": "q426 \"larger consumer base\" → {\"tier\":4}",
   "ok": true
  },
  {
@@ -1167,7 +1167,7 @@
  },
  {
   "group": "V5.4 answers (bank revision 6)",
-  "name": "q16 \"weight-loss drugs\" → {\"tier\":3}",
+  "name": "q16 \"weight-loss drugs\" → {\"tier\":5}",
   "ok": true
  },
  {
@@ -1192,7 +1192,7 @@
  },
  {
   "group": "V5.4 answers (bank revision 6)",
-  "name": "q231 \"microfinance\" → {\"tier\":3}",
+  "name": "q231 \"microfinance\" → {\"tier\":4}",
   "ok": true
  },
  {
@@ -1202,7 +1202,7 @@
  },
  {
   "group": "V5.4 answers (bank revision 6)",
-  "name": "q82 \"yachts\" → {\"tier\":3}",
+  "name": "q82 \"yachts\" → {\"tier\":4}",
   "ok": true
  },
  {
@@ -1212,7 +1212,7 @@
  },
  {
   "group": "V5.4 answers (bank revision 6)",
-  "name": "q126 \"immigration\" → {\"tier\":1}",
+  "name": "q126 \"immigration\" → {\"tier\":3}",
   "ok": true
  },
  {
@@ -1322,7 +1322,7 @@
  },
  {
   "group": "V5.6 answers (bank revision 6)",
-  "name": "q271 \"semiconductor chips\" → {\"tier\":3}",
+  "name": "q271 \"semiconductor chips\" → {\"tier\":4}",
   "ok": true
  },
  {
@@ -1432,7 +1432,7 @@
  },
  {
   "group": "V5.9 answers (bank revision 6)",
-  "name": "q88 \"cigarettes and snus\" → {\"tier\":4}",
+  "name": "q88 \"cigarettes and snus\" → {\"tier\":5}",
   "ok": true
  },
  {
@@ -1772,7 +1772,7 @@
  },
  {
   "group": "V5.9 answers (bank revision 6)",
-  "name": "q240 \"guns\" → {\"tier\":3}",
+  "name": "q240 \"guns\" → {\"tier\":4}",
   "ok": true
  },
  {
@@ -1793,6 +1793,186 @@
  {
   "group": "V5.9 answers (bank revision 6)",
   "name": "q270 \"principal agent problem\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q0 \"research and development\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q246 \"farm machinery\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q245 \"unpaid community work\" → {\"sameAs\":\"volunteering\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q245 \"volunteering\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q27 \"strategic interdependence\" → {\"sameAs\":\"interdependence\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q101 \"pure competition\" → {\"sameAs\":\"perfect competition\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q101 \"perfect competition\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q334 \"avoid concentration\" → {\"sameAs\":\"diversification\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q334 \"diversification\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q321 \"NIM\" → {\"sameAs\":\"net interest income\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q321 \"net interest income\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q321 \"net interest margin\" → {\"sameAs\":\"net interest income\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q174 \"donating to Wikipedia\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q370 \"loan approval time\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q79 \"nickel ore\" → {\"sameAs\":\"nickel\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q79 \"nickel\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q79 \"groundwater in deep aquifers\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q79 \"fossil water\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q79 \"non-recharging deep aquifers\" → {\"sameAs\":\"fossil groundwater\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q27 \"game theory\" → {\"sameAs\":\"strategic interdependence\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q27 \"game theory\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q9 \"producer responsibility for electronic waste\" → {\"sameAs\":\"extended producer responsibility\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q98 \"fishing grounds\" → {\"sameAs\":\"fish stocks\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q21 \"financial economies\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q21 \"economies of scope\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q239 \"germanium\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q38 \"hysteresis\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q317 \"doctors\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q325 \"credit history\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q325 \"predict repayment\" → ok",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q204 \"asymmetric information\" → {\"notSameAs\":\"adverse selection\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q337 \"loss-absorbing capacity\" → {\"sameAs\":\"absorb losses\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q351 \"time pressure\" → {\"sameAs\":\"limited time\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q351 \"bounded rationality\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q366 \"low import intensity\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q366 \"lower imports\" → {\"tier\":2}",
   "ok": true
  },
  {
@@ -1932,7 +2112,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q114 \"website domain cost\" → {\"tier\":5}",
+  "name": "q114 \"website domain cost\" → {\"tier\":4}",
   "ok": true
  },
  {
@@ -2222,12 +2402,12 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q370 \"loan approval times\" → {\"tier\":4}",
+  "name": "q370 \"loan approval times\" → no",
   "ok": true
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q370 \"loan approval times\" → {\"sameAs\":\"transmission delays\"}",
+  "name": "q370 \"transmission delays\" → no",
   "ok": true
  },
  {
@@ -2422,7 +2602,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q84 \"lack of skilled workers\" → {\"tier\":5}",
+  "name": "q84 \"lack of skilled workers\" → {\"tier\":3}",
   "ok": true
  },
  {
@@ -2537,7 +2717,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q37 \"higher mortgage defaults\" → {\"tier\":4}",
+  "name": "q37 \"higher mortgage defaults\" → {\"tier\":3}",
   "ok": true
  },
  {
@@ -2547,7 +2727,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q253 \"natural gas\" → {\"tier\":2}",
+  "name": "q253 \"natural gas\" → {\"tier\":3}",
   "ok": true
  },
  {
@@ -2622,7 +2802,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q239 \"germanium\" → {\"tier\":5}",
+  "name": "q239 \"germanium ore\" → {\"tier\":5}",
   "ok": true
  },
  {
@@ -2737,7 +2917,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q238 \"real estate agents\" → {\"tier\":2}",
+  "name": "q238 \"real estate agents\" → {\"tier\":3}",
   "ok": true
  },
  {
@@ -2802,7 +2982,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q202 \"contestable\" → {\"tier\":5}",
+  "name": "q202 \"contestable\" → {\"tier\":3}",
   "ok": true
  },
  {
@@ -2847,7 +3027,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q373 \"no corruption\" → {\"tier\":2}",
+  "name": "q373 \"no corruption\" → {\"tier\":1}",
   "ok": true
  },
  {
@@ -2977,7 +3157,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q373 \"lack of corruption\" → {\"tier\":2}",
+  "name": "q373 \"lack of corruption\" → {\"tier\":1}",
   "ok": true
  },
  {
@@ -4996,6 +5176,31 @@
   "ok": true
  },
  {
+  "group": "Practice shortcut (V5.20)",
+  "name": "before the Daily: Play stays the main button, Practice round is a link beside it",
+  "ok": true
+ },
+ {
+  "group": "Practice shortcut (V5.20)",
+  "name": "the top-card button starts a practice round",
+  "ok": true
+ },
+ {
+  "group": "Practice shortcut (V5.20)",
+  "name": "after the Daily: practice becomes the main button and offers to resume; the Daily button stays as a link",
+  "ok": true
+ },
+ {
+  "group": "Practice shortcut (V5.20)",
+  "name": "with no topics ticked it opens the Practice tab and shows the hint instead of doing nothing",
+  "ok": true
+ },
+ {
+  "group": "Console",
+  "name": "no page errors around the practice shortcut",
+  "ok": true
+ },
+ {
   "group": "Answer lift",
   "name": "the lift plays after a scoring answer",
   "ok": true
@@ -5297,7 +5502,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version e5608a8 5.16 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 79fb02a 5.19 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

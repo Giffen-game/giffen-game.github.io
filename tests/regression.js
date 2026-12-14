@@ -224,6 +224,27 @@ async function midnightStraddle() {
   await g2.close();
 }
 
+async function practiceShortcutTests() {
+  // V5.20: a Practice button in the top card, promoted to the main button once the Daily is done.
+  const g = await H.openGame({ time: '2026-12-03T10:00:00Z' });
+  const { page } = g;
+  const top = () => page.evaluate(() => { const b = [...document.querySelectorAll('#hBtns button')]; return { ids: b.map(x => x.id), cls: Object.fromEntries(b.map(x => [x.id, x.className])), text: document.getElementById('hPrac').textContent }; });
+  await page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.renderHome(); });
+  const fresh = await top();
+  check('Practice shortcut (V5.20)', 'before the Daily: Play stays the main button, Practice round is a link beside it', fresh.ids[0] === 'hGo' && fresh.ids[1] === 'hPrac' && fresh.cls.hGo === 'btn' && fresh.cls.hPrac === 'link' && fresh.text === 'Practice round', fresh);
+  await page.click('#hPrac');
+  const mode = await page.evaluate(() => ({ mode: __G.S.mode, screen: document.body.dataset.screen }));
+  check('Practice shortcut (V5.20)', 'the top-card button starts a practice round', mode.mode === 'practice' && mode.screen === 'play', mode);
+  await page.evaluate(() => { __G.store.daily['2026-12-03'] = { done: true, score: 100, ids: [0, 1, 2, 3, 4, 5, 6], res: [] }; __G.renderHome(); });
+  const done = await top();
+  check('Practice shortcut (V5.20)', 'after the Daily: practice becomes the main button and offers to resume; the Daily button stays as a link', done.ids[0] === 'hPrac' && done.cls.hPrac === 'btn' && done.cls.hGo === 'link' && done.text === 'Resume practice round', done);
+  await page.evaluate(() => { delete __G.store.practice; __G.store.topics = []; __G.renderHome(); });
+  await page.click('#hPrac');
+  const none = await page.evaluate(() => ({ screen: document.body.dataset.screen, tab: __G.store.tab, hint: !document.getElementById('noTopics').hidden }));
+  check('Practice shortcut (V5.20)', 'with no topics ticked it opens the Practice tab and shows the hint instead of doing nothing', none.screen === 'home' && none.tab === 'practice' && none.hint, none);
+  check('Console', 'no page errors around the practice shortcut', !g.errors.length, g.errors);
+  await g.close();
+}
 async function flowTests() {
   // Full Daily via the UI, refresh-resume, timeout draft, late edit, share text.
   const g = await H.openGame({ time: '2026-12-03T10:00:00Z' });
@@ -1169,6 +1190,7 @@ async function statsTabsTests() {
     await inAppRollover();
     await midnightStraddle();
     await flowTests();
+    await practiceShortcutTests();
     await liftTests();
     await fxTests();
     await migrationTests();
