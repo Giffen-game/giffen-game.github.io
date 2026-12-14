@@ -983,6 +983,21 @@ async function p1SiteTests() {
   check(G, 'JSON-LD VideoGame: name, url, description, genre, free offer, browser platform, en-GB, image', vg && vg.name === 'Giffen' && vg.url === 'https://giffen-game.github.io/' && vg.description && vg.genre && vg.isAccessibleForFree === true && vg.offers && String(vg.offers.price) === '0' && /browser/i.test(vg.gamePlatform) && vg.inLanguage === 'en-GB' && /og\.png$/.test(vg.image || ''), vg);
   check(G, 'title, description, canonical, Open Graph and Twitter tags kept', /<title>[^<]+<\/title>/.test(html) && /<meta name="description" content="[^"]{50,}"/.test(html) && /<link rel="canonical" href="https:\/\/giffen-game\.github\.io\/"/.test(html) && /property="og:image"/.test(html) && /name="twitter:card"/.test(html), null);
 }
+async function homeCardTests() {
+  // V5.28: the Daily card groups the event with the daily target, and its secondary links fit a 360 px phone.
+  for (const done of [false, true]) {
+    const g = await H.openGame({ time: '2026-12-03T10:00:00Z', viewport: { width: 360, height: 800 } });
+    const r = await g.page.evaluate(done => { document.querySelectorAll('dialog[open]').forEach(d => d.close());
+      if (done) { __G.store.daily['2026-12-03'] = { done: true, score: 240, ids: [0, 1, 2, 3, 4, 5, 6], res: [] }; __G.store.practice = {}; __G.renderHome(); }
+      const c = document.querySelector('.ticketP').getBoundingClientRect(), box = document.querySelector('.hday');
+      return { grouped: box.contains(document.getElementById('dailyTarget')) && box.contains(document.getElementById('hEvent')),
+        over: [...document.querySelectorAll('.ticketP *')].filter(e => e.getBoundingClientRect().right > c.right + 1).map(e => e.id || e.className),
+        links: ['hGo', 'hPrac', 'hHow', 'hCity', 'homeBoard'].every(id => document.getElementById(id)?.getClientRects().length) }; }, done);
+    check('Home card (V5.28)', `${done ? 'after' : 'before'} the Daily: event and target share a box, all five actions show, nothing overflows at 360 px`, r.grouped && r.links && !r.over.length, r);
+    check('Console', `no page errors on the home card (${done ? 'after' : 'before'} the Daily)`, !g.errors.length, g.errors);
+    await g.close();
+  }
+}
 async function resultLayoutTests() {
   // V5.28: the expanded answer list spans the result panel on desktop (it was a ~300 px side column), every tier
   // badge keeps its icon, and the rejected guesses with their Report buttons come after the list.
@@ -1335,6 +1350,7 @@ async function statsTabsTests() {
     await p1SiteTests();
     await p1UiTests();
     await resultLayoutTests();
+    await homeCardTests();
     await wrappedTests();
     await contrarianUI();
     await auditFixes();

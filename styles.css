@@ -594,3 +594,21 @@ body.v4-reduced #pQ.enter,body.v4-reduced #form.enter{animation:none}
 /* The label column fits the longest tier badge with its icon; before, the icon was squeezed to nothing. */
 .tiers .tag svg{flex:none}
 @media(min-width:481px){.tiers li{grid-template-columns:max-content minmax(0,1fr)}.tiers .tag{min-width:11.5em}}
+
+/* ---------- V5.28: a calmer Daily card ---------- */
+/* Today's facts (event and target) share one box; then the leaderboard choice, the Play button on its own line,
+   and one quiet row of smaller links (practice, how to play, city, leaderboard) instead of four loud rows. */
+.hday{margin:0 0 14px;background:#18160d;border:2px dashed var(--brass);padding:10px 12px}
+.hday>.event,.hday>#dailyTarget{margin:0;padding:0;border:0;background:none}
+.hday>.event:not([hidden])+#dailyTarget{margin-top:8px;padding-top:8px;border-top:1px dashed #5a4a2c}
+.hday:has(>#dailyTarget:empty)>.event{margin:0}
+.hday:has(>.event[hidden]):has(>#dailyTarget:empty){display:none}
+.hact{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));justify-content:start;align-items:center;gap:0 24px;margin-top:6px}
+.hact>#hBtns{display:contents}
+.hact>#hBtns>.btn{grid-column:1/-1;justify-self:start;margin:0 0 6px}
+.hact .link,.hact>.board-open{justify-self:start;max-width:100%;white-space:normal;line-height:1.3;text-align:left}
+.hact>#hBtns>.btn{max-width:100%;white-space:normal}
+.hact .link,.hact>.board-open{min-height:44px;font:14px/1 var(--px);letter-spacing:.1em}
+.hact>.board-open{white-space:nowrap!important;margin:0;padding:0 2px;border:0;background:none;color:var(--amberD);text-decoration:underline;text-underline-offset:4px}
+.hact>.board-open:hover{color:var(--amber)}
+.ticketP .habout{margin:10px 0 0;font-size:13px}
