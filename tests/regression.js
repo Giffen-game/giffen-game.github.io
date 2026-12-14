@@ -995,6 +995,21 @@ async function homeCardTests() {
         links: ['hGo', 'hPrac', 'hHow', 'hCity', 'homeBoard'].every(id => document.getElementById(id)?.getClientRects().length) }; }, done);
     check('Home card (V5.28)', `${done ? 'after' : 'before'} the Daily: event and target share a box, all five actions show, nothing overflows at 360 px`, r.grouped && r.links && !r.over.length, r);
     check('Console', `no page errors on the home card (${done ? 'after' : 'before'} the Daily)`, !g.errors.length, g.errors);
+    if (!done) {
+      // Links stay on one line each (a wrapped label's underline overlapped its second line on a phone).
+      const one = await g.page.evaluate(() => [...document.querySelectorAll('.hact .link,.hact>.board-open')].every(e => e.getClientRects().length === 1 && e.getBoundingClientRect().height <= 46));
+      check('Home card (V5.28)', 'each secondary link sits on one line at 360 px', one, one);
+      // Settings opens from the gear in the top bar; the tab row shows six tabs and the arrow keys skip Settings.
+      await g.page.click('#setBtn');
+      const st = await g.page.evaluate(() => ({ tab: __G.store.tab, shown: !document.getElementById('tp-settings').hidden, focus: document.activeElement.id,
+        tabs: [...document.querySelectorAll('[role=tab]')].filter(t => t.getClientRects().length).length, reach: document.getElementById('tab-practice').tabIndex }));
+      await g.page.focus('#tab-city'); await g.page.evaluate(() => document.getElementById('tab-city').click()); await g.page.keyboard.press('ArrowRight');
+      const kb = await g.page.evaluate(() => __G.store.tab);
+      check('Home card (V5.28)', 'the gear opens Settings, six tabs show, the tab row stays reachable, and ArrowRight from City goes to Practice', st.tab === 'settings' && st.shown && st.focus === 'tp-settings' && st.tabs === 6 && st.reach === 0 && kb === 'practice', { st, kb });
+      await g.page.evaluate(() => __G.start('practice'));
+      const hid = await g.page.evaluate(() => !document.getElementById('setBtn').getClientRects().length);
+      check('Home card (V5.28)', 'the gear is hidden during a round', hid, hid);
+    }
     await g.close();
   }
 }

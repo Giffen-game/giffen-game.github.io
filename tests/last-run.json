@@ -3542,6 +3542,21 @@
  },
  {
   "group": "Home card (V5.28)",
+  "name": "each secondary link sits on one line at 360 px",
+  "ok": true
+ },
+ {
+  "group": "Home card (V5.28)",
+  "name": "the gear opens Settings, six tabs show, the tab row stays reachable, and ArrowRight from City goes to Practice",
+  "ok": true
+ },
+ {
+  "group": "Home card (V5.28)",
+  "name": "the gear is hidden during a round",
+  "ok": true
+ },
+ {
+  "group": "Home card (V5.28)",
   "name": "after the Daily: event and target share a box, all five actions show, nothing overflows at 360 px",
   "ok": true
  },
@@ -5707,7 +5722,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 926228d 5.27 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 3c13465 5.28 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

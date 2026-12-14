@@ -603,12 +603,23 @@ body.v4-reduced #pQ.enter,body.v4-reduced #form.enter{animation:none}
 .hday>.event:not([hidden])+#dailyTarget{margin-top:8px;padding-top:8px;border-top:1px dashed #5a4a2c}
 .hday:has(>#dailyTarget:empty)>.event{margin:0}
 .hday:has(>.event[hidden]):has(>#dailyTarget:empty){display:none}
-.hact{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));justify-content:start;align-items:center;gap:0 24px;margin-top:6px}
+/* The links never break inside a label (a wrapped label's underline ran through its second line on phones);
+   whole links wrap to the next line instead. The empty ::after forces a line break straight after Play. */
+.hact{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin-top:6px}
 .hact>#hBtns{display:contents}
-.hact>#hBtns>.btn{grid-column:1/-1;justify-self:start;margin:0 0 6px}
-.hact .link,.hact>.board-open{justify-self:start;max-width:100%;white-space:normal;line-height:1.3;text-align:left}
-.hact>#hBtns>.btn{max-width:100%;white-space:normal}
+.hact>#hBtns>.btn{order:0;max-width:100%;white-space:normal;margin:0 0 6px}
+.hact::after{content:"";order:1;flex-basis:100%}
+.hact .link,.hact>.board-open{order:2;white-space:nowrap}
 .hact .link,.hact>.board-open{min-height:44px;font:14px/1 var(--px);letter-spacing:.1em}
 .hact>.board-open{white-space:nowrap!important;margin:0;padding:0 2px;border:0;background:none;color:var(--amberD);text-decoration:underline;text-underline-offset:4px}
 .hact>.board-open:hover{color:var(--amber)}
 .ticketP .habout{margin:10px 0 0;font-size:13px}
+
+/* V5.28: Settings moves from the tabs to a gear beside Sound, so the phone tabs fit in three rows of two. */
+#tab-settings{display:none!important}
+.top{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:'logo stat set snd'}
+.top #setBtn{grid-area:set;margin:0}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'logo set snd' 'stat stat stat'}}
+body:not([data-screen=home]) #setBtn{display:none}
+@media(min-width:821px){.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:360px){.top{column-gap:8px}.top .logo{font-size:20px;gap:6px}}
