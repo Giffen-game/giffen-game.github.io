@@ -1,4 +1,10 @@
 # Changelog
+## V5.28: result screen tidy-up (design only; scoring, matching, schedule and bank unchanged)
+- Desktop: the expanded "Listed answers" now spans the whole result panel, so each tier reads as one row with its answers on one or two lines. Before, it sat in the right-hand column of the two-column desktop result (about 300 px), with the label taking a third of that, so answers wrapped every two or three words.
+- Tier badges in the answer list show their icons again. The 9.5em label column was too narrow for icon plus name, so the icon was squeezed to nothing (all tiers except Free good).
+- Order: result and Next first, then the answer list, then rejected guesses with their Report buttons. The appeal note is shorter and smaller: "Reports go to your Portfolio; today's score stays as it is."
+- Tests: new group "Result screen (V5.28)" (answer list width, tier icons, order, at 1280 px and 390 px).
+- GAME_VERSION 5.28, `?v=5.28`, service-worker cache `giffen-static-v5-28-20261214`.
 ## V5.27: more fixes from the 14 Dec audit (trophies, Margin call and teaching notes change; scoring, matching, schedule and bank answers unchanged)
 - Trophies: an answer the checker matched to a listed answer now counts like any other (Giffen hunter, Perfect information, Bull market, High-frequency trader and the rest). A brand-new answer the checker accepts still scores but doesn't count; the Trophy vault says so.
 - Daily refresh: the text in the answer box is kept when the page is closed or reloaded, and comes back with the original deadline, so the final guess can still use it. (Practice already did this.)

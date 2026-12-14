@@ -581,3 +581,16 @@ body.v4-reduced #pQ.enter,body.v4-reduced #form.enter{animation:none}
 /* V5.27 audit fixes: the miss note spans the result card above Next; the trophy-vault rule note sits on a solid back */
 .res>.note{grid-column:1/-1;margin:0}.res>.note span{display:block;margin:0 0 6px}
 #tp-trophies>.note{background:#0b1119;border:2px solid #303a48;padding:10px 12px;margin-top:12px;color:#a5b0bb}
+
+/* ---------- V5.28: result screen order and a full-width answer list on desktop ---------- */
+/* Only the "rarer answers" line and the analyst's note sit beside the score; the answer list and rejected guesses
+   span the whole panel, so each tier reads as one row instead of a narrow, word-by-word column. */
+@media(min-width:900px){
+  #reveal>.res{grid-row:1/span 2}
+  #reveal>:not(.res,.better,.note){grid-column:1/-1}
+}
+#reveal>.rtl{margin-top:14px;padding-top:10px;border-top:1px dashed #303a48}
+.rcap{font-size:13px}
+/* The label column fits the longest tier badge with its icon; before, the icon was squeezed to nothing. */
+.tiers .tag svg{flex:none}
+@media(min-width:481px){.tiers li{grid-template-columns:max-content minmax(0,1fr)}.tiers .tag{min-width:11.5em}}

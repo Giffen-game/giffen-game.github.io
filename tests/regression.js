@@ -983,6 +983,26 @@ async function p1SiteTests() {
   check(G, 'JSON-LD VideoGame: name, url, description, genre, free offer, browser platform, en-GB, image', vg && vg.name === 'Giffen' && vg.url === 'https://giffen-game.github.io/' && vg.description && vg.genre && vg.isAccessibleForFree === true && vg.offers && String(vg.offers.price) === '0' && /browser/i.test(vg.gamePlatform) && vg.inLanguage === 'en-GB' && /og\.png$/.test(vg.image || ''), vg);
   check(G, 'title, description, canonical, Open Graph and Twitter tags kept', /<title>[^<]+<\/title>/.test(html) && /<meta name="description" content="[^"]{50,}"/.test(html) && /<link rel="canonical" href="https:\/\/giffen-game\.github\.io\/"/.test(html) && /property="og:image"/.test(html) && /name="twitter:card"/.test(html), null);
 }
+async function resultLayoutTests() {
+  // V5.28: the expanded answer list spans the result panel on desktop (it was a ~300 px side column), every tier
+  // badge keeps its icon, and the rejected guesses with their Report buttons come after the list.
+  for (const w of [1280, 390]) {
+    const g = await H.openGame({ time: '2026-12-03T10:00:00Z', viewport: { width: w, height: 900 }, reducedMotion: 'reduce' });
+    const { page } = g;
+    await page.route('**/check', r => r.fulfill({ json: { verdict: 'wrong' }, headers: { 'access-control-allow-origin': '*' } }));
+    await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __G.start('daily'); });
+    await page.fill('#inp', 'zzqx nonsense'); await page.press('#inp', 'Enter');
+    await page.waitForFunction(() => !__G.S.checking);
+    await page.clock.fastForward(26000); await page.waitForSelector('#next');
+    const r = await page.evaluate(() => { const rv = document.getElementById('reveal'), d = rv.querySelector('details'); d.open = true;
+      const kids = [...rv.children];
+      return { ratio: d.getBoundingClientRect().width / rv.clientWidth, icons: [...d.querySelectorAll('.tag svg')].every(s => s.getBoundingClientRect().width > 0),
+        order: kids.indexOf(d) < kids.indexOf(rv.querySelector(':scope>.rtl')), inRes: !!rv.querySelector('.res .rtl') }; });
+    check('Result screen (V5.28)', `${w} px: the answer list spans the panel, tier icons show, rejected guesses follow the list`, r.ratio > 0.85 && r.icons && r.order && !r.inRes, r);
+    check('Console', `no page errors on the result screen at ${w} px`, !g.errors.length, g.errors);
+    await g.close();
+  }
+}
 async function p1UiTests() {
   const old = H.source(V47), now = H.source('WORK') + H.source('WORK', 'styles.css');
   const fira = (old.match(/@font-face\{font-family:'Fira Sans'[^}]*\}/g) || []).join('').length;
@@ -1314,6 +1334,7 @@ async function statsTabsTests() {
     await p1ScheduleFrozen();
     await p1SiteTests();
     await p1UiTests();
+    await resultLayoutTests();
     await wrappedTests();
     await contrarianUI();
     await auditFixes();

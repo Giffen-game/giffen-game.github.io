@@ -3511,6 +3511,26 @@
   "ok": true
  },
  {
+  "group": "Result screen (V5.28)",
+  "name": "1280 px: the answer list spans the panel, tier icons show, rejected guesses follow the list",
+  "ok": true
+ },
+ {
+  "group": "Console",
+  "name": "no page errors on the result screen at 1280 px",
+  "ok": true
+ },
+ {
+  "group": "Result screen (V5.28)",
+  "name": "390 px: the answer list spans the panel, tier icons show, rejected guesses follow the list",
+  "ok": true
+ },
+ {
+  "group": "Console",
+  "name": "no page errors on the result screen at 390 px",
+  "ok": true
+ },
+ {
   "group": "Giffen Wrapped (V5.8)",
   "name": "week runs Monday to Sunday in London dates (Mon 7 – Sun 13 Dec)",
   "ok": true
@@ -5667,7 +5687,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 87e5960 5.25 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 0766899 5.26 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]
