@@ -1,4 +1,8 @@
 # Changelog
+## V5.23: easier-to-tap past answers, matching tier wording (static pages only; gameplay, scoring, matching, saves, schedule and bank unchanged)
+- Past answers list: each day is now one whole-row link (date and market event), at least 44 px tall, instead of a short date link about 20 px tall. The previous/next day links on each answers page get the same height.
+- How to play: the five tier descriptions now use the game's own Price List words (the most obvious, common, less common, rare and the most obscure answers) instead of different phrasing.
+- Two new regression checks in "Static pages (V5.22)". GAME_VERSION 5.23, `?v=5.23`, service-worker cache `giffen-static-v5-23-20261214`.
 ## V5.22: search pages (gameplay, scoring, matching, saves, schedule and bank unchanged)
 - New static page /how-to-play/ (about 440 words): the daily seven prompts, the five tiers and their points, the timer, market events, Practice and the leaderboard, with Play links. Linked from the home footer and the How to play dialog.
 - New answers archive: /answers/ lists every finished Daily, and /answers/YYYY-MM-DD/ shows that day's seven prompts and all accepted answers by tier, with the day's market event. Built by `node tools/build-seo-pages.mjs` from the game's own schedule (worker/leaderboard/rules.mjs) and bank.json. It only ever writes days that are over in London, never today or later, so the leaderboard can't be spoiled.

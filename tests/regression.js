@@ -861,6 +861,12 @@ async function p1SiteTests() {
   const how = R('how-to-play/index.html'), words = how.slice(how.indexOf('<body')).replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
   check(S, `how-to-play page is static text (${words} words), canonical, with a Play link`, words >= 350 && /<link rel="canonical" href="https:\/\/giffen-game\.github\.io\/how-to-play\/">/.test(how) && /<a class="btn" href="\/">Play today/.test(how) && !/<script(?! defer src='https:\/\/static\.cloudflareinsights)/.test(how), words);
   check(S, 'footer and How to play dialog link to the how-to-play page; footer links past answers', /<footer class="foot">[\s\S]*href="\/how-to-play\/"[\s\S]*href="\/answers\/"[\s\S]*<\/footer>/.test(html) && /<dialog class="intro" id="intro"[\s\S]*?href="\/how-to-play\/"[\s\S]*?<\/dialog>/.test(html), null);
+  // V5.23: whole-row archive links tall enough to tap; How to play tier wording matches the game's Price List (RARITY)
+  const idx = R('answers/index.html'), css = R('styles.css'), rar = (html.match(/const RARITY=\[([^\]]*)\]/) || [])[1] || '';
+  const rows = [...idx.matchAll(/<li><a href="\/answers\/(\d{4}-\d{2}-\d{2})\/"><span class="sp-date">[^<]+<\/span> <span class="dim">· [^<]+<\/span><\/a><\/li>/g)].length;
+  const blurbs = [...how.matchAll(/<b class="sp-tier"[^>]*>[^<]*<\/b> ([^<]+)<\/li>/g)].map(m => m[1].toLowerCase()), gameWords = rar.split(',').slice(1).map(x => x.trim().replace(/^'|'$/g, '').toLowerCase());
+  check(S, 'answers index: each day is one whole-row link padded to at least 44 px; day-to-day links padded too', rows === days.length && /\.sp-days a\{display:block;padding:12px 0/.test(css) && /\.sp-nav a\{display:inline-block;padding:12px 0\}/.test(css), { rows, days: days.length });
+  check(S, 'How to play tier descriptions match the game\'s Price List wording', blurbs.length === 5 && JSON.stringify(blurbs) === JSON.stringify(gameWords), { blurbs, gameWords });
   check(S, '404.html (noindex, links home) and llms.txt exist', /noindex/.test(R('404.html')) && /href="\/"/.test(R('404.html')) && /^# Giffen/.test(R('llms.txt')), null);
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => { try { return JSON.parse(m[1]); } catch (e) { return { bad: m[1].slice(0, 80) }; } });
   const all = ld.flatMap(x => x['@graph'] || [x]), vg = all.find(x => [].concat(x['@type']).includes('VideoGame'));

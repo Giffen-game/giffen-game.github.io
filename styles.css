@@ -555,3 +555,6 @@ body.v4-reduced .world{animation:none}
 .sp-nav{display:flex;justify-content:space-between;gap:12px;margin:0 0 18px}
 .sp-foot .mlink{font-size:inherit}
 .sp a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+/* V5.23 static pages: full-row archive links and day links at least 44 px tall to tap */
+.sp-days li{padding:0}.sp-days a{display:block;padding:12px 0;text-decoration:none}.sp-days .sp-date{text-decoration:underline;text-underline-offset:3px}
+.sp-nav a{display:inline-block;padding:12px 0}

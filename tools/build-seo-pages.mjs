@@ -95,7 +95,7 @@ fs.writeFileSync(path.join(root, 'answers', 'index.html'), page({
   title: 'Past Giffen answers | Daily A-level economics game archive',
   description: 'Every past Daily Giffen: the seven economics prompts for each day and all the accepted answers by tier. Today’s answers appear here once the day is over.',
   body: `<header class="sp-head"><h1>Past Giffen answers</h1><p>Every finished Daily Giffen, with its seven economics prompts and all the accepted answers grouped by tier. Today’s round isn’t listed until it closes at midnight (UK time), so nobody can spoil the leaderboard.</p>${play}</header>
-<section class="panel sp-q"><h2>Daily rounds</h2><ul class="sp-days">${days.slice().reverse().map(k => `<li><a href="/answers/${k}/">${longDate(k)}</a> <span class="dim">· ${esc(eventFor(k).name)}</span></li>`).join('')}</ul></section>`
+<section class="panel sp-q"><h2>Daily rounds</h2><ul class="sp-days">${days.slice().reverse().map(k => `<li><a href="/answers/${k}/"><span class="sp-date">${longDate(k)}</span> <span class="dim">· ${esc(eventFor(k).name)}</span></a></li>`).join('')}</ul></section>`
 }));
 
 // lastmod: the last commit that touched a file, or today for files changed but not yet committed.
