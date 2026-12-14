@@ -3611,6 +3611,46 @@
   "ok": true
  },
  {
+  "group": "Audit fixes (V5.26)",
+  "name": "a phrase that denies a listed answer (\"not <answer>\") no longer scores as that answer (146 audit cases)",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "legitimate negatives still score (not smoking, not raising prices, no barriers to entry, not enough supply)",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "every listed answer on an active prompt still matches its own tier (positive control)",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "Practice topic buttons add up to the playable prompts",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "the leaderboard choice comes before Play and says it lists your score and shares accepted answers in the top 10",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "the privacy note says top 10, not top three",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "suggested answers show event prices (QE adds 10: 55, 80, 110), not base points",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "a reported answer says \"Saved on this device\" and offers \"Email this answer\"",
+  "ok": true
+ },
+ {
   "group": "AI checker: game side",
   "name": "bank.json matches index.html (run node tools/build-bank.js after editing the bank)",
   "ok": true
@@ -4262,7 +4302,7 @@
  },
  {
   "group": "AI checker: game side",
-  "name": "unverified final answer explains the outage and timeout",
+  "name": "unverified final answer explains the outage and timeout, and keeps the answer as a reportable row with 0 points",
   "ok": true
  },
  {

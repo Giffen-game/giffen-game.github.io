@@ -1,0 +1,147 @@
+﻿Revision,Prompt ID,Prompt,Synthetic input,Matched label,Base points,Expected behaviour
+6,2,Name a disadvantage of specialisation or the division of labour.,not Inflexibility,Inflexibility,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,8,Name a type of market failure.,not Under-consumption of merit goods,Under-consumption of merit goods,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,8,Name a type of market failure.,not Missing markets,Missing markets,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,8,Name a type of market failure.,not Network externalities not fully internalised,Network externalities not fully internalised,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,8,Name a type of market failure.,not Under-provision of information,Under-provision of information,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,8,Name a type of market failure.,not Knowledge spillovers not captured by firms,Knowledge spillovers not captured by firms,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,13,Name a cause of government failure.,not Lack of incentives,Lack of incentives,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,20,Name a reason UK house prices are so high.,not Lack of supply,Lack of supply,10,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,20,Name a reason UK house prices are so high.,not Inelastic supply,Inelastic supply,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,22,Name a cause of diseconomies of scale.,not Coordination problems,Coordination problems,10,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,23,Name a business objective other than profit maximisation.,not Social objectives,Social objectives,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,24,Name a barrier to entry.,not Lack of finance,Lack of finance,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,25,Name a characteristic of perfect competition.,not Free entry and exit,Free entry and exit,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,25,Name a characteristic of perfect competition.,not No advertising,No advertising,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,25,Name a characteristic of perfect competition.,not No transaction costs,No transaction costs,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,25,Name a characteristic of perfect competition.,not No government intervention,No government intervention,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,27,Name a feature of an oligopoly.,not Non-price competition,Non-price competition,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,31,Name a factor that affects the supply of labour to an occupation.,not Non-monetary benefits,Non-monetary benefits,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,33,Name a cause of labour immobility.,not Lack of information,Lack of information,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,33,Name a cause of labour immobility.,not Children's schooling,Children's schooling,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,33,Name a cause of labour immobility.,not Occupational licensing,Occupational licensing,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,33,Name a cause of labour immobility.,not Language barriers,Language barriers,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,33,Name a cause of labour immobility.,not Lack of childcare,Lack of childcare,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,33,Name a cause of labour immobility.,not Cost of retraining,Cost of retraining,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,39,Name a macroeconomic objective of the UK government.,not Balance of payments equilibrium,Balance of payments equilibrium,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,39,Name a macroeconomic objective of the UK government.,not Balanced budget,Balanced budget,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,45,Name a limitation of using GDP to compare living standards.,not Ignores inequality,Ignores inequality,10,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,45,Name a limitation of using GDP to compare living standards.,not Hidden economy,Hidden economy,10,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,45,Name a limitation of using GDP to compare living standards.,not Ignores externalities,Ignores externalities,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,45,Name a limitation of using GDP to compare living standards.,not Population size,Population size,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,45,Name a limitation of using GDP to compare living standards.,not Ignores happiness,Ignores happiness,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,45,Name a limitation of using GDP to compare living standards.,not Price differences in non-traded goods,Price differences in non-traded goods,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,46,Name a cause of a current account deficit.,not Poor non-price competitiveness,Poor non-price competitiveness,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,48,Name a form of protectionism.,not Non-tariff barriers,Non-tariff barriers,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,55,Name a problem with a planned (command) economy.,not Lack of incentives,Lack of incentives,10,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,55,Name a problem with a planned (command) economy.,not Lack of choice,Lack of choice,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,55,Name a problem with a planned (command) economy.,not Planners lack information,Planners lack information,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,55,Name a problem with a planned (command) economy.,not Lack of innovation,Lack of innovation,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,55,Name a problem with a planned (command) economy.,not Lack of consumer sovereignty,Lack of consumer sovereignty,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,55,Name a problem with a planned (command) economy.,not Lack of competition,Lack of competition,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,55,Name a problem with a planned (command) economy.,not Slow to respond to change,Slow to respond to change,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,55,Name a problem with a planned (command) economy.,not No price signals,No price signals,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,56,Name an advantage of a free market economy.,not Decentralised decisions,Decentralised decisions,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,59,Name a problem with barter.,not Double coincidence of wants,Double coincidence of wants,10,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,59,Name a problem with barter.,not No common measure of value,No common measure of value,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,59,Name a problem with barter.,not Indivisibility,Indivisibility,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,59,Name a problem with barter.,not Hard to store wealth,Hard to store wealth,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,59,Name a problem with barter.,not No standard of deferred payment,No standard of deferred payment,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,59,Name a problem with barter.,not Hard to carry goods,Hard to carry goods,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,64,Name a way the government could increase consumption of a merit good.,not Free preventive health checks,Free preventive health checks,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,65,Name a disadvantage of using an indirect tax to correct a negative externality.,not Inelastic demand,Inelastic demand,10,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,65,Name a disadvantage of using an indirect tax to correct a negative externality.,not Hard to measure the external cost,Hard to measure the external cost,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,65,Name a disadvantage of using an indirect tax to correct a negative externality.,not Doesn't address the cause,Doesn't address the cause,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,67,Name a factor that shifts the demand curve for labour.,not Non-wage costs,Non-wage costs,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,68,Name a cause of labour market failure.,not Information failure,Information failure,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,68,Name a cause of labour market failure.,not Under-provision of training,Under-provision of training,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,69,Name an argument against raising the national minimum wage.,not Poorly targeted,Poorly targeted,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,85,Name a disadvantage of a free market economy.,not Underprovision of public goods,Underprovision of public goods,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,85,Name a disadvantage of a free market economy.,not Exploitation of workers,Exploitation of workers,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,85,Name a disadvantage of a free market economy.,not Basic needs not met,Basic needs not met,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,85,Name a disadvantage of a free market economy.,not Lack of healthcare for the poor,Lack of healthcare for the poor,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,86,Name an advantage of a planned economy.,not No monopoly profits,No monopoly profits,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,86,Name an advantage of a planned economy.,not Avoids wasteful duplication,Avoids wasteful duplication,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,86,Name an advantage of a planned economy.,not Economic stability,Economic stability,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,86,Name an advantage of a planned economy.,not No wasteful advertising,No wasteful advertising,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,100,Name a reason agricultural prices are volatile.,not Inelastic supply,Inelastic supply,10,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,100,Name a reason agricultural prices are volatile.,not Perishability,Perishability,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,102,Name a characteristic of monopolistic competition.,not Differentiated products,Differentiated products,10,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,102,Name a characteristic of monopolistic competition.,not Non-price competition,Non-price competition,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,105,Name a factor that makes collusion more likely in an oligopoly.,not Inelastic market demand,Inelastic market demand,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,107,Name a reason small firms survive.,not Few economies of scale in the industry,Few economies of scale in the industry,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,107,Name a reason small firms survive.,not Owner's objectives,Owner's objectives,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,110,Name a possible benefit of monopoly.,not Natural monopoly efficiency,Natural monopoly efficiency,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,111,Name a cost of monopoly.,not Reduced consumer choice,Reduced consumer choice,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,116,Name a feature of a contestable market.,not Access to the same technology,Access to the same technology,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,116,Name a feature of a contestable market.,not No brand loyalty,No brand loyalty,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,116,Name a feature of a contestable market.,not Number of firms doesn't matter,Number of firms doesn't matter,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,116,Name a feature of a contestable market.,not Deregulation,Deregulation,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,121,Name a reason a firm might pay above the market wage.,not Reduce staff turnover,Reduce staff turnover,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,121,Name a reason a firm might pay above the market wage.,not Skills shortage,Skills shortage,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,129,Name a cost of economic growth.,not Skills bottlenecks,Skills bottlenecks,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,139,Name a reason the multiplier effect might be small.,not Low marginal propensity to consume,Low marginal propensity to consume,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,139,Name a reason the multiplier effect might be small.,not Near full capacity,Near full capacity,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,140,Name a limitation of fiscal policy.,not Can't fix supply side problems,Can't fix supply side problems,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,141,Name a limitation of monetary policy.,not Liquidity trap,Liquidity trap,10,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,141,Name a limitation of monetary policy.,not Banks not lending,Banks not lending,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,141,Name a limitation of monetary policy.,not Can't fix supply shocks,Can't fix supply shocks,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,141,Name a limitation of monetary policy.,not Expectations not anchored,Expectations not anchored,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,142,Name a group that loses out from unexpected inflation.,not Workers whose pay doesn't keep up,Workers whose pay doesn't keep up,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,153,Name an advantage of a fixed exchange rate.,not Less exchange rate risk,Less exchange rate risk,10,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,153,Name an advantage of a fixed exchange rate.,not Lower transaction costs,Lower transaction costs,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,158,Name a benefit of joining a trading bloc.,not Trade creation,Trade creation,10,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,159,Name a cost of joining a trading bloc.,not Loss of control over trade policy,Loss of control over trade policy,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,159,Name a cost of joining a trading bloc.,not Loss of monetary policy,Loss of monetary policy,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,159,Name a cost of joining a trading bloc.,not Retaliation from non members,Retaliation from non members,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,160,Name an item on a commercial bank's balance sheet.,not Non-controlling interest,Non-controlling interest,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,162,Name a type of loan or credit.,not Non-recourse loan,Non-recourse loan,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,169,Name an example of a nudge.,not Opt-out organ donation,Opt-out organ donation,10,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,169,Name an example of a nudge.,not Removing sweets from checkouts,Removing sweets from checkouts,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,170,Name a reason consumers might not act rationally.,not Bounded rationality,Bounded rationality,10,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,170,Name a reason consumers might not act rationally.,not Impulse buying,Impulse buying,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,170,Name a reason consumers might not act rationally.,not Limited cognitive ability,Limited cognitive ability,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,173,Name a criticism of nudges.,not Effects don't last,Effects don't last,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,173,Name a criticism of nudges.,not Doesn't work for everyone,Doesn't work for everyone,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,173,Name a criticism of nudges.,not Replication problems,Replication problems,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,173,Name a criticism of nudges.,not Lack of transparency,Lack of transparency,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,173,Name a criticism of nudges.,not Ignores structural causes,Ignores structural causes,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,174,Name an example of altruism or fairness in economic decisions.,not Rejecting unfair offers,Rejecting unfair offers,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,174,Name an example of altruism or fairness in economic decisions.,not Not raising prices in a crisis,Not raising prices in a crisis,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,174,Name an example of altruism or fairness in economic decisions.,not Paying taxes honestly,Paying taxes honestly,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,174,Name an example of altruism or fairness in economic decisions.,not Lending to friends interest free,Lending to friends interest free,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,175,Name an assumption of traditional economics that behavioural economics challenges.,not Consistent preferences,Consistent preferences,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,175,Name an assumption of traditional economics that behavioural economics challenges.,not Time consistency,Time consistency,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,175,Name an assumption of traditional economics that behavioural economics challenges.,not Independence of others,Independence of others,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,175,Name an assumption of traditional economics that behavioural economics challenges.,not Framing doesn't matter,Framing doesn't matter,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,177,Name a behavioural reason people under-save for retirement.,not Lack of financial knowledge,Lack of financial knowledge,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,177,Name a behavioural reason people under-save for retirement.,not Low salience of retirement,Low salience of retirement,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,177,Name a behavioural reason people under-save for retirement.,not Herd behaviour,Herd behaviour,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,178,Name a behavioural reason people overconsume demerit goods.,not Present bias,Present bias,10,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,178,Name a behavioural reason people overconsume demerit goods.,not Underestimating the harm,Underestimating the harm,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,178,Name a behavioural reason people overconsume demerit goods.,not Lack of self control,Lack of self control,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,178,Name a behavioural reason people overconsume demerit goods.,not Bounded rationality,Bounded rationality,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,180,Name a concept from game theory.,not Non-zero-sum game,Non-zero-sum game,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,183,Name a barrier to economic development.,not Poor infrastructure,Poor infrastructure,10,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,183,Name a barrier to economic development.,not Lack of property rights,Lack of property rights,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,183,Name a barrier to economic development.,not Lack of access to credit,Lack of access to credit,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,187,Name an argument against foreign aid.,not Goes to the wrong people,Goes to the wrong people,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,187,Name an argument against foreign aid.,not Trade not aid,Trade not aid,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,190,Name a cost of multinational companies in developing countries.,not Crowding out local firms,Crowding out local firms,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,194,Name a feature of a developing economy.,not Lack of clean water,Lack of clean water,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,233,Name a source of foreign-exchange earnings for a country.,not Airline and airport services sold to non-residents,Airline and airport services sold to non-residents,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,244,Name a reason a country may not specialise completely even with comparative advantage.,not Non-traded services,Non-traded services,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,274,Name a reason a government might regulate rather than tax.,not Non-price responsive behaviour,Non-price responsive behaviour,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,278,Name an example of a sunk cost for a firm.,not Non-refundable deposit,Non-refundable deposit,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,278,Name an example of a sunk cost for a firm.,not Non-transferable software development expenditure,Non-transferable software development expenditure,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,287,Name a reason a firm may choose outsourcing.,not Reduce coordination burden in non-core tasks,Reduce coordination burden in non-core tasks,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,305,Name a reason an employer may have monopsony power.,not Non-compete clauses,Non-compete clauses,45,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,309,Name a reason the unemployment rate may make the labour market look healthier than it is.,not People not seeking work,People not seeking work,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,348,Name a real-world situation in which social norms can influence behaviour.,not Smoking,Smoking,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,348,Name a real-world situation in which social norms can influence behaviour.,not Littering,Littering,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,350,Name a way a consumer could reduce the effect of impulse buying.,not Don't shop hungry,Don't shop hungry,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,358,Name a potential source of bias in consumer online reviews.,not Non-response bias,Non-response bias,100,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,394,Name a cost that can reduce the gains from international trade.,not Non-tariff barriers,Non-tariff barriers,70,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,398,Name a reason a fall in the exchange rate might not improve the current account.,not Marshall-Lerner condition not satisfied,Marshall-Lerner condition not satisfied,25,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,408,Name a possible cost of membership in a currency union.,not Cannot devalue,Cannot devalue,10,Do not silently award the original label. Review meaning and preserve legitimate negation.
+6,413,Name a way a firm can reduce exposure to exchange-rate risk.,not Non-deliverable forward,Non-deliverable forward,100,Do not silently award the original label. Review meaning and preserve legitimate negation.

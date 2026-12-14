@@ -573,3 +573,8 @@ body.v4-reduced #pQ.enter,body.v4-reduced #form.enter{animation:none}
 .daily-board .board-rest b{color:var(--gold);font:14px/1 var(--px);letter-spacing:.08em;font-weight:400;white-space:nowrap}
 .daily-board .board-rest button.board-player:is(:hover,[aria-pressed=true]){background:#35291a;border-color:var(--amber)}
 .daily-board .board-rest button.board-player:is(:hover,[aria-pressed=true]) strong{color:var(--amber)}
+/* V5.26 audit fixes: the leaderboard choice sits above Play with a plain explanation */
+.board-opt{align-items:flex-start}
+.board-opt small{display:block;font-size:.76rem;color:#a5b0bb;margin-top:.15rem}
+.board-opt input{margin-top:.15rem;height:1rem;min-height:0}
+.rtry .apd{line-height:1.4}.rtry .apd+.mlink{min-height:30px;display:inline-flex;align-items:center}

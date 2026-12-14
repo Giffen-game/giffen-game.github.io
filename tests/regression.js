@@ -552,6 +552,43 @@ async function contrarianUI() {
   await g.close();
 }
 
+// ---- V5.26: fixes from the 14 Dec 2026 product audit ----
+async function auditFixes() {
+  const G = 'Audit fixes (V5.26)';
+  const g = await H.openGame({ time: NOON('2026-12-14') }), p = g.page;
+  // The audit's 146 synthetic denials ("not language barriers"); only Q348 lists "not smoking"/"not littering" as real answers.
+  const rows = require('fs').readFileSync(require('path').join(__dirname, 'audit-negation-cases.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(',')).map(r => ({ id: +r[1], input: r[3], label: r[4] }));
+  const neg = await p.evaluate(rows => rows.map(x => { const q = __G.Q.find(y => y.id === x.id), m = __G.match(x.input, q); return { ...x, got: m && !m.want ? m.a.name : null }; }), rows);
+  const wrong = neg.filter(x => x.got === x.label && x.id !== 348);
+  check(G, 'a phrase that denies a listed answer ("not <answer>") no longer scores as that answer (146 audit cases)', rows.length === 146 && !wrong.length, wrong.slice(0, 5));
+  const keep = await p.evaluate(() => [[348, 'not smoking', 'Smoking'], [174, 'not raising prices in a crisis', 'Not raising prices in a crisis'], [174, 'not raising prices during a crisis', 'Not raising prices in a crisis'], [25, 'no barriers to entry', 'Free entry and exit'], [20, 'not enough supply', 'Lack of supply'], [55, 'no price signals', 'No price signals']].map(([id, s, want]) => { const m = __G.match(s, __G.Q.find(q => q.id === id)); return [s, m && m.a.name, want]; }));
+  check(G, 'legitimate negatives still score (not smoking, not raising prices, no barriers to entry, not enough supply)', keep.every(([, got, want]) => got === want), keep);
+  const pos = await p.evaluate(() => { const bad = []; let n = 0; for (const q of __G.ACTIVE) for (const a of q.ans) { n++; const m = __G.match(a.name, q); if (!m || m.want || m.a.tier !== a.tier) bad.push([q.id, a.name]); } return { n, bad: bad.slice(0, 5) }; });
+  check(G, 'every listed answer on an active prompt still matches its own tier (positive control)', pos.n > 8000 && !pos.bad.length, pos);
+  // Practice topic buttons count the prompts that can actually be drawn.
+  const chips = await p.evaluate(() => ({ sum: [...document.querySelectorAll('#chips small')].reduce((a, b) => a + +b.textContent, 0), active: __G.ACTIVE.length }));
+  check(G, 'Practice topic buttons add up to the playable prompts', chips.sum === chips.active, chips);
+  // Leaderboard choice sits above Play and says what is shared; the footer says top 10.
+  const home = await p.evaluate(() => { const l = document.getElementById('boardOptLabel'), b = document.getElementById('hGo'); return { above: !!(l && b && (l.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)), text: l.textContent, priv: document.getElementById('privNote').textContent }; });
+  check(G, 'the leaderboard choice comes before Play and says it lists your score and shares accepted answers in the top 10', home.above && /random name/.test(home.text) && /top 10/.test(home.text), home.text);
+  check(G, 'the privacy note says top 10, not top three', /top 10/.test(home.priv) && !/top three/.test(home.priv), home.priv);
+  // Suggested answers show what they'd pay under today's event (QE: +10).
+  await p.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('practice'); __G.S.ev = __G.EVENTS.find(e => e.id === 'qe'); __G.S.list[__G.S.i] = __G.Q.find(q => q.id === 33); });
+  await p.click('#pass'); await p.waitForSelector('#next');
+  const better = await p.evaluate(() => document.querySelector('#reveal .better')?.textContent || '');
+  const nums = (better.match(/\((\d+)\)/g) || []).map(x => +x.slice(1, -1));
+  check(G, 'suggested answers show event prices (QE adds 10: 55, 80, 110), not base points', nums.length > 0 && nums.every(n => [55, 80, 110].includes(n)), better);
+  await g.close();
+  // An appealed answer says where it went (this device) and offers the email.
+  const a = await H.openGame({ time: NOON('2026-12-14'), mutate: AI_OFF });
+  await a.page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('practice'); __G.S.list[__G.S.i] = __G.Q.find(q => q.id === 33); });
+  await a.page.fill('#inp', 'zzqx made up'); await a.page.press('#inp', 'Enter'); await a.page.click('#pass'); await a.page.waitForSelector('#reveal [data-k]');
+  await a.page.click('#reveal [data-k]');
+  const ap = await a.page.evaluate(() => ({ text: document.querySelector('#reveal .rtry')?.textContent || '', mail: !!document.querySelector('#reveal .rtry a[href^="mailto:"]') }));
+  check(G, 'a reported answer says "Saved on this device" and offers "Email this answer"', /Saved on this device/.test(ap.text) && !/Reported/.test(ap.text) && /Email this answer/.test(ap.text) && ap.mail, ap);
+  await a.close();
+}
+
 // ---- AI answer checker (client side). The Worker is always mocked or unreachable here. ----
 const AI_ON = h => h.replace(/const AI_URL='[^']*'/, "const AI_URL='https://ai.test/check'");
 const AI_OFF = h => h.replace(/const AI_URL='[^']*'/, "const AI_URL=''");
@@ -674,7 +711,7 @@ async function aiTests() {
       await g.page.evaluate(([mode, q]) => { __G.start(mode); if (q != null) __G.S.list[__G.S.i] = __G.Q[q]; }, [mode, q]);
       if (text) { await g.page.fill('#inp', text); }
       await g.page.clock.fastForward(26000); await g.page.waitForSelector('#next', { timeout: 6000 });
-      const r = await g.page.evaluate(() => { const r = __G.S.res[0]; return { t: r.tier, to: r.timeout, ms: r.ms, aiv: r.aiv, name: r.ans && r.ans.name, tries: r.tries.map(x => x.i), title: document.getElementById('reveal').textContent.slice(0, 200) }; });
+      const r = await g.page.evaluate(() => { const r = __G.S.res[0]; return { t: r.tier, to: r.timeout, ms: r.ms, aiv: r.aiv, name: r.ans && r.ans.name, tries: r.tries.map(x => x.i), title: document.getElementById('reveal').textContent.slice(0, 200), rows: document.querySelector('#reveal .rtry')?.textContent || '' }; });
       const saved = await g.page.evaluate(() => localStorage.getItem('giffen-v1'));
       await g.close(); return { r, hits: g.hits, saved }; };
     const m = await fin({ text: 'zzqx reworded', reply: () => ({ verdict: 'match', id: 0 }) });
@@ -685,7 +722,8 @@ async function aiTests() {
     const w = await fin({ text: 'zzqx nonsense' });
     check(G, 'final guess (V5.0): a wrong final guess is one check, kept as a rejected guess, then "Out of time" with 0', w.hits.length === 1 && w.r.t === 0 && w.r.to && w.r.tries.includes('zzqx nonsense'), w);
     const failed = await fin({text:'zzqx final', reply:() => ({verdict:'unavailable'})});
-    check(G, 'unverified final answer explains the outage and timeout', failed.r.to && failed.r.t === 0 && !failed.r.tries.length && /checker unavailable/i.test(failed.r.title), failed.r);
+    // V5.26 (audit): the unchecked final answer is kept as a 0-point rejected row, so it can still be reported (was: no row).
+    check(G, 'unverified final answer explains the outage and timeout, and keeps the answer as a reportable row with 0 points', failed.r.to && failed.r.t === 0 && failed.r.tries.length === 1 && failed.r.tries[0] === 'zzqx final' && /checker unavailable/i.test(failed.r.title) && /not checked in time/.test(failed.r.rows), failed.r);
     const e = await fin({});
     check(G, 'final guess (V5.0): an empty box is "Out of time" with no check', e.hits.length === 0 && e.r.t === 0 && e.r.to, e);
     const n5 = await fin({ time: NOON('2026-12-05'), mode: 'daily', text: 'zzqx brand new idea', reply: () => ({ verdict: 'new', id: null }) });
@@ -1155,6 +1193,7 @@ async function statsTabsTests() {
     if (process.env.ONLY === 'p1') { const g = await H.openGame({ time: NOON('2026-12-03') }); await g.page.evaluate(PAGE_HELPERS); await matcherTests(g.page); await dailyTests(g.page); await p1BankTests(g.page); await p1RotationTests(g.page); await p1ShareSweep(g.page); await g.close(); await p1FrozenRevs(); await p1ScheduleFrozen(); await p1SiteTests(); await p1UiTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'wrapped') { await wrappedTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'chart') { await liftTests(); throw 'ONLY'; }
+    if (process.env.ONLY === 'audit') { await auditFixes(); throw 'ONLY'; }
     if (process.env.ONLY === 'ai') { await aiTests(); await statsTests(); await statsPageTests(); await statsTabsTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
     const g = await H.openGame({ time: NOON('2026-12-03') });
     await g.page.evaluate(PAGE_HELPERS);
@@ -1226,6 +1265,7 @@ async function statsTabsTests() {
     await p1UiTests();
     await wrappedTests();
     await contrarianUI();
+    await auditFixes();
     await aiTests();
     await statsTests();
     await statsPageTests(); await statsTabsTests();

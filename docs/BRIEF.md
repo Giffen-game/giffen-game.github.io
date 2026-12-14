@@ -248,7 +248,7 @@ The Portfolio contains historical Daily performance, average score and percentag
 
 12. REPORTING AND EDUCATIONAL FEEDBACK
 
-A rejected answer can be reported after a question settles or in the final review, even when the player subsequently answered correctly. This is essential for finding missing valid answers. Reports include prompt identity, exact typed answer, mode, date, game version and bank revision in relevant records/feedback text. Players can copy their local feedback or initiate an email. Reports are not automatically sent to the creator and do not feed an online database.
+A rejected answer can be reported after a question settles or in the final review, even when the player subsequently answered correctly. This is essential for finding missing valid answers. Reports include prompt identity, exact typed answer, mode, date, game version and bank revision in relevant records/feedback text. Players can copy their local feedback or initiate an email. Reports are not automatically sent to the creator and do not feed an online database. Since V5.26 a reported answer says "Saved on this device" with an "Email this answer" link, and a final answer the checker couldn't verify in time is kept as a 0-point rejected row so it can still be reported.
 
 A report or appeal does not award points in the current system. Historical practice appeals may retain saved scores from previous versions. Do not reintroduce automatic self-awarded appeal points: they undermine fair scoring and permit arbitrary answers to score. An unrecognised answer is not necessarily economically incorrect, which is why the text "Not on the list" and a feedback mechanism are useful.
 
