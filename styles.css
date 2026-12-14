@@ -445,10 +445,6 @@ button.logo {background:none;border:0;color:inherit;cursor:pointer;padding:0}
 .foot{width:calc(100% - 2*max(4vw,14px));max-width:calc(1120px - 2*max(4vw,14px));margin:calc(var(--s)*6) auto 0;padding:12px 16px 14px}
 @media(max-width:600px){.panel{padding-inline:14px}.ph,.tabs{margin-inline:-14px}.ph{padding-inline:14px}}
 /* answer lift (index.html lift()) */
-.lift{grid-column:1/-1;position:relative;justify-self:start;max-width:100%;border:2px solid #06090f;box-shadow:0 0 0 2px #6b4b22;margin:2px 2px 4px;cursor:default}
-.lift canvas{display:block;image-rendering:pixelated}
-.lift-l{position:absolute;font:12px/1 var(--px);letter-spacing:.08em;color:#6d7885;white-space:nowrap;padding-top:6px}
-.lift-l.on{color:var(--c)}
 .field{position:relative}
 .field.way::after{content:"";position:absolute;right:10px;top:50%;width:12px;height:18px;margin-top:-9px;pointer-events:none;image-rendering:pixelated;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 6' shape-rendering='crispEdges'%3E%3Cpath fill='%23ff5a4f' d='M1 0h2v4H1zM0 3h4v1H0zM1 4h2v1H1z'/%3E%3Cpath fill='%23ff5a4f' d='M1.5 5h1v1h-1z' opacity='.6'/%3E%3C/svg%3E") center/contain no-repeat;
@@ -558,3 +554,9 @@ body.v4-reduced .world{animation:none}
 /* V5.23 static pages: full-row archive links and day links at least 44 px tall to tap */
 .sp-days li{padding:0}.sp-days a{display:block;padding:12px 0;text-decoration:none}.sp-days .sp-date{text-decoration:underline;text-underline-offset:3px}
 .sp-nav a{display:inline-block;padding:12px 0}
+/* V5.24 day chart: a full-screen price chart of the round after each answer (index.html dayFX) */
+#dayFX{position:fixed;inset:0;z-index:50;background:#0b1016;cursor:pointer;touch-action:none}
+#dayFX canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.dfx-hud{position:absolute;left:8px;right:8px;top:8px;max-width:640px;margin:0 auto;padding:2px 8px 6px;background:var(--panel);background-clip:padding-box;border:12px solid transparent;border-image:url(art/frame.png) 4 repeat;image-rendering:pixelated}
+.dfx-hud b{display:block;font:12px/1.4 var(--px);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.dfx-hud span{font:16px/1.35 'Pixelify Sans',var(--tx);color:var(--cream)}

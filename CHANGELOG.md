@@ -1,4 +1,11 @@
 # Changelog
+## V5.24: your day as a full-screen price chart after each answer (design only; gameplay, scoring, matching, saves, schedule and bank unchanged)
+- Replaces the V5.12 answer lift. After each answer the whole screen becomes the round's price chart (GIFX · YOUR DAY, or PRACTICE): each answer adds three candles from the previous close to the new one, the scale zooms out as the total climbs, and prompts 1 to 7 along the bottom light up in their tier colours. The screen takes the tier's colour, a tag beside the newest candle says what it earned ("VEBLEN +70", "NO TRADE", "OUT OF TIME") and a ticker runs along the bottom with the new close.
+- Veblen and Giffen goods bring ticker tape; a Giffen good puts up a brass "ALL-TIME HIGH" board; a zero dips red and flatlines. About 1.6 s for most answers, 2.4 s for Veblen and Giffen.
+- A tap, Enter or Space skips it; a tap on the chart only skips (it never presses the hidden button underneath). Trophy banners still wait for it; Back and hiding the tab end it. It isn't shown with reduced motion (system or in-game setting), when a result is shown again, or for an appealed prompt. The small chart in the prompt panel is unchanged and still updates.
+- On desktop the chart sits in a centred column on a full-screen terminal background.
+- Regression group "Answer lift" is now "Answer chart" (the same six checks, pointed at the new chart) plus three new checks: it covers the phone screen and names the prompt, a tap only skips it, and reduced motion shows none.
+- GAME_VERSION 5.24, `?v=5.24`, service-worker cache `giffen-static-v5-24-20261214`.
 ## V5.23: easier-to-tap past answers, matching tier wording (static pages only; gameplay, scoring, matching, saves, schedule and bank unchanged)
 - Past answers list: each day is now one whole-row link (date and market event), at least 44 px tall, instead of a short date link about 20 px tall. The previous/next day links on each answers page get the same height.
 - How to play: the five tier descriptions now use the game's own Price List words (the most obvious, common, less common, rare and the most obscure answers) instead of different phrasing.

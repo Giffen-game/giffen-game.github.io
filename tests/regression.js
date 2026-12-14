@@ -316,31 +316,47 @@ async function flowTests() {
 }
 
 async function liftTests() {
-  // V5.12 answer lift: Enter only skips it, trophies wait for it, Back ends it, and the next prompt gets its full clock.
+  // V5.24 day chart (was the V5.12 answer lift): Enter only skips it, trophies wait for it, Back ends it, and the next prompt gets its full clock.
   const g = await H.openGame({ time: NOON('2026-12-03') });
   const { page } = g;
   await page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('practice'); });
   await page.fill('#inp', await validFor(page)); await page.press('#inp', 'Enter');
-  const playing = await page.evaluate(() => !!document.querySelector('#rLift.playing'));
-  check('Answer lift', 'the lift plays after a scoring answer', playing, null);
+  const playing = await page.evaluate(() => !!document.querySelector('#dayFX.playing'));
+  check('Answer chart', 'the full-screen day chart plays after a scoring answer', playing, null);
   const toastsWhilePlaying = await page.evaluate(() => document.querySelectorAll('.toast').length);
-  check('Answer lift', 'no trophy banner covers the lift while it plays (a 3-second answer earns one)', toastsWhilePlaying === 0, toastsWhilePlaying);
+  check('Answer chart', 'no trophy banner covers the chart while it plays (a 3-second answer earns one)', toastsWhilePlaying === 0, toastsWhilePlaying);
   await page.keyboard.press('Enter');
-  const afterEnter = await page.evaluate(() => ({ i: __G.S.i, playing: !!document.querySelector('#rLift.playing'), toasts: document.querySelectorAll('.toast').length }));
-  check('Answer lift', 'Enter skips the lift without moving to the next prompt', afterEnter.i === 0 && !afterEnter.playing, afterEnter);
-  check('Answer lift', 'a held-back trophy banner appears once the lift stops', afterEnter.toasts === 1, afterEnter);
+  const afterEnter = await page.evaluate(() => ({ i: __G.S.i, playing: !!document.querySelector('#dayFX.playing'), toasts: document.querySelectorAll('.toast').length }));
+  check('Answer chart', 'Enter skips the chart without moving to the next prompt', afterEnter.i === 0 && !afterEnter.playing, afterEnter);
+  check('Answer chart', 'a held-back trophy banner appears once the chart stops', afterEnter.toasts === 1, afterEnter);
   await page.clock.runFor(4000);
   await page.click('#next');
   const lim = await page.evaluate(() => __G.S.lim);
   const secs = await page.evaluate(() => +document.getElementById('pSecs').textContent);
-  check('Answer lift', 'the next prompt starts with its full clock', secs === lim, { secs, lim });
+  check('Answer chart', 'the next prompt starts with its full clock', secs === lim, { secs, lim });
   // Leaving mid-lift ends it, so a later Enter on the home screen is not swallowed.
   await page.fill('#inp', await validFor(page)); await page.press('#inp', 'Enter');
   // The phone's Back button (no tap, so nothing else stops the lift).
   await page.evaluate(() => history.back()); await page.waitForFunction(() => document.body.dataset.screen === 'home');
-  const left = await page.evaluate(() => ({ stop: !!__G.S.liftStop, playing: !!document.querySelector('#rLift.playing') }));
-  check('Answer lift', 'leaving the round with Back ends the lift', !left.stop && !left.playing, left);
+  const left = await page.evaluate(() => ({ stop: !!__G.S.liftStop, playing: !!document.querySelector('#dayFX.playing') }));
+  check('Answer chart', 'leaving the round with Back ends the chart', !left.stop && !left.playing, left);
   await g.close();
+
+  // V5.24: it fills the screen, names the prompt, a tap on it only skips (never presses what's hidden underneath), and reduced motion has none
+  const g2 = await H.openGame({ time: NOON('2026-12-03'), viewport: { width: 390, height: 844 } });
+  await g2.page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('practice'); });
+  await g2.page.fill('#inp', await validFor(g2.page)); await g2.page.press('#inp', 'Enter');
+  const fx = await g2.page.evaluate(() => { const e = document.getElementById('dayFX'), r = e && e.getBoundingClientRect(); return e && { w: r.width, h: r.height, hud: e.querySelector('.dfx-hud').textContent, hidden: e.getAttribute('aria-hidden') }; });
+  check('Answer chart', 'the chart covers the whole phone screen, names the prompt and is hidden from screen readers', fx && fx.w === 390 && fx.h === 844 && /Prompt 1\/7/.test(fx.hud) && fx.hidden === 'true', fx);
+  await g2.page.mouse.click(195, 700);
+  const tapped = await g2.page.evaluate(() => ({ gone: !document.getElementById('dayFX'), i: __G.S.i, revealed: __G.S.revealed }));
+  check('Answer chart', 'a tap on the chart skips it and stays on the result', tapped.gone && tapped.i === 0 && tapped.revealed, tapped);
+  await g2.page.clock.runFor(3000); await g2.page.click('#next');
+  await g2.page.emulateMedia({ reducedMotion: 'reduce' });
+  await g2.page.fill('#inp', await validFor(g2.page)); await g2.page.press('#inp', 'Enter');
+  const rm = await g2.page.evaluate(() => !!document.getElementById('dayFX'));
+  check('Answer chart', 'no chart with reduced motion (the small chart in the prompt panel still updates)', !rm, rm);
+  await g2.close();
 }
 
 async function fxTests() {
