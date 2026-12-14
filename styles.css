@@ -223,8 +223,7 @@ s{text-decoration-thickness:2px;text-decoration-color:var(--red)}
 .frow .flap{margin:0}
 .stamp{display:inline-block;padding:8px 10px 6px;border:4px solid var(--c);background:var(--bg);color:var(--c);font:24px/1 var(--px);letter-spacing:.125em;transform:rotate(-8deg);animation:stamp .3s steps(3) both}
 @keyframes stamp{from{transform:rotate(-8deg) scale(2.6);opacity:0}}
-.flash{position:fixed;inset:0;z-index:5;pointer-events:none;background:var(--c);opacity:0;animation:flash .5s steps(4) both}
-@keyframes flash{from{opacity:.4}}
+
 .better{margin:16px 0 0}.better span{color:var(--muted)}
 details{margin-top:14px;background:var(--panel2);border:2px solid var(--line);padding:2px 14px}
 summary{cursor:pointer;list-style:none;padding:12px 0 10px;font:16px/1.25 var(--px);letter-spacing:.125em;color:var(--amber)}
@@ -265,7 +264,7 @@ textarea{width:100%;min-height:84px;margin-top:10px;padding:10px;background:#000
 .ra{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;align-items:center}
 .ap{color:var(--muted);font-size:15px}
 .toast{}
-@media(prefers-reduced-motion:reduce){.toast{animation:none!important}.tape,.float svg,.glv.tap .hand,.glv.shrug .hand,.chart .cur,.chart .new,.fl.go,.stamp,.flash,.field.shake{animation:none!important}.flash{display:none}}
+@media(prefers-reduced-motion:reduce){.toast{animation:none!important}.tape,.float svg,.glv.tap .hand,.glv.shrug .hand,.chart .cur,.chart .new,.fl.go,.stamp,.field.shake{animation:none!important}.flash{display:none}}
 
 .gselect{max-width:100%;background:#131921;color:#f3ecd9;border:1px solid #697481;border-radius:4px;padding:9px;font:inherit;min-height:40px;color-scheme:dark}.gselect:focus-visible{outline:2px solid #ffb000;outline-offset:2px}.tabs{flex-wrap:wrap}.tab{min-width:0}#tabBlock{position:fixed;inset:0;z-index:9999;background:#090b0eee;display:grid;place-items:center;padding:20px}#tabBlock[hidden]{display:none}#tabBlock .panel{padding:24px;max-width:440px}#dailyTarget{margin-top:10px}#archiveHistory button{margin:5px 0;width:100%;text-align:left}.gbar{display:grid;grid-template-columns:72px 1fr 30px;gap:8px;align-items:center;margin:6px 0}.gbar i{display:block;height:10px;background:#c9a064;max-width:100%}.gchart{width:100%;max-height:150px}.gsmall{font-size:.85rem;margin:8px 0}.gsub{margin:18px 0 6px}.ghelp{margin:8px 0;color:var(--muted)}.ghelp b{color:#f3ecd9}#saveNotice[hidden]{display:none}
 
@@ -555,7 +554,13 @@ body.v4-reduced .world{animation:none}
 .sp-days li{padding:0}.sp-days a{display:block;padding:12px 0;text-decoration:none}.sp-days .sp-date{text-decoration:underline;text-underline-offset:3px}
 .sp-nav a{display:inline-block;padding:12px 0}
 /* V5.24 day chart: a full-screen price chart of the round after each answer (index.html dayFX) */
-#dayFX{position:fixed;inset:0;z-index:50;background:#0b1016;cursor:pointer;touch-action:none}
+#dayFX{position:fixed;inset:0;z-index:50;cursor:pointer;touch-action:none}
+.dfx-in{position:absolute;inset:0;background:#0b1016;transition:clip-path .38s ease-in-out}
+#dayFX.dfx-tail{pointer-events:none}
+#pQ.enter,#form.enter{animation:qin .25s ease-out}
+@keyframes qin{from{opacity:.35;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){#pQ.enter,#form.enter{animation:none}}
+body.v4-reduced #pQ.enter,body.v4-reduced #form.enter{animation:none}
 #dayFX canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 .dfx-hud{position:absolute;left:8px;right:8px;top:8px;max-width:640px;margin:0 auto;padding:2px 8px 6px;background:var(--panel);background-clip:padding-box;border:12px solid transparent;border-image:url(art/frame.png) 4 repeat;image-rendering:pixelated}
 .dfx-hud b{display:block;font:12px/1.4 var(--px);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}

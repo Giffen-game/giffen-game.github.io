@@ -349,9 +349,13 @@ async function liftTests() {
   const fx = await g2.page.evaluate(() => { const e = document.getElementById('dayFX'), r = e && e.getBoundingClientRect(); return e && { w: r.width, h: r.height, hud: e.querySelector('.dfx-hud').textContent, hidden: e.getAttribute('aria-hidden') }; });
   check('Answer chart', 'the chart covers the whole phone screen, names the prompt and is hidden from screen readers', fx && fx.w === 390 && fx.h === 844 && /Prompt 1\/7/.test(fx.hud) && fx.hidden === 'true', fx);
   await g2.page.mouse.click(195, 700);
-  const tapped = await g2.page.evaluate(() => ({ gone: !document.getElementById('dayFX'), i: __G.S.i, revealed: __G.S.revealed }));
-  check('Answer chart', 'a tap on the chart skips it and stays on the result', tapped.gone && tapped.i === 0 && tapped.revealed, tapped);
+  const tapped = await g2.page.evaluate(() => { const e = document.querySelector(".dfx-in"), p = document.getElementById('pChart').getBoundingClientRect(); return { playing: !!document.querySelector('#dayFX.playing'), clip: e && e.style.clipPath, top: Math.round(p.top), i: __G.S.i, revealed: __G.S.revealed }; });
+  check('Answer chart', 'a tap on the chart skips it and stays on the result', !tapped.playing && tapped.i === 0 && tapped.revealed, tapped);
+  check('Answer chart', 'it shrinks back into the small chart in the prompt panel, then is removed', tapped.clip && Math.round(parseFloat(tapped.clip.slice(6))) === tapped.top, tapped);
+  await g2.page.clock.runFor(500);
+  check('Answer chart', 'the shrunk chart is gone afterwards', await g2.page.evaluate(() => !document.getElementById('dayFX')), null);
   await g2.page.clock.runFor(3000); await g2.page.click('#next');
+  check('Answer chart', 'the next prompt eases in rather than snapping', await g2.page.evaluate(() => document.getElementById('pQ').classList.contains('enter') && getComputedStyle(document.getElementById('pQ')).animationName === 'qin'), null);
   await g2.page.emulateMedia({ reducedMotion: 'reduce' });
   await g2.page.fill('#inp', await validFor(g2.page)); await g2.page.press('#inp', 'Enter');
   const rm = await g2.page.evaluate(() => !!document.getElementById('dayFX'));
@@ -1150,6 +1154,7 @@ async function statsTabsTests() {
   try {
     if (process.env.ONLY === 'p1') { const g = await H.openGame({ time: NOON('2026-12-03') }); await g.page.evaluate(PAGE_HELPERS); await matcherTests(g.page); await dailyTests(g.page); await p1BankTests(g.page); await p1RotationTests(g.page); await p1ShareSweep(g.page); await g.close(); await p1FrozenRevs(); await p1ScheduleFrozen(); await p1SiteTests(); await p1UiTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'wrapped') { await wrappedTests(); throw 'ONLY'; }
+    if (process.env.ONLY === 'chart') { await liftTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'ai') { await aiTests(); await statsTests(); await statsPageTests(); await statsTabsTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
     const g = await H.openGame({ time: NOON('2026-12-03') });
     await g.page.evaluate(PAGE_HELPERS);

@@ -5297,6 +5297,21 @@
  },
  {
   "group": "Answer chart",
+  "name": "it shrinks back into the small chart in the prompt panel, then is removed",
+  "ok": true
+ },
+ {
+  "group": "Answer chart",
+  "name": "the shrunk chart is gone afterwards",
+  "ok": true
+ },
+ {
+  "group": "Answer chart",
+  "name": "the next prompt eases in rather than snapping",
+  "ok": true
+ },
+ {
+  "group": "Answer chart",
   "name": "no chart with reduced motion (the small chart in the prompt panel still updates)",
   "ok": true
  },
@@ -5572,7 +5587,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 5385143 5.22 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 302cc96 5.23 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]
