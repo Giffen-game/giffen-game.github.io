@@ -3651,6 +3651,41 @@
   "ok": true
  },
  {
+  "group": "Audit fixes (V5.26)",
+  "name": "Giffen hunter counts a checker match to a listed answer, but not a new unlisted checker answer",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "after a miss, the analyst’s note explains a suggested rarer answer and sits above Next",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "Q25 \"perfectly elastic demand curve\" note says the firm, not the market, faces horizontal demand",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "least-seen topic is the one with the smallest share seen, and its button starts Practice there without changing your topic choice",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "Margin call separates missed prompts from correct-but-common ones (and leaves rare hits out)",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "Wrapped hides today’s best answer (text and card) until the Daily closes, and says \"This week so far\"",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "a Daily reload keeps the text in the answer box and the clock keeps running from the original start",
+  "ok": true
+ },
+ {
   "group": "AI checker: game side",
   "name": "bank.json matches index.html (run node tools/build-bank.js after editing the bank)",
   "ok": true
@@ -3687,7 +3722,7 @@
  },
  {
   "group": "AI checker: game side",
-  "name": "match: no High-Frequency Trader (or any prompt trophy) from an AI verdict",
+  "name": "match: a fast checker match to a listed answer earns High-Frequency Trader like a local match",
   "ok": true
  },
  {
@@ -3698,6 +3733,11 @@
  {
   "group": "AI checker: game side",
   "name": "request carries only rev, prompt id, list hash, the answer and (if it changed) its spelling correction",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "new: an unlisted checker answer earns no prompt trophy (High-Frequency Trader)",
   "ok": true
  },
  {
@@ -5627,7 +5667,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 2229e24 5.24 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 87e5960 5.25 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

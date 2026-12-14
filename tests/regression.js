@@ -589,6 +589,55 @@ async function auditFixes() {
   await a.close();
 }
 
+// ---- V5.26 (second batch): trophies, Daily draft, Wrapped spoiler, teaching notes, least-seen topic, Margin call split ----
+async function auditFixes2() {
+  const G = 'Audit fixes (V5.26)';
+  const g = await H.openGame({ time: NOON('2026-12-14'), mutate: AI_OFF }), p = g.page;
+  await p.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); });
+  // Trophies: a checker match to a listed answer counts; a new, unlisted checker answer doesn't.
+  const tro = await p.evaluate(() => { const out = {}; for (const kind of ['match', 'new']) {
+      __G.start('daily'); const S = __G.S; __G.store.trophies = {};
+      S.res = S.list.map((q, i) => { const top = q.ans.find(a => a.tier === 5), low = q.ans.find(a => a.tier === 1) || q.ans[0];
+        const a = i < 3 ? (i === 0 && kind === 'new' ? { name: 'zzqx new', tier: 5, idx: -1, ai: 1 } : top) : low;
+        return { q, ans: a, tier: a.tier, pts: 10, aiv: i === 0, ap: false, tries: [] }; });
+      S.awardsDone = false; __G.sessionAwards(); out[kind] = !!__G.store.trophies.giffen; }
+    __G.store.daily = {}; return out; });
+  check(G, 'Giffen hunter counts a checker match to a listed answer, but not a new unlisted checker answer', tro.match && !tro.new, tro);
+  // Teaching notes: a miss on Q25 explains one of the rarer answers it suggests, above Next.
+  await p.evaluate(() => { __G.start('practice'); __G.S.ev = null; __G.S.list[__G.S.i] = __G.Q.find(q => q.id === 25); });
+  await p.click('#pass'); await p.waitForSelector('#next');
+  const note = await p.evaluate(() => { const n = document.querySelector('#reveal .note'), nx = document.getElementById('next'); return { text: n?.textContent || '', above: !!(n && (n.compareDocumentPosition(nx) & Node.DOCUMENT_POSITION_FOLLOWING)), better: document.querySelector('#reveal .better')?.textContent || '' }; });
+  const named = (note.text.match(/note(.+?):/) || [])[1] || '';
+  check(G, 'after a miss, the analyst’s note explains a suggested rarer answer and sits above Next', note.above && named && note.better.includes(named), note);
+  await p.evaluate(() => { __G.store.practice = null; __G.start('practice'); __G.S.ev = null; __G.S.list[__G.S.i] = __G.Q.find(q => q.id === 25); });
+  await p.fill('#inp', 'perfectly elastic demand curve'); await p.press('#inp', 'Enter'); await p.waitForSelector('#next');
+  const pce = await p.evaluate(() => document.querySelector('#reveal .note')?.textContent || '');
+  check(G, 'Q25 "perfectly elastic demand curve" note says the firm, not the market, faces horizontal demand', /price-taking firm/.test(pce) && /market demand curve still slopes downwards/.test(pce), pce);
+  // Least-seen topic: after a Daily, one tap starts Practice in it and leaves the player's topics as they were.
+  const least = await p.evaluate(() => { const S0 = __G.store.exposure; __G.store.exposure = {}; for (const q of __G.ACTIVE) if (q.topic !== 'labour') __G.store.exposure[q.id] = { n: 1, last: 1 };
+    const k = __G.leastTopic(); __G.store.practice = null; const keep = JSON.stringify(__G.store.topics); const b = document.getElementById('leastGo'); b.dataset.k = k; b.click();
+    const r = { k, topics: [...new Set(__G.S.list.map(q => q.topic))], kept: JSON.stringify(__G.store.topics) === keep, mode: __G.S.mode }; __G.store.exposure = S0; return r; });
+  check(G, 'least-seen topic is the one with the smallest share seen, and its button starts Practice there without changing your topic choice', least.k === 'labour' && least.mode === 'practice' && least.topics.length === 1 && least.topics[0] === 'labour' && least.kept, least);
+  // Margin call split: a recent miss is "missed"; always right but only common answers is "rarer".
+  const mc = await p.evaluate(() => { const [a, b, c] = __G.ACTIVE; __G.store.stats = { [a.id]: { n: 3, s: 75, b: 25, recent: [25, 25, 25] }, [b.id]: { n: 2, s: 25, b: 25, recent: [25, 0] }, [c.id]: { n: 2, s: 200, b: 100, recent: [100, 100] } };
+    return { a: [__G.isMissed(a), __G.isRarer(a)], b: [__G.isMissed(b), __G.isRarer(b)], c: [__G.isMissed(c), __G.isRarer(c)] }; });
+  check(G, 'Margin call separates missed prompts from correct-but-common ones (and leaves rare hits out)', mc.a.join() === 'false,true' && mc.b.join() === 'true,false' && mc.c.join() === 'false,false', mc);
+  // Wrapped: today's best answer is hidden until the Daily closes.
+  const wr = await p.evaluate(() => { const ids = __G.dailyIds('2026-12-14'); __G.store.daily = { '2026-12-14': { done: true, score: 100, max: 700, res: [{ id: ids[0], i: 'x', a: 0, n: 'Secret today answer', t: 5, p: 100 }] } };
+    const w = __G.wrappedData(), t = __G.wrappedText(w); __G.openWrapped(); const card = document.getElementById('wrappedDialog').textContent; document.getElementById('wrappedDialog').close(); return { t, card }; });
+  check(G, 'Wrapped hides today’s best answer (text and card) until the Daily closes, and says "This week so far"', !/Secret today answer/.test(wr.t + wr.card) && /hidden until/i.test(wr.t) && /This week so far/.test(wr.card), wr);
+  await g.close();
+  // Daily draft survives a reload and is restored with the original deadline.
+  const d = await H.openGame({ time: NOON('2026-12-14'), mutate: AI_OFF });
+  await d.page.evaluate(() => { const i = document.getElementById('intro'); if (i?.open) i.close(); __G.start('daily'); });
+  await d.page.fill('#inp', 'draft before reload'); await d.page.clock.runFor(3000);
+  await d.page.reload(); await d.page.waitForFunction(() => window.__G && window.__G.Q);
+  await d.page.evaluate(() => { const i = document.getElementById('intro'); if (i?.open) i.close(); __G.start('daily'); });
+  const dr = await d.page.evaluate(() => ({ v: document.getElementById('inp').value, el: Date.now() - __G.S.startedAt }));
+  check(G, 'a Daily reload keeps the text in the answer box and the clock keeps running from the original start', dr.v === 'draft before reload' && dr.el >= 2500, dr);
+  await d.close();
+}
+
 // ---- AI answer checker (client side). The Worker is always mocked or unreachable here. ----
 const AI_ON = h => h.replace(/const AI_URL='[^']*'/, "const AI_URL='https://ai.test/check'");
 const AI_OFF = h => h.replace(/const AI_URL='[^']*'/, "const AI_URL=''");
@@ -635,13 +684,14 @@ async function aiTests() {
     check(G, 'timeout: shows "Checking…" and holds the clock while waiting', mid.fb === 'Checking…' && mid.checking && mid2.secs === mid.secs, { before, mid, mid2 });
     check(G, 'timeout: no rejected guess, round stays open', /checker timed out/i.test(after.fb) && !after.res.length && !after.tries.length, after);
     await g.close(); }
-  // 5. match: scored at the listed answer's tier; no HFT for a fast AI-accepted answer; check time excluded from ms
+  // 5. match: scored at the listed answer's tier; HFT for a fast checker match (V5.26); check time excluded from ms
   { let k = -1; const g = await aiGame(async () => { await new Promise(r => setTimeout(r, 1200)); return { verdict: 'match', id: k }; });
     k = await g.page.evaluate(() => { __G.start('daily'); const q = __G.S.list[0]; return q.ans.reduce((b, a, i) => a.tier > q.ans[b].tier ? i : b, 0); });
     const want = await g.page.evaluate(k => __G.S.list[0].ans[k], k);
     await typeIn(g.page, 'zzqx reworded answer'); await g.page.waitForFunction(() => __G.S.res.length === 1, null, { timeout: 4000 }); const s = await st(g.page);
     check(G, 'match: scores the listed answer at its tier', s.res[0].t === want.tier && s.res[0].name === want.name && s.res[0].aiv, { s, want });
-    check(G, 'match: no High-Frequency Trader (or any prompt trophy) from an AI verdict', !s.troph.includes('hft'), s.troph);
+    // V5.26 (audit, Noah's request): a checker match to a listed answer counts like a local match (was: no trophy from any AI verdict).
+    check(G, 'match: a fast checker match to a listed answer earns High-Frequency Trader like a local match', s.troph.includes('hft'), s.troph);
     check(G, 'match: check time is left out of the recorded response time', s.res[0].ms < 1000, s.res[0].ms);
     check(G, 'request carries only rev, prompt id, list hash, the answer and (if it changed) its spelling correction', Object.keys(g.hits[0]).every(k => ['a', 'c', 'h', 'id', 'rev'].includes(k)) && ['a', 'h', 'id', 'rev'].every(k => k in g.hits[0]), g.hits[0]);
     await g.close(); }
@@ -649,6 +699,7 @@ async function aiTests() {
   { const g = await aiGame(() => ({ verdict: 'new', id: null }));
     await g.page.evaluate(() => __G.start('daily'));
     await typeIn(g.page, 'zzqx brand new idea'); await g.page.waitForFunction(() => __G.S.res.length === 1); const s = await st(g.page);
+    check(G, 'new: an unlisted checker answer earns no prompt trophy (High-Frequency Trader)', !s.troph.includes('hft'), s.troph);
     check(G, 'new: scores at the lowest tier under the player\'s own words', s.res[0].t === 1 && s.res[0].name === 'zzqx brand new idea', s);
     await g.page.reload(); await g.page.waitForFunction(() => window.__G && window.__G.Q);
     const r = await g.page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('daily'); return { res: __G.S.res.map(x => ({ t: x.tier, n: x.ans && x.ans.name, aiv: x.aiv })), issues: __G.recoveryIssues, valid: __G.validateSave(JSON.parse(localStorage.getItem('giffen-v1'))), rep: __G.repairSave(JSON.parse(localStorage.getItem('giffen-v1'))) }; });
@@ -1193,7 +1244,7 @@ async function statsTabsTests() {
     if (process.env.ONLY === 'p1') { const g = await H.openGame({ time: NOON('2026-12-03') }); await g.page.evaluate(PAGE_HELPERS); await matcherTests(g.page); await dailyTests(g.page); await p1BankTests(g.page); await p1RotationTests(g.page); await p1ShareSweep(g.page); await g.close(); await p1FrozenRevs(); await p1ScheduleFrozen(); await p1SiteTests(); await p1UiTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'wrapped') { await wrappedTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'chart') { await liftTests(); throw 'ONLY'; }
-    if (process.env.ONLY === 'audit') { await auditFixes(); throw 'ONLY'; }
+    if (process.env.ONLY === 'audit') { await auditFixes(); await auditFixes2(); throw 'ONLY'; }
     if (process.env.ONLY === 'ai') { await aiTests(); await statsTests(); await statsPageTests(); await statsTabsTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
     const g = await H.openGame({ time: NOON('2026-12-03') });
     await g.page.evaluate(PAGE_HELPERS);
@@ -1266,6 +1317,7 @@ async function statsTabsTests() {
     await wrappedTests();
     await contrarianUI();
     await auditFixes();
+    await auditFixes2();
     await aiTests();
     await statsTests();
     await statsPageTests(); await statsTabsTests();

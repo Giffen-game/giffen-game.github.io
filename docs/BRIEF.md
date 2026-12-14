@@ -33,6 +33,7 @@ The daily format and sharing system aim to appeal to people who play other daily
 - The game can distinguish an unrecognised answer ("Not on the list") from a recognised economic idea expressed in the wrong direction ("Right idea, wrong direction"). Rejected guesses are displayed during the prompt.
 - At time expiry, the text in the answer box is a final guess (V5.0; Practice at once, dated rounds from FINAL_FROM, 5 Dec 2026): it goes through the local matcher, spelling correction and the AI checker with the clock stopped, scores normally with a response time of the full limit, and is "Out of time" only if empty or wrong. Earlier dated rounds: only a listed answer scores at expiry. Late edits never score. A timeout or pass without a valid answer scores zero.
 - After settlement, the player sees the awarded tier and points, the accepted canonical answer, any rejected attempts, relevant explanations and suggestions of other rarer answers. A collapsible list contains all accepted answers for that question, grouped by tier. Some answers or prompts have an Analyst's note explaining the economics.
+- Since V5.26: after a miss, one analyst's note sits above Next, explaining one of the suggested rarer answers when it has a curated note (RARE_NOTES); suggested answers show event-adjusted points. A finished Daily offers one Practice round in the player's least-seen topic (smallest share of its playable prompts seen); the player's topic selection is unchanged. A refreshed Daily keeps the open prompt's typed draft (saved when the page is hidden) with the original deadline. Wrapped hides the wording of today's best answer until the London day closes and is labelled "This week so far"; the Portfolio's weekly report is "Last seven days".
 - The player selects Next prompt or Close the session. A completed session produces a trading-style results report, and points contribute to career progression except in Archive mode.
 
 The game uses a trading metaphor throughout: guesses are orders or trades, a question settles at a price, a round opens and closes, its total is the closing price, and rare answers are high-value goods. There is no real market, investment or monetary reward. The trading visuals represent gameplay and scoring rather than a financial simulation.
@@ -84,7 +85,7 @@ Daily Giffen: the primary daily challenge, with the common seven-question set, e
 
 Practice (Training floor): repeatable rounds of up to seven prompts using the selected topics. Players can choose the ordinary timer or untimed mode. Presets include Micro, Macro and All topics. Fresh questions first is the default selection style; it prioritises unseen, less-exposed and less-recently seen prompts. Mixed adaptive practice deliberately includes some stronger previously answered prompts alongside unseen or weak ones. Exposure counts and recent dates persist locally, rather than restarting entirely after refresh.
 
-Margin Call: a targeted practice round drawing from previously encountered weak questions in the selected topics. It can contain fewer than seven questions if the eligible pool is small. The weakness rule uses a recent average of 25 points or below (or cumulative average if no recent data), or two recent scores of 10 or below. Base tier points rather than event-adjusted scores are used for this knowledge statistic. The button is available when suitable questions exist.
+Margin Call: targeted practice rounds from previously encountered questions in the selected topics, as two buttons since V5.26. "Margin call: missed" takes prompts with a miss in the last two tries or mostly misses; "Find rarer answers" takes prompts answered correctly every time recently but averaging 25 points or below. Each button shows how many prompts qualify, and the result screen says how many were drawn ("7 of 12"). A round can contain fewer than seven questions if the eligible pool is small. Practice's own "fresh" ordering still uses the older weakness rule (recent average of 25 or below, or two recent scores of 10 or below). Base tier points rather than event-adjusted scores are used for this knowledge statistic. The button is available when suitable questions exist.
 
 Archive: play a past dated Daily beginning with 1 December 2026, excluding the current date. Uses the historical date's question set, event and bank revision, and has a separate local archive ledger. A completed archive session is viewable again; do not assume an unrestricted restart/reset of an already completed archive run. The archive does not award career points, ordinary trophies or daily streak credit and does not count toward practice exposure statistics. Previously completed original Daily results can be viewed separately.
 
@@ -328,10 +329,10 @@ Design (decided by the creator):
    - At most 3 checks per prompt, so junk guesses can't be used to stall the clock.
    - On a 3-second timeout (2 s before V4.7), being offline, any HTTP error, an invalid reply, "unavailable", or the kill switch ("off"), the guess is treated exactly as today: "Not on the list", kept in the rejected list, free.
    - A reply that arrives after a pass, a new prompt or a mode change is ignored.
-6. Trophies. No trophy can come from an AI verdict:
+6. Trophies. Since V5.26 a checker "match" to a listed answer counts exactly like a local match. Only a "new", unlisted answer is kept out:
    - "wrong_direction" from the checker never awards Contrarian, which still needs the local matcher's proof;
-   - an AI-accepted answer never awards High-frequency trader, Black swan or Discovery;
-   - session trophies (Giffen, Veblen, Perfect, Free lunch, Bull market) treat AI-accepted answers as unscored;
+   - a "new" checker answer never awards High-frequency trader, Black swan or Discovery;
+   - session trophies (Giffen, Veblen, Perfect, Free lunch, Bull market) treat "new" checker answers as unscored; the Trophy vault says so;
    - Crash uses the real points, so an AI-accepted answer can't create a false Crash.
 7. Saves.
    - An AI-accepted result is stored with ai:1. A "new" answer is stored as a = -1, t = 1, n = the player's words.

@@ -578,3 +578,6 @@ body.v4-reduced #pQ.enter,body.v4-reduced #form.enter{animation:none}
 .board-opt small{display:block;font-size:.76rem;color:#a5b0bb;margin-top:.15rem}
 .board-opt input{margin-top:.15rem;height:1rem;min-height:0}
 .rtry .apd{line-height:1.4}.rtry .apd+.mlink{min-height:30px;display:inline-flex;align-items:center}
+/* V5.27 audit fixes: the miss note spans the result card above Next; the trophy-vault rule note sits on a solid back */
+.res>.note{grid-column:1/-1;margin:0}.res>.note span{display:block;margin:0 0 6px}
+#tp-trophies>.note{background:#0b1119;border:2px solid #303a48;padding:10px 12px;margin-top:12px;color:#a5b0bb}
