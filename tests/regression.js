@@ -967,6 +967,31 @@ async function p1ShareSweep(page) {
     G.S = save; return bad; });
   check('Share text', `challenge line never quotes a prompt (all ${await page.evaluate(() => __G.ACTIVE.length)} active prompts as the best answer)`, !r.length, { count: r.length, sample: r.slice(0, 3) });
 }
+// V5.30 search pages: types-of-goods explainers, topic quiz pages, breadcrumbs on every static page, IndexNow key.
+async function p1SearchPagesTests(page) {
+  const fs = require('fs'), path = require('path'), R = f => { try { return fs.readFileSync(path.join(H.ROOT, f), 'utf8'); } catch (e) { return ''; } };
+  const S = 'Search pages (V5.30)', sm = R('sitemap.xml'), html = R('index.html');
+  const { GOODS, TOPIC_PAGES } = await import(path.join(H.ROOT, 'tools/seo-content.mjs'));
+  const goods = ['/types-of-goods/'].concat(Object.values(GOODS).map(g => `/types-of-goods/${g.slug}/`)), topics = ['/topics/'].concat(Object.values(TOPIC_PAGES).map(t => `/topics/${t.slug}/`));
+  const bad = goods.concat(topics).filter(u => { const p = R(u.slice(1) + 'index.html'); return !p || !p.includes(`<link rel="canonical" href="https://giffen-game.github.io${u}">`) || !/<a class="btn" href="\/">Play today/.test(p) || !sm.includes(`<loc>https://giffen-game.github.io${u}</loc>`); });
+  check(S, `${goods.length} types-of-goods and ${topics.length} topic pages exist, canonical, with a Play link, in the sitemap`, !bad.length, bad);
+  const titles = goods.concat(topics).map(u => (R(u.slice(1) + 'index.html').match(/<title>([^<]+)/) || [])[1]);
+  check(S, 'search pages have unique titles', new Set(titles).size === titles.length && titles.every(Boolean), titles);
+  const gp = R('types-of-goods/giffen-good/index.html'), vp = R('types-of-goods/veblen-good/index.html');
+  check(S, 'Giffen and Veblen pages keep their attributions (Giffen, Marshall 1895, Jensen and Miller 2008; Veblen 1899, Leibenstein 1950)', /Sir Robert Giffen/.test(gp) && /Alfred Marshall[^.]*1895/.test(gp) && /Jensen and Nolan Miller \(2008/.test(gp) && /Theory of the Leisure Class<\/i> \(1899\)/.test(vp) && /Leibenstein in 1950/.test(vp), null);
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+  const linkedDays = goods.concat(topics).flatMap(u => [...R(u.slice(1) + 'index.html').matchAll(/href="\/answers\/(\d{4}-\d{2}-\d{2})\/"/g)].map(m => m[1]));
+  check(S, 'example answers and prompts on search pages come only from finished Dailies (never today)', linkedDays.length > 0 && linkedDays.every(d => d < today && fs.existsSync(path.join(H.ROOT, 'answers', d))), { today, bad: linkedDays.filter(d => d >= today) });
+  const counts = await page.evaluate(() => Object.fromEntries(Object.keys(__G.TOPICS).map(k => [k, __G.ACTIVE.filter(q => q.topic === k).length]))), labels = await page.evaluate(() => __G.TOPICS);
+  const wrongN = Object.entries(TOPIC_PAGES).filter(([k, t]) => !R(`topics/${t.slug}/index.html`).includes(`Giffen has ${counts[k]} open-ended prompts`) || !R(`topics/${t.slug}/index.html`).includes(`select <b>${labels[k].replace(/&/g, '&amp;')}</b>`));
+  check(S, 'each topic page states the same prompt count as the game\'s Practice chip and names the chip', !wrongN.length, { counts, wrong: wrongN.map(x => x[0]) });
+  const pages = ['how-to-play/', 'answers/'].concat(goods.concat(topics).map(u => u.slice(1)), fs.readdirSync(path.join(H.ROOT, 'answers')).filter(d => /^\d/.test(d)).map(d => `answers/${d}/`));
+  const noCrumb = pages.filter(p => { const m = R(p + 'index.html').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/); try { const j = JSON.parse(m[1]); return j['@type'] !== 'BreadcrumbList' || j.itemListElement.at(-1).item !== `https://giffen-game.github.io/${p}`; } catch (e) { return true; } });
+  check(S, `all ${pages.length} static pages carry a BreadcrumbList ending at their own URL`, !noCrumb.length, noCrumb);
+  check(S, 'home footer and How to play link the topic and types-of-goods pages', /<footer class="foot">[\s\S]*href="\/topics\/"[\s\S]*href="\/types-of-goods\/"[\s\S]*<\/footer>/.test(html) && /href="\/types-of-goods\/giffen-good\/"/.test(R('how-to-play/index.html')), null);
+  const keyFile = fs.readdirSync(H.ROOT).find(f => /^[0-9a-f]{32}\.txt$/.test(f)), wf = R('.github/workflows/daily-pages.yml');
+  check(S, 'IndexNow key file holds its own name, and the nightly workflow pings with it and commits the new page folders', keyFile && R(keyFile) === keyFile.slice(0, 32) && wf.includes(keyFile.slice(0, 32)) && /git add answers topics types-of-goods sitemap\.xml/.test(wf), keyFile);
+}
 async function p1SiteTests() {
   const fs = require('fs'), path = require('path'), R = f => { try { return fs.readFileSync(path.join(H.ROOT, f), 'utf8'); } catch (e) { return ''; } };
   const G = 'P1 search engines', robots = R('robots.txt'), sm = R('sitemap.xml'), html = R('index.html');
@@ -983,7 +1008,7 @@ async function p1SiteTests() {
   check(S, 'answers pages have unique titles', new Set(titles).size === days.length && titles.every(Boolean), titles.slice(0, 2));
   check(S, 'sitemap lists home, how to play, the answers index and every answers page', ['/', '/how-to-play/', '/answers/'].concat(days.map(d => `/answers/${d}/`)).every(u => sm.includes(`<loc>https://giffen-game.github.io${u}</loc>`)) && !new RegExp(`answers/${today}`).test(sm), null);
   const how = R('how-to-play/index.html'), words = how.slice(how.indexOf('<body')).replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
-  check(S, `how-to-play page is static text (${words} words), canonical, with a Play link`, words >= 350 && /<link rel="canonical" href="https:\/\/giffen-game\.github\.io\/how-to-play\/">/.test(how) && /<a class="btn" href="\/">Play today/.test(how) && !/<script(?! defer src='https:\/\/static\.cloudflareinsights)/.test(how), words);
+  check(S, `how-to-play page is static text (${words} words), canonical, with a Play link`, words >= 350 && /<link rel="canonical" href="https:\/\/giffen-game\.github\.io\/how-to-play\/">/.test(how) && /<a class="btn" href="\/">Play today/.test(how) && !/<script(?! defer src='https:\/\/static\.cloudflareinsights| type="application\/ld\+json")/.test(how), words);
   check(S, 'footer and How to play dialog link to the how-to-play page; footer links past answers', /<footer class="foot">[\s\S]*href="\/how-to-play\/"[\s\S]*href="\/answers\/"[\s\S]*<\/footer>/.test(html) && /<dialog class="intro" id="intro"[\s\S]*?href="\/how-to-play\/"[\s\S]*?<\/dialog>/.test(html), null);
   // V5.23: whole-row archive links tall enough to tap; How to play tier wording matches the game's Price List (RARITY)
   const idx = R('answers/index.html'), css = R('styles.css'), rar = (html.match(/const RARITY=\[([^\]]*)\]/) || [])[1] || '';
@@ -1306,7 +1331,7 @@ async function statsTabsTests() {
 (async () => {
   const t0 = Date.now();
   try {
-    if (process.env.ONLY === 'p1') { const g = await H.openGame({ time: NOON('2026-12-03') }); await g.page.evaluate(PAGE_HELPERS); await matcherTests(g.page); await dailyTests(g.page); await p1BankTests(g.page); await p1RotationTests(g.page); await p1ShareSweep(g.page); await g.close(); await p1FrozenRevs(); await p1ScheduleFrozen(); await p1SiteTests(); await p1UiTests(); throw 'ONLY'; }
+    if (process.env.ONLY === 'p1') { const g = await H.openGame({ time: NOON('2026-12-03') }); await g.page.evaluate(PAGE_HELPERS); await matcherTests(g.page); await dailyTests(g.page); await p1BankTests(g.page); await p1RotationTests(g.page); await p1ShareSweep(g.page); await p1SearchPagesTests(g.page); await g.close(); await p1FrozenRevs(); await p1ScheduleFrozen(); await p1SiteTests(); await p1UiTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'wrapped') { await wrappedTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'chart') { await liftTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'audit') { await auditFixes(); await auditFixes2(); throw 'ONLY'; }
@@ -1374,6 +1399,7 @@ async function statsTabsTests() {
     check('V4.9 answers (bank revision 6)', 'every revision-6 addition, alias and split found its answer (V6_MISS empty)', !(await g.page.evaluate(() => __G.V6_MISS.length)), await g.page.evaluate(() => __G.V6_MISS));
     await p1RotationTests(g.page);
     await p1ShareSweep(g.page);
+    await p1SearchPagesTests(g.page);
     await g.close();
     await p1FrozenRevs();
     await p1ScheduleFrozen();

@@ -628,3 +628,6 @@ body.xmas #hBtns .btn:first-child,body.xmas .psign{position:relative}
 body.xmas #hBtns .btn:first-child::before,body.xmas .psign::before{content:"";position:absolute;left:calc(var(--s)*-1);right:calc(var(--s)*-1);bottom:100%;height:calc(var(--s)*2);pointer-events:none;image-rendering:pixelated;
   background:linear-gradient(#f3f6fa,#f3f6fa) bottom/100% var(--s) no-repeat,repeating-linear-gradient(90deg,transparent 0 var(--s),#f3f6fa 0 calc(var(--s)*4),transparent 0 calc(var(--s)*6))}
 body.xmas .psign::before{bottom:calc(100% + var(--f)*3)}
+/* V5.30 search pages: explainer text on the types-of-goods pages (body text, bulleted lists) */
+.sp-text ul.sp-list{margin:0 0 12px;padding-left:1.3em;list-style:square}.sp-list li{margin:0 0 8px}
+.sp-text .sp-tier{display:inline;margin-right:4px}

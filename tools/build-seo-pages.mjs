@@ -5,12 +5,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import vm from 'node:vm';
 import {TIERS, dailyIds, bankVersionFor, eventFor} from '../worker/leaderboard/rules.mjs';
+import {GOODS, TOPIC_PAGES} from './seo-content.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://giffen-game.github.io';
 const FIRST_DAY = '2026-12-01';
 const bank = JSON.parse(fs.readFileSync(path.join(root, 'bank.json'), 'utf8'));
+const gameSrc = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const TOPICS = Function('return ' + gameSrc.match(/const TOPICS=(\{[^}]*\})/)[1])();
+const RETIRED = new Set(JSON.parse(gameSrc.match(/const RETIRED=new Set\((\[[\d,]*\])\)/)[1]));
 const CSS_V = fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/styles\.css\?v=([\d.]+)/)[1];
 
 const londonToday = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
@@ -19,7 +24,18 @@ const longDate = k => new Date(k + 'T12:00:00Z').toLocaleDateString('en-GB', {ti
 const shortDate = k => longDate(k).replace(/^\w+ /, '');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
-function page({url, title, description, body}) {
+// Prompt id -> topic key, in the same order the game builds its bank (RAW in index.html).
+const qbCtx = {};
+vm.runInNewContext(fs.readFileSync(path.join(root, 'question-bank.js'), 'utf8') + ';this.B=createQuestionBank()', qbCtx);
+const topicOf = qbCtx.B.BATCHES.flatMap(b => b.rows.map(r => r[0]));
+// Prompts Practice can draw per topic (the game's ACTIVE: every prompt except RETIRED ones).
+const practiceCount = k => topicOf.filter((x, id) => x === k && !RETIRED.has(id)).length;
+const ucfirst = s => s[0].toUpperCase() + s.slice(1);
+const topicName = k => ucfirst(TOPIC_PAGES[k].slug.replace(/-/g, ' '));
+
+// crumbs: [[name, url], ...] after Giffen, ending with this page. Search engines show it as the page's path.
+function page({url, title, description, body, crumbs = []}) {
+  const ld = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Giffen', '/'], ...crumbs].map(([name, u], i) => ({'@type': 'ListItem', position: i + 1, name, item: SITE + u}))};
   return `<!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -40,12 +56,13 @@ function page({url, title, description, body}) {
 <meta property="og:image" content="${SITE}/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/styles.css?v=${CSS_V}">
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
 <body class="sp">
 <main class="sp-main">
 ${body}
 </main>
-<footer class="foot sp-foot"><p><a class="mlink" href="/">Play Giffen</a> · <a class="mlink" href="/how-to-play/">How to play</a> · <a class="mlink" href="/answers/">Past answers</a></p><p>A fan-made daily A-level economics game. Free, no sign-up. Not affiliated with any exam board.</p></footer>
+<footer class="foot sp-foot"><p><a class="mlink" href="/">Play Giffen</a> · <a class="mlink" href="/how-to-play/">How to play</a> · <a class="mlink" href="/answers/">Past answers</a> · <a class="mlink" href="/topics/">Topics</a> · <a class="mlink" href="/types-of-goods/">Types of goods</a></p><p>A fan-made daily A-level economics game. Free, no sign-up. Not affiliated with any exam board.</p></footer>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "32e869d854e34d539ce921b8ebeeb46a"}'></script>
 </body>
 </html>
@@ -68,6 +85,7 @@ function dayPage(k) {
   const d = shortDate(k);
   return page({
     url: `/answers/${k}/`,
+    crumbs: [['Past answers', '/answers/'], [d, `/answers/${k}/`]],
     title: `Giffen answers ${d} | Daily A-level economics game`,
     description: `All seven Giffen prompts for ${d} with every accepted answer, from 10-point Free goods to 100-point Giffen goods. A free daily A-level economics game.`,
     body: `<header class="sp-head"><p class="sp-kicker"><a href="/answers/">Past answers</a></p><h1>Giffen answers: ${longDate(k)}</h1>
@@ -92,15 +110,70 @@ for (const k of days) {
 }
 fs.writeFileSync(path.join(root, 'answers', 'index.html'), page({
   url: '/answers/',
+  crumbs: [['Past answers', '/answers/']],
   title: 'Past Giffen answers | Daily A-level economics game archive',
   description: 'Every past Daily Giffen: the seven economics prompts for each day and all the accepted answers by tier. Today’s answers appear here once the day is over.',
   body: `<header class="sp-head"><h1>Past Giffen answers</h1><p>Every finished Daily Giffen, with its seven economics prompts and all the accepted answers grouped by tier. Today’s round isn’t listed until it closes at midnight (UK time), so nobody can spoil the leaderboard.</p>${play}</header>
 <section class="panel sp-q"><h2>Daily rounds</h2><ul class="sp-days">${days.slice().reverse().map(k => `<li><a href="/answers/${k}/"><span class="sp-date">${longDate(k)}</span> <span class="dim">· ${esc(eventFor(k).name)}</span></a></li>`).join('')}</ul></section>`
 }));
 
+// Types of goods: one explainer per tier name, with real accepted answers from finished Dailies as examples.
+const pastPrompts = days.slice().reverse().flatMap(k => dailyIds(k).map(id => ({k, id, q: bank.revs[bankVersionFor(k)][id]})));
+const tierLabel = t => `<b class="sp-tier" style="--c:${TIERS[t].hex}">${esc(TIERS[t].n)} · ${TIERS[t].p} pts</b>`;
+fs.rmSync(path.join(root, 'types-of-goods'), {recursive: true, force: true});
+for (const [t, g] of Object.entries(GOODS)) {
+  const ex = [], seen = new Set();
+  for (const p of pastPrompts) {
+    const a = p.q.ans.find(x => x[1] === +t);
+    if (a && !seen.has(p.id) && ex.length < 4) { seen.add(p.id); ex.push(`<li><b>${esc(a[0])}</b> <span class="dim">for “${esc(p.q.q)}”, <a href="/answers/${p.k}/">${shortDate(p.k)}</a></span></li>`); }
+  }
+  fs.mkdirSync(path.join(root, 'types-of-goods', g.slug), {recursive: true});
+  fs.writeFileSync(path.join(root, 'types-of-goods', g.slug, 'index.html'), page({
+    url: `/types-of-goods/${g.slug}/`, title: `${g.title} | Giffen`, description: g.description,
+    crumbs: [['Types of goods', '/types-of-goods/'], [TIERS[t].n, `/types-of-goods/${g.slug}/`]],
+    body: `<header class="sp-head"><p class="sp-kicker"><a href="/types-of-goods/">Types of goods</a></p><h1>${esc(g.title.split('?')[0])}?</h1></header>
+<section class="panel sp-q sp-text">${g.body}</section>
+<section class="panel sp-q sp-text"><h2>${esc(TIERS[t].n)}s in the Giffen game</h2><p>In Giffen, the free daily A-level economics game, every accepted answer is graded like a type of good. ${tierLabel(t)} ${['', 'is the most obvious answer: it costs nothing to think of.', 'is a common answer.', 'is a less common answer.', 'is a rare answer.', 'is the most obscure answer, the one nobody else thinks of.'][t]}</p>${ex.length ? `<p>Recent ${esc(TIERS[t].n)} answers from the Daily:</p><ul class="sp-tiers">${ex.join('')}</ul>` : ''}${play}</section>
+<nav class="panel sp-q" aria-label="Other types of goods"><h2>Other types of goods</h2><ul class="sp-days">${Object.entries(GOODS).filter(([u]) => u !== t).map(([u, o]) => `<li><a href="/types-of-goods/${o.slug}/"><span class="sp-date">${esc(TIERS[u].n)}</span></a></li>`).join('')}</ul></nav>`
+  }));
+}
+fs.writeFileSync(path.join(root, 'types-of-goods', 'index.html'), page({
+  url: '/types-of-goods/', title: 'Types of goods in economics: free, normal, luxury, Veblen and Giffen | Giffen',
+  description: 'Free goods, normal goods, luxury goods, Veblen goods and Giffen goods explained for A-level Economics, with definitions, income elasticity and examples.',
+  crumbs: [['Types of goods', '/types-of-goods/']],
+  body: `<header class="sp-head"><h1>Types of goods in economics</h1><p>Five types of good that come up again and again in A-level Economics, each explained in plain English with examples. They’re also the five rarity tiers in Giffen, the free daily economics game.</p>${play}</header>
+<section class="panel sp-q"><h2>The five types</h2><ul class="sp-days">${Object.entries(GOODS).map(([t, g]) => `<li><a href="/types-of-goods/${g.slug}/"><span class="sp-date">${esc(TIERS[t].n)}</span> <span class="dim">· ${esc(TIERS[t].jk)}</span></a></li>`).join('')}</ul></section>`
+}));
+
+// Topic pages: one per A-level topic, listing that topic's prompts from finished Dailies.
+fs.rmSync(path.join(root, 'topics'), {recursive: true, force: true});
+for (const [key, tp] of Object.entries(TOPIC_PAGES)) {
+  const name = topicName(key), mine = pastPrompts.filter(p => topicOf[p.id] === key), n = practiceCount(key);
+  fs.mkdirSync(path.join(root, 'topics', tp.slug), {recursive: true});
+  fs.writeFileSync(path.join(root, 'topics', tp.slug, 'index.html'), page({
+    url: `/topics/${tp.slug}/`, title: `${name} quiz | A-level Economics revision game | Giffen`,
+    description: `Free A-level Economics ${name.toLowerCase()} quiz: open-ended prompts where rarer right answers score more. Play ${name} in Giffen’s Practice mode, no sign-up.`,
+    crumbs: [['Topics', '/topics/'], [name, `/topics/${tp.slug}/`]],
+    body: `<header class="sp-head"><p class="sp-kicker"><a href="/topics/">Topics</a></p><h1>${esc(name)} quiz</h1><p>${esc(tp.intro)}</p>
+<p>Giffen has ${n} open-ended prompts on this topic. To revise it, open Giffen, choose <b>Practice</b> and select <b>${esc(TOPICS[key])}</b>. Rounds are unlimited, free and need no sign-up, and the less obvious your right answer, the more it scores.</p>${play}</header>
+${mine.length ? `<section class="panel sp-q"><h2>Recent Daily prompts on this topic</h2><ul class="sp-days">${mine.slice(0, 20).map(p => `<li><a href="/answers/${p.k}/"><span class="sp-date">${esc(p.q.q)}</span> <span class="dim">· answers from ${shortDate(p.k)}</span></a></li>`).join('')}</ul></section>` : ''}
+<nav class="panel sp-q" aria-label="Other topics"><h2>Other topics</h2><ul class="sp-days">${Object.keys(TOPIC_PAGES).filter(o => o !== key).map(o => `<li><a href="/topics/${TOPIC_PAGES[o].slug}/"><span class="sp-date">${esc(topicName(o))}</span></a></li>`).join('')}</ul></nav>`
+  }));
+}
+fs.writeFileSync(path.join(root, 'topics', 'index.html'), page({
+  url: '/topics/', title: 'A-level Economics quiz by topic | Giffen',
+  description: 'Free A-level Economics quizzes by topic: the economic problem, markets and market failure, firms, labour, macro, global, finance, behavioural and development economics.',
+  crumbs: [['Topics', '/topics/']],
+  body: `<header class="sp-head"><h1>A-level Economics quiz by topic</h1><p>Giffen’s Practice mode lets you revise any A-level Economics topic with open-ended prompts, as many rounds as you like. Pick a topic to see what it covers and recent prompts from the Daily.</p>${play}</header>
+<section class="panel sp-q"><h2>Topics</h2><ul class="sp-days">${Object.keys(TOPIC_PAGES).map(k => `<li><a href="/topics/${TOPIC_PAGES[k].slug}/"><span class="sp-date">${esc(topicName(k))}</span> <span class="dim">· ${practiceCount(k)} prompts</span></a></li>`).join('')}</ul></section>`
+}));
+
 // lastmod: the last commit that touched a file, or today for files changed but not yet committed.
 const gitDate = f => { try { return execFileSync('git', ['log', '-1', '--format=%cs', '--', f], {cwd: root, encoding: 'utf8'}).trim() || today; } catch { return today; } };
-const urls = [['/', gitDate('index.html')], ['/how-to-play/', gitDate('how-to-play/index.html')], ['/answers/', days.length ? nextDay(days.at(-1)) : today]]
+const latest = days.length ? nextDay(days.at(-1)) : today;
+const urls = [['/', gitDate('index.html')], ['/how-to-play/', gitDate('how-to-play/index.html')], ['/answers/', latest],
+  ['/types-of-goods/', gitDate('tools/seo-content.mjs')], ...Object.values(GOODS).map(g => [`/types-of-goods/${g.slug}/`, latest]),
+  ['/topics/', gitDate('tools/seo-content.mjs')], ...Object.values(TOPIC_PAGES).map(t => [`/topics/${t.slug}/`, latest])]
   .concat(days.slice().reverse().map(k => [`/answers/${k}/`, nextDay(k)]));
 fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

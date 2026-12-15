@@ -3326,6 +3326,46 @@
   "ok": true
  },
  {
+  "group": "Search pages (V5.30)",
+  "name": "6 types-of-goods and 10 topic pages exist, canonical, with a Play link, in the sitemap",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "search pages have unique titles",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "Giffen and Veblen pages keep their attributions (Giffen, Marshall 1895, Jensen and Miller 2008; Veblen 1899, Leibenstein 1950)",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "example answers and prompts on search pages come only from finished Dailies (never today)",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "each topic page states the same prompt count as the game's Practice chip and names the chip",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "all 32 static pages carry a BreadcrumbList ending at their own URL",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "home footer and How to play link the topic and types-of-goods pages",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "IndexNow key file holds its own name, and the nightly workflow pings with it and commits the new page folders",
+  "ok": true
+ },
+ {
   "group": "P1 bank revisions frozen",
   "name": "revision 35: every prompt, answer name, tier, slot and key identical to V4.7",
   "ok": true
@@ -3412,7 +3452,7 @@
  },
  {
   "group": "Static pages (V5.22)",
-  "name": "how-to-play page is static text (437 words), canonical, with a Play link",
+  "name": "how-to-play page is static text (480 words), canonical, with a Play link",
   "ok": true
  },
  {
@@ -5732,7 +5772,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version e4f8681 5.28 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 7b86088 5.28 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

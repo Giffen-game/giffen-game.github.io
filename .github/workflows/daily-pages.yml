@@ -1,5 +1,6 @@
 # Every night, add yesterday's Daily to /answers/ and refresh sitemap.xml.
 # It only ever publishes days that are over in London (see tools/build-seo-pages.mjs).
+# Then it pings IndexNow with the pages that changed.
 name: Daily answers page and sitemap
 on:
   schedule:
@@ -22,9 +23,19 @@ jobs:
       - run: node tools/build-seo-pages.mjs
       - name: Commit if anything changed
         run: |
-          git add answers sitemap.xml
+          git add answers topics types-of-goods sitemap.xml
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Daily answers page and sitemap for $(date -u -d yesterday +%F)"
           git push origin HEAD:main
+          git diff --name-only HEAD~1 HEAD -- '*index.html' | sed -e 's#index\.html$##' -e 's#^#https://giffen-game.github.io/#' > changed-urls.txt
+      # IndexNow tells Bing (which feeds ChatGPT search, Copilot and DuckDuckGo) and Yandex which pages changed.
+      # The key is public by design: the file /118719ec17a7ecc7eca16d2581916877.txt proves this site sent the ping. It is not a secret.
+      - name: Tell search engines about the changed pages (IndexNow)
+        if: hashFiles('changed-urls.txt') != ''
+        run: |
+          sleep 120 # give GitHub Pages time to publish first
+          jq -Rn --arg k 118719ec17a7ecc7eca16d2581916877 '{host:"giffen-game.github.io",key:$k,keyLocation:("https://giffen-game.github.io/"+$k+".txt"),urlList:[inputs]}' changed-urls.txt > ping.json
+          cat ping.json
+          curl -sS -o /dev/null -w "IndexNow HTTP %{http_code}\n" -H 'Content-Type: application/json; charset=utf-8' --data @ping.json https://api.indexnow.org/indexnow || echo "IndexNow ping failed (harmless)"
