@@ -1,4 +1,9 @@
 # Changelog
+## V5.31: homepage search wording (SEO only; gameplay, scoring, matching, saves, schedule, bank and skyline unchanged)
+- Home `<title>`, meta description, Open Graph and Twitter title and description now say Giffen is a free, daily, Krillion-style A-level economics game where rarer correct answers score more. Title: "Giffen | Daily A-Level Economics Game, Krillion-Style Trivia" (60 characters). The VideoGame structured data says the same and adds "Trivia" to its genres.
+- One visible line, "Like Krillion, but for A-level economics: the rarer your correct answer, the more it scores.", under the home heading (static HTML, so it's there before the game's code runs) and at the top of How to play. The home footer now says Giffen isn't affiliated with Krillion or any exam board (How to play already did).
+- Tests: one new check in "Search pages (V5.30)" for the title length, matching social tags, the structured data, both visible lines and the non-affiliation note.
+- GAME_VERSION 5.31, `?v=5.31`, service-worker cache `giffen-static-v5-31-20261215`.
 ## V5.30: more search pages (SEO only; gameplay, scoring, matching, saves, schedule and bank unchanged)
 - New /types-of-goods/ explainers: free, normal, luxury, Veblen and Giffen goods, each with a plain-English definition, examples, the main exam distinction, and up to four real answers of that tier from finished Dailies. Attributions: Sir Robert Giffen via Alfred Marshall (Principles of Economics, 3rd edition, 1895), Jensen and Miller (American Economic Review, 2008), Thorstein Veblen (The Theory of the Leisure Class, 1899), Harvey Leibenstein (1950). Text lives in `tools/seo-content.mjs`.
 - New /topics/ pages, one per Practice topic: what the topic covers, how many prompts Practice has for it (the game's own count, retired prompts excluded), and up to 20 recent Daily prompts on it, each linking to that day's answers. Only finished Dailies are used, never today's.

@@ -633,3 +633,6 @@ body.xmas .psign::before{bottom:calc(100% + var(--f)*3)}
 .sp-text .sp-tier{display:inline;margin-right:4px}
 /* V5.30: static pages have no data-screen, so the game's "hide the footer off the home screen" rule hid their footer links */
 body.sp .foot{display:block;max-width:calc(760px - 2*max(4vw,14px))}
+/* V5.31 one-line "like Krillion" summary under the home heading and at the top of How to play */
+.ticketP .kline{margin:-2px 0 10px;font-size:14px;line-height:1.45;color:var(--cream)}
+.sp-lede{color:var(--cream);font-weight:700}
