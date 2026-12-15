@@ -631,3 +631,5 @@ body.xmas .psign::before{bottom:calc(100% + var(--f)*3)}
 /* V5.30 search pages: explainer text on the types-of-goods pages (body text, bulleted lists) */
 .sp-text ul.sp-list{margin:0 0 12px;padding-left:1.3em;list-style:square}.sp-list li{margin:0 0 8px}
 .sp-text .sp-tier{display:inline;margin-right:4px}
+/* V5.30: static pages have no data-screen, so the game's "hide the footer off the home screen" rule hid their footer links */
+body.sp .foot{display:block;max-width:calc(760px - 2*max(4vw,14px))}

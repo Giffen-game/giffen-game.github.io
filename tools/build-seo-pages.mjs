@@ -62,7 +62,7 @@ function page({url, title, description, body, crumbs = []}) {
 <main class="sp-main">
 ${body}
 </main>
-<footer class="foot sp-foot"><p><a class="mlink" href="/">Play Giffen</a> · <a class="mlink" href="/how-to-play/">How to play</a> · <a class="mlink" href="/answers/">Past answers</a> · <a class="mlink" href="/topics/">Topics</a> · <a class="mlink" href="/types-of-goods/">Types of goods</a></p><p>A fan-made daily A-level economics game. Free, no sign-up. Not affiliated with any exam board.</p></footer>
+<footer class="foot sp-foot"><p><a class="mlink" href="/">Play Giffen</a> · <a class="mlink" href="/how-to-play/">How to play</a> · <a class="mlink" href="/answers/">Past answers</a> · <a class="mlink" href="/topics/">Topics</a> · <a class="mlink" href="/types-of-goods/">Types of goods</a> · <a class="mlink" href="https://www.tiktok.com/@giffen.game" rel="me">TikTok</a> · <a class="mlink" href="https://www.instagram.com/giffen.game/" rel="me">Instagram</a></p><p>A fan-made daily A-level economics game. Free, no sign-up. Not affiliated with any exam board.</p></footer>
 <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "32e869d854e34d539ce921b8ebeeb46a"}'></script>
 </body>
 </html>

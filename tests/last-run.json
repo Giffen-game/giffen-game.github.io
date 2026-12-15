@@ -3362,6 +3362,11 @@
  },
  {
   "group": "Search pages (V5.30)",
+  "name": "TikTok and Instagram (@giffen.game) linked in the home, How to play and search-page footers (the static-page footer is shown, not hidden by the game's off-home rule), and in the home JSON-LD sameAs",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
   "name": "IndexNow key file holds its own name, and the nightly workflow pings with it and commits the new page folders",
   "ok": true
  },
@@ -3452,7 +3457,7 @@
  },
  {
   "group": "Static pages (V5.22)",
-  "name": "how-to-play page is static text (480 words), canonical, with a Play link",
+  "name": "how-to-play page is static text (484 words), canonical, with a Play link",
   "ok": true
  },
  {
@@ -5772,7 +5777,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 7b86088 5.28 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 4f4ceea 5.29 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

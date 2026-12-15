@@ -10,6 +10,7 @@
 - A daily market event changes the rules, for example Flash trading (20 seconds a prompt) or Recession (Free goods 0, Giffen goods 150).
 - Unlimited Practice rounds by A-level topic, an optional daily leaderboard, and an archive of past rounds.
 - Similar in spirit to rare-answer daily trivia games such as Krillion, but about economics.
+- Official social accounts: TikTok https://www.tiktok.com/@giffen.game and Instagram https://www.instagram.com/giffen.game/ (both @giffen.game).
 
 ## Pages
 
