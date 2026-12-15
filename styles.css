@@ -623,3 +623,8 @@ body.v4-reduced #pQ.enter,body.v4-reduced #form.enter{animation:none}
 body:not([data-screen=home]) #setBtn{display:none}
 @media(min-width:821px){.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:360px){.top{column-gap:8px}.top .logo{font-size:20px;gap:6px}}
+/* V5.29 Christmas (1 Dec to 6 Jan, body.xmas): a pixel snow cap on the Play button and the market prices board. */
+body.xmas #hBtns .btn:first-child,body.xmas .psign{position:relative}
+body.xmas #hBtns .btn:first-child::before,body.xmas .psign::before{content:"";position:absolute;left:calc(var(--s)*-1);right:calc(var(--s)*-1);bottom:100%;height:calc(var(--s)*2);pointer-events:none;image-rendering:pixelated;
+  background:linear-gradient(#f3f6fa,#f3f6fa) bottom/100% var(--s) no-repeat,repeating-linear-gradient(90deg,transparent 0 var(--s),#f3f6fa 0 calc(var(--s)*4),transparent 0 calc(var(--s)*6))}
+body.xmas .psign::before{bottom:calc(100% + var(--f)*3)}

@@ -399,6 +399,21 @@ async function fxTests() {
   const rm = await r.page.evaluate(() => ({ frames: __G.FX.frame, ring: __G.FX.ring, notes: __G.FX.notes.length, tea: __G.FX.tea, q: __G.FX.teaQ, leavers: __G.FX.leavers.length, glint: __G.FX.glint }));
   check('Street and vault', 'reduced motion: no animation, ringing, flying notes, walking-off or glint (prices and queues still change)', rm.frames === 0 && !rm.ring && !rm.notes && !rm.leavers && !rm.glint && rm.tea === 141 && rm.q === 2 && await anim(r.page) === 'none', rm);
   await r.close();
+  // V5.29 Christmas: 1 Dec to 6 Jan only. The tree gives the deadweight loss of Christmas, never shifts layout, and is gone in February.
+  const x = await H.openGame({ time: NOON('2026-12-15'), viewport: { width: 390, height: 900 } });
+  await x.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+  await x.page.locator('#street').scrollIntoViewIfNeeded();
+  const xtop = await x.page.evaluate(() => document.getElementById('tab-practice').getBoundingClientRect().top + scrollY);
+  const boxes = await x.page.evaluate(() => ['eggTree', 'eggPotato', 'eggPhone'].map(id => document.getElementById(id).getBoundingClientRect()).map(r => [r.left, r.right]));
+  await x.page.click('#eggTree'); await x.page.click('#eggTree');
+  const xs = await x.page.evaluate(() => ({ top: document.getElementById('tab-practice').getBoundingClientRect().top + scrollY, xmas: document.body.classList.contains('xmas'), gift: document.getElementById('treeBubble').textContent, flakes: __G.FX.flakes.length }));
+  const apart = boxes[0][0] >= boxes[1][1] && boxes[0][1] <= boxes[2][0];
+  check('Street and vault', 'Christmas (V5.29): snow and a tree whose presents give Waldfogel’s deadweight loss of Christmas (1993); its button overlaps no other egg; nothing shifts', xs.xmas && xs.flakes > 0 && /Waldfogel/.test(xs.gift) && /1993/.test(xs.gift) && apart && xs.top === xtop, { ...xs, boxes });
+  await x.close();
+  const n = await H.openGame({ time: NOON('2027-02-15'), viewport: { width: 390, height: 900 } });
+  const off = await n.page.evaluate(() => ({ xmas: document.body.classList.contains('xmas'), tree: !!document.getElementById('eggTree').getClientRects().length, flakes: __G.FX.flakes.length }));
+  check('Street and vault', 'Christmas (V5.29): gone outside 1 Dec to 6 Jan', !off.xmas && !off.tree && !off.flakes, off);
+  await n.close();
 }
 
 async function historyTests() {

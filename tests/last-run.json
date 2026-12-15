@@ -5486,6 +5486,16 @@
   "ok": true
  },
  {
+  "group": "Street and vault",
+  "name": "Christmas (V5.29): snow and a tree whose presents give Waldfogel’s deadweight loss of Christmas (1993); its button overlaps no other egg; nothing shifts",
+  "ok": true
+ },
+ {
+  "group": "Street and vault",
+  "name": "Christmas (V5.29): gone outside 1 Dec to 6 Jan",
+  "ok": true
+ },
+ {
   "group": "Save migration",
   "name": "oldest commit cf13cf1 via scarcity-v1: no repair issues reported",
   "ok": true
@@ -5722,7 +5732,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 3c13465 5.28 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version e4f8681 5.28 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

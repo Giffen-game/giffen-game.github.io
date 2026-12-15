@@ -1,4 +1,10 @@
 # Changelog
+## V5.29: Christmas on the street (design only; gameplay, scoring, matching, saves, schedule and bank unchanged)
+- From 1 December to Twelfth Night (6 January), the home screen's street gets fairy lights along the embankment, gently falling snow, snow on the tea stall, potato sack and phone box, and a Christmas tree with three presents between the potato sack and the phone box. The Play button and the market prices board get a pixel snow cap. It all switches off by itself on 7 January.
+- New easter egg: tap the tree to open a present. It explains the deadweight loss of Christmas (Joel Waldfogel, "The Deadweight Loss of Christmas", American Economic Review, 1993: gifts are worth between a tenth and a third less to the people who get them than they cost), with a worked socks example and cash as the no-loss gift (Waldfogel's Scroogenomics, 2009). A short jingle plays if sound is on.
+- Same rules as the other eggs: the snow and twinkling stop with reduced motion, during a round and in hidden tabs; the tree's button never overlaps the potato or phone buttons (on very narrow phones it shrinks instead) and nothing shifts.
+- Tests: two new checks in "Street and vault" (the tree and snow in December, gone in February).
+- GAME_VERSION 5.29, `?v=5.29`, service-worker cache `giffen-static-v5-29-20261215`.
 ## V5.28: result screen tidy-up (design only; scoring, matching, schedule and bank unchanged)
 - Desktop: the expanded "Listed answers" now spans the whole result panel, so each tier reads as one row with its answers on one or two lines. Before, it sat in the right-hand column of the two-column desktop result (about 300 px), with the label taking a third of that, so answers wrapped every two or three words.
 - Tier badges in the answer list show their icons again. The 9.5em label column was too narrow for icon plus name, so the icon was squeezed to nothing (all tiers except Free good).
