@@ -274,10 +274,12 @@ function renderPrompts(){
   const set=new Set(lastDays(RANGE())),lf=new Map();for(const r of rowsOf('left'))if(set.has(r[1]))lf.set(r[2],(lf.get(r[2])||0)+r[4]);
   $('left').innerHTML=hbars([0,1,2,3,4,5,6].map(n=>({label:n?`Stopped after ${n} of 7`:'Opened but answered none',n:lf.get(String(n))||0})),'No unfinished Dailies reported in this period.')}
 
+// V5.33: Class mode checks (every check sent from Class mode, and the model calls among them) in the chosen period.
+const classLine=days=>{const set=new Set(days),sum=rows=>rows.filter(r=>set.has(r[1])).reduce((a,r)=>a+r[4],0),n=sum(rowsOf('class')),m=sum(rowsOf('ai').filter(r=>r[2]==='class'));return ` Class mode: ${fmt(n)} answer check${n===1?'':'s'} in this period, ${fmt(m)} of them needing the AI model (counted from V5.33).`};
 function renderAnswers(){
   const R=RANGE(),days=lastDays(R),ai=perDay('ai');
   $('chart3').innerHTML=chart(days.map(k=>({k,v:ai.get(k)||0})),{name:`AI checks per London day, last ${R} days`,barName:'AI checks',barColor:'var(--s2)'});
-  $('aiNote').textContent=(D.aiToday!=null?`Today so far: ${fmt(D.aiToday)} (the checker's own counter, which resets at midnight UTC). `:'')+'The daily history is counted from V5.17 on. Answers already checked once are answered from memory and not counted.';
+  $('aiNote').textContent=(D.aiToday!=null?`Today so far: ${fmt(D.aiToday)} (the checker's own counter, which resets at midnight UTC). `:'')+'The daily history is counted from V5.17 on. Answers already checked once are answered from memory and not counted.'+classLine(days);
   if(!D.log)return loadLog();
   const tb=$('newAnswers').tBodies[0],items=D.log.items,shown=Math.min(items.length,D.logShown);
   tb.innerHTML=items.slice(0,shown).map(x=>{const q=D.bank&&D.bank.revs&&D.bank.revs[x.rev]&&D.bank.revs[x.rev][x.prompt];return`<tr><td>${esc(short(x.at.slice(0,10)))}</td><td class="q">${esc(q?q.q:'Prompt '+x.prompt)}</td><td class="q">${esc(x.answer||'')}</td></tr>`}).join('');

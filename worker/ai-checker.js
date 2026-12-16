@@ -194,10 +194,10 @@ async function spent(env) {
   const vs = await Promise.all(Array.from({ length: SHARDS }, (_, i) => env.VERDICTS.get(`n:${day()}:${i}`)));
   return vs.reduce((a, v) => a + (parseInt(v, 10) || 0), 0);
 }
-async function count(env) {
+async function count(env, cls) {
   const k = `n:${day()}:${Math.floor(Math.random() * SHARDS)}`, v = parseInt(await env.VERDICTS.get(k), 10) || 0;
   await env.VERDICTS.put(k, String(v + 1), { expirationTtl: 172800 });
-  try { env.STATS?.writeDataPoint({ blobs: ['ai', LONDON.format(new Date())], doubles: [1], indexes: ['ai'] }); } catch (e) {}
+  try { env.STATS?.writeDataPoint({ blobs: ['ai', LONDON.format(new Date()), cls ? 'class' : ''], doubles: [1], indexes: ['ai'] }); } catch (e) {}
 }
 
 async function check(req, env, ctx, origin) {
@@ -212,9 +212,13 @@ async function check(req, env, ctx, origin) {
   const a = b && typeof b.a === 'string' ? b.a.trim() : '', c = b && typeof b.c === 'string' ? b.c.trim() : '';
   if (!REVS.includes(b && b.rev) || !Number.isInteger(b.id) || typeof b.h !== 'string' || b.h.length > 16 || !a || a.length > MAXC || c.length > MAXC || (b.c != null && typeof b.c !== 'string')) return json({ error: 'bad request' }, 400, origin);
   const judged = c || a;
+  // V5.33: Class mode pages send m:'class'. Each such check is counted (no answer, no id) so the owner can see Class mode use;
+  // the model calls it causes are tagged too. Same rate limit and daily cap as every other check.
+  const cls = b.m === 'class';
   if (limited(req.headers.get('cf-connecting-ip') || 'x', num(env.RATE_PER_MIN, DEFAULTS.RATE_PER_MIN))) return json({ verdict: 'unavailable', error: 'slow down' }, 429, origin);
   const n = norm(judged), key = `v:${b.rev}:${b.id}:${b.h}:${n}`;
   if (!n || new TextEncoder().encode(key).length > 500) return off();
+  if (cls) try { env.STATS?.writeDataPoint({ blobs: ['class', LONDON.format(new Date())], doubles: [1], indexes: ['class'] }); } catch (e) {}
   // The bank loads while KV is read. A stored verdict needs no bank: it was only stored after this exact
   // revision, prompt and list hash had been checked against the trusted bank.
   const bankP = loadBank(env, ctx);
@@ -256,11 +260,11 @@ async function fresh(env, ctx, b, a, key, bankP, typed) {
   if (!entry || entry.h !== b.h) return null; // the page and the live list disagree (stale tab, or a fake prompt)
   if (blocked(entry, norm(a), typed || a)) return { verdict: 'wrong', id: null };
   if ((await spent(env)) >= num(env.DAILY_CAP, DEFAULTS.DAILY_CAP)) return null;
-  await count(env); // if KV writes are used up for the day this throws, and the checker steps aside
+  await count(env, b.m === 'class'); // if KV writes are used up for the day this throws, and the checker steps aside
   let v = await callModel(env, entry, a, typed);
   if(v?.verdict==='match' && (distinctClash(typed,entry.ans[v.id][0])||distinctClash(a,entry.ans[v.id][0])))v={verdict:'wrong',id:null};
   if (!v || v.verdict === 'timeout') return v;
-  await env.VERDICTS.put(key, JSON.stringify(v), { expirationTtl: 15552000, metadata: { v: v.verdict, id: v.id, a: a.slice(0, MAXC), ...(typed && typed !== a ? { o: typed.slice(0, MAXC) } : {}), t: Date.now() } }).catch(() => {});
+  await env.VERDICTS.put(key, JSON.stringify(v), { expirationTtl: 15552000, metadata: { v: v.verdict, id: v.id, a: a.slice(0, MAXC), ...(typed && typed !== a ? { o: typed.slice(0, MAXC) } : {}), ...(b.m === 'class' ? { m: 'class' } : {}), t: Date.now() } }).catch(() => {});
   return v;
 }
 
@@ -370,7 +374,7 @@ async function log(req, env, cors) {
   const r = await env.VERDICTS.list({ prefix: 'v:', cursor: u.searchParams.get('cursor') || undefined, limit: 1000 });
   const items = r.keys.filter(k => k.metadata && want.includes(k.metadata.v)).map(k => {
     const [, rev, id, h] = k.name.split(':');
-    return { rev: +rev, prompt: +id, h, answer: k.metadata.a, verdict: k.metadata.v, listed: k.metadata.id, at: new Date(k.metadata.t).toISOString() };
+    return { rev: +rev, prompt: +id, h, answer: k.metadata.a, verdict: k.metadata.v, listed: k.metadata.id, at: new Date(k.metadata.t).toISOString(), ...(k.metadata.m ? { mode: k.metadata.m } : {}) };
   });
   return json({ items, cursor: r.list_complete ? null : r.cursor }, 200, cors);
 }

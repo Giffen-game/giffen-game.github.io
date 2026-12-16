@@ -995,7 +995,7 @@ async function p1SearchPagesTests(page) {
   // V5.31: homepage metadata and one visible line target "Krillion-style A-level economics" searches; titles stay short enough for Google
   const title = (html.match(/<title>([^<]+)/) || [])[1] || '', desc = (html.match(/<meta name="description" content="([^"]+)"/) || [])[1] || '', line = 'Like Krillion, but for A-level economics: the rarer your correct answer, the more it scores.';
   const same = ['og:title', 'twitter:title'].every(k => html.includes(`content="${title}"`.replace('content', k.startsWith('og') ? `property="${k}" content` : `name="${k}" content`))) && ['og:description', 'twitter:description'].every(k => html.includes(`${k.startsWith('og') ? 'property' : 'name'}="${k}" content="${desc}"`));
-  check(S, 'home title (≤65 chars), description, Open Graph, Twitter and VideoGame text say free, daily, Krillion-style A-level economics; the visible line is on home and How to play; non-affiliation with Krillion is stated', title.length <= 65 && /Krillion-Style/.test(title) && /A-Level Economics/.test(title) && /free, daily, Krillion-style A-level economics/.test(desc) && /rarer your correct answer/.test(desc) && same && /"description":"A free, daily, Krillion-style A-level economics trivia game/.test(html) && html.includes(`<p class="kline">${line}</p>`) && R('how-to-play/index.html').includes(`<p class="sp-lede">${line}</p>`) && /Not affiliated with Krillion or any exam board/.test(html) && /affiliated with Krillion/.test(R('how-to-play/index.html')), { title, len: title.length, desc, same });
+  check(S, 'home title (≤65 chars), description, Open Graph, Twitter and VideoGame text say free, daily, Krillion-style A-level economics; the visible line is on home and How to play; non-affiliation with Krillion is stated', title.length <= 65 && /Krillion-Style/.test(title) && /A-Level Economics/.test(title) && /free, daily, Krillion-style A-level &amp; IB economics game, also an economics game to play in class/.test(desc) && /rarer your correct answer/.test(desc) && same && /"description":"A free, daily, Krillion-style A-level & IB economics trivia game/.test(html) && html.includes(`<p class="kline">${line}</p>`) && R('how-to-play/index.html').includes(`<p class="sp-lede">${line}</p>`) && /Not affiliated with Krillion or any exam board/.test(html) && /affiliated with Krillion/.test(R('how-to-play/index.html')), { title, len: title.length, desc, same });
   const keyFile = fs.readdirSync(H.ROOT).find(f => /^[0-9a-f]{32}\.txt$/.test(f)), wf = R('.github/workflows/daily-pages.yml');
   check(S, 'IndexNow key file holds its own name, and the nightly workflow pings with it and commits the new page folders', keyFile && R(keyFile) === keyFile.slice(0, 32) && wf.includes(keyFile.slice(0, 32)) && /git add answers topics types-of-goods sitemap\.xml/.test(wf), keyFile);
 }
@@ -1084,6 +1084,43 @@ async function resultLayoutTests() {
     await g.close();
   }
 }
+async function classModeTests() {
+  const G = 'Class mode (V5.33)';
+  // URL settings: valid values are kept, anything else falls back to 5 prompts, All topics, no timer.
+  const g = await H.openGame({ time: '2026-12-16T10:00:00Z', viewport: { width: 1280, height: 900 } });
+  const u = await g.page.evaluate(() => [['?mode=class&n=7&topic=macro&timer=120'], ['?mode=class&n=3&topic=MICRO&timer=60'], ['?mode=class'], ['?mode=class&n=4&topic=econ&timer=90'], ['?n=5&topic=all&timer=abc'], ['?mode=class&n=7&topic=macro&timer=180']]
+    .map(([q]) => { const o = __G.classOpts(q); return [q, o, __G.classUrl(o)]; }));
+  const want = [{ n: 7, topic: 'macro', timer: 120 }, { n: 3, topic: 'micro', timer: 60 }, { n: 5, topic: 'all', timer: 0 }, { n: 5, topic: 'all', timer: 0 }, { n: 5, topic: 'all', timer: 0 }, { n: 7, topic: 'macro', timer: 180 }];
+  check(G, 'URL settings parse (n 3/5/7, topic all/micro/macro, timer off/60/120/180), bad values fall back to the defaults, and the URL round-trips', u.every(([q, o], i) => JSON.stringify(o) === JSON.stringify(want[i])) && __roundTrip(u), u);
+  const pools = await g.page.evaluate(() => { const all = __G.classPool('all'), mi = __G.classPool('micro'), ma = __G.classPool('macro');
+    return { all: all.length, active: __G.ACTIVE.length, split: mi.length + ma.length, rev6: all.every(q => q.revision === 6 && !__G.RETIRED.has(q.id)), micro: mi.every(q => __G.CLASS_MICRO.includes(q.topic)), macro: ma.every(q => !__G.CLASS_MICRO.includes(q.topic)) }; });
+  check(G, 'prompts come from the Practice bank (rev 6, retired prompts left out); Micro and Macro split it with nothing lost', pools.all === pools.active && pools.split === pools.all && pools.rev6 && pools.micro && pools.macro, pools);
+  await g.close();
+  // A bookmarked URL opens the setup with its settings; then a whole round leaves the player's save as it was.
+  const b = await H.openGame({ time: '2026-12-16T10:00:00Z', viewport: { width: 390, height: 844 }, mutate: h => h.replace("new URLSearchParams(location.search).get('mode')==='class'?classOpts(location.search)", "true?classOpts('?mode=class&n=3&topic=micro&timer=60')") });
+  const { page } = b, sent = [];
+  await page.route('**/check', r => { sent.push(JSON.parse(r.request().postData())); return r.fulfill({ json: { verdict: 'new', id: null }, headers: { 'access-control-allow-origin': '*' } }); });
+  await page.waitForFunction(() => __G.writeReady); await page.waitForTimeout(300); // the save system starts after boot and must not send the teacher home
+  const boot = await page.evaluate(() => ({ screen: document.body.dataset.screen, url: location.search, n: document.querySelector('#cSetup input[name=n]:checked')?.value, t: document.querySelector('#cSetup input[name=topic]:checked')?.value, tm: document.querySelector('#cSetup input[name=timer]:checked')?.value, intro: document.getElementById('intro').open }));
+  check(G, 'a bookmarked Class mode URL opens straight to the setup with its settings ticked (no intro popup)', boot.screen === 'class' && boot.url === '?mode=class&n=3&topic=micro&timer=60' && boot.n === '3' && boot.t === 'micro' && boot.tm === '60' && !boot.intro, boot);
+  const KEYS = ['stats', 'life', 'rank', 'buildDates', 'daily', 'archive', 'history', 'trophies', 'practice', 'topics', 'timer'];
+  const before = await page.evaluate(K => { const s = __G.store; s.life = 120; s.stats[3] = { b: 25, n: 1, s: 25, recent: [25] }; return JSON.stringify(K.map(k => s[k])) + JSON.stringify(__G.streaks()); }, KEYS);
+  await page.click('#cGo');
+  for (let i = 0; i < 3; i++) {
+    const names = await page.evaluate(() => { const q = __G.S.list[__G.S.list.length ? document.querySelector('#classH').textContent.match(/Prompt (\d)/)[1] - 1 : 0]; return [q.ans[0].name, q.ans[q.ans.length - 1].name]; });
+    for (const a of [...names, names[0], 'qqzx frobnicate', 'zzz']) { await page.fill('#cInp', a); await page.press('#cInp', 'Enter'); await page.waitForFunction(() => !document.getElementById('cInp')?.readOnly); }
+    await page.click('#cReveal'); await page.click('#cNext');
+  }
+  const end = await page.evaluate(K => ({ after: JSON.stringify(K.map(k => __G.store[k])) + JSON.stringify(__G.streaks()), total: +document.querySelector('.cbig b').textContent, screen: document.body.dataset.screen, mode: __G.S.mode }), KEYS);
+  check(G, 'a full Class round scores (list answers, a duplicate refused, checker answers) yet leaves stats, lifetime points, rank, Dailies, history, trophies, streaks and Practice untouched', end.after === before && end.total > 0 && end.screen === 'class' && end.mode === 'class', { total: end.total, same: end.after === before });
+  check(G, 'Class mode checks are tagged m:"class" and stay within the per-prompt check allowance', sent.length > 0 && sent.every(x => x.m === 'class') && sent.length <= 3 * 3, sent.length);
+  await page.click('#cLeave'); await page.waitForTimeout(300);
+  const home = await page.evaluate(() => ({ screen: document.body.dataset.screen, url: location.search }));
+  check(G, 'leaving Class mode goes home and clears the class settings from the address', home.screen === 'home' && !home.url, home);
+  check('Console', 'no page errors in Class mode', !b.errors.length, b.errors);
+  await b.close();
+}
+function __roundTrip(u) { return u.every(([, o, url]) => url === `?mode=class&n=${o.n}&topic=${o.topic}&timer=${o.timer}`); }
 async function p1UiTests() {
   const old = H.source(V47), now = H.source('WORK') + H.source('WORK', 'styles.css');
   const fira = (old.match(/@font-face\{font-family:'Fira Sans'[^}]*\}/g) || []).join('').length;
@@ -1343,6 +1380,7 @@ async function statsTabsTests() {
   const t0 = Date.now();
   try {
     if (process.env.ONLY === 'p1') { const g = await H.openGame({ time: NOON('2026-12-03') }); await g.page.evaluate(PAGE_HELPERS); await matcherTests(g.page); await dailyTests(g.page); await p1BankTests(g.page); await p1RotationTests(g.page); await p1ShareSweep(g.page); await p1SearchPagesTests(g.page); await g.close(); await p1FrozenRevs(); await p1ScheduleFrozen(); await p1SiteTests(); await p1UiTests(); throw 'ONLY'; }
+    if (process.env.ONLY === 'class') { await classModeTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'wrapped') { await wrappedTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'chart') { await liftTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'audit') { await auditFixes(); await auditFixes2(); throw 'ONLY'; }
@@ -1418,6 +1456,7 @@ async function statsTabsTests() {
     await p1UiTests();
     await resultLayoutTests();
     await homeCardTests();
+    await classModeTests();
     await wrappedTests();
     await contrarianUI();
     await auditFixes();

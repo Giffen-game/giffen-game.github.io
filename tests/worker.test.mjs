@@ -370,6 +370,19 @@ test('done: one Analytics Engine data point (date only), no KV write, nothing ab
   eq(A.pts, [{ blobs: ['done', today()], doubles: [1], indexes: [today()] }]);
   eq(store.puts, 0, 'KV writes'); eq(s.calls.length, 0, 'model calls');
 });
+// V5.33: Class mode checks are tagged so the owner can see their use: one 'class' point per check (cached or not),
+// the model call's 'ai' point carries 'class', and the stored verdict's metadata says so. Other checks are unchanged.
+test('class mode: checks are counted and tagged; ordinary checks are not', async () => {
+  const A = ae(), store = kv(), s = setup({ env: { STATS: A }, kvStore: store, model: () => ({ verdict: 'new', id: null }) });
+  eq((await s.send({ ...ask('expectations of future prices'), m: 'class' })).j, { verdict: 'new', id: null });
+  eq((await s.send({ ...ask('expectations of future prices'), m: 'class' })).j, { verdict: 'new', id: null, cached: true });
+  await s.send(ask('consumer confidence'));
+  const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+  eq(A.pts.filter(p => p.blobs[0] === 'class').length, 2, 'class points');
+  eq(A.pts.filter(p => p.blobs[0] === 'ai').map(p => p.blobs), [['ai', d, 'class'], ['ai', d, '']]);
+  const log = (await (await W.fetch(new Request('https://w.test/log', { headers: { authorization: 'Bearer ' + 'k'.repeat(20) } }), { ...s.env, ADMIN_KEY: 'k'.repeat(20) })).json()).items;
+  eq(log.map(x => [x.answer, x.mode || '']).sort(), [['consumer confidence', ''], ['expectations of future prices', 'class']]);
+});
 test('done: plain-text body is accepted (no CORS preflight from the game)', async () => {
   const A = ae(), s = setup({ env: { STATS: A } });
   const r = await W.fetch(new Request('https://w.test/done', { method: 'POST', headers: { origin: ORIGIN, 'content-type': 'text/plain', 'cf-connecting-ip': '1.2.3.5' }, body: JSON.stringify({ d: today() }) }), s.env);
