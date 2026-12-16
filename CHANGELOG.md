@@ -1,4 +1,10 @@
 # Changelog
+## V5.32: Settings side panel (design only; gameplay, scoring, matching, saves, schedule and bank unchanged)
+- The Settings gear in the top bar now slides a panel in from the right instead of opening a Settings section further down the home screen. On phones it fills the screen; on desktop it's a 440 px strip down the right-hand side. Same four groups (Audio, Display, Accessibility, Save & install) and the same saved preferences.
+- Close it with Close, Esc, or a tap on the dimmed page beside it; focus goes back to the gear. The slide is switched off with reduced motion (device setting or in-game).
+- A save that remembered Settings as the open tab now opens on Practice.
+- Tests: the V5.28 gear check now checks the side panel (opens at the right edge, filled in, Esc closes it, focus returns).
+- GAME_VERSION 5.32, `?v=5.32`, service-worker cache `giffen-static-v5-32-20261216`.
 ## V5.31: homepage search wording (SEO only; gameplay, scoring, matching, saves, schedule, bank and skyline unchanged)
 - Home `<title>`, meta description, Open Graph and Twitter title and description now say Giffen is a free, daily, Krillion-style A-level economics game where rarer correct answers score more. Title: "Giffen | Daily A-Level Economics Game, Krillion-Style Trivia" (60 characters). The VideoGame structured data says the same and adds "Trivia" to its genres.
 - One visible line, "Like Krillion, but for A-level economics: the rarer your correct answer, the more it scores.", under the home heading (static HTML, so it's there before the game's code runs) and at the top of How to play. The home footer now says Giffen isn't affiliated with Krillion or any exam board (How to play already did).

@@ -1046,13 +1046,17 @@ async function homeCardTests() {
       // Links stay on one line each (a wrapped label's underline overlapped its second line on a phone).
       const one = await g.page.evaluate(() => [...document.querySelectorAll('.hact .link,.hact>.board-open')].every(e => e.getClientRects().length === 1 && e.getBoundingClientRect().height <= 46));
       check('Home card (V5.28)', 'each secondary link sits on one line at 360 px', one, one);
-      // Settings opens from the gear in the top bar; the tab row shows six tabs and the arrow keys skip Settings.
+      // Settings opens from the gear in the top bar; the tab row shows six tabs.
       await g.page.click('#setBtn');
-      const st = await g.page.evaluate(() => ({ tab: __G.store.tab, shown: !document.getElementById('tp-settings').hidden, focus: document.activeElement.id,
-        tabs: [...document.querySelectorAll('[role=tab]')].filter(t => t.getClientRects().length).length, reach: document.getElementById('tab-practice').tabIndex }));
+      // V5.32: the gear opens a side panel (a modal dialog) instead of a tab further down the page; Esc closes it and focus returns to the gear.
+      const st = await g.page.evaluate(() => { const d = document.getElementById('setDrawer'); d.getAnimations().forEach(a => a.finish()); const r = d.getBoundingClientRect();
+        return { open: d.open, filled: !!d.querySelector('#settingSound'), focus: document.activeElement.id, side: Math.abs(r.right - document.documentElement.clientWidth) < 2 && r.top <= 1,
+          tabs: [...document.querySelectorAll('[role=tab]')].filter(t => t.getClientRects().length).length, reach: document.querySelector('[role=tab][tabindex="0"]') !== null }; });
+      await g.page.keyboard.press('Escape');
+      const shut = await g.page.evaluate(() => !document.getElementById('setDrawer').open && document.activeElement.id === 'setBtn');
       await g.page.focus('#tab-city'); await g.page.evaluate(() => document.getElementById('tab-city').click()); await g.page.keyboard.press('ArrowRight');
       const kb = await g.page.evaluate(() => __G.store.tab);
-      check('Home card (V5.28)', 'the gear opens Settings, six tabs show, the tab row stays reachable, and ArrowRight from City goes to Practice', st.tab === 'settings' && st.shown && st.focus === 'tp-settings' && st.tabs === 6 && st.reach === 0 && kb === 'practice', { st, kb });
+      check('Home card (V5.28)', 'the gear opens the Settings side panel (Esc closes it, focus returns to the gear), six tabs show, the tab row stays reachable, and ArrowRight from City goes to Practice', st.open && st.filled && st.focus === 'setClose' && st.side && shut && st.tabs === 6 && st.reach && kb === 'practice', { st, shut, kb });
       await g.page.evaluate(() => __G.start('practice'));
       const hid = await g.page.evaluate(() => !document.getElementById('setBtn').getClientRects().length);
       check('Home card (V5.28)', 'the gear is hidden during a round', hid, hid);

@@ -89,14 +89,15 @@ Margin Call: targeted practice rounds from previously encountered questions in t
 
 Archive: play a past dated Daily beginning with 1 December 2026, excluding the current date. Uses the historical date's question set, event and bank revision, and has a separate local archive ledger. A completed archive session is viewable again; do not assume an unrestricted restart/reset of an already completed archive run. The archive does not award career points, ordinary trophies or daily streak credit and does not count toward practice exposure statistics. Previously completed original Daily results can be viewed separately.
 
-The home screen contains the Daily ticket and seven navigation tabs:
+The home screen contains the Daily ticket and six navigation tabs:
 1. Practice — topic controls, selection style, timer, coverage and Margin Call.
 2. Price list — the five scoring tiers, names, point values, icons and descriptions.
 3. Trophies — locked and unlocked achievements, with descriptions.
 4. Archive — historical date picker, completed or in-progress sessions and original results.
 5. Portfolio — player statistics, historical charts, career ladder, weekly report and rejected-answer log.
 6. City — the building gallery, construction progress and previews.
-7. Settings — audio, accessibility, lighting, backup, recovery and installation controls.
+
+Settings (audio, accessibility, lighting, backup, recovery and installation controls) opens as a side panel from the gear button in the top bar.
 
 There are separate home, play and results screens, plus a first-visit How to play dialogue. Settings and other menus should share the main game's visual language rather than looking like a generic web form.
 

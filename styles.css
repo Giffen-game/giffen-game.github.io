@@ -616,7 +616,6 @@ body.v4-reduced #pQ.enter,body.v4-reduced #form.enter{animation:none}
 .ticketP .habout{margin:10px 0 0;font-size:13px}
 
 /* V5.28: Settings moves from the tabs to a gear beside Sound, so the phone tabs fit in three rows of two. */
-#tab-settings{display:none!important}
 .top{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:'logo stat set snd'}
 .top #setBtn{grid-area:set;margin:0}
 @media(max-width:600px){.top{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'logo set snd' 'stat stat stat'}}
@@ -636,3 +635,14 @@ body.sp .foot{display:block;max-width:calc(760px - 2*max(4vw,14px))}
 /* V5.31 one-line "like Krillion" summary under the home heading and at the top of How to play */
 .ticketP .kline{margin:-2px 0 10px;font-size:14px;line-height:1.45;color:var(--cream)}
 .sp-lede{color:var(--cream);font-weight:700}
+/* V5.32: Settings is a side panel that slides in from the right (full width on phones). */
+dialog.set-drawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(440px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;overflow:auto;box-sizing:border-box;background-color:#101720;color:var(--cream);padding:16px;animation:setIn .22s ease-out}
+dialog.set-drawer::backdrop{background:#000a}
+.set-drawer .ph{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.set-drawer h2{margin:0;font-size:18px;color:var(--amber)}
+.set-drawer #setClose{min-height:44px;padding:0 6px;font:14px/1 var(--px);letter-spacing:.1em}
+.set-drawer>.dim{margin:6px 0 0;font-size:13px}
+.set-drawer .v4-grid{grid-template-columns:1fr}
+@keyframes setIn{from{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){dialog.set-drawer{animation:none}}
+body.v4-reduced dialog.set-drawer{animation:none}

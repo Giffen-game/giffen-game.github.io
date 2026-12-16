@@ -3352,7 +3352,7 @@
  },
  {
   "group": "Search pages (V5.30)",
-  "name": "all 32 static pages carry a BreadcrumbList ending at their own URL",
+  "name": "all 33 static pages carry a BreadcrumbList ending at their own URL",
   "ok": true
  },
  {
@@ -3597,7 +3597,7 @@
  },
  {
   "group": "Home card (V5.28)",
-  "name": "the gear opens Settings, six tabs show, the tab row stays reachable, and ArrowRight from City goes to Practice",
+  "name": "the gear opens the Settings side panel (Esc closes it, focus returns to the gear), six tabs show, the tab row stays reachable, and ArrowRight from City goes to Practice",
   "ok": true
  },
  {
@@ -5782,7 +5782,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 5748a2a 5.30 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 7fc9c1a 5.30 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]
