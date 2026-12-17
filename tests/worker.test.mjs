@@ -581,6 +581,25 @@ test('failed keys: 5 wrong keys from one address lock it out for 15 minutes (eve
   const other = await s.send(null, { method: 'GET', path: '/traffic', headers: { ...ADMIN, 'cf-connecting-ip': '9.9.9.9' } }); G.restore();
   eq(other.status, 200);
 });
+// V5.35: with the real bank.json, every batch-6 ruled-out answer is "wrong" in every revision even when KV holds a stored "new",
+// and the model is never called. (Batch-6 additions and spellings are matched by the game itself, so they never reach the checker.)
+test('review batch 6 (V5.35): ruled-out answers override stored "new" verdicts in every revision, with the real bank.json', async () => {
+  const real = JSON.parse(readFileSync(new URL('../bank.json', import.meta.url), 'utf8')), CASES = (await import('./cases.js')).default;
+  const i = CASES.AI_BLOCKED.findIndex(([id, a]) => id === 85 && a === 'no trade unions'), pairs = CASES.AI_BLOCKED.slice(i);
+  if (i < 0 || pairs.length !== 47) throw new Error('batch-6 block list not found: ' + pairs.length);
+  const store = kv(), s = setup({ kvStore: store, env: { RATE_PER_MIN: 100000 }, model: () => ({ verdict: 'new', id: null }) }), f0 = globalThis.fetch;
+  globalThis.fetch = async (url, init) => String(url) === BANK_URL ? new Response(JSON.stringify(real)) : f0(url, init);
+  let n = 0;
+  try { for (const [id, a] of pairs) for (const rev of ['4', '5', '6']) { const e = real.revs[rev].find(x => x.id === id); if (!e) continue;
+    await store.put(`v:${rev}:${id}:${e.h}:${M.norm(a)}`, JSON.stringify({ verdict: 'new', id: null }));
+    const r = await s.send({ rev: +rev, id, h: e.h, a }); n++;
+    if (r.j.verdict !== 'wrong') throw new Error(`${rev}/${id} "${a}" -> ${JSON.stringify(r.j)}`); }
+    // Control: an answer that isn't ruled out still gets its stored verdict, so the checks above aren't passing by accident.
+    const c = real.revs['6'].find(x => x.id === 256); await store.put(`v:6:256:${c.h}:${M.norm('members-only climbing wall')}`, JSON.stringify({ verdict: 'new', id: null }));
+    eq((await s.send({ rev: 6, id: 256, h: c.h, a: 'members-only climbing wall' })).j, { verdict: 'new', id: null, cached: true }, 'control'); }
+  finally { globalThis.fetch = f0; }
+  eq(s.calls.length, 0, 'model calls'); if (n < 47) throw new Error('only ' + n + ' checked');
+});
 export async function run() {
   const out = [], realFetch = globalThis.fetch;
   for (const t of T) { if (process.env.WDEBUG) console.log("..", t.name); try { await t.fn(); out.push({ name: t.name, ok: true }); } catch (e) { out.push({ name: t.name, ok: false, detail: String(e.message || e) }); } }
