@@ -171,6 +171,8 @@ export class DailyBoard {
         this.sql.exec('INSERT INTO entries(owner,name,score,answers,named) VALUES(?,?,?,?,?)',owner,name??economicsName(taken),verified.score,JSON.stringify(verified.answers),name!=null?1:0);
         // V5.17: an anonymous count for the stats page's past-boards table (date and score only; boards are deleted after 2 days).
         try{this.env.STATS?.writeDataPoint({blobs:['join',date],doubles:[1,verified.score],indexes:[date]});}catch{}
+        // V5.34: and an exact count in the checker's D1 table (Analytics Engine keeps only a sample). Best effort, after the reply's writes.
+        if(this.env.CHECKER){const c=this.env.CHECKER.fetch('https://checker/board-count',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({d:date,s:verified.score})}).catch(()=>{});this.ctx.waitUntil?.(c);}
       }
       return reply(this.summary(owner));
     } catch(e){return e instanceof Invalid ? reply({error:e.message},400) : reply({error:'Verification is unavailable. Try again later.'},503);}

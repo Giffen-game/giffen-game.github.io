@@ -102,4 +102,11 @@ assert.equal((await call2('join', { ...p1, name: 'Adam S' })).status, 200, 'repe
 for (let i = 0; i < 10; i++) await call2('join', await play(undefined, false, call2));
 const top = (await call2('list')).body;
 assert.equal(top.count, 12); assert.equal(top.leaders.length, 10);
-console.log('PASS: join counts for stats, nickname filter, live answer bank with fallback, admin list/remove, no rejoin after removal, wrong-key lockout, generated economics names, one-time rename, top 10.');
+// V5.34: each new entry is also sent to the checker's exact count (service binding), once; a repeat join is not.
+const sent = [], ctx3 = { ...fakeCtx(), waitUntil: p => sent.push(p) }, hits = [];
+const env3 = { ...env, STATS: null, CHECKER: { fetch: async (url, init) => { hits.push([url, JSON.parse(init.body)]); return new Response('{"ok":true}'); } } };
+const b3 = new DailyBoard(ctx3, env3), call3 = async (action, data = {}) => { const r = await b3.fetch(new Request('https://board/', { method: 'POST', body: JSON.stringify({ action, date, peer: '1.2.3.4', ...data }) })); return { status: r.status, body: await r.json() }; };
+const p3 = await play(undefined, false, call3);
+assert.equal((await call3('join', p3)).status, 200); assert.equal((await call3('join', p3)).status, 200); await Promise.all(sent);
+assert.deepEqual(hits, [['https://checker/board-count', { d: date, s: p3.score }]]);
+console.log('PASS: join counts for stats (and the exact count via the checker), nickname filter, live answer bank with fallback, admin list/remove, no rejoin after removal, wrong-key lockout, generated economics names, one-time rename, top 10.');

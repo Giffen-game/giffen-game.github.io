@@ -19,7 +19,7 @@
 const MODEL = 'claude-haiku-5-5';
 const VERDICTS = ['match', 'new', 'wrong', 'wrong_direction'];
 const REVS = [35, 4, 5, 6], MAXC = 120, SHARDS = 16;
-const DEFAULTS = { DAILY_CAP: 220, BANK_URL: 'https://giffen-game.github.io/bank.json', ALLOWED_ORIGIN: 'https://giffen-game.github.io', TIMEOUT_MS: 8000, SYNC_MS: 2500, BANK_TTL_S: 120, RATE_PER_MIN: 12 };
+const DEFAULTS = { DAILY_CAP: 220, BANK_URL: 'https://giffen-game.github.io/bank.json', ALLOWED_ORIGIN: 'https://giffen-game.github.io', TIMEOUT_MS: 8000, SYNC_MS: 2500, BANK_TTL_S: 120, RATE_PER_MIN: 12, PING_PER_MIN: 120 };
 
 // Static instructions first, so prompt caching covers them (Haiku 5.5 caches prefixes of 512+ tokens).
 const SYSTEM = `You are the answer checker for Giffen, a daily economics word game for A-level and first-year university students.
@@ -123,7 +123,7 @@ function validate(out, entry) {
 // Kept parsed in module scope, and cached at the edge (Cache API, short TTL) so a cold Worker skips GitHub.
 let BANK = null, BANK_AT = 0, BANK_P = null;
 const INFLIGHT = new Map();
-function resetState() { BANK = null; BANK_AT = 0; BANK_P = null; HITS.clear(); INFLIGHT.clear(); FAILS.clear(); }
+function resetState() { DB_READY = null; BANK = null; BANK_AT = 0; BANK_P = null; HITS.clear(); INFLIGHT.clear(); FAILS.clear(); }
 function index(j) {
   const idx = {};
   for (const rev of REVS) { idx[rev] = new Map(); for (const e of (j.revs && j.revs[rev]) || []) idx[rev].set(e.id, e); }
@@ -194,10 +194,10 @@ async function spent(env) {
   const vs = await Promise.all(Array.from({ length: SHARDS }, (_, i) => env.VERDICTS.get(`n:${day()}:${i}`)));
   return vs.reduce((a, v) => a + (parseInt(v, 10) || 0), 0);
 }
-async function count(env, cls) {
+async function count(env, ctx, cls) {
   const k = `n:${day()}:${Math.floor(Math.random() * SHARDS)}`, v = parseInt(await env.VERDICTS.get(k), 10) || 0;
   await env.VERDICTS.put(k, String(v + 1), { expirationTtl: 172800 });
-  try { env.STATS?.writeDataPoint({ blobs: ['ai', LONDON.format(new Date()), cls ? 'class' : ''], doubles: [1], indexes: ['ai'] }); } catch (e) {}
+  note(env, ctx, { blobs: ['ai', LONDON.format(new Date()), cls ? 'class' : ''], doubles: [1], indexes: ['ai'] });
 }
 
 async function check(req, env, ctx, origin) {
@@ -218,7 +218,7 @@ async function check(req, env, ctx, origin) {
   if (limited(req.headers.get('cf-connecting-ip') || 'x', num(env.RATE_PER_MIN, DEFAULTS.RATE_PER_MIN))) return json({ verdict: 'unavailable', error: 'slow down' }, 429, origin);
   const n = norm(judged), key = `v:${b.rev}:${b.id}:${b.h}:${n}`;
   if (!n || new TextEncoder().encode(key).length > 500) return off();
-  if (cls) try { env.STATS?.writeDataPoint({ blobs: ['class', LONDON.format(new Date())], doubles: [1], indexes: ['class'] }); } catch (e) {}
+  if (cls) note(env, ctx, { blobs: ['class', LONDON.format(new Date())], doubles: [1], indexes: ['class'] });
   // The bank loads while KV is read. A stored verdict needs no bank: it was only stored after this exact
   // revision, prompt and list hash had been checked against the trusted bank.
   const bankP = loadBank(env, ctx);
@@ -260,7 +260,7 @@ async function fresh(env, ctx, b, a, key, bankP, typed) {
   if (!entry || entry.h !== b.h) return null; // the page and the live list disagree (stale tab, or a fake prompt)
   if (blocked(entry, norm(a), typed || a)) return { verdict: 'wrong', id: null };
   if ((await spent(env)) >= num(env.DAILY_CAP, DEFAULTS.DAILY_CAP)) return null;
-  await count(env, b.m === 'class'); // if KV writes are used up for the day this throws, and the checker steps aside
+  await count(env, ctx, b.m === 'class'); // if KV writes are used up for the day this throws, and the checker steps aside
   let v = await callModel(env, entry, a, typed);
   if(v?.verdict==='match' && (distinctClash(typed,entry.ans[v.id][0])||distinctClash(a,entry.ans[v.id][0])))v={verdict:'wrong',id:null};
   if (!v || v.verdict === 'timeout') return v;
@@ -294,6 +294,27 @@ function pings(b) {
   if (keys === 'd,e,n' && b.e === 'left' && int(b.n, 0, 6)) return [{ blobs: ['left', d, String(b.n)], doubles: [1], indexes: idx }];
   return null;
 }
+// V5.34: exact counts. Analytics Engine keeps a sample, not every row, so small numbers came out wrong (even steps, rows of
+// one finish disagreeing). Each row is now also added to a D1 table (binding DB): one counter per kind, day and bands.
+// Analytics Engine still gets every row; /stats uses it only for days before D1's first full day.
+let DB_READY = null;
+const DB_SETUP = ["CREATE TABLE IF NOT EXISTS counts (kind TEXT NOT NULL, day TEXT NOT NULL, a TEXT NOT NULL, b TEXT NOT NULL, n INTEGER NOT NULL, total INTEGER NOT NULL, top INTEGER NOT NULL, PRIMARY KEY (kind, day, a, b))",
+  'CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL)'];
+function dbReady(env) {
+  if (!DB_READY) DB_READY = env.DB.batch(DB_SETUP.map(q => env.DB.prepare(q))).catch(e => { DB_READY = null; throw e; });
+  return DB_READY;
+}
+const UPSERT = 'INSERT INTO counts VALUES (?, ?, ?, ?, 1, ?, ?) ON CONFLICT (kind, day, a, b) DO UPDATE SET n = n + 1, total = total + excluded.total, top = MAX(top, excluded.top)';
+async function tally(env, pts) {
+  await dbReady(env);
+  await env.DB.batch([env.DB.prepare('INSERT OR IGNORE INTO meta VALUES (?, ?)').bind('since', LONDON.format(new Date())),
+    ...pts.map(p => { const v = Math.round(p.doubles[1] || 0); return env.DB.prepare(UPSERT).bind(p.blobs[0], p.blobs[1], p.blobs[2] || '', p.blobs[3] || '', v, v); })]);
+}
+// Best effort, off the answer's critical path: both stores, errors ignored.
+function note(env, ctx, p) {
+  try { env.STATS?.writeDataPoint(p); } catch (e) {}
+  if (env.DB) { const w = tally(env, [p]).catch(() => {}); if (ctx && ctx.waitUntil) ctx.waitUntil(w); }
+}
 async function done(req, env, origin) {
   const raw = await req.text();
   let b; try { b = JSON.parse(raw); } catch (e) { b = null; }
@@ -301,10 +322,15 @@ async function done(req, env, origin) {
   // A finish or start counts within 2 days of its date; a left-unfinished Daily is reported up to 9 days later.
   const now = Date.now(), far = pts && pts[0].blobs[0] === 'left' ? 9 : 2, near = k => Math.abs(Date.parse(k + 'T12:00:00Z') - now) <= far * 86400000;
   if (!pts || !near(b.d)) return json({ error: 'bad request' }, 400, origin);
-  if (limited(req.headers.get('cf-connecting-ip') || 'x', num(env.RATE_PER_MIN, DEFAULTS.RATE_PER_MIN))) return json({ ok: false, error: 'slow down' }, 429, origin);
-  if (!env.STATS || typeof env.STATS.writeDataPoint !== 'function') return json({ ok: false }, 200, origin);
-  try { for (const p of pts) env.STATS.writeDataPoint(p); } catch (e) { return json({ ok: false }, 200, origin); }
-  return json({ ok: true }, 200, origin);
+  // V5.34: its own allowance, not the answer checks' 12 a minute: a class on one school connection sends many at once.
+  if (limited('p:' + (req.headers.get('cf-connecting-ip') || 'x'), num(env.PING_PER_MIN, DEFAULTS.PING_PER_MIN))) return json({ ok: false, error: 'slow down' }, 429, origin);
+  const ae = !!env.STATS && typeof env.STATS.writeDataPoint === 'function';
+  if (!ae && !env.DB) return json({ ok: false }, 200, origin);
+  let ok = true;
+  if (ae) try { for (const p of pts) env.STATS.writeDataPoint(p); } catch (e) { ok = !!env.DB; }
+  // With D1 bound, the exact count decides: if it fails the game keeps the finish and sends it again on a later visit.
+  if (env.DB) try { await tally(env, pts); ok = true; } catch (e) { ok = false; }
+  return json({ ok }, 200, origin);
 }
 // GET /stats with "Authorization: Bearer ADMIN_KEY": completed Dailies per London day (Analytics Engine keeps 3 months).
 // Reading needs the account id (variable CF_ACCOUNT_ID) and an API token with Account Analytics: Read (secret CF_API_TOKEN).
@@ -333,10 +359,21 @@ async function stats(req, env, cors) {
       env.VERDICTS ? spent(env).catch(() => null) : null]);
     if (!r.ok) return json({ error: 'analytics query failed', status: r.status }, 502, cors);
     const j = await r.json(), N = v => Math.round(Number(v) || 0);
-    const rows = (j.data || []).map(x => [String(x.kind), String(x.day), String(x.a || ''), String(x.b || ''), N(x.n), N(x.total), N(x.top)]);
+    let rows = (j.data || []).map(x => [String(x.kind), String(x.day), String(x.a || ''), String(x.b || ''), N(x.n), N(x.total), N(x.top)]), exactFrom = null;
+    // V5.34: from the day after D1's first count, the exact rows replace the sampled ones. The first day itself was only
+    // partly counted in D1, so it stays sampled. 'left' rows arrive days late, so they follow the same rule by their own day.
+    if (env.DB) try {
+      await dbReady(env);
+      const since = await env.DB.prepare("SELECT v FROM meta WHERE k = 'since'").first('v');
+      if (since) {
+        const x = new Date(since + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + 1); exactFrom = x.toISOString().slice(0, 10);
+        const exact = (await env.DB.prepare('SELECT kind, day, a, b, n, total, top FROM counts WHERE day >= ? ORDER BY day DESC').bind(exactFrom).all()).results || [];
+        rows = [...exact.map(x => [String(x.kind), String(x.day), String(x.a), String(x.b), N(x.n), N(x.total), N(x.top)]), ...rows.filter(x => x[1] < exactFrom)];
+      }
+    } catch (e) { exactFrom = null; }
     const days = new Map();
     for (const x of rows) if (x[0] === 'done') days.set(x[1], (days.get(x[1]) || 0) + x[4]);
-    return json({ days: [...days].map(([day, completed]) => ({ day, completed })), rows, aiToday }, 200, cors);
+    return json({ days: [...days].map(([day, completed]) => ({ day, completed })), rows, aiToday, exactFrom }, 200, cors);
   } catch (e) { return json({ error: 'analytics query failed' }, 502, cors); }
 }
 // GET /traffic: Cloudflare Web Analytics for the site, last 31 days, as visits and page views per London day.
@@ -347,21 +384,32 @@ const BREAKDOWN_Q = `query($account: String!, $since: Time!, $until: Time!, $hos
   sources: rumPageloadEventsAdaptiveGroups(limit: 12, orderBy: [count_DESC], filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host }) { count sum { visits } dimensions { name: refererHost } }
   devices: rumPageloadEventsAdaptiveGroups(limit: 6, orderBy: [count_DESC], filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host }) { count sum { visits } dimensions { name: deviceType } }
   countries: rumPageloadEventsAdaptiveGroups(limit: 10, orderBy: [count_DESC], filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host }) { count sum { visits } dimensions { name: countryName } } } } }`;
+// V5.34: a separate, optional query (so a failure leaves the rest alone): the same lists for the last 7 days, and each
+// window's total visits, so the page can follow the Period picker and add an "Other" row (the lists hold only the top ones).
+const EXTRA_Q = `query($account: String!, $since: Time!, $since7: Time!, $until: Time!, $host: String!) { viewer { accounts(filter: { accountTag: $account }) {
+  total: rumPageloadEventsAdaptiveGroups(limit: 1, filter: { datetime_geq: $since, datetime_lt: $until, requestHost: $host }) { count sum { visits } }
+  w7total: rumPageloadEventsAdaptiveGroups(limit: 1, filter: { datetime_geq: $since7, datetime_lt: $until, requestHost: $host }) { count sum { visits } }
+  w7sources: rumPageloadEventsAdaptiveGroups(limit: 12, orderBy: [count_DESC], filter: { datetime_geq: $since7, datetime_lt: $until, requestHost: $host }) { count sum { visits } dimensions { name: refererHost } }
+  w7devices: rumPageloadEventsAdaptiveGroups(limit: 6, orderBy: [count_DESC], filter: { datetime_geq: $since7, datetime_lt: $until, requestHost: $host }) { count sum { visits } dimensions { name: deviceType } }
+  w7countries: rumPageloadEventsAdaptiveGroups(limit: 10, orderBy: [count_DESC], filter: { datetime_geq: $since7, datetime_lt: $until, requestHost: $host }) { count sum { visits } dimensions { name: countryName } } } } }`;
 const LONDON = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' });
 async function traffic(req, env, cors) {
   if (!env.CF_ACCOUNT_ID || !env.CF_API_TOKEN) return json({ error: 'set CF_ACCOUNT_ID and the CF_API_TOKEN secret' }, 503, cors);
   const until = new Date(), since = new Date(until.getTime() - 31 * 86400000);
   const ask = query => fetch('https://api.cloudflare.com/client/v4/graphql', { method: 'POST', headers: { authorization: 'Bearer ' + env.CF_API_TOKEN, 'content-type': 'application/json' },
-    body: JSON.stringify({ query, variables: { account: env.CF_ACCOUNT_ID, since: since.toISOString(), until: until.toISOString(), host: env.SITE_HOST || 'giffen-game.github.io' } }) })
+    body: JSON.stringify({ query, variables: { account: env.CF_ACCOUNT_ID, since: since.toISOString(), until: until.toISOString(), host: env.SITE_HOST || 'giffen-game.github.io', ...(/\$since7/.test(query) ? { since7: new Date(until.getTime() - 7 * 86400000).toISOString() } : {}) } }) })
     .then(async r => ({ r, j: await r.json().catch(() => null) }));
   try {
-    const [{ r, j }, bd] = await Promise.all([ask(TRAFFIC_Q), ask(BREAKDOWN_Q).catch(() => null)]);
+    const [{ r, j }, bd, ex] = await Promise.all([ask(TRAFFIC_Q), ask(BREAKDOWN_Q).catch(() => null), ask(EXTRA_Q).catch(() => null)]);
     if (!r.ok || !j || (j.errors && j.errors.length) || !j.data) return json({ error: 'cloudflare', detail: String((j && j.errors && j.errors[0] && j.errors[0].message) || 'HTTP ' + r.status).slice(0, 300) }, 502, cors);
     const by = new Map();
     for (const x of ((j.data.viewer.accounts[0] || {}).rows || [])) { const d = LONDON.format(new Date(x.dimensions.datetimeHour)), o = by.get(d) || { day: d, visits: 0, views: 0 }; o.visits += Number(x.sum && x.sum.visits) || 0; o.views += Number(x.count) || 0; by.set(d, o); }
     const out = { days: [...by.values()].sort((a, b) => (a.day < b.day ? -1 : 1)) }, acc = bd && bd.r.ok && bd.j && !(bd.j.errors && bd.j.errors.length) && bd.j.data && bd.j.data.viewer.accounts[0];
-    if (acc) for (const k of ['sources', 'devices', 'countries']) out[k] = (acc[k] || []).map(x => ({ name: String(x.dimensions.name || ''), visits: Number(x.sum && x.sum.visits) || 0, views: Number(x.count) || 0 }));
+    const item = x => ({ name: String(x.dimensions.name || ''), visits: Number(x.sum && x.sum.visits) || 0, views: Number(x.count) || 0 }), tot = a => ({ visits: Number(a && a[0] && a[0].sum && a[0].sum.visits) || 0, views: Number(a && a[0] && a[0].count) || 0 });
+    if (acc) for (const k of ['sources', 'devices', 'countries']) out[k] = (acc[k] || []).map(item);
     else out.breakdownError = String((bd && bd.j && bd.j.errors && bd.j.errors[0] && bd.j.errors[0].message) || 'unavailable').slice(0, 300);
+    const xa = ex && ex.r.ok && ex.j && !(ex.j.errors && ex.j.errors.length) && ex.j.data && ex.j.data.viewer.accounts[0];
+    if (acc && xa) { out.total = tot(xa.total); out.w7 = { total: tot(xa.w7total) }; for (const k of ['sources', 'devices', 'countries']) out.w7[k] = (xa['w7' + k] || []).map(item); }
     return json(out, 200, cors);
   } catch (e) { return json({ error: 'cloudflare', detail: 'request failed' }, 502, cors); }
 }
@@ -409,6 +457,14 @@ export default {
         }
         return json({confirmed:false});
       }catch{return json({error:'unavailable'},503);}
+    }
+    // V5.34: the leaderboard Worker counts each new board entry here (date and score), so past boards are exact too.
+    if (u.pathname === '/board-count') {
+      if (req.method !== 'POST' || origin || u.hostname !== 'checker') return json({ error: 'forbidden' }, 403);
+      let b = null; try { b = await req.json(); } catch (e) {}
+      if (!b || typeof b.d !== 'string' || !DAY_RE.test(b.d) || Math.abs(Date.parse(b.d + 'T12:00:00Z') - Date.now()) > 2 * 86400000 || !int(b.s, 0, 2000)) return json({ ok: false }, 400);
+      if (!env.DB) return json({ ok: false });
+      try { await tally(env, [{ blobs: ['join', b.d], doubles: [1, b.s] }]); return json({ ok: true }); } catch (e) { return json({ ok: false }, 503); }
     }
     if (u.pathname !== '/check' && u.pathname !== '/done') return json({ error: 'not found' }, 404);
     if (origin !== allowed) return json({ error: 'forbidden' }, 403);

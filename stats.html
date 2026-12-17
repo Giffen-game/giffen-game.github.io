@@ -88,7 +88,8 @@ details summary:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 <body>
 <main>
 <div class="top"><div><h1>GIFFEN · STATS</h1><p class="sub">Only for the game's owner. Days are London days.</p></div>
-<button class="alt" id="forget" type="button" hidden>Forget key</button></div>
+<div class="row"><button class="alt" id="mute" type="button" aria-pressed="false">Don’t count this device</button><button class="alt" id="forget" type="button" hidden>Forget key</button></div></div>
+<p class="note" id="muteNote" role="status"></p>
 
 <form class="panel" id="login" autocomplete="off">
   <label for="key">Admin key</label>
@@ -117,16 +118,16 @@ details summary:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
       <div class="tile"><b id="tDone">0</b><span>Dailies finished</span><small id="cDone"></small></div>
       <div class="tile"><b id="tStart">0</b><span>Dailies started</span><small id="cStart"></small></div>
       <div class="tile"><b id="tRate">–</b><span>Visits that ended in a finished Daily</span><small id="cRate"></small></div>
-      <div class="tile"><b id="tVisits">0</b><span>Visits</span><small id="cVisits"></small></div>
+      <div class="tile"><b id="tVisits">0</b><span>Visits (estimate)</span><small id="cVisits"></small></div>
     </div>
     <div class="panel"><h2>Started and finished</h2>
       <div class="legend"><span><i style="background:var(--s1)"></i>Finished</span><span><i class="ln" style="background:var(--s2)"></i>Started</span></div>
       <div id="chart1"></div>
-      <p class="note">One per device per Daily. Starts are counted from V5.17 on.</p></div>
+      <p class="note">One per device per Daily. Starts are counted from V5.17 on. <span id="exactNote"></span></p></div>
     <div class="panel"><h2>Visits and page views</h2>
       <div class="legend"><span><i style="background:var(--s2)"></i>Page views</span><span><i class="ln" style="background:var(--s1)"></i>Visits</span></div>
       <div id="chart2"></div>
-      <p class="note" id="trafficNote">From Cloudflare Web Analytics (cookieless). A visit is one browsing session; today is still filling in.</p></div>
+      <p class="note" id="trafficNote">From Cloudflare Web Analytics (cookieless). These are Cloudflare’s estimates from a sample of visits, so small numbers are rough.</p></div>
     <div class="panel"><details id="byDay"><summary>Day by day</summary>
       <div class="wide"><table id="table"><thead><tr><th scope="col">Day</th><th scope="col">Started</th><th scope="col">Finished</th><th scope="col">Visits</th><th scope="col">Page views</th><th scope="col">Shares</th></tr></thead><tbody></tbody></table></div></details></div>
   </div>
@@ -135,14 +136,14 @@ details summary:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
     <p class="intro">Where visitors come from, whether players come back, and which events they like.</p>
     <div class="cols">
       <div class="panel"><h2>Where visits come from</h2><div id="sources"></div><p class="note" id="srcNote">Last 31 days. Apps such as TikTok and Instagram often hide the link a visit came from, so it counts as “No referrer (app or typed in)”.</p></div>
-      <div class="panel"><h2>Phone or computer</h2><div id="devices"></div><h2 style="margin-top:18px">Countries</h2><div id="countries"></div></div>
+      <div class="panel"><h2>Phone or computer</h2><div id="devices"></div><h2 style="margin-top:18px">Countries</h2><div id="countries"></div><p class="note" id="bdNote"></p></div>
     </div>
     <div class="cols" style="margin-top:18px">
       <div class="panel"><h2>Coming back</h2><div id="streaks"></div><p class="note">Each finished Daily, by the player's streak that day. Counted from V5.17 on.</p></div>
       <div class="panel"><h2>Sharing</h2><div class="tiles" style="margin:0"><div class="tile"><b id="tShares">0</b><span>Share button taps</span></div><div class="tile"><b id="tShareRate">–</b><span>Taps per 100 finished Dailies</span></div></div><p class="note">At most one tap counted per device per day.</p></div>
     </div>
     <div class="panel" style="margin-top:18px"><h2>Event days</h2><div class="wide"><table id="events"><thead><tr><th scope="col">Event</th><th scope="col">Days</th><th scope="col">Finished/day</th><th scope="col">Visits/day</th><th scope="col">Avg score</th></tr></thead><tbody></tbody></table></div>
-      <p class="note">Averages over the days in the period that had each event. Scores are counted from V5.17 on.</p></div>
+      <p class="note" id="evNote">Averages over the days in the period that had each event, counting only days since the first finished Daily. Scores are counted from V5.17 on.</p></div>
   </div>
 
   <div role="tabpanel" id="p-prompts" aria-labelledby="t-prompts" tabindex="0" hidden>
@@ -154,7 +155,7 @@ details summary:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
       <p class="note">“No score” is a wrong answer, a pass or running out of time. “Results” is how many finished Dailies each row is based on; a finish takes a few minutes to arrive here.</p></div>
     <div class="cols">
       <div class="panel"><h2>Score spread</h2><div id="spread"></div><p class="note">That Daily's finished scores.</p></div>
-      <div class="panel"><h2>Where players stopped</h2><div id="left"></div><p class="note">Dailies started but not finished in the period, by how many prompts were answered. Reported when the player next visits, two or more days later, so players who never return aren't counted.</p></div>
+      <div class="panel"><h2>Where players stopped</h2><div id="left"></div><p class="note">That Daily’s unfinished games, by how many prompts were answered. Reported when the player next visits, two or more days later, so players who never return aren't counted.</p></div>
     </div>
   </div>
 
@@ -173,7 +174,7 @@ details summary:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
       <table id="board"><thead><tr><th scope="col">Nickname</th><th scope="col">Score</th><th scope="col"><span class="sr">Remove</span></th></tr></thead><tbody></tbody></table>
       <p class="note" id="boardNote">Remove a nickname to take it off today’s board. That browser can’t post again today.</p></div>
     <div class="panel"><h2>Past boards</h2><div class="wide"><table id="pastBoard"><thead><tr><th scope="col">Day</th><th scope="col">Players</th><th scope="col">Top</th><th scope="col">Average</th></tr></thead><tbody></tbody></table></div>
-      <p class="note">Boards are deleted two days after they close; these counts are kept for 3 months. Counted from V5.17 on.</p></div>
+      <p class="note">Boards are deleted two days after they close; these counts are kept for 3 months. Counted from V5.17 on. <span id="boardExact"></span></p></div>
   </div>
 </section>
 </main>
@@ -193,6 +194,12 @@ const fmt=n=>Number(n).toLocaleString('en-GB');
 const pct=(a,b)=>b?Math.round(100*a/b)+'%':'–';
 const sum=(m,days)=>days.reduce((a,d)=>a+(m.get(d)||0),0);
 function say(t){$('msg').textContent=t}
+// V5.34: counts are exact (D1) from D.exactFrom; earlier days are Analytics Engine samples, which can be off and run in even steps.
+const sampled=d=>!D.exactFrom||d<D.exactFrom;
+const SAMPLED_NOTE=()=>D.exactFrom?`Counts are exact from ${short(D.exactFrom)}; earlier days come from a Cloudflare sample, so they can be off and often run in steps of 2.`:'These counts come from a Cloudflare sample, so they can be off and often run in steps of 2. Exact counts start the day after the D1 database is added to the checker Worker.';
+// The first day a kind of row exists (for example starts, counted from V5.17), so rates only compare days that have both numbers.
+const firstOf=kind=>{let m=null;for(const r of (D.rows||[]))if(r[0]===kind&&(!m||r[1]<m))m=r[1];return m};
+const plusDays=(k,n)=>{const x=new Date(k+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const D={};// everything loaded: stats rows, traffic, rules, bank, AI log
 function hideData(){$('data').hidden=true;for(const id of ['table','board','prompts','events','pastBoard','newAnswers'])$(id).tBodies[0].innerHTML='';for(const id of ['chart1','chart2','chart3','sources','devices','countries','streaks','spread','left'])$(id).innerHTML='';$('forget').hidden=true;$('login').hidden=false;for(const k in D)delete D[k]}
 async function get(path,key){const r=await fetch(WORKER+path,{headers:{authorization:'Bearer '+key},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});let j=null;try{j=await r.json()}catch(e){}return{status:r.status,j}}
@@ -202,15 +209,18 @@ function chart(rows,{name,barName,lineName,barColor,lineColor}){
   const max=Math.max(1,...rows.map(r=>Math.max(r.v,r.w||0))),nice=(()=>{const p=Math.pow(10,Math.floor(Math.log10(max))),m=max/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p})();
   const y=v=>T+ph-(v/nice)*ph;let g='';
   for(const t of [0,nice/2,nice]){g+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)" stroke-width="1"/><text x="${L-6}" y="${y(t)+4}" text-anchor="end">${fmt(Math.round(t))}</text>`}
-  rows.forEach((r,i)=>{const x=L+i*step+(step-bw)/2,h=Math.max(r.v?2:0,(r.v/nice)*ph),tip=`${label(r.k)}: ${fmt(r.v)} ${barName}${lineName?`, ${fmt(r.w||0)} ${lineName}`:''}`;
+  rows.forEach((r,i)=>{const x=L+i*step+(step-bw)/2,h=Math.max(r.v?2:0,(r.v/nice)*ph),tip=`${label(r.k)}: ${fmt(r.v)} ${barName}${lineName&&r.w!==null?`, ${fmt(r.w||0)} ${lineName}`:''}`;
     g+=`<rect class="bar" x="${x}" y="${T+ph-h}" width="${bw}" height="${h}" rx="1" fill="${barColor}" tabindex="-1"><title>${esc(tip)}</title></rect>`;
     g+=`<rect x="${L+i*step}" y="${T}" width="${step}" height="${ph}" fill="transparent"><title>${esc(tip)}</title></rect>`;
     if((n-1-i)%every===0)g+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle">${esc(short(r.k))}</text>`});
-  if(lineName){const pts=rows.map((r,i)=>`${L+i*step+step/2},${y(r.w||0)}`);g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${lineColor}" stroke-width="2" stroke-linejoin="round"/>`;
-    if(n<=40)rows.forEach((r,i)=>{g+=`<circle cx="${L+i*step+step/2}" cy="${y(r.w||0)}" r="4" fill="${lineColor}" stroke="var(--panel)" stroke-width="2"><title>${esc(label(r.k)+': '+fmt(r.w||0)+' '+lineName)}</title></circle>`})}
+  // V5.34: a null line value (a day before that series was counted) leaves a gap instead of a 0.
+  if(lineName){const pts=rows.map((r,i)=>r.w===null?null:`${L+i*step+step/2},${y(r.w||0)}`).filter(Boolean);if(pts.length)g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="${lineColor}" stroke-width="2" stroke-linejoin="round"/>`;
+    if(n<=40)rows.forEach((r,i)=>{if(r.w!==null)g+=`<circle cx="${L+i*step+step/2}" cy="${y(r.w||0)}" r="4" fill="${lineColor}" stroke="var(--panel)" stroke-width="2"><title>${esc(label(r.k)+': '+fmt(r.w||0)+' '+lineName)}</title></circle>`})}
   return`<svg role="img" aria-label="${esc(name)}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}</svg>`}
 // A list of labelled horizontal bars; every value is also written out as text.
-function hbars(items,empty){const tot=items.reduce((a,x)=>a+x.n,0),max=Math.max(1,...items.map(x=>x.n));
+function hbars(items,empty,total){const shown=items.reduce((a,x)=>a+x.n,0),max=Math.max(1,...items.map(x=>x.n));
+  // V5.34: lists hold only the top entries; with the window's total, the rest is one "Other" row and percentages are of the total.
+  if(total>shown)items=[...items,{label:'Other',n:total-shown}];const tot=Math.max(shown,total||0);
   if(!tot)return`<p class="empty">${esc(empty||'No data in this period yet.')}</p>`;
   return'<ul class="hb">'+items.map(x=>`<li><span class="l">${esc(x.label)}</span><span class="v">${fmt(x.n)} · ${pct(x.n,tot)}</span><span class="t" aria-hidden="true"><i style="width:${(100*x.n/max).toFixed(1)}%${x.color?';background:'+x.color:''}"></i></span></li>`).join('')+'</ul>'}
 // Change against the previous period of the same length, when that period is inside the data kept.
@@ -229,29 +239,37 @@ function renderOverview(){
   const R=RANGE(),days=lastDays(R),prev=lastDays(R,R),done=perDay('done'),start=perDay('start'),share=perDay('share'),tr=new Map(((D.traffic&&D.traffic.days)||[]).map(x=>[x.day,x]));
   const vis=d=>(tr.get(d)||{}).visits||0,views=d=>(tr.get(d)||{}).views||0,tot=(f,ds)=>ds.reduce((a,d)=>a+f(d),0);
   const fin=sum(done,days),st=sum(start,days),v=tot(vis,days),pf=sum(done,prev),ps=sum(start,prev),pv=tot(vis,prev),aeOk=2*R<=92,trOk=2*R<=31;
-  $('tDone').textContent=fmt(fin);$('tStart').textContent=fmt(st);$('tVisits').textContent=fmt(v);$('tRate').textContent=pct(fin,v);
+  // V5.34: each rate only over days that have both numbers (starts from V5.17; visits for the last 31 days).
+  const s0=firstOf('start'),sd=days.filter(d=>s0&&d>=s0),vd=days.filter(d=>tr.has(d));
+  $('tDone').textContent=fmt(fin);$('tStart').textContent=fmt(st);$('tVisits').textContent=fmt(v);$('tRate').textContent=pct(sum(done,vd),tot(vis,vd));
   change($('cDone'),fin,pf,aeOk);change($('cStart'),st,ps,aeOk);change($('cVisits'),v,pv,trOk);
-  $('cRate').className='';$('cRate').textContent=st?`${pct(fin,st)} of started Dailies were finished`:'';
-  $('chart1').innerHTML=chart(days.map(k=>({k,v:done.get(k)||0,w:start.get(k)||0})),{name:`Dailies finished (bars) and started (line) per London day, last ${R} days`,barName:'finished',lineName:'started',barColor:'var(--s1)',lineColor:'var(--s2)'});
+  const sf=sum(done,sd);$('cRate').className='';$('cRate').textContent=st?`${pct(sf,st)} of started Dailies were finished (${fmt(sf)} of ${fmt(st)}${sd.length<days.length?`, from ${short(s0)}`:''})`:'';
+  $('exactNote').textContent=SAMPLED_NOTE();
+  $('chart1').innerHTML=chart(days.map(k=>({k,v:done.get(k)||0,w:s0&&k>=s0?start.get(k)||0:null})),{name:`Dailies finished (bars) and started (line) per London day, last ${R} days`,barName:'finished',lineName:'started',barColor:'var(--s1)',lineColor:'var(--s2)'});
   const tdays=days.slice(-31);
   $('chart2').innerHTML=chart(tdays.map(k=>({k,v:views(k),w:vis(k)})),{name:`Website visits (line) and page views (bars) per London day, last ${tdays.length} days`,barName:'page views',lineName:'visits',barColor:'var(--s2)',lineColor:'var(--s1)'});
-  $('table').tBodies[0].innerHTML=days.map(k=>`<tr><td>${esc(label(k))}</td><td>${fmt(start.get(k)||0)}</td><td>${fmt(done.get(k)||0)}</td><td>${fmt(vis(k))}</td><td>${fmt(views(k))}</td><td>${fmt(share.get(k)||0)}</td></tr>`).join('');
+  $('table').tBodies[0].innerHTML=days.map(k=>`<tr><td>${esc(label(k))}</td><td>${s0&&k>=s0?fmt(start.get(k)||0):'–'}</td><td>${fmt(done.get(k)||0)}</td><td>${fmt(vis(k))}</td><td>${fmt(views(k))}</td><td>${fmt(share.get(k)||0)}</td></tr>`).join('');
   const t=D.traffic||{},note=$('trafficNote');
   if(D.trafficStatus!==200){note.className='note warn';note.textContent=D.statsStatus===200?`Visitor numbers are unavailable: Cloudflare said “${t.detail||D.trafficStatus}”. Check that the CF_API_TOKEN token has Account → Account Analytics → Read for this account, and that Web Analytics is set up for giffen-game.github.io.`:''}
-  else{note.className='note';note.textContent='From Cloudflare Web Analytics (cookieless). A visit is one browsing session; today is still filling in.'+(R>31?' Cloudflare keeps visits for 31 days here, so this chart shows the last 31.':'')}}
+  else{note.className='note';note.textContent='From Cloudflare Web Analytics (cookieless). These are Cloudflare’s estimates from a sample of visits, so small numbers are rough (often in steps of 10) and a quiet day can show 0. A visit is one browsing session; today is still filling in.'+(R>31?' Cloudflare keeps visits for 31 days here, so this chart shows the last 31.':'')}}
 
 function renderPlayers(){
   const R=RANGE(),days=lastDays(R),set=new Set(days),t=D.traffic||{};
-  if(t.sources){$('sources').innerHTML=hbars(grouped(t.sources,srcName).slice(0,8));$('devices').innerHTML=hbars(grouped(t.devices,n=>DEV[n]||n||'Unknown'));$('countries').innerHTML=hbars(grouped(t.countries,region).slice(0,8))}
+  // V5.34: follows the Period picker as far as Cloudflare allows (7 days, or its 31), with the rest of the visits as "Other".
+  const b=R===7&&t.w7?t.w7:t,win=b===t?31:7,all=b.total&&b.total.visits;
+  const bn=`Last ${win} days${R>win&&win===31?' (Cloudflare keeps 31 days here)':''}. Cloudflare estimates from a sample of visits${all?'; percentages are of all visits in that time':''}.`;
+  $('srcNote').textContent=bn+' Apps such as TikTok and Instagram often hide the link a visit came from, so it counts as “No referrer (app or typed in)”.';$('bdNote').textContent=bn;
+  if(b.sources){$('sources').innerHTML=hbars(grouped(b.sources,srcName).slice(0,8),null,all);$('devices').innerHTML=hbars(grouped(b.devices,n=>DEV[n]||n||'Unknown'),null,all);$('countries').innerHTML=hbars(grouped(b.countries,region).slice(0,8),null,all)}
   else{const m=`<p class="empty">Unavailable${t.breakdownError?': Cloudflare said “'+esc(t.breakdownError)+'”':''}.</p>`;$('sources').innerHTML=$('devices').innerHTML=$('countries').innerHTML=m}
   const sb=new Map();for(const r of rowsOf('done'))if(set.has(r[1])&&r[2])sb.set(r[2],(sb.get(r[2])||0)+r[4]);
   $('streaks').innerHTML=hbars([['1','First day of a streak'],['2-6','2 to 6 days in a row'],['7-29','7 to 29 days in a row'],['30+','30 days or more']].map(([k,l],i)=>({label:l,n:sb.get(k)||0,color:['var(--s2)','var(--s1)','var(--amber)','var(--green)'][i]})));
-  const fin=sum(perDay('done'),days),sh=sum(perDay('share'),days);$('tShares').textContent=fmt(sh);$('tShareRate').textContent=fin?fmt(Math.round(100*sh/fin)):'–';
+  const h0=firstOf('share')||firstOf('start'),hd=days.filter(d=>h0&&d>=h0),fin=sum(perDay('done'),hd),sh=sum(perDay('share'),days);$('tShares').textContent=fmt(sh);$('tShareRate').textContent=fin?fmt(Math.round(100*sh/fin)):'–';
   const tb=$('events').tBodies[0];
   if(!D.rules){tb.innerHTML='<tr><td colspan="5">The game rules didn’t load, so events can’t be shown.</td></tr>';return}
   const done=perDay('done'),tr=new Map(((t.days)||[]).map(x=>[x.day,x])),ev=new Map(),scored=new Map();
   for(const r of rowsOf('done'))if(set.has(r[1])&&r[3]){const o=scored.get(r[1])||{n:0,s:0};o.n+=r[4];o.s+=r[5];scored.set(r[1],o)}
-  for(const d of days){const e=D.rules.eventFor(d),o=ev.get(e.id)||{name:e.name,days:0,fin:0,vis:0,vd:0,n:0,s:0};o.days++;o.fin+=done.get(d)||0;if(tr.has(d)){o.vis+=tr.get(d).visits;o.vd++}const sc=scored.get(d);if(sc){o.n+=sc.n;o.s+=sc.s}ev.set(e.id,o)}
+  const f0=firstOf('done');
+  for(const d of days){if(!f0||d<f0)continue;const e=D.rules.eventFor(d),o=ev.get(e.id)||{name:e.name,days:0,fin:0,vis:0,vd:0,n:0,s:0};o.days++;o.fin+=done.get(d)||0;if(tr.has(d)){o.vis+=tr.get(d).visits;o.vd++}const sc=scored.get(d);if(sc){o.n+=sc.n;o.s+=sc.s}ev.set(e.id,o)}
   tb.innerHTML=[...ev.values()].sort((a,b)=>b.fin/b.days-a.fin/a.days).map(o=>`<tr><td>${esc(o.name)}</td><td>${o.days}</td><td>${fmt(Math.round(o.fin/o.days))}</td><td>${o.vd?fmt(Math.round(o.vis/o.vd)):'–'}</td><td>${o.n?fmt(Math.round(o.s/o.n)):'–'}</td></tr>`).join('')}
 
 function renderPrompts(){
@@ -268,18 +286,20 @@ function renderPrompts(){
     const hard=out.filter(o=>o.n).reduce((a,o)=>!a||o.t[0]/o.n>a.t[0]/a.n?o:a,null);
     tb.innerHTML=out.map(o=>`<tr><td>${o.i+1}</td><td class="q">${esc(o.q)}${o===hard&&o.t[0]?'<span class="tag">Hardest</span>':''}</td><td>${o.pts==null?'–':fmt(Math.round(o.pts))}</td><td>${pct(o.t[0],o.n)}</td><td>${pct(o.t[4]+o.t[5],o.n)}</td><td>${fmt(o.n)}</td></tr>`).join('');
     // With only a handful of finishes one player decides a whole row, so say so rather than let "100%" look like a trend.
-    const few=Math.max(0,...out.map(o=>o.n));$('pSample').hidden=few>=10;$('pSample').className='note warn';$('pSample').textContent=`Only ${fmt(few)} finished Dail${few===1?'y':'ies'} so far for this day, so one player can swing a whole row. Treat these as early signs, not results.`}
+    const few=Math.max(0,...out.map(o=>o.n));$('pSample').hidden=few>=10&&!sampled(d);$('pSample').className='note warn';$('pSample').textContent=(few<10?`Only ${fmt(few)} finished Dail${few===1?'y':'ies'} so far for this day, so one player can swing a whole row. Treat these as early signs, not results. `:'')+(sampled(d)?'This day’s rows come from a Cloudflare sample, so they can disagree with each other and with the finished count. '+SAMPLED_NOTE():'')}
   const sp=new Map();for(const r of rowsOf('done'))if(r[1]===d&&r[3])sp.set(r[3],(sp.get(r[3])||0)+r[4]);
   $('spread').innerHTML=hbars(['0-99','100-199','200-299','300-399','400-499','500-599','600-699','700+'].map(k=>({label:k.replace('-',' to ')+' points',n:sp.get(k)||0})),'No scores for this Daily yet.');
-  const set=new Set(lastDays(RANGE())),lf=new Map();for(const r of rowsOf('left'))if(set.has(r[1]))lf.set(r[2],(lf.get(r[2])||0)+r[4]);
-  $('left').innerHTML=hbars([0,1,2,3,4,5,6].map(n=>({label:n?`Stopped after ${n} of 7`:'Opened but answered none',n:lf.get(String(n))||0})),'No unfinished Dailies reported in this period.')}
+  // V5.34: the selected Daily only (each report carries the Daily's own date); they arrive two or more days later.
+  const lf=new Map();for(const r of rowsOf('left'))if(r[1]===d)lf.set(r[2],(lf.get(r[2])||0)+r[4]);
+  const due=d&&plusDays(d,2)>LDN.format(new Date());
+  $('left').innerHTML=hbars([0,1,2,3,4,5,6].map(n=>({label:n?`Stopped after ${n} of 7`:'Opened but answered none',n:lf.get(String(n))||0})),due?`Unfinished games for this Daily are reported from ${short(plusDays(d,2))}.`:'No unfinished games reported for this Daily.')}
 
 // V5.33: Class mode checks (every check sent from Class mode, and the model calls among them) in the chosen period.
 const classLine=days=>{const set=new Set(days),sum=rows=>rows.filter(r=>set.has(r[1])).reduce((a,r)=>a+r[4],0),n=sum(rowsOf('class')),m=sum(rowsOf('ai').filter(r=>r[2]==='class'));return ` Class mode: ${fmt(n)} answer check${n===1?'':'s'} in this period, ${fmt(m)} of them needing the AI model (counted from V5.33).`};
 function renderAnswers(){
   const R=RANGE(),days=lastDays(R),ai=perDay('ai');
   $('chart3').innerHTML=chart(days.map(k=>({k,v:ai.get(k)||0})),{name:`AI checks per London day, last ${R} days`,barName:'AI checks',barColor:'var(--s2)'});
-  $('aiNote').textContent=(D.aiToday!=null?`Today so far: ${fmt(D.aiToday)} (the checker's own counter, which resets at midnight UTC). `:'')+'The daily history is counted from V5.17 on. Answers already checked once are answered from memory and not counted.'+classLine(days);
+  $('aiNote').textContent=(D.aiToday!=null?`Today so far: ${fmt(D.aiToday)} (the checker's own counter, which resets at midnight UTC). `:'')+'The daily history is counted from V5.17 on, by London day. Answers already checked once are answered from memory and not counted. '+SAMPLED_NOTE()+classLine(days);
   if(!D.log)return loadLog();
   const tb=$('newAnswers').tBodies[0],items=D.log.items,shown=Math.min(items.length,D.logShown);
   tb.innerHTML=items.slice(0,shown).map(x=>{const q=D.bank&&D.bank.revs&&D.bank.revs[x.rev]&&D.bank.revs[x.rev][x.prompt];return`<tr><td>${esc(short(x.at.slice(0,10)))}</td><td class="q">${esc(q?q.q:'Prompt '+x.prompt)}</td><td class="q">${esc(x.answer||'')}</td></tr>`}).join('');
@@ -299,6 +319,7 @@ $('more').addEventListener('click',()=>{D.logShown+=50;renderAnswers()});
 function renderBoardHistory(){
   const days=lastDays(RANGE()).reverse(),j=new Map(rowsOf('join').map(r=>[r[1],r]));
   const rows=days.filter(d=>j.has(d)).map(d=>{const r=j.get(d);return`<tr><td>${esc(label(d))}</td><td>${fmt(r[4])}</td><td>${fmt(r[6])}</td><td>${fmt(Math.round(r[5]/Math.max(1,r[4])))}</td></tr>`});
+  $('boardExact').textContent=SAMPLED_NOTE();
   $('pastBoard').tBodies[0].innerHTML=rows.join('')||'<tr><td colspan="4">No scores posted in this period yet.</td></tr>'}
 const BOARD='https://giffen-leaderboard.giffen-game.workers.dev/';
 async function board(action,id){
@@ -338,12 +359,17 @@ async function load(){
   if(s.status!==200&&t.status!==200){hideData();return say('The stats service answered with an error ('+s.status+'). Try again in a minute.')}
   [D.rules,D.bank]=await extras;
   // An older checker Worker sends only {days}; turn those into rows so the page still shows completions.
-  D.rows=s.status===200?(s.j.rows||(s.j.days||[]).map(x=>['done',x.day,'','',x.completed,0,0])):[];D.aiToday=s.status===200?s.j.aiToday:null;
+  D.rows=s.status===200?(s.j.rows||(s.j.days||[]).map(x=>['done',x.day,'','',x.completed,0,0])):[];D.aiToday=s.status===200?s.j.aiToday:null;D.exactFrom=s.status===200&&s.j.exactFrom||null;
   D.statsStatus=s.status;D.traffic=t.j||{};D.trafficStatus=t.status;D.ready=true;
   if(s.status!==200)say('Completion counts are unavailable right now ('+((s.j&&s.j.error)||s.status)+').');
   $('data').hidden=false;$('forget').hidden=false;$('login').hidden=true;show(current());board('admin-list')}
 $('login').addEventListener('submit',e=>{e.preventDefault();const k=$('key').value.trim();if(!k)return;setKey(k);$('key').value='';load()});
 $('forget').addEventListener('click',()=>{setKey('');hideData();say('');$('key').focus()});
+// V5.34: the owner's own device. The game (same site) reads this flag and sends no stats pings and no visitor beacon.
+const MUTE='giffen-no-stats',muted=()=>{try{return localStorage.getItem(MUTE)==='1'}catch(e){return false}};
+function showMute(){const m=muted();$('mute').textContent=m?'Count this device again':'Don’t count this device';$('mute').setAttribute('aria-pressed',m);$('muteNote').textContent=m?'This browser isn’t counted in the stats or visits. Your leaderboard entries still appear on the board.':''}
+$('mute').addEventListener('click',()=>{try{muted()?localStorage.removeItem(MUTE):localStorage.setItem(MUTE,'1')}catch(e){}showMute()});
+showMute();
 if(getKey())load();
 }
 </script>

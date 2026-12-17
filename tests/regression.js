@@ -1234,7 +1234,9 @@ const BEACON = H.source('a452803').match(/<script defer src='https:\/\/static\.c
 async function statsTests() {
   const G = 'Visitor stats (V5.1)', fs = require('fs'), path = require('path');
   const html = fs.readFileSync(path.join(H.ROOT, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(H.ROOT, 'sw.js'), 'utf8');
-  check(G, 'Cloudflare Web Analytics snippet appears exactly once, verbatim, just before </body>', html.split(BEACON).length === 2 && /^\s*<\/body>/.test(html.slice(html.indexOf(BEACON) + BEACON.length)), null);
+  // V5.34: a small loader adds the same beacon (same address and site token) unless the owner muted this device on stats.html.
+  const bTok = BEACON.match(/data-cf-beacon='([^']+)'/)[1], loader = (html.match(/<script>[^\n]*cloudflareinsights[^\n]*<\/script>/g) || []);
+  check(G, 'Cloudflare Web Analytics loader appears exactly once, just before </body>, with the deployed address and site token', loader.length === 1 && html.split('cloudflareinsights').length === 2 && loader[0].includes("b.src='https://static.cloudflareinsights.com/beacon.min.js'") && loader[0].includes(`b.setAttribute('data-cf-beacon','${bTok}')`) && /^\s*<\/body>/.test(html.slice(html.indexOf(loader[0]) + loader[0].length)), loader);
   check(G, 'service worker leaves cross-origin requests (the beacon) to the browser and never caches them', /url\.origin!==self\.location\.origin\)return/.test(sw.replace(/\s/g, '')) && !/cloudflareinsights/.test(sw), null);
   // The beacon loads (stubbed) with no console errors; the completion ping goes once per device per Daily.
   const run = async ({ time = NOON('2026-12-05'), mode = 'daily', reply = () => ({ ok: true }), storage, mutate = AI_ON } = {}) => {
@@ -1258,6 +1260,8 @@ async function statsTests() {
   await a.page.reload(); await a.page.waitForFunction(() => window.__G && __G.Q); await a.page.waitForTimeout(300);
   check(G, 'not sent again after a reload (once per device per Daily)', fin(a).length === 1, a.done.length); await a.close();
   const p = await run({ mode: 'practice' }); check(G, 'Practice rounds send nothing', p.done.length === 0, p.done); await p.close();
+  // V5.34: "Don't count this device" on stats.html sets giffen-no-stats on the site; the game then sends no pings and loads no beacon.
+  const mu = await run({ storage: { 'giffen-no-stats': '1' } }); check(G, 'a device muted on stats.html sends no stats pings and loads no visitor beacon (V5.34)', mu.done.length === 0 && mu.beacon === 0 && !mu.errors.length, { done: mu.done, beacon: mu.beacon, errors: mu.errors }); await mu.close();
   const off = await run({ mutate: AI_OFF }); check(G, 'with the Worker switched off (AI_URL empty) nothing is sent', off.done.length === 0, off.done); await off.close();
   // A failed send (old Worker: 404) is retried on the next load, then stops once accepted.
   const f = await run({ reply: () => 404 }); const st = JSON.parse(f.saved); await f.close();
@@ -1283,7 +1287,9 @@ async function statsPageTests() {
   const G = 'Stats page (V5.2)', fs = require('fs'), path = require('path'), R = f => { try { return fs.readFileSync(path.join(H.ROOT, f), 'utf8'); } catch (e) { return ''; } };
   const page0 = R('stats.html'), idx = R('index.html');
   check(G, 'stats.html exists, noindex, kept out of the sitemap, robots.txt, the game and the service-worker cache', !!page0 && /<meta name="robots" content="noindex, ?nofollow">/.test(page0) && !/stats/.test(R('sitemap.xml')) && /^Disallow:\s*\/stats\.html\s*$/m.test(R('robots.txt')) && !/stats\.html/.test(idx) && !/stats/.test(R('sw.js')), null);
-  check(G, 'the key is never written to localStorage or put in a URL (source check)', !!page0 && !/localStorage/.test(page0) && !/[?&#]key=/i.test(page0) && /sessionStorage/.test(page0), null);
+  // V5.34: the only localStorage use is the "Don't count this device" flag (MUTE), never the key.
+  const lsUses = page0.match(/localStorage\.\w+\([^)]*\)/g) || [];
+  check(G, 'the key is never written to localStorage or put in a URL (source check)', !!page0 && lsUses.length > 0 && lsUses.every(x => /\(MUTE/.test(x)) && !/[?&#]key=/i.test(page0) && /sessionStorage/.test(page0), lsUses);
   const KEY = require('node:crypto').randomUUID(), today = '2026-12-20';
   const open = async ({ stats = 'ok', traffic = 'ok' } = {}) => {
     const g = await H.openGame({ time: '2026-12-20T12:00:00Z' }); g.reqs = [];
@@ -1309,7 +1315,7 @@ async function statsPageTests() {
   check(G, 'the key goes only in the Authorization header, to /stats and /traffic; not in any URL or localStorage, kept in sessionStorage', ok.some(r => r.url.endsWith('/stats')) && ok.some(r => r.url.endsWith('/traffic')) && g.reqs.every(r => !r.url.includes(KEY)) && !st.url.includes(KEY) && st.ls === 0 && st.ss.includes(KEY), { reqs: g.reqs, st });
   const rows = await g.page.$$eval('#table tbody tr', trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
   const r5 = rows.find(r => r[0].includes('5 Dec')), rT = rows[rows.length - 1];
-  check(G, 'table: one row per London day for the last 30 days (21 Nov to 20 Dec): started, finished, visits, page views, shares; 0 where none', rows.length === 30 && /21 Nov/.test(rows[0][0]) && /20 Dec/.test(rT[0]) && r5 && r5.slice(1).join() === '0,41,60,150,0' && rT.slice(1).join() === '0,12,20,31,0' && rows.filter(r => r.slice(1).join() === '0,0,0,0,0').length === 28, { first: rows[0], r5, last: rT, n: rows.length });
+  check(G, 'table: one row per London day for the last 30 days (21 Nov to 20 Dec): started, finished, visits, page views, shares; 0 where none, – for starts before they were counted (V5.34)', rows.length === 30 && /21 Nov/.test(rows[0][0]) && /20 Dec/.test(rT[0]) && r5 && r5.slice(1).join() === '–,41,60,150,0' && rT.slice(1).join() === '–,12,20,31,0' && rows.filter(r => r.slice(1).join() === '–,0,0,0,0').length === 28, { first: rows[0], r5, last: rT, n: rows.length });
   const charts = await g.page.$$eval('#p-overview svg[role=img]', ss => ss.map(s => ({ label: s.getAttribute('aria-label'), bars: s.querySelectorAll('rect.bar').length, titles: s.querySelectorAll('title').length })));
   check(G, 'Overview: two labelled charts (finished and started; visits and page views), every bar with a hover title', charts.length === 2 && charts.every(c => c.label && c.bars >= 30 && c.titles >= 30) && /finish/i.test(charts[0].label) && /start/i.test(charts[0].label) && /visit/i.test(charts[1].label) && /page view/i.test(charts[1].label), charts);
   const n0 = g.reqs.length; await g.page.reload(); await g.page.waitForTimeout(400);
@@ -1330,37 +1336,50 @@ async function statsTabsTests() {
   const G = 'Stats page tabs (V5.17)', KEY = require('node:crypto').randomUUID(), T = '2026-12-20', path = require('path');
   const rules = await import(path.join(H.ROOT, 'worker/leaderboard/rules.mjs')), ids = rules.dailyIds('2026-12-19'), rev = rules.bankVersionFor('2026-12-19');
   const bank = JSON.parse(require('fs').readFileSync(path.join(H.ROOT, 'bank.json'), 'utf8'));
-  const rows = [['done', '2026-12-19', '1', '200-299', 6, 1500, 290], ['done', '2026-12-19', '7-29', '300-399', 4, 1400, 380], ['start', '2026-12-19', '', '', 20, 0, 0], ['share', '2026-12-19', '', '', 3, 0, 0],
+  const rows = [['done', '2026-12-10', '', '', 5, 0, 0], ['done', '2026-12-19', '1', '200-299', 6, 1500, 290], ['done', '2026-12-19', '7-29', '300-399', 4, 1400, 380], ['start', '2026-12-19', '', '', 20, 0, 0], ['share', '2026-12-19', '', '', 3, 0, 0],
     ['ai', '2026-12-19', '', '', 42, 0, 0], ['join', '2026-12-19', '', '', 5, 1500, 410], ['left', '2026-12-18', '2', '', 4, 0, 0],
     ...[0, 1, 2, 3, 4, 5, 6].map(i => ['tier', '2026-12-19', String(i), i === 3 ? '0' : '5', 10, 0, 0]), ...[0, 1, 2, 3, 4, 5, 6].map(i => ['tier', '2026-12-18', String(i), '2', 1, 0, 0])];
   const g = await H.openGame({ time: T + 'T12:00:00Z' }); g.reqs = [];
   await g.page.route('https://giffen-checker.giffen-game.workers.dev/**', r => { const u = new URL(r.request().url()); g.reqs.push(u.pathname);
     const send = b => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b) });
-    if (u.pathname === '/stats') return send({ days: [{ day: '2026-12-19', completed: 10 }], rows, aiToday: 7 });
-    if (u.pathname === '/traffic') return send({ days: [{ day: '2026-12-19', visits: 40, views: 90 }], sources: [{ name: 'www.tiktok.com', visits: 30, views: 60 }, { name: '', visits: 10, views: 30 }], devices: [{ name: 'mobile', visits: 35, views: 80 }], countries: [{ name: 'GB', visits: 40, views: 90 }] });
+    if (u.pathname === '/stats') return send({ days: [{ day: '2026-12-19', completed: 10 }], rows, aiToday: 7, exactFrom: '2026-12-19' });
+    if (u.pathname === '/traffic') return send({ days: [{ day: '2026-12-19', visits: 40, views: 90 }], sources: [{ name: 'www.tiktok.com', visits: 30, views: 60 }, { name: '', visits: 10, views: 30 }], devices: [{ name: 'mobile', visits: 35, views: 80 }], countries: [{ name: 'GB', visits: 40, views: 90 }],
+      total: { visits: 50, views: 120 }, w7: { total: { visits: 8, views: 9 }, sources: [{ name: 'www.instagram.com', visits: 8, views: 9 }], devices: [{ name: 'desktop', visits: 8, views: 9 }], countries: [{ name: 'FR', visits: 8, views: 9 }] } });
     if (u.pathname === '/log') return send({ items: [{ rev, prompt: ids[0], h: 'x', answer: 'A <b>brand</b> new answer', verdict: 'new', listed: null, at: '2026-12-19T10:00:00.000Z' }, { rev, prompt: ids[0], h: 'x', answer: 'already reviewed', verdict: 'new', listed: null, at: '2026-12-09T10:00:00.000Z' }], cursor: null });
     return send({}); });
   await g.page.route('https://giffen-leaderboard.giffen-game.workers.dev/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"entries":[]}' }));
   await g.page.goto('http://giffen.test/stats.html'); await g.page.fill('#key', KEY); await g.page.press('#key', 'Enter'); await g.page.waitForTimeout(500);
   const tabs = await g.page.$$eval('[role=tab]', b => b.map(x => [x.textContent, x.getAttribute('aria-selected'), x.tabIndex]));
   check(G, 'five tabs (Overview, Players, Prompts, Answers, Leaderboard); Overview open, only the open tab in the Tab order', tabs.map(t => t[0]).join() === 'Overview,Players,Prompts,Answers,Leaderboard' && tabs.filter(t => t[1] === 'true').length === 1 && tabs[0][1] === 'true' && tabs.filter(t => t[2] === 0).length === 1, tabs);
-  check(G, 'Overview tiles: finished, started, finish rate against visits', (await g.page.textContent('#tDone')) === '10' && (await g.page.textContent('#tStart')) === '20' && (await g.page.textContent('#tRate')) === '25%', null);
+  check(G, 'Overview tiles: finished, started, finish rate against visits', (await g.page.textContent('#tDone')) === '15' && (await g.page.textContent('#tStart')) === '20' && (await g.page.textContent('#tRate')) === '25%', null);
+  // V5.34: rates compare only days with both numbers: 5 finishes on 10 Dec, before starts or visits were counted, are left out of both.
+  const ov = await g.page.evaluate(() => ({ c: document.getElementById('cRate').textContent, dots: document.querySelectorAll('#chart1 circle').length, line: document.querySelectorAll('#chart1 polyline').length, ex: document.getElementById('exactNote').textContent }));
+  check(G, 'Overview (V5.34): started-to-finished rate uses only days since starts were counted; the Started line starts there (a gap, not 0s); exact-from date named', /^50% of started Dailies were finished \(10 of 20, from 19 Dec\)$/.test(ov.c) && ov.dots === 2 && ov.line === 1 && /exact from 19 Dec/.test(ov.ex), ov);
   await g.page.focus('#t-overview'); await g.page.keyboard.press('ArrowRight');
   const kb = await g.page.evaluate(() => ({ hash: location.hash, focus: document.activeElement.id, shown: [...document.querySelectorAll('[role=tabpanel]')].filter(p => !p.hidden).map(p => p.id) }));
   check(G, 'arrow keys move between tabs, show one panel and put it in the address (#players)', kb.hash === '#players' && kb.focus === 't-players' && kb.shown.join() === 'p-players', kb);
   const pl = await g.page.evaluate(() => ({ src: document.getElementById('sources').textContent, dev: document.getElementById('devices').textContent, co: document.getElementById('countries').textContent, st: document.getElementById('streaks').textContent, sh: document.getElementById('tShareRate').textContent, ev: document.querySelectorAll('#events tbody tr').length }));
   check(G, 'Players: sources named (TikTok, no referrer), phones, countries by name, streak bands, shares per 100 finishes, event table', /TikTok/.test(pl.src) && /No referrer/.test(pl.src) && /Phone/.test(pl.dev) && /United Kingdom/.test(pl.co) && /First day of a streak\s*6/.test(pl.st) && /7 to 29 days in a row\s*4/.test(pl.st) && pl.sh === '30' && pl.ev >= 1, pl);
+  // V5.34: percentages are of all visits (the rest as "Other"); the lists follow the Period picker (7 days, else Cloudflare's 31).
+  const ev = await g.page.$$eval('#events tbody tr', trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
+  check(G, 'Players (V5.34): sources as a share of all visits with an "Other" row; event days count only days since the first finish', /TikTok\s*30 · 60%/.test(pl.src) && /Other\s*10 · 20%/.test(pl.src) && ev.reduce((n, r) => n + +r[1], 0) === 11, { src: pl.src, ev });
+  await g.page.selectOption('#range', '7'); await g.page.waitForTimeout(100);
+  const p7 = await g.page.evaluate(() => ({ src: document.getElementById('sources').textContent, co: document.getElementById('countries').textContent, n: document.getElementById('srcNote').textContent }));
+  check(G, 'Players (V5.34): "Last 7 days" shows that week\'s sources, devices and countries', /Instagram/.test(p7.src) && !/TikTok/.test(p7.src) && /France/.test(p7.co) && /^Last 7 days/.test(p7.n), p7);
+  await g.page.selectOption('#range', '30');
   await g.page.click('#t-prompts'); await g.page.waitForTimeout(200);
   const pr = await g.page.$$eval('#prompts tbody tr', trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
   check(G, 'Prompts: the latest Daily with its seven real prompt texts, average points, share with no score, hardest flagged', pr.length === 7 && pr[0][1].startsWith(bank.revs[rev][ids[0]].q) && pr[3][3] === '100%' && /Hardest/.test(pr[3][1]) && pr[0][3] === '0%' && pr[0][4] === '100%', pr);
-  const smp = await g.page.evaluate(() => document.getElementById('pSample').hidden);
+  const smp = await g.page.evaluate(() => document.getElementById('pSample').hidden); // 19 Dec is exact (exactFrom)
   check(G, 'Prompts (V5.21): each row says how many finished Dailies it is based on; no small-sample warning at 10', pr.every(r => r[5] === '10') && smp, { pr, smp });
   await g.page.selectOption('#pday', '2026-12-18'); await g.page.waitForTimeout(100);
   const few = await g.page.evaluate(() => ({ hidden: document.getElementById('pSample').hidden, text: document.getElementById('pSample').textContent, n: [...document.querySelectorAll('#prompts tbody tr')].map(tr => tr.cells[5].textContent) }));
   check(G, 'Prompts (V5.21): a Daily with only 1 finish warns that one player can swing a whole row', !few.hidden && /Only 1 finished Daily so far/.test(few.text) && few.n.every(x => x === '1'), few);
+  check(G, 'Prompts (V5.34): a day before exact counting says its rows come from a sample', /Cloudflare sample/.test(few.text) && /exact from 19 Dec/.test(few.text), few.text);
+  const left18 = await g.page.textContent('#left');
   await g.page.selectOption('#pday', '2026-12-19');
   const pp = await g.page.evaluate(() => [document.getElementById('spread').textContent, document.getElementById('left').textContent]);
-  check(G, 'Prompts: score spread for that Daily and where unfinished Dailies stopped', /200 to 299 points\s*6/.test(pp[0]) && /Stopped after 2 of 7\s*4/.test(pp[1]), pp);
+  check(G, 'Prompts: score spread for that Daily, and where that Daily\'s unfinished games stopped (V5.34: per Daily, and "reported from" for the last two days)', /200 to 299 points\s*6/.test(pp[0]) && /Stopped after 2 of 7\s*4/.test(left18) && /reported from 21 Dec/.test(pp[1]) && !/Stopped after 2 of 7\s*4/.test(pp[1]), { pp, left18 });
   await g.page.click('#t-answers'); await g.page.waitForTimeout(300);
   const an = await g.page.evaluate(() => ({ rows: [...document.querySelectorAll('#newAnswers tbody tr')].map(tr => [...tr.cells].map(c => c.textContent)), html: document.querySelector('#newAnswers tbody').innerHTML, note: document.getElementById('aiNote').textContent, logNote: document.getElementById('logNote').textContent, bars: document.querySelectorAll('#chart3 rect.bar').length }));
   check(G, 'Answers (V5.18): answers logged before the last review are hidden, and the note says how many', an.rows.length === 1 && /1 older answer, already reviewed \(up to 10 Dec\), is hidden/.test(an.logNote), an.logNote);
@@ -1372,6 +1391,10 @@ async function statsTabsTests() {
   check(G, 'the period picker changes every view (7 days: 7 rows, 7 bars)', (await g.page.$$('#table tbody tr')).length === 7 && (await g.page.$$('#chart1 rect.bar')).length === 7, null);
   await g.page.reload(); await g.page.waitForTimeout(500);
   check(G, 'reloading keeps the open tab from the address', await g.page.evaluate(() => !document.getElementById('p-overview').hidden && document.getElementById('t-overview').getAttribute('aria-selected') === 'true'), null);
+  // V5.34: "Don't count this device" sets (and clears) the flag the game reads.
+  await g.page.click('#mute'); const m1 = await g.page.evaluate(() => [localStorage.getItem('giffen-no-stats'), document.getElementById('mute').getAttribute('aria-pressed'), document.getElementById('muteNote').textContent]);
+  await g.page.click('#mute'); const m2 = await g.page.evaluate(() => [localStorage.getItem('giffen-no-stats'), document.getElementById('mute').textContent]);
+  check(G, '"Don\'t count this device" sets the game\'s giffen-no-stats flag, says so, and can be undone (V5.34)', m1[0] === '1' && m1[1] === 'true' && /isn.t counted/.test(m1[2]) && m2[0] === null && /Don.t count this device/.test(m2[1]), { m1, m2 });
   const errs = g.errors.filter(e => !/status of 401/.test(e));
   check(G, 'no console errors while using every tab', !errs.length, errs); await g.close();
 }

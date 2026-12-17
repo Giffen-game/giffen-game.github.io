@@ -107,3 +107,16 @@ The page now has five tabs: Overview, Players, Prompts, Answers and Leaderboard,
 2. Redeploy the leaderboard from `worker/leaderboard` with `npx wrangler deploy`. Its `wrangler.jsonc` now adds an Analytics Engine binding `STATS` to the same dataset `giffen_dailies`, so past boards are counted.
 
 Nothing new is stored about players: the game sends the date, score, the seven tiers and a streak length, with no id and no answers. Most new numbers start from the day V5.17 goes live.
+
+## Exact stats counts (V5.34)
+
+Analytics Engine keeps a sample, so small numbers on the stats page were off. V5.34 adds exact counts in a small D1 database. After you say "merge":
+
+1. Workers & Pages → D1 → Create database, name it `giffen_stats` (free plan is plenty: about 9 writes per finished Daily).
+2. Worker `giffen-checker` → Settings → Bindings → Add → D1 database: variable name `DB`, database `giffen_stats`. Keep the existing `STATS` and `VERDICTS` bindings.
+3. Redeploy `worker/ai-checker.js` to `giffen-checker` (same bindings and secrets as now). The tables are created by the Worker itself.
+4. Redeploy the leaderboard from `worker/leaderboard` with `npx wrangler deploy`, so board entries are counted exactly too.
+
+Exact counts start the day after the binding is added; the stats page says from which day. Earlier days stay as Cloudflare's sample. Nothing new is stored about players.
+
+On the stats page, "Don’t count this device" stops that browser's plays and visits being counted (use it on each phone or computer you play on).

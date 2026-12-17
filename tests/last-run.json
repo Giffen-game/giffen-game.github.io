@@ -4557,7 +4557,7 @@
  },
  {
   "group": "Visitor stats (V5.1)",
-  "name": "Cloudflare Web Analytics snippet appears exactly once, verbatim, just before </body>",
+  "name": "Cloudflare Web Analytics loader appears exactly once, just before </body>, with the deployed address and site token",
   "ok": true
  },
  {
@@ -4593,6 +4593,11 @@
  {
   "group": "Visitor stats (V5.1)",
   "name": "Practice rounds send nothing",
+  "ok": true
+ },
+ {
+  "group": "Visitor stats (V5.1)",
+  "name": "a device muted on stats.html sends no stats pings and loads no visitor beacon (V5.34)",
   "ok": true
  },
  {
@@ -4637,7 +4642,7 @@
  },
  {
   "group": "Stats page (V5.2)",
-  "name": "table: one row per London day for the last 30 days (21 Nov to 20 Dec): started, finished, visits, page views, shares; 0 where none",
+  "name": "table: one row per London day for the last 30 days (21 Nov to 20 Dec): started, finished, visits, page views, shares; 0 where none, – for starts before they were counted (V5.34)",
   "ok": true
  },
  {
@@ -4682,12 +4687,27 @@
  },
  {
   "group": "Stats page tabs (V5.17)",
+  "name": "Overview (V5.34): started-to-finished rate uses only days since starts were counted; the Started line starts there (a gap, not 0s); exact-from date named",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
   "name": "arrow keys move between tabs, show one panel and put it in the address (#players)",
   "ok": true
  },
  {
   "group": "Stats page tabs (V5.17)",
   "name": "Players: sources named (TikTok, no referrer), phones, countries by name, streak bands, shares per 100 finishes, event table",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "Players (V5.34): sources as a share of all visits with an \"Other\" row; event days count only days since the first finish",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "Players (V5.34): \"Last 7 days\" shows that week's sources, devices and countries",
   "ok": true
  },
  {
@@ -4707,7 +4727,12 @@
  },
  {
   "group": "Stats page tabs (V5.17)",
-  "name": "Prompts: score spread for that Daily and where unfinished Dailies stopped",
+  "name": "Prompts (V5.34): a day before exact counting says its rows come from a sample",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "Prompts: score spread for that Daily, and where that Daily's unfinished games stopped (V5.34: per Daily, and \"reported from\" for the last two days)",
   "ok": true
  },
  {
@@ -4733,6 +4758,11 @@
  {
   "group": "Stats page tabs (V5.17)",
   "name": "reloading keeps the open tab from the address",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "\"Don't count this device\" sets the game's giffen-no-stats flag, says so, and can be undone (V5.34)",
   "ok": true
  },
  {
@@ -5187,7 +5217,37 @@
  },
  {
   "group": "AI checker: Worker (mocked API)",
-  "name": "done: per-IP rate limit applies",
+  "name": "done: per-IP rate limit applies (V5.34: its own allowance, PING_PER_MIN)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "done (V5.34): answer checks do not use up the stats allowance, and 30 finishes from one address in a minute all count",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "done (V5.34): with D1 bound every finish is counted exactly (one counter per kind, day and band), alongside Analytics Engine",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "done (V5.34): if the D1 write fails the game is told {ok:false}, so it sends the finish again later",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "class mode and ai counter (V5.34): also counted exactly in D1",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "board-count (V5.34): only the leaderboard Worker (service binding, no Origin) may add a board entry; it is counted in D1",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "stats (V5.34): from the day after D1 started, its exact rows replace the sampled ones; older days stay from Analytics Engine",
   "ok": true
  },
  {
@@ -5213,6 +5273,11 @@
  {
   "group": "AI checker: Worker (mocked API)",
   "name": "traffic (V5.17): also returns top sources, devices and countries; if that part fails the daily numbers still come back",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "traffic (V5.34): the last 7 days and each window's total come from a separate query; if it fails, the 31-day lists still come back",
   "ok": true
  },
  {
@@ -5822,7 +5887,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version dc503b5 5.32 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version ceb5621 5.33 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

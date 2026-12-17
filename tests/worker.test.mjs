@@ -422,10 +422,70 @@ test('done: without the Analytics Engine binding it answers {ok:false} and still
   const store = kv(), s = setup({ kvStore: store });
   eq((await done(s, { d: today() })).j, { ok: false }); eq(store.puts, 0);
 });
-test('done: per-IP rate limit applies', async () => {
-  const A = ae(), s = setup({ env: { STATS: A, RATE_PER_MIN: 3 } });
+test('done: per-IP rate limit applies (V5.34: its own allowance, PING_PER_MIN)', async () => {
+  const A = ae(), s = setup({ env: { STATS: A, PING_PER_MIN: 3 } });
   for (let i = 0; i < 5; i++) await done(s, { d: today() });
   eq(A.pts.length, 3);
+});
+// V5.34: a class on one school connection: answer checks used up the 12-a-minute allowance and finishes were refused.
+test('done (V5.34): answer checks do not use up the stats allowance, and 30 finishes from one address in a minute all count', async () => {
+  const A = ae(), s = setup({ env: { STATS: A } });
+  for (let i = 0; i < 14; i++) await s.send(ask('answer ' + i));
+  for (let i = 0; i < 30; i++) eq((await done(s, { d: today() })).j, { ok: true });
+  eq(A.pts.filter(p => p.blobs[0] === 'done').length, 30);
+});
+// V5.34: exact counts in D1. A stand-in for D1 on Node's built-in SQLite.
+async function d1() {
+  process.removeAllListeners('warning'); const { DatabaseSync } = await import('node:sqlite'); const db = new DatabaseSync(':memory:');
+  const st = (q, args = []) => ({ bind: (...a) => st(q, a), _run() { return db.prepare(q).run(...args); }, async run() { return this._run(); },
+    async all() { return { results: db.prepare(q).all(...args) }; }, async first(c) { const r = db.prepare(q).get(...args); return r ? (c ? r[c] : r) : null; } });
+  return { db, prepare: q => st(q), async batch(list) { db.exec('BEGIN'); try { for (const x of list) x._run(); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; } } };
+}
+const LDN = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+test('done (V5.34): with D1 bound every finish is counted exactly (one counter per kind, day and band), alongside Analytics Engine', async () => {
+  const A = ae(), DB = await d1(), s = setup({ env: { STATS: A, DB } }), d = today();
+  for (let i = 0; i < 3; i++) eq((await done(s, { d, s: 345, t: [0, 1, 2, 3, 4, 5, 5], k: 9 })).j, { ok: true });
+  await done(s, { d, s: 120, t: [1, 1, 1, 1, 1, 1, 1], k: 1 }); await done(s, { d, e: 'start' });
+  const rows = DB.db.prepare('SELECT * FROM counts ORDER BY kind, a, b').all().map(r => [r.kind, r.a, r.b, r.n, r.total, r.top]);
+  eq(rows.filter(r => r[0] === 'done'), [['done', '1', '100-199', 1, 120, 120], ['done', '7-29', '300-399', 3, 1035, 345]]);
+  eq(rows.filter(r => r[0] === 'tier' && r[1] === '0'), [['tier', '0', '0', 3, 0, 0], ['tier', '0', '1', 1, 0, 0]]);
+  eq(rows.filter(r => r[0] === 'tier').reduce((n, r) => n + r[3], 0), 28, 'seven prompt rows per finish');
+  eq(rows.find(r => r[0] === 'start'), ['start', '', '', 1, 0, 0]);
+  eq(DB.db.prepare("SELECT v FROM meta WHERE k = 'since'").get().v, LDN());
+  eq(A.pts.length, 4 * 8 + 1, 'Analytics Engine still gets every row');
+});
+test('done (V5.34): if the D1 write fails the game is told {ok:false}, so it sends the finish again later', async () => {
+  const DB = await d1(); DB.batch = async () => { throw new Error('D1 down'); };
+  const s = setup({ env: { STATS: ae(), DB } });
+  eq((await done(s, { d: today() })).j, { ok: false });
+});
+test('class mode and ai counter (V5.34): also counted exactly in D1', async () => {
+  const DB = await d1(), s = setup({ env: { DB }, model: () => ({ verdict: 'new', id: null }) });
+  await s.send({ ...ask('expectations of future prices'), m: 'class' }); await s.send({ ...ask('expectations of future prices'), m: 'class' }); await s.send(ask('consumer confidence'));
+  const n = (k, a) => DB.db.prepare('SELECT SUM(n) n FROM counts WHERE kind = ?' + (a != null ? ' AND a = ?' : '')).get(...(a != null ? [k, a] : [k])).n;
+  eq([n('class'), n('ai'), n('ai', 'class')], [2, 2, 1]);
+});
+test('board-count (V5.34): only the leaderboard Worker (service binding, no Origin) may add a board entry; it is counted in D1', async () => {
+  const DB = await d1(), s = setup({ env: { DB } }), d = today();
+  const call = (body, url = 'https://checker/board-count', headers = {}) => W.fetch(new Request(url, { method: 'POST', headers, body: JSON.stringify(body) }), s.env, {});
+  eq((await call({ d, s: 410 })).status, 200); eq((await call({ d, s: 45 })).status, 200);
+  eq((await call({ d, s: 45 }, 'https://giffen-checker.example.workers.dev/board-count')).status, 403);
+  eq((await call({ d, s: 45 }, undefined, { origin: ORIGIN })).status, 403);
+  for (const b of [{ d: '2020-01-01', s: 1 }, { d, s: -1 }, { d, s: '9' }, {}]) eq((await call(b)).status, 400);
+  eq(DB.db.prepare("SELECT n, total, top FROM counts WHERE kind = 'join'").get(), { n: 2, total: 455, top: 410 });
+});
+test('stats (V5.34): from the day after D1 started, its exact rows replace the sampled ones; older days stay from Analytics Engine', async () => {
+  const DB = await d1(), s = setup({ env: { CF_ACCOUNT_ID: 'a', CF_API_TOKEN: 't', DB } });
+  DB.db.exec("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL); CREATE TABLE IF NOT EXISTS counts (kind TEXT NOT NULL, day TEXT NOT NULL, a TEXT NOT NULL, b TEXT NOT NULL, n INTEGER NOT NULL, total INTEGER NOT NULL, top INTEGER NOT NULL, PRIMARY KEY (kind, day, a, b))");
+  DB.db.exec("INSERT INTO meta VALUES ('since', '2026-12-18'); INSERT INTO counts VALUES ('done', '2026-12-18', '1', '400-499', 1, 410, 410), ('done', '2026-12-19', '1', '400-499', 5, 2100, 485), ('tier', '2026-12-19', '0', '3', 5, 0, 0)");
+  const f0 = globalThis.fetch;
+  globalThis.fetch = async (url, init) => String(url).includes('analytics_engine') ? new Response(JSON.stringify({ data: [
+    { kind: 'done', day: '2026-12-19', a: '1', b: '400-499', n: 2, total: 820, top: 410 }, { kind: 'done', day: '2026-12-18', a: '1', b: '400-499', n: 4, total: 1640, top: 410 },
+    { kind: 'done', day: '2026-12-17', a: '1', b: '400-499', n: 6, total: 2460, top: 410 }] })) : f0(url, init);
+  const r = await s.send(null, { method: 'GET', path: '/stats', headers: ADMIN }); globalThis.fetch = f0;
+  eq(r.j.exactFrom, '2026-12-19');
+  eq(r.j.days, [{ day: '2026-12-19', completed: 5 }, { day: '2026-12-18', completed: 4 }, { day: '2026-12-17', completed: 6 }]);
+  eq(r.j.rows.find(x => x[0] === 'tier'), ['tier', '2026-12-19', '0', '3', 5, 0, 0]);
 });
 test('stats: needs ADMIN_KEY; returns completions per London day from the Analytics Engine SQL API', async () => {
   const s = setup({ env: { CF_ACCOUNT_ID: 'acc123', CF_API_TOKEN: 'tok456' } }), sql = [];
@@ -458,7 +518,7 @@ test('traffic: needs ADMIN_KEY; asks Cloudflare GraphQL for Web Analytics of gif
   const r = await s.send(null, { method: 'GET', path: '/traffic', headers: ADMIN }); G.restore();
   eq(r.j.days, [{ day: '2026-07-02', visits: 3, views: 7 }, { day: '2026-12-05', visits: 6, views: 15 }]);
   const q = G.calls.find(c => /datetimeHour/.test(c.b.query));
-  eq([G.calls.length, q.auth, q.b.variables.account, q.b.variables.host], [2, 'Bearer tok456', 'acc123', 'giffen-game.github.io']);
+  eq([G.calls.length, q.auth, q.b.variables.account, q.b.variables.host], [3, 'Bearer tok456', 'acc123', 'giffen-game.github.io']);
   if (!/rumPageloadEventsAdaptiveGroups/.test(q.b.query) || !/requestHost/.test(q.b.query) || !/datetimeHour/.test(q.b.query)) throw new Error(q.b.query);
   if (Date.parse(q.b.variables.until) - Date.parse(q.b.variables.since) > 32 * 86400000) throw new Error('more than ~31 days asked');
 });
@@ -477,6 +537,19 @@ test('traffic (V5.17): also returns top sources, devices and countries; if that 
   G = gql(b => /refererHost/.test(b.query) ? { data: null, errors: [{ message: 'unknown field' }] } : { data: { viewer: { accounts: [day] } } });
   r = await s.send(null, { method: 'GET', path: '/traffic', headers: ADMIN }); G.restore();
   eq([r.status, r.j.days.length, r.j.breakdownError, 'sources' in r.j], [200, 1, 'unknown field', false]);
+});
+test('traffic (V5.34): the last 7 days and each window\'s total come from a separate query; if it fails, the 31-day lists still come back', async () => {
+  const s = setup({ env: { CF_ACCOUNT_ID: 'acc123', CF_API_TOKEN: 'tok456' } }), day = { rows: [] }, src = [{ count: 9, sum: { visits: 3 }, dimensions: { name: 'www.tiktok.com' } }];
+  const lists = { sources: src, devices: [], countries: [] };
+  let G = gql(b => /w7total/.test(b.query) ? { data: { viewer: { accounts: [{ total: [{ count: 50, sum: { visits: 40 } }], w7total: [{ count: 12, sum: { visits: 10 } }], w7sources: src, w7devices: [], w7countries: [] }] } } }
+    : /refererHost/.test(b.query) ? { data: { viewer: { accounts: [lists] } } } : { data: { viewer: { accounts: [day] } } });
+  let r = await s.send(null, { method: 'GET', path: '/traffic', headers: ADMIN }); G.restore();
+  const x = G.calls.find(c => /w7total/.test(c.b.query)).b.variables;
+  eq(Math.round((Date.parse(x.until) - Date.parse(x.since7)) / 86400000), 7);
+  eq([r.j.total, r.j.w7.total, r.j.w7.sources.length, r.j.sources.length], [{ visits: 40, views: 50 }, { visits: 10, views: 12 }, 1, 1]);
+  G = gql(b => /w7total/.test(b.query) ? { data: null, errors: [{ message: 'no' }] } : /refererHost/.test(b.query) ? { data: { viewer: { accounts: [lists] } } } : { data: { viewer: { accounts: [day] } } });
+  r = await s.send(null, { method: 'GET', path: '/traffic', headers: ADMIN }); G.restore();
+  eq([r.status, r.j.sources.length, 'w7' in r.j, 'breakdownError' in r.j], [200, 1, false, false]);
 });
 test('log (V5.17): the stats page may read /log from the site with the admin key (CORS for the site only)', async () => {
   const s = setup();
