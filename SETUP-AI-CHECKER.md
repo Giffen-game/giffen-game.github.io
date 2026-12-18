@@ -101,7 +101,7 @@ Open https://giffen-game.github.io/stats.html and enter your ADMIN_KEY. It stays
 
 ## Stats page tabs (V5.17)
 
-The page now has five tabs: Overview, Players, Prompts, Answers and Leaderboard, with a period picker (7, 30 or 90 days). To fill them, after you say "merge":
+The page now has five tabs (V5.36 adds a sixth, Google; see below): Overview, Players, Prompts, Answers and Leaderboard, with a period picker (7, 30 or 90 days). To fill them, after you say "merge":
 
 1. Redeploy `worker/ai-checker.js` to `giffen-checker` (same bindings and secrets as now). This adds the richer counts, the visitor sources and lets the page read the new-answer log.
 2. Redeploy the leaderboard from `worker/leaderboard` with `npx wrangler deploy`. Its `wrangler.jsonc` now adds an Analytics Engine binding `STATS` to the same dataset `giffen_dailies`, so past boards are counted.
@@ -120,3 +120,29 @@ Analytics Engine keeps a sample, so small numbers on the stats page were off. V5
 Exact counts start the day after the binding is added; the stats page says from which day. Earlier days stay as Cloudflare's sample. Nothing new is stored about players.
 
 On the stats page, "Don’t count this device" stops that browser's plays and visits being counted (use it on each phone or computer you play on).
+
+## Google search (V5.36)
+
+The stats page has a **Google** tab: what people searched on Google before they found Giffen, how often Giffen was shown in the results, how often it was clicked, and its average position. The numbers come from Google Search Console (the site is already verified there). The checker Worker reads them with a read-only Google "service account", a robot account that only you can create. About 15 minutes, all in your own accounts. **Never paste the key file into a chat, an email or the repository.**
+
+1. Go to **console.cloud.google.com**, signed in with the same Google account you use for Search Console. Accept the terms if asked (it's free; no card is needed for this).
+2. Project picker at the top → **New project** → name it `giffen-stats` → **Create**, then make sure it's the selected project.
+3. In the search bar, type **Google Search Console API**, open it and click **Enable**.
+4. Menu → **IAM & Admin → Service accounts → Create service account**. Name: `giffen-stats`. Click **Create and continue**, skip the optional role and access steps, then **Done**.
+5. Click the new account. Copy its email address (it ends in `iam.gserviceaccount.com`); you need it in step 7.
+6. Its **Keys** tab → **Add key → Create new key → JSON → Create**. A small `.json` file downloads. Treat it like a password.
+7. Go to **search.google.com/search-console**, pick the property `https://giffen-game.github.io/` → **Settings → Users and permissions → Add user**. Paste the email from step 5, permission **Restricted** (read-only) → **Add**.
+8. Cloudflare → Workers & Pages → `giffen-checker` → **Settings → Variables and Secrets → Add**:
+   - **Type:** **Secret**.
+   - **Name:** `GSC_KEY`.
+   - **Value:** open the `.json` file in Notepad or TextEdit, select everything, copy, and paste it here.
+
+   Click **Deploy**. Then delete the downloaded file; if you ever need a new one, repeat step 6 and delete the old key on the same tab.
+9. After you say "merge", redeploy `worker/ai-checker.js` to `giffen-checker` (same bindings and secrets as now, plus `GSC_KEY`).
+
+Open the stats page's Google tab. Until steps 1 to 9 are done it says "Not set up yet". If it shows a message from Google:
+- **"does not have sufficient permission"**: step 7 is missing, or was done on a different property. The tab names the email to add.
+- **"has not been used in project … or it is disabled"**: step 3 is missing; enable the API and wait a few minutes.
+- **"Invalid JWT Signature"** or similar: the key was deleted or pasted only in part; redo steps 6 and 8.
+
+Google's numbers are 2 to 3 days behind and use US Pacific days. Searches made by only a few people are left out by Google, so the list of searches adds up to less than the totals. A new site often shows small numbers for its first weeks.

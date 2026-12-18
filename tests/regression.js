@@ -1352,7 +1352,7 @@ async function statsTabsTests() {
   await g.page.route('https://giffen-leaderboard.giffen-game.workers.dev/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"entries":[]}' }));
   await g.page.goto('http://giffen.test/stats.html'); await g.page.fill('#key', KEY); await g.page.press('#key', 'Enter'); await g.page.waitForTimeout(500);
   const tabs = await g.page.$$eval('[role=tab]', b => b.map(x => [x.textContent, x.getAttribute('aria-selected'), x.tabIndex]));
-  check(G, 'five tabs (Overview, Players, Prompts, Answers, Leaderboard); Overview open, only the open tab in the Tab order', tabs.map(t => t[0]).join() === 'Overview,Players,Prompts,Answers,Leaderboard' && tabs.filter(t => t[1] === 'true').length === 1 && tabs[0][1] === 'true' && tabs.filter(t => t[2] === 0).length === 1, tabs);
+  check(G, 'six tabs (Overview, Players, V5.36 Google, Prompts, Answers, Leaderboard); Overview open, only the open tab in the Tab order', tabs.map(t => t[0]).join() === 'Overview,Players,Google,Prompts,Answers,Leaderboard' && tabs.filter(t => t[1] === 'true').length === 1 && tabs[0][1] === 'true' && tabs.filter(t => t[2] === 0).length === 1, tabs);
   check(G, 'Overview tiles: finished, started, finish rate against visits', (await g.page.textContent('#tDone')) === '15' && (await g.page.textContent('#tStart')) === '20' && (await g.page.textContent('#tRate')) === '25%', null);
   // V5.34: rates compare only days with both numbers: 5 finishes on 10 Dec, before starts or visits were counted, are left out of both.
   const ov = await g.page.evaluate(() => ({ c: document.getElementById('cRate').textContent, dots: document.querySelectorAll('#chart1 circle').length, line: document.querySelectorAll('#chart1 polyline').length, ex: document.getElementById('exactNote').textContent }));
@@ -1401,6 +1401,53 @@ async function statsTabsTests() {
   check(G, 'no console errors while using every tab', !errs.length, errs); await g.close();
 }
 
+// ---------- V5.36 stats page: Google tab (Search Console through the checker's /search) ----------
+async function statsSearchTests() {
+  const G = 'Stats page Google tab (V5.36)', KEY = require('node:crypto').randomUUID(), T = '2026-12-20';
+  const open = async mode => {
+    const g = await H.openGame({ time: T + 'T12:00:00Z' }); g.reqs = [];
+    await g.page.route('https://giffen-checker.giffen-game.workers.dev/**', r => { const u = new URL(r.request().url()); g.reqs.push(u.pathname + u.search);
+      const send = (st, b) => r.fulfill({ status: st, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b) });
+      if (u.pathname === '/stats') return send(200, { days: [{ day: '2026-12-19', completed: 10 }] });
+      if (u.pathname === '/traffic') return send(200, { days: [] });
+      if (u.pathname !== '/search') return send(200, {});
+      if (mode === 'setup') return send(503, { error: 'setup', detail: 'set the GSC_KEY secret' });
+      if (mode === 'denied') return send(502, { error: 'google', status: 403, detail: 'User does not have sufficient permission for site.', email: 'giffen-stats@proj.iam.gserviceaccount.com', site: 'https://giffen-game.github.io/' });
+      const n = +u.searchParams.get('days');
+      return send(200, { site: 'https://giffen-game.github.io/', days: [{ day: '2026-12-19', clicks: 4, impressions: 100, position: 6 }, { day: '2026-12-18', clicks: 1, impressions: 100, position: 10 }, { day: '2026-11-10', clicks: 1, impressions: 50, position: 20 }],
+        queries: n === 7 ? [{ name: 'seven day search', clicks: 1, impressions: 9, position: 3 }] : [{ name: 'giffen <b>game</b>', clicks: 3, impressions: 40, position: 1.2 }, { name: 'a level economics game', clicks: 2, impressions: 60, position: 7.5 }],
+        pages: [{ name: 'https://giffen-game.github.io/answers/', clicks: 2, impressions: 70, position: 9 }] }); });
+    await g.page.route('https://giffen-leaderboard.giffen-game.workers.dev/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"entries":[]}' }));
+    await g.page.goto('http://giffen.test/stats.html'); await g.page.fill('#key', KEY); await g.page.press('#key', 'Enter'); await g.page.waitForTimeout(400); return g; };
+  const g = await open('ok');
+  check(G, 'Google search data is only asked for when the Google tab opens', !g.reqs.some(x => x.startsWith('/search')), g.reqs);
+  await g.page.click('#t-search'); await g.page.waitForTimeout(300);
+  const v = await g.page.evaluate(() => ({ hash: location.hash, t: ['gClicks', 'gImpr', 'gCtr', 'gPos', 'cgClicks'].map(id => document.getElementById(id).textContent), msg: document.getElementById('gscMsg').textContent,
+    q: [...document.querySelectorAll('#gQueries tbody tr')].map(tr => [...tr.cells].map(c => c.textContent)), html: document.querySelector('#gQueries tbody').innerHTML, p: [...document.querySelectorAll('#gPages tbody tr')].map(tr => tr.cells[0].textContent),
+    svg: (s => s && [s.getAttribute('aria-label'), s.querySelectorAll('rect.bar').length])(document.querySelector('#gChart svg[role=img]')), note: document.getElementById('gscNote').textContent }));
+  check(G, 'tiles: clicks, times shown, share clicked, impressions-weighted average position, change on the previous 30 days', v.hash === '#search' && v.t.join('|') === '5|200|3%|8.0|▲ +400% on the previous 30 days' && !v.msg, v);
+  check(G, 'top searches (as text, no HTML injected) and top pages (path only), a labelled 30-day chart, and a note on Google\'s delay and privacy', v.q.length === 2 && v.q[0].join('|') === 'giffen <b>game</b>|3|40|1.2' && !/<b>/.test(v.html) && v.p.join() === '/answers/' && v.svg && /Google/.test(v.svg[0]) && v.svg[1] === 30 && /2 to 3 days/.test(v.note), v);
+  check(G, 'asked the checker for the chosen period with the key in the header only', g.reqs.includes('/search?days=30') && g.reqs.every(x => !x.includes(KEY)), g.reqs);
+  await g.page.selectOption('#range', '7'); await g.page.waitForTimeout(300);
+  const q7 = await g.page.$$eval('#gQueries tbody tr', trs => trs.map(tr => tr.cells[0].textContent));
+  check(G, 'changing the period fetches that period', g.reqs.includes('/search?days=7') && q7.join() === 'seven day search' && (await g.page.$$('#gChart rect.bar')).length === 7, { reqs: g.reqs, q7 });
+  await g.page.selectOption('#range', '30'); await g.page.waitForTimeout(200);
+  check(G, 'going back to a period already loaded doesn\'t ask again', g.reqs.filter(x => x === '/search?days=30').length === 1, g.reqs);
+  await g.page.click('#t-players'); await g.page.keyboard.press('ArrowRight');
+  check(G, 'the Google tab sits between Players and Prompts for the arrow keys', await g.page.evaluate(() => document.activeElement.id === 't-search' && !document.getElementById('p-search').hidden), null);
+  for (const w of [390, 1280]) { await g.page.setViewportSize({ width: w, height: 900 }); const ov = await g.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    check(G, `no sideways scrolling at ${w} px`, ov <= 0, ov); }
+  check(G, 'no console errors on the Google tab', !g.errors.length, g.errors); await g.close();
+  const s = await open('setup'); await s.page.click('#t-search'); await s.page.waitForTimeout(300);
+  const sm = await s.page.evaluate(() => [document.getElementById('gscMsg').textContent, document.getElementById('gscData').hidden, document.getElementById('gscMsg').getAttribute('role')]);
+  check(G, 'before the Google key is added, the tab says how to set it up (and hides the empty numbers)', /Not set up yet/.test(sm[0]) && /SETUP-AI-CHECKER/.test(sm[0]) && /GSC_KEY/.test(sm[0]) && sm[1] && sm[2] === 'status', sm);
+  await s.page.click('#t-overview'); await s.page.waitForTimeout(100);
+  check(G, 'the other tabs still work when Google is not set up', (await s.page.$$('#table tbody tr')).length === 30, null); await s.close();
+  const d = await open('denied'); await d.page.click('#t-search'); await d.page.waitForTimeout(300);
+  const dm = await d.page.textContent('#gscMsg');
+  check(G, 'if Google refuses, the tab shows Google\'s words and the service account to add as a user', /sufficient permission/.test(dm) && /giffen-stats@proj\.iam\.gserviceaccount\.com/.test(dm) && /Restricted/.test(dm), dm); await d.close();
+}
+
 (async () => {
   const t0 = Date.now();
   try {
@@ -1409,7 +1456,7 @@ async function statsTabsTests() {
     if (process.env.ONLY === 'wrapped') { await wrappedTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'chart') { await liftTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'audit') { await auditFixes(); await auditFixes2(); throw 'ONLY'; }
-    if (process.env.ONLY === 'ai') { await aiTests(); await statsTests(); await statsPageTests(); await statsTabsTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
+    if (process.env.ONLY === 'ai') { await aiTests(); await statsTests(); await statsPageTests(); await statsTabsTests(); await statsSearchTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
     const g = await H.openGame({ time: NOON('2026-12-03') });
     await g.page.evaluate(PAGE_HELPERS);
     const now = await matcherTests(g.page);
@@ -1491,7 +1538,7 @@ async function statsTabsTests() {
     await auditFixes2();
     await aiTests();
     await statsTests();
-    await statsPageTests(); await statsTabsTests();
+    await statsPageTests(); await statsTabsTests(); await statsSearchTests();
     { const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); }
     await scheduleVsDeployed();
     await scheduleMutation();

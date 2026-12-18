@@ -600,6 +600,46 @@ test('review batch 6 (V5.35): ruled-out answers override stored "new" verdicts i
   finally { globalThis.fetch = f0; }
   eq(s.calls.length, 0, 'model calls'); if (n < 47) throw new Error('only ' + n + ' checked');
 });
+// V5.36: the stats page's Google tab reads /search, which signs in to Google with a service account and asks Search Console.
+const GKEY = (() => { const { generateKeyPairSync } = globalThis.process.getBuiltinModule('node:crypto'), k = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  return { pub: k.publicKey, json: JSON.stringify({ type: 'service_account', client_email: 'giffen-stats@proj.iam.gserviceaccount.com', private_key: k.privateKey.export({ type: 'pkcs8', format: 'pem' }) }) }; })();
+function gsc(handler, token = () => ({ access_token: 'gtok', expires_in: 3600 })) { const f0 = globalThis.fetch, calls = []; globalThis.fetch = async (url, init = {}) => { url = String(url);
+  if (url === 'https://oauth2.googleapis.com/token') { calls.push({ token: Object.fromEntries(new URLSearchParams(init.body)) }); const t = token(); return new Response(JSON.stringify(t), { status: t.error ? 400 : 200 }); }
+  if (url.startsWith('https://searchconsole.googleapis.com/')) { const b = JSON.parse(init.body); calls.push({ url, auth: init.headers.authorization, b }); const [st, out] = handler(b); return new Response(JSON.stringify(out), { status: st }); }
+  return f0(url, init); }; return { calls, restore: () => { globalThis.fetch = f0; } }; }
+test('search (V5.36): needs ADMIN_KEY; signs a read-only token request with the service account; returns days, top searches and top pages', async () => {
+  const s = setup({ env: { GSC_KEY: GKEY.json } });
+  const G = gsc(b => [200, { rows: b.dimensions[0] === 'date' ? [{ keys: ['2026-12-16'], clicks: 3, impressions: 120, ctr: 0.025, position: 8.04 }]
+    : b.dimensions[0] === 'query' ? [{ keys: ['giffen game'], clicks: 2, impressions: 40, position: 1.26 }] : [{ keys: ['https://giffen-game.github.io/answers/'], clicks: 1, impressions: 70, position: 12 }] }]);
+  eq((await s.send(null, { method: 'GET', path: '/search' })).status, 401);
+  const r = await s.send(null, { method: 'GET', path: '/search?days=7', headers: ADMIN });
+  const r2 = await s.send(null, { method: 'GET', path: '/search?days=999', headers: ADMIN }); G.restore();
+  eq([r.status, r.r.headers.get('access-control-allow-origin')], [200, ORIGIN]);
+  eq(r.j, { site: 'https://giffen-game.github.io/', days: [{ day: '2026-12-16', clicks: 3, impressions: 120, position: 8 }], queries: [{ name: 'giffen game', clicks: 2, impressions: 40, position: 1.3 }], pages: [{ name: 'https://giffen-game.github.io/answers/', clicks: 1, impressions: 70, position: 12 }] });
+  const tok = G.calls.filter(c => c.token), q = G.calls.filter(c => c.url);
+  eq(tok.length, 1, 'the token is kept between requests');
+  const [h, pl, sig] = tok[0].token.assertion.split('.'), claim = JSON.parse(Buffer.from(pl, 'base64url'));
+  const ok = (await import('node:crypto')).verify('sha256', Buffer.from(h + '.' + pl), GKEY.pub, Buffer.from(sig, 'base64url'));
+  eq([tok[0].token.grant_type, ok, claim.iss, claim.scope, claim.aud], ['urn:ietf:params:oauth:grant-type:jwt-bearer', true, 'giffen-stats@proj.iam.gserviceaccount.com', 'https://www.googleapis.com/auth/webmasters.readonly', 'https://oauth2.googleapis.com/token']);
+  eq([q[0].url, q[0].auth], ['https://searchconsole.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fgiffen-game.github.io%2F/searchAnalytics/query', 'Bearer gtok']);
+  const span = b => Math.round((Date.parse(b.endDate) - Date.parse(b.startDate)) / 86400000) + 1, by = (calls, d) => calls.find(c => c.b.dimensions[0] === d).b;
+  eq([span(by(q.slice(0, 3), 'date')), span(by(q.slice(0, 3), 'query')), span(by(q.slice(0, 3), 'page')), span(by(q.slice(3), 'query'))], [14, 7, 7, 30], 'days asked (an unknown period falls back to 30)');
+});
+test('search (V5.36): without GSC_KEY it says what to set; Google refusals are passed on in words, with the account to add', async () => {
+  let s = setup(); let r = await s.send(null, { method: 'GET', path: '/search', headers: ADMIN });
+  eq([r.status, r.j.error], [503, 'setup']);
+  s = setup({ env: { GSC_KEY: GKEY.json } });
+  let G = gsc(() => [403, { error: { code: 403, message: "User does not have sufficient permission for site 'https://giffen-game.github.io/'." } }]);
+  r = await s.send(null, { method: 'GET', path: '/search', headers: ADMIN }); G.restore();
+  eq([r.status, r.j.error, r.j.status, /sufficient permission/.test(r.j.detail), r.j.email], [502, 'google', 403, true, 'giffen-stats@proj.iam.gserviceaccount.com']);
+  s = setup({ env: { GSC_KEY: GKEY.json } });
+  G = gsc(() => [200, {}], () => ({ error: 'invalid_grant', error_description: 'Invalid JWT Signature.' }));
+  r = await s.send(null, { method: 'GET', path: '/search', headers: ADMIN }); G.restore();
+  eq([r.status, r.j.detail], [502, 'Invalid JWT Signature.']);
+  s = setup({ env: { GSC_KEY: GKEY.json } }); G = gsc(() => [200, {}]);
+  r = await s.send(null, { method: 'GET', path: '/search', headers: ADMIN }); G.restore();
+  eq([r.status, r.j.days, r.j.queries], [200, [], []], 'no data yet');
+});
 export async function run() {
   const out = [], realFetch = globalThis.fetch;
   for (const t of T) { if (process.env.WDEBUG) console.log("..", t.name); try { await t.fn(); out.push({ name: t.name, ok: true }); } catch (e) { out.push({ name: t.name, ok: false, detail: String(e.message || e) }); } }

@@ -5,7 +5,8 @@
 // Bindings (see SETUP-AI-CHECKER.md):
 //   VERDICTS         KV namespace: shared verdict cache, daily call counter, and the learning log
 //   ANTHROPIC_API_KEY  secret
-//   ADMIN_KEY          secret, for the owner's stats page (GET /stats, /traffic, /log)
+//   ADMIN_KEY          secret, for the owner's stats page (GET /stats, /traffic, /log, /search)
+//   GSC_KEY            optional secret, for the stats page's Google tab (GET /search): a Google service account's JSON key file
 //   STATS            Analytics Engine dataset giffen_dailies: anonymous counts for the stats page (no ids, no answers)
 //   KILL             optional text variable; "1" switches the checker off at once
 //   DAILY_CAP        optional, model calls per UTC day (default 220: even at the worst-case $0.0003 a call that stays under the $2/month API limit; see docs/BRIEF.md)
@@ -123,7 +124,7 @@ function validate(out, entry) {
 // Kept parsed in module scope, and cached at the edge (Cache API, short TTL) so a cold Worker skips GitHub.
 let BANK = null, BANK_AT = 0, BANK_P = null;
 const INFLIGHT = new Map();
-function resetState() { DB_READY = null; BANK = null; BANK_AT = 0; BANK_P = null; HITS.clear(); INFLIGHT.clear(); FAILS.clear(); }
+function resetState() { DB_READY = null; BANK = null; BANK_AT = 0; BANK_P = null; HITS.clear(); INFLIGHT.clear(); FAILS.clear(); GTOKEN = null; }
 function index(j) {
   const idx = {};
   for (const rev of REVS) { idx[rev] = new Map(); for (const e of (j.revs && j.revs[rev]) || []) idx[rev].set(e.id, e); }
@@ -414,6 +415,43 @@ async function traffic(req, env, cors) {
   } catch (e) { return json({ error: 'cloudflare', detail: 'request failed' }, 502, cors); }
 }
 
+// V5.36: GET /search?days=7|30|90: Google Search Console for the site (what people searched on Google, how often the site was
+// shown, clicked, and its average position). Needs the secret GSC_KEY: the whole JSON key file of a Google Cloud service account
+// that is a user (Restricted is enough) of the Search Console property, with the Search Console API switched on in its project.
+// GSC_SITE optional, default https://giffen-game.github.io/. Per-day totals cover twice the period (for the change on the previous
+// period); top searches and pages cover the period. Read-only scope; the access token is kept in memory until it expires.
+let GTOKEN = null;
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function googleToken(k) {
+  if (GTOKEN && GTOKEN.email === k.client_email && GTOKEN.exp > Date.now() + 60000) return GTOKEN.t;
+  const now = Math.floor(Date.now() / 1000), enc = o => b64u(new TextEncoder().encode(JSON.stringify(o)));
+  const head = enc({ alg: 'RS256', typ: 'JWT' }) + '.' + enc({ iss: k.client_email, scope: 'https://www.googleapis.com/auth/webmasters.readonly', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
+  const der = Uint8Array.from(atob(String(k.private_key).replace(/-----[^-]+-----|\s/g, '')), c => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey('pkcs8', der, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
+  const jwt = head + '.' + b64u(await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(head)));
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=' + encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer') + '&assertion=' + jwt });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j || !j.access_token) throw new Error((j && (j.error_description || j.error)) || 'HTTP ' + r.status);
+  GTOKEN = { email: k.client_email, t: j.access_token, exp: Date.now() + (Number(j.expires_in) || 3600) * 1000 };
+  return GTOKEN.t;
+}
+async function search(req, env, cors) {
+  let k = null; try { k = JSON.parse(env.GSC_KEY || 'null'); } catch (e) {}
+  if (!k || !k.client_email || !k.private_key) return json({ error: 'setup', detail: 'set the GSC_KEY secret' }, 503, cors);
+  const want = +new URL(req.url).searchParams.get('days'), R = [7, 30, 90].includes(want) ? want : 30;
+  const site = env.GSC_SITE || 'https://giffen-game.github.io/', ymd = n => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10), email = k.client_email;
+  try {
+    const t = await googleToken(k);
+    const ask = (dimensions, back, rowLimit) => fetch(`https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`, { method: 'POST', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' },
+      body: JSON.stringify({ startDate: ymd(back), endDate: ymd(0), dimensions, rowLimit, dataState: 'all' }) }).then(async r => ({ r, j: await r.json().catch(() => null) }));
+    const all = await Promise.all([ask(['date'], 2 * R - 1, 500), ask(['query'], R - 1, 25), ask(['page'], R - 1, 10)]), bad = all.find(x => !x.r.ok || !x.j);
+    if (bad) return json({ error: 'google', status: bad.r.status, detail: String((bad.j && bad.j.error && bad.j.error.message) || 'HTTP ' + bad.r.status).slice(0, 300), email, site }, 502, cors);
+    const row = x => ({ name: String(x.keys[0]), clicks: Number(x.clicks) || 0, impressions: Number(x.impressions) || 0, position: Math.round((Number(x.position) || 0) * 10) / 10 });
+    const [d, q, p] = all.map(x => (x.j.rows || []).map(row));
+    return json({ site, days: d.map(x => ({ day: x.name, clicks: x.clicks, impressions: x.impressions, position: x.position })), queries: q, pages: p }, 200, cors);
+  } catch (e) { return json({ error: 'google', detail: String((e && e.message) || 'request failed').slice(0, 300), email, site }, 502, cors); }
+}
+
 // Accepted "match" and "new" verdicts, for folding into the static list (with the owner's OK).
 async function log(req, env, cors) {
   const auth = req.headers.get('authorization') || '';
@@ -433,12 +471,13 @@ export default {
     const u = new URL(req.url), allowed = env.ALLOWED_ORIGIN || DEFAULTS.ALLOWED_ORIGIN, origin = req.headers.get('origin');
     // Admin endpoints. The stats page (stats.html on the site) calls them from the browser, so they answer CORS for the
     // site's origin only. Every one needs ADMIN_KEY and shares the failed-key lockout.
-    if (['/log', '/stats', '/traffic'].includes(u.pathname)) {
+    if (['/log', '/stats', '/traffic', '/search'].includes(u.pathname)) {
       const cors = origin === allowed ? allowed : null;
       if (req.method === 'OPTIONS') return cors ? new Response(null, { status: 204, headers: { 'access-control-allow-origin': allowed, 'access-control-allow-methods': 'GET', 'access-control-allow-headers': 'authorization', 'access-control-max-age': '86400', vary: 'Origin' } }) : json({ error: 'forbidden' }, 403);
       if (req.method !== 'GET') return json({ error: 'method' }, 405, cors);
       const denied = admin(req, env, cors); if (denied) return denied;
       if (u.pathname === '/log') return log(req, env, cors);
+      if (u.pathname === '/search') return search(req, env, cors);
       return u.pathname === '/stats' ? stats(req, env, cors) : traffic(req, env, cors);
     }
     // Service-binding requests have no browser Origin. Only return a confirmation for

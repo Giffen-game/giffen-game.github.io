@@ -83,6 +83,9 @@ details summary:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 .empty{color:var(--muted);font-style:italic;margin:4px 0}
 @media(max-width:600px){th,td{padding:6px 5px;font-size:14px}.wide th{white-space:normal}.wide .q,.q{min-width:110px}}
 [role=tabpanel]:focus-visible{outline:3px solid var(--amber);outline-offset:4px}
+/* V5.36: Google tab */
+#gscMsg{margin:0 0 16px}#gscMsg:empty{display:none}
+@media(max-width:600px){#gQueries .q,#gPages .q{min-width:0;overflow-wrap:anywhere}#gQueries td,#gQueries th,#gPages td,#gPages th{padding:6px 4px}}
 </style>
 </head>
 <body>
@@ -103,6 +106,7 @@ details summary:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
     <div class="tabs" role="tablist" aria-label="Stats sections">
       <button type="button" role="tab" id="t-overview" aria-controls="p-overview">Overview</button>
       <button type="button" role="tab" id="t-players" aria-controls="p-players">Players</button>
+      <button type="button" role="tab" id="t-search" aria-controls="p-search">Google</button>
       <button type="button" role="tab" id="t-prompts" aria-controls="p-prompts">Prompts</button>
       <button type="button" role="tab" id="t-answers" aria-controls="p-answers">Answers</button>
       <button type="button" role="tab" id="t-board" aria-controls="p-board">Leaderboard</button>
@@ -146,6 +150,26 @@ details summary:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
       <p class="note" id="evNote">Averages over the days in the period that had each event, counting only days since the first finished Daily. Scores are counted from V5.17 on.</p></div>
   </div>
 
+  <div role="tabpanel" id="p-search" aria-labelledby="t-search" tabindex="0" hidden>
+    <p class="intro">What people searched on Google before they found Giffen, from Google Search Console.</p>
+    <p class="note warn" id="gscMsg" role="status"></p>
+    <div id="gscData" hidden>
+    <div class="tiles">
+      <div class="tile"><b id="gClicks">0</b><span>Clicks from Google</span><small id="cgClicks"></small></div>
+      <div class="tile"><b id="gImpr">0</b><span>Times shown in results</span><small id="cgImpr"></small></div>
+      <div class="tile"><b id="gCtr">–</b><span>Shown that got a click</span></div>
+      <div class="tile"><b id="gPos">–</b><span>Average position</span><small>1 is the top result; lower is better</small></div>
+    </div>
+    <div class="panel"><h2>Shown and clicked</h2>
+      <div class="legend"><span><i style="background:var(--s2)"></i>Times shown</span><span><i class="ln" style="background:var(--s1)"></i>Clicks</span></div>
+      <div id="gChart"></div></div>
+    <div class="panel"><h2>Top searches</h2><div class="wide"><table id="gQueries"><thead><tr><th scope="col" class="q">Search</th><th scope="col">Clicks</th><th scope="col">Shown</th><th scope="col">Position</th></tr></thead><tbody></tbody></table></div>
+      <p class="note">Google leaves out searches made by only a few people, to protect their privacy, so this list adds up to less than the totals above.</p></div>
+    <div class="panel"><h2>Top pages</h2><div class="wide"><table id="gPages"><thead><tr><th scope="col" class="q">Page</th><th scope="col">Clicks</th><th scope="col">Shown</th><th scope="col">Position</th></tr></thead><tbody></tbody></table></div></div>
+    <p class="note" id="gscNote"></p>
+    </div>
+  </div>
+
   <div role="tabpanel" id="p-prompts" aria-labelledby="t-prompts" tabindex="0" hidden>
     <p class="intro">How hard each of a day's seven prompts was, the spread of scores, and where unfinished Dailies stopped. Counted from V5.17 on.</p>
     <div class="panel"><div class="period" style="margin-bottom:12px"><label for="pday">Daily</label><select id="pday"></select></div>
@@ -180,7 +204,7 @@ details summary:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 </main>
 <script>
 {
-const WORKER='https://giffen-checker.giffen-game.workers.dev',SKEY='giffen-admin-key',TABS=['overview','players','prompts','answers','board'];
+const WORKER='https://giffen-checker.giffen-game.workers.dev',SKEY='giffen-admin-key',TABS=['overview','players','search','prompts','answers','board'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // The key lives only in this tab's sessionStorage and only ever travels in the Authorization header.
@@ -201,7 +225,7 @@ const SAMPLED_NOTE=()=>D.exactFrom?`Counts are exact from ${short(D.exactFrom)};
 const firstOf=kind=>{let m=null;for(const r of (D.rows||[]))if(r[0]===kind&&(!m||r[1]<m))m=r[1];return m};
 const plusDays=(k,n)=>{const x=new Date(k+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
 const D={};// everything loaded: stats rows, traffic, rules, bank, AI log
-function hideData(){$('data').hidden=true;for(const id of ['table','board','prompts','events','pastBoard','newAnswers'])$(id).tBodies[0].innerHTML='';for(const id of ['chart1','chart2','chart3','sources','devices','countries','streaks','spread','left'])$(id).innerHTML='';$('forget').hidden=true;$('login').hidden=false;for(const k in D)delete D[k]}
+function hideData(){$('data').hidden=true;for(const id of ['table','board','prompts','events','pastBoard','newAnswers','gQueries','gPages'])$(id).tBodies[0].innerHTML='';for(const id of ['gChart','chart1','chart2','chart3','sources','devices','countries','streaks','spread','left'])$(id).innerHTML='';$('forget').hidden=true;$('login').hidden=false;for(const k in D)delete D[k]}
 async function get(path,key){const r=await fetch(WORKER+path,{headers:{authorization:'Bearer '+key},cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});let j=null;try{j=await r.json()}catch(e){}return{status:r.status,j}}
 // A bar chart (optionally with a line series on the same axis). Values: [{k, v, w?}], one per day.
 function chart(rows,{name,barName,lineName,barColor,lineColor}){
@@ -336,7 +360,29 @@ async function board(action,id){
 }
 $('board').addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(b&&confirm(`Remove “${b.dataset.name}” from today’s board?`))board('admin-remove',+b.dataset.remove)});
 
-const RENDER={overview:renderOverview,players:renderPlayers,prompts:renderPrompts,answers:renderAnswers,board:renderBoardHistory};
+// V5.36: Google Search Console, through the checker's /search. Fetched when the tab opens, once per period, so a problem here
+// leaves the other tabs alone. Google's days are US Pacific days and the newest 2 to 3 days are still filling in.
+async function renderSearch(){
+  const R=RANGE(),S=D.search||(D.search={}),r=S[R],msg=$('gscMsg'),box=$('gscData');
+  if(!r){if(D.searchLoading)return;D.searchLoading=true;msg.textContent='Loading Google search data…';box.hidden=true;
+    S[R]=await get('/search?days='+R,getKey()).catch(()=>({status:0,j:null}));D.searchLoading=false;if(D.ready&&current()==='search')renderSearch();return}
+  const j=r.j||{};
+  if(r.status!==200){box.hidden=true;msg.textContent=r.status===503?'Not set up yet. Follow “Google search (V5.36)” in SETUP-AI-CHECKER.md: it adds a Google key (GSC_KEY) to the checker Worker.'
+    :r.status===429?'Too many wrong keys from this connection. Try again in 15 minutes.'
+    :j.error==='google'?`Google said “${j.detail}”.${j.status===403&&j.email?` Add ${j.email} as a user (Restricted is enough) of the Search Console property ${j.site}.`:''}${j.status===403&&/has not been used|disabled/i.test(j.detail||'')?' Switch on the Google Search Console API in that Google Cloud project.':''}`
+    :`Couldn’t load Google search data (${r.status||'no connection'}). Update the checker Worker to V5.36 to allow it.`;return}
+  msg.textContent='';box.hidden=false;
+  const days=lastDays(R),prev=lastDays(R,R),by=new Map((j.days||[]).map(x=>[x.day,x])),tot=(ds,k)=>ds.reduce((a,d)=>a+((by.get(d)||{})[k]||0),0);
+  const c=tot(days,'clicks'),im=tot(days,'impressions'),wp=days.reduce((a,d)=>{const x=by.get(d);return a+(x?x.position*x.impressions:0)},0);
+  $('gClicks').textContent=fmt(c);$('gImpr').textContent=fmt(im);$('gCtr').textContent=pct(c,im);$('gPos').textContent=im?(wp/im).toFixed(1):'–';
+  change($('cgClicks'),c,tot(prev,'clicks'),true);change($('cgImpr'),im,tot(prev,'impressions'),true);
+  $('gChart').innerHTML=chart(days.map(k=>({k,v:(by.get(k)||{}).impressions||0,w:(by.get(k)||{}).clicks||0})),{name:`Times Giffen was shown in Google results (bars) and clicks (line) per day, last ${R} days`,barName:'times shown',lineName:'clicks',barColor:'var(--s2)',lineColor:'var(--s1)'});
+  const rows=(list,name,empty)=>list&&list.length?list.map(x=>`<tr><td class="q">${esc(name(x.name))}</td><td>${fmt(x.clicks)}</td><td>${fmt(x.impressions)}</td><td>${x.position.toFixed(1)}</td></tr>`).join(''):`<tr><td colspan="4">${empty}</td></tr>`;
+  $('gQueries').tBodies[0].innerHTML=rows(j.queries,n=>n,'No searches in this period yet.');
+  $('gPages').tBodies[0].innerHTML=rows(j.pages,n=>{try{const u=new URL(n);return u.pathname+u.search}catch(e){return n}},'No pages in this period yet.');
+  $('gscNote').textContent=`From Google Search Console for ${j.site||'the site'}, last ${R} days. Google’s days run on US Pacific time, and the newest 2 to 3 days are still filling in. Only searches on Google are counted; TikTok and Instagram visits are on the Players tab.`}
+
+const RENDER={overview:renderOverview,players:renderPlayers,search:renderSearch,prompts:renderPrompts,answers:renderAnswers,board:renderBoardHistory};
 function current(){const h=location.hash.slice(1);return TABS.includes(h)?h:'overview'}
 function show(name,focus){
   for(const t of TABS){const on=t===name,b=$('t-'+t);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('p-'+t).hidden=!on}
