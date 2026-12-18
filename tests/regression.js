@@ -975,6 +975,8 @@ async function p1SearchPagesTests(page) {
   const goods = ['/types-of-goods/'].concat(Object.values(GOODS).map(g => `/types-of-goods/${g.slug}/`)), topics = ['/topics/'].concat(Object.values(TOPIC_PAGES).map(t => `/topics/${t.slug}/`));
   const bad = goods.concat(topics).filter(u => { const p = R(u.slice(1) + 'index.html'); return !p || !p.includes(`<link rel="canonical" href="https://giffen-game.github.io${u}">`) || !/<a class="btn" href="\/">Play today/.test(p) || !sm.includes(`<loc>https://giffen-game.github.io${u}</loc>`); });
   check(S, `${goods.length} types-of-goods and ${topics.length} topic pages exist, canonical, with a Play link, in the sitemap`, !bad.length, bad);
+  const hub = R('topics/index.html'), rounds = [...hub.matchAll(/<details><summary>Check answer (\d+)<\/summary><p>([^<]+)<\/p><p><a href="([^"]+)"/g)];
+  check(S, 'revision quiz has one worked answer and a relevant link per topic', rounds.length === topics.length - 1 && topics.slice(1).every(u => rounds.some(m => m[3] === u)) && rounds.every((m,i) => +m[1] === i+1), rounds.length);
   const titles = goods.concat(topics).map(u => (R(u.slice(1) + 'index.html').match(/<title>([^<]+)/) || [])[1]);
   check(S, 'search pages have unique titles', new Set(titles).size === titles.length && titles.every(Boolean), titles);
   const gp = R('types-of-goods/giffen-good/index.html'), vp = R('types-of-goods/veblen-good/index.html');

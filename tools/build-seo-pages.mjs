@@ -160,12 +160,31 @@ ${mine.length ? `<section class="panel sp-q"><h2>Recent Daily prompts on this to
 <nav class="panel sp-q" aria-label="Other topics"><h2>Other topics</h2><ul class="sp-days">${Object.keys(TOPIC_PAGES).filter(o => o !== key).map(o => `<li><a href="/topics/${TOPIC_PAGES[o].slug}/"><span class="sp-date">${esc(topicName(o))}</span></a></li>`).join('')}</ul></nav>`
   }));
 }
+// Standalone examples for revision, independent of the Daily schedule and scoring.
+const challenges = [
+  ['basics', 'You turn down a £42 shift to go to a free concert. If the shift was your next best option, what did the concert cost you?', 'The opportunity cost is the £42 in earnings you gave up. A zero ticket price does not make your time free.'],
+  ['markets', 'A bus company cuts fares by 10%. Passenger journeys rise by 15%. Does fare revenue rise or fall?', 'It rises by 3.5%. Multiply the new fare by the new quantity. 0.90 × 1.15 = 1.035 times the original revenue.'],
+  ['firms', 'A town has one coach operator. A rival can rent a coach and return it at no cost. Why might the incumbent still keep fares low?', 'If other entry barriers and sunk costs are low, high profits could attract a rival that undercuts fares and exits cheaply. Potential competition can discipline even a sole supplier.'],
+  ['labour', 'A bakery installs a faster oven. Could it now want more bakers at the same wage?', 'Yes. If the oven makes each extra baker more productive and the bread sells, the extra revenue from hiring a baker may now exceed the wage.'],
+  ['macro', 'Inflation falls from 8% to 3%. A basket tracking the index costs £100 at the start of the second year. What does it cost at the end?', 'It rises to £103. This is disinflation. Prices are still rising, just more slowly.'],
+  ['global', 'Sterling falls from $1.25 to $1 per pound. What happens to the sterling cost of a $100 import?', 'It rises from £80 to £100, a 25% increase. Divide the dollar price by the number of dollars one pound buys.'],
+  ['finance', 'A bank has enough assets to cover its debts but cannot meet withdrawals today. Which problem does it face?', 'A liquidity shortage. The bank may be solvent while much of its money is tied up in loans that cannot quickly be turned into cash.'],
+  ['behaviour', 'A workplace changes pensions from opt-in to automatic enrolment. Staff can still opt out. Why might participation rise?', 'The default has changed. People who put off making a decision now stay enrolled. This is a nudge because opting out remains possible.'],
+  ['develop', 'Real GDP grows by 2% and population grows by 3%. Has real output per person increased?', 'No. Divide 1.02 by 1.03. Real GDP per person falls by about 0.97%. This average also tells us little about how income is distributed.']
+];
 fs.writeFileSync(path.join(root, 'topics', 'index.html'), page({
-  url: '/topics/', title: 'A-level Economics quiz by topic | Giffen',
-  description: 'Free A-level Economics quizzes by topic: the economic problem, markets and market failure, firms, labour, macro, global, finance, behavioural and development economics.',
+  url: '/topics/', title: 'A-level Economics revision games & quiz by topic | Giffen',
+  description: 'Try nine A-level Economics questions with worked answers. Play a daily economics game or practise one topic at a time for free, with no sign-up.',
   crumbs: [['Topics', '/topics/']],
-  body: `<header class="sp-head"><h1>A-level Economics quiz by topic</h1><p>Giffen’s Practice mode lets you revise any A-level Economics topic with open-ended prompts, as many rounds as you like. Pick a topic to see what it covers and recent prompts from the Daily.</p>${play}</header>
-<section class="panel sp-q"><h2>Topics</h2><ul class="sp-days">${Object.keys(TOPIC_PAGES).map(k => `<li><a href="/topics/${TOPIC_PAGES[k].slug}/"><span class="sp-date">${esc(topicName(k))}</span> <span class="dim">· ${practiceCount(k)} prompts</span></a></li>`).join('')}</ul></section>`
+  body: `<header class="sp-head"><h1>A-level Economics revision games</h1>
+<p>Try the nine-question quiz below or play Giffen, a free daily economics game. You get seven prompts and usually 25 seconds per prompt. Rarer correct answers score more.</p>
+${play}<p>For unlimited revision, open Giffen and choose <b>Practice</b>. Pick a topic and play with or without a timer.</p></header>
+<section class="panel sp-q"><h2>Quick quiz by topic</h2>
+<p>Give yourself one point for each answer you can explain before you reveal it. Playing in pairs? Take turns answering and let your partner check the reasoning.</p>
+<p><a href="#topics">Browse all nine topics</a></p>
+${challenges.map(([key, question, answer], i) => `<h2><span>Round ${i + 1} · ${esc(topicName(key))}</span>${esc(question)}</h2>
+<details><summary>Check answer ${i + 1}</summary><p>${esc(answer)}</p><p><a href="/topics/${TOPIC_PAGES[key].slug}/">Revise ${esc(topicName(key))}</a></p></details>`).join('\n')}</section>
+<section class="panel sp-q" id="topics"><h2>Practice topics and past questions</h2><ul class="sp-days">${Object.keys(TOPIC_PAGES).map(k => `<li><a href="/topics/${TOPIC_PAGES[k].slug}/"><span class="sp-date">${esc(topicName(k))}</span> <span class="dim">· ${practiceCount(k)} prompts</span></a></li>`).join('')}</ul></section>`
 }));
 
 // lastmod: the last commit that touched a file, or today for files changed but not yet committed.
@@ -173,7 +192,7 @@ const gitDate = f => { try { return execFileSync('git', ['log', '-1', '--format=
 const latest = days.length ? nextDay(days.at(-1)) : today;
 const urls = [['/', gitDate('index.html')], ['/how-to-play/', gitDate('how-to-play/index.html')], ['/answers/', latest],
   ['/types-of-goods/', gitDate('tools/seo-content.mjs')], ...Object.values(GOODS).map(g => [`/types-of-goods/${g.slug}/`, latest]),
-  ['/topics/', gitDate('tools/seo-content.mjs')], ...Object.values(TOPIC_PAGES).map(t => [`/topics/${t.slug}/`, latest])]
+  ['/topics/', gitDate('topics/index.html')], ...Object.values(TOPIC_PAGES).map(t => [`/topics/${t.slug}/`, latest])]
   .concat(days.slice().reverse().map(k => [`/answers/${k}/`, nextDay(k)]));
 fs.writeFileSync(path.join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
