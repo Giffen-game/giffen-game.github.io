@@ -224,6 +224,27 @@ async function midnightStraddle() {
   await g2.close();
 }
 
+async function practiceShortcutTests() {
+  // V5.20: a Practice button in the top card, promoted to the main button once the Daily is done.
+  const g = await H.openGame({ time: '2026-12-03T10:00:00Z' });
+  const { page } = g;
+  const top = () => page.evaluate(() => { const b = [...document.querySelectorAll('#hBtns button')]; return { ids: b.map(x => x.id), cls: Object.fromEntries(b.map(x => [x.id, x.className])), text: document.getElementById('hPrac').textContent }; });
+  await page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.renderHome(); });
+  const fresh = await top();
+  check('Practice shortcut (V5.20)', 'before the Daily: Play stays the main button, Practice round is a link beside it', fresh.ids[0] === 'hGo' && fresh.ids[1] === 'hPrac' && fresh.cls.hGo === 'btn' && fresh.cls.hPrac === 'link' && fresh.text === 'Practice round', fresh);
+  await page.click('#hPrac');
+  const mode = await page.evaluate(() => ({ mode: __G.S.mode, screen: document.body.dataset.screen }));
+  check('Practice shortcut (V5.20)', 'the top-card button starts a practice round', mode.mode === 'practice' && mode.screen === 'play', mode);
+  await page.evaluate(() => { __G.store.daily['2026-12-03'] = { done: true, score: 100, ids: [0, 1, 2, 3, 4, 5, 6], res: [] }; __G.renderHome(); });
+  const done = await top();
+  check('Practice shortcut (V5.20)', 'after the Daily: practice becomes the main button and offers to resume; the Daily button stays as a link', done.ids[0] === 'hPrac' && done.cls.hPrac === 'btn' && done.cls.hGo === 'link' && done.text === 'Resume practice round', done);
+  await page.evaluate(() => { delete __G.store.practice; __G.store.topics = []; __G.renderHome(); });
+  await page.click('#hPrac');
+  const none = await page.evaluate(() => ({ screen: document.body.dataset.screen, tab: __G.store.tab, hint: !document.getElementById('noTopics').hidden }));
+  check('Practice shortcut (V5.20)', 'with no topics ticked it opens the Practice tab and shows the hint instead of doing nothing', none.screen === 'home' && none.tab === 'practice' && none.hint, none);
+  check('Console', 'no page errors around the practice shortcut', !g.errors.length, g.errors);
+  await g.close();
+}
 async function flowTests() {
   // Full Daily via the UI, refresh-resume, timeout draft, late edit, share text.
   const g = await H.openGame({ time: '2026-12-03T10:00:00Z' });
@@ -295,31 +316,51 @@ async function flowTests() {
 }
 
 async function liftTests() {
-  // V5.12 answer lift: Enter only skips it, trophies wait for it, Back ends it, and the next prompt gets its full clock.
+  // V5.24 day chart (was the V5.12 answer lift): Enter only skips it, trophies wait for it, Back ends it, and the next prompt gets its full clock.
   const g = await H.openGame({ time: NOON('2026-12-03') });
   const { page } = g;
   await page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('practice'); });
   await page.fill('#inp', await validFor(page)); await page.press('#inp', 'Enter');
-  const playing = await page.evaluate(() => !!document.querySelector('#rLift.playing'));
-  check('Answer lift', 'the lift plays after a scoring answer', playing, null);
+  const playing = await page.evaluate(() => !!document.querySelector('#dayFX.playing'));
+  check('Answer chart', 'the full-screen day chart plays after a scoring answer', playing, null);
   const toastsWhilePlaying = await page.evaluate(() => document.querySelectorAll('.toast').length);
-  check('Answer lift', 'no trophy banner covers the lift while it plays (a 3-second answer earns one)', toastsWhilePlaying === 0, toastsWhilePlaying);
+  check('Answer chart', 'no trophy banner covers the chart while it plays (a 3-second answer earns one)', toastsWhilePlaying === 0, toastsWhilePlaying);
   await page.keyboard.press('Enter');
-  const afterEnter = await page.evaluate(() => ({ i: __G.S.i, playing: !!document.querySelector('#rLift.playing'), toasts: document.querySelectorAll('.toast').length }));
-  check('Answer lift', 'Enter skips the lift without moving to the next prompt', afterEnter.i === 0 && !afterEnter.playing, afterEnter);
-  check('Answer lift', 'a held-back trophy banner appears once the lift stops', afterEnter.toasts === 1, afterEnter);
+  const afterEnter = await page.evaluate(() => ({ i: __G.S.i, playing: !!document.querySelector('#dayFX.playing'), toasts: document.querySelectorAll('.toast').length }));
+  check('Answer chart', 'Enter skips the chart without moving to the next prompt', afterEnter.i === 0 && !afterEnter.playing, afterEnter);
+  check('Answer chart', 'a held-back trophy banner appears once the chart stops', afterEnter.toasts === 1, afterEnter);
   await page.clock.runFor(4000);
   await page.click('#next');
   const lim = await page.evaluate(() => __G.S.lim);
   const secs = await page.evaluate(() => +document.getElementById('pSecs').textContent);
-  check('Answer lift', 'the next prompt starts with its full clock', secs === lim, { secs, lim });
+  check('Answer chart', 'the next prompt starts with its full clock', secs === lim, { secs, lim });
   // Leaving mid-lift ends it, so a later Enter on the home screen is not swallowed.
   await page.fill('#inp', await validFor(page)); await page.press('#inp', 'Enter');
   // The phone's Back button (no tap, so nothing else stops the lift).
   await page.evaluate(() => history.back()); await page.waitForFunction(() => document.body.dataset.screen === 'home');
-  const left = await page.evaluate(() => ({ stop: !!__G.S.liftStop, playing: !!document.querySelector('#rLift.playing') }));
-  check('Answer lift', 'leaving the round with Back ends the lift', !left.stop && !left.playing, left);
+  const left = await page.evaluate(() => ({ stop: !!__G.S.liftStop, playing: !!document.querySelector('#dayFX.playing') }));
+  check('Answer chart', 'leaving the round with Back ends the chart', !left.stop && !left.playing, left);
   await g.close();
+
+  // V5.24: it fills the screen, names the prompt, a tap on it only skips (never presses what's hidden underneath), and reduced motion has none
+  const g2 = await H.openGame({ time: NOON('2026-12-03'), viewport: { width: 390, height: 844 } });
+  await g2.page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('practice'); });
+  await g2.page.fill('#inp', await validFor(g2.page)); await g2.page.press('#inp', 'Enter');
+  const fx = await g2.page.evaluate(() => { const e = document.getElementById('dayFX'), r = e && e.getBoundingClientRect(); return e && { w: r.width, h: r.height, hud: e.querySelector('.dfx-hud').textContent, hidden: e.getAttribute('aria-hidden') }; });
+  check('Answer chart', 'the chart covers the whole phone screen, names the prompt and is hidden from screen readers', fx && fx.w === 390 && fx.h === 844 && /Prompt 1\/7/.test(fx.hud) && fx.hidden === 'true', fx);
+  await g2.page.mouse.click(195, 700);
+  const tapped = await g2.page.evaluate(() => { const e = document.querySelector(".dfx-in"), p = document.getElementById('pChart').getBoundingClientRect(); return { playing: !!document.querySelector('#dayFX.playing'), clip: e && e.style.clipPath, top: Math.round(p.top), i: __G.S.i, revealed: __G.S.revealed }; });
+  check('Answer chart', 'a tap on the chart skips it and stays on the result', !tapped.playing && tapped.i === 0 && tapped.revealed, tapped);
+  check('Answer chart', 'it shrinks back into the small chart in the prompt panel, then is removed', tapped.clip && Math.round(parseFloat(tapped.clip.slice(6))) === tapped.top, tapped);
+  await g2.page.clock.runFor(500);
+  check('Answer chart', 'the shrunk chart is gone afterwards', await g2.page.evaluate(() => !document.getElementById('dayFX')), null);
+  await g2.page.clock.runFor(3000); await g2.page.click('#next');
+  check('Answer chart', 'the next prompt eases in rather than snapping', await g2.page.evaluate(() => document.getElementById('pQ').classList.contains('enter') && getComputedStyle(document.getElementById('pQ')).animationName === 'qin'), null);
+  await g2.page.emulateMedia({ reducedMotion: 'reduce' });
+  await g2.page.fill('#inp', await validFor(g2.page)); await g2.page.press('#inp', 'Enter');
+  const rm = await g2.page.evaluate(() => !!document.getElementById('dayFX'));
+  check('Answer chart', 'no chart with reduced motion (the small chart in the prompt panel still updates)', !rm, rm);
+  await g2.close();
 }
 
 async function fxTests() {
@@ -358,6 +399,21 @@ async function fxTests() {
   const rm = await r.page.evaluate(() => ({ frames: __G.FX.frame, ring: __G.FX.ring, notes: __G.FX.notes.length, tea: __G.FX.tea, q: __G.FX.teaQ, leavers: __G.FX.leavers.length, glint: __G.FX.glint }));
   check('Street and vault', 'reduced motion: no animation, ringing, flying notes, walking-off or glint (prices and queues still change)', rm.frames === 0 && !rm.ring && !rm.notes && !rm.leavers && !rm.glint && rm.tea === 141 && rm.q === 2 && await anim(r.page) === 'none', rm);
   await r.close();
+  // V5.29 Christmas: 1 Dec to 6 Jan only. The tree gives the deadweight loss of Christmas, never shifts layout, and is gone in February.
+  const x = await H.openGame({ time: NOON('2026-12-15'), viewport: { width: 390, height: 900 } });
+  await x.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+  await x.page.locator('#street').scrollIntoViewIfNeeded();
+  const xtop = await x.page.evaluate(() => document.getElementById('tab-practice').getBoundingClientRect().top + scrollY);
+  const boxes = await x.page.evaluate(() => ['eggTree', 'eggPotato', 'eggPhone'].map(id => document.getElementById(id).getBoundingClientRect()).map(r => [r.left, r.right]));
+  await x.page.click('#eggTree'); await x.page.click('#eggTree');
+  const xs = await x.page.evaluate(() => ({ top: document.getElementById('tab-practice').getBoundingClientRect().top + scrollY, xmas: document.body.classList.contains('xmas'), gift: document.getElementById('treeBubble').textContent, flakes: __G.FX.flakes.length }));
+  const apart = boxes[0][0] >= boxes[1][1] && boxes[0][1] <= boxes[2][0];
+  check('Street and vault', 'Christmas (V5.29): snow and a tree whose presents give Waldfogel’s deadweight loss of Christmas (1993); its button overlaps no other egg; nothing shifts', xs.xmas && xs.flakes > 0 && /Waldfogel/.test(xs.gift) && /1993/.test(xs.gift) && apart && xs.top === xtop, { ...xs, boxes });
+  await x.close();
+  const n = await H.openGame({ time: NOON('2027-02-15'), viewport: { width: 390, height: 900 } });
+  const off = await n.page.evaluate(() => ({ xmas: document.body.classList.contains('xmas'), tree: !!document.getElementById('eggTree').getClientRects().length, flakes: __G.FX.flakes.length }));
+  check('Street and vault', 'Christmas (V5.29): gone outside 1 Dec to 6 Jan', !off.xmas && !off.tree && !off.flakes, off);
+  await n.close();
 }
 
 async function historyTests() {
@@ -511,6 +567,92 @@ async function contrarianUI() {
   await g.close();
 }
 
+// ---- V5.26: fixes from the 14 Dec 2026 product audit ----
+async function auditFixes() {
+  const G = 'Audit fixes (V5.26)';
+  const g = await H.openGame({ time: NOON('2026-12-14') }), p = g.page;
+  // The audit's 146 synthetic denials ("not language barriers"); only Q348 lists "not smoking"/"not littering" as real answers.
+  const rows = require('fs').readFileSync(require('path').join(__dirname, 'audit-negation-cases.csv'), 'utf8').trim().split('\n').slice(1).map(l => l.split(',')).map(r => ({ id: +r[1], input: r[3], label: r[4] }));
+  const neg = await p.evaluate(rows => rows.map(x => { const q = __G.Q.find(y => y.id === x.id), m = __G.match(x.input, q); return { ...x, got: m && !m.want ? m.a.name : null }; }), rows);
+  const wrong = neg.filter(x => x.got === x.label && x.id !== 348);
+  check(G, 'a phrase that denies a listed answer ("not <answer>") no longer scores as that answer (146 audit cases)', rows.length === 146 && !wrong.length, wrong.slice(0, 5));
+  const keep = await p.evaluate(() => [[348, 'not smoking', 'Smoking'], [174, 'not raising prices in a crisis', 'Not raising prices in a crisis'], [174, 'not raising prices during a crisis', 'Not raising prices in a crisis'], [25, 'no barriers to entry', 'Free entry and exit'], [20, 'not enough supply', 'Lack of supply'], [55, 'no price signals', 'No price signals']].map(([id, s, want]) => { const m = __G.match(s, __G.Q.find(q => q.id === id)); return [s, m && m.a.name, want]; }));
+  check(G, 'legitimate negatives still score (not smoking, not raising prices, no barriers to entry, not enough supply)', keep.every(([, got, want]) => got === want), keep);
+  const pos = await p.evaluate(() => { const bad = []; let n = 0; for (const q of __G.ACTIVE) for (const a of q.ans) { n++; const m = __G.match(a.name, q); if (!m || m.want || m.a.tier !== a.tier) bad.push([q.id, a.name]); } return { n, bad: bad.slice(0, 5) }; });
+  check(G, 'every listed answer on an active prompt still matches its own tier (positive control)', pos.n > 8000 && !pos.bad.length, pos);
+  // Practice topic buttons count the prompts that can actually be drawn.
+  const chips = await p.evaluate(() => ({ sum: [...document.querySelectorAll('#chips small')].reduce((a, b) => a + +b.textContent, 0), active: __G.ACTIVE.length }));
+  check(G, 'Practice topic buttons add up to the playable prompts', chips.sum === chips.active, chips);
+  // Leaderboard choice sits above Play and says what is shared; the footer says top 10.
+  const home = await p.evaluate(() => { const l = document.getElementById('boardOptLabel'), b = document.getElementById('hGo'); return { above: !!(l && b && (l.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)), text: l.textContent, priv: document.getElementById('privNote').textContent }; });
+  check(G, 'the leaderboard choice comes before Play and says it lists your score and shares accepted answers in the top 10', home.above && /random name/.test(home.text) && /top 10/.test(home.text), home.text);
+  check(G, 'the privacy note says top 10, not top three', /top 10/.test(home.priv) && !/top three/.test(home.priv), home.priv);
+  // Suggested answers show what they'd pay under today's event (QE: +10).
+  await p.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('practice'); __G.S.ev = __G.EVENTS.find(e => e.id === 'qe'); __G.S.list[__G.S.i] = __G.Q.find(q => q.id === 33); });
+  await p.click('#pass'); await p.waitForSelector('#next');
+  const better = await p.evaluate(() => document.querySelector('#reveal .better')?.textContent || '');
+  const nums = (better.match(/\((\d+)\)/g) || []).map(x => +x.slice(1, -1));
+  check(G, 'suggested answers show event prices (QE adds 10: 55, 80, 110), not base points', nums.length > 0 && nums.every(n => [55, 80, 110].includes(n)), better);
+  await g.close();
+  // An appealed answer says where it went (this device) and offers the email.
+  const a = await H.openGame({ time: NOON('2026-12-14'), mutate: AI_OFF });
+  await a.page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('practice'); __G.S.list[__G.S.i] = __G.Q.find(q => q.id === 33); });
+  await a.page.fill('#inp', 'zzqx made up'); await a.page.press('#inp', 'Enter'); await a.page.click('#pass'); await a.page.waitForSelector('#reveal [data-k]');
+  await a.page.click('#reveal [data-k]');
+  const ap = await a.page.evaluate(() => ({ text: document.querySelector('#reveal .rtry')?.textContent || '', mail: !!document.querySelector('#reveal .rtry a[href^="mailto:"]') }));
+  check(G, 'a reported answer says "Saved on this device" and offers "Email this answer"', /Saved on this device/.test(ap.text) && !/Reported/.test(ap.text) && /Email this answer/.test(ap.text) && ap.mail, ap);
+  await a.close();
+}
+
+// ---- V5.26 (second batch): trophies, Daily draft, Wrapped spoiler, teaching notes, least-seen topic, Margin call split ----
+async function auditFixes2() {
+  const G = 'Audit fixes (V5.26)';
+  const g = await H.openGame({ time: NOON('2026-12-14'), mutate: AI_OFF }), p = g.page;
+  await p.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); });
+  // Trophies: a checker match to a listed answer counts; a new, unlisted checker answer doesn't.
+  const tro = await p.evaluate(() => { const out = {}; for (const kind of ['match', 'new']) {
+      __G.start('daily'); const S = __G.S; __G.store.trophies = {};
+      S.res = S.list.map((q, i) => { const top = q.ans.find(a => a.tier === 5), low = q.ans.find(a => a.tier === 1) || q.ans[0];
+        const a = i < 3 ? (i === 0 && kind === 'new' ? { name: 'zzqx new', tier: 5, idx: -1, ai: 1 } : top) : low;
+        return { q, ans: a, tier: a.tier, pts: 10, aiv: i === 0, ap: false, tries: [] }; });
+      S.awardsDone = false; __G.sessionAwards(); out[kind] = !!__G.store.trophies.giffen; }
+    __G.store.daily = {}; return out; });
+  check(G, 'Giffen hunter counts a checker match to a listed answer, but not a new unlisted checker answer', tro.match && !tro.new, tro);
+  // Teaching notes: a miss on Q25 explains one of the rarer answers it suggests, above Next.
+  await p.evaluate(() => { __G.start('practice'); __G.S.ev = null; __G.S.list[__G.S.i] = __G.Q.find(q => q.id === 25); });
+  await p.click('#pass'); await p.waitForSelector('#next');
+  const note = await p.evaluate(() => { const n = document.querySelector('#reveal .note'), nx = document.getElementById('next'); return { text: n?.textContent || '', above: !!(n && (n.compareDocumentPosition(nx) & Node.DOCUMENT_POSITION_FOLLOWING)), better: document.querySelector('#reveal .better')?.textContent || '' }; });
+  const named = (note.text.match(/note(.+?):/) || [])[1] || '';
+  check(G, 'after a miss, the analyst’s note explains a suggested rarer answer and sits above Next', note.above && named && note.better.includes(named), note);
+  await p.evaluate(() => { __G.store.practice = null; __G.start('practice'); __G.S.ev = null; __G.S.list[__G.S.i] = __G.Q.find(q => q.id === 25); });
+  await p.fill('#inp', 'perfectly elastic demand curve'); await p.press('#inp', 'Enter'); await p.waitForSelector('#next');
+  const pce = await p.evaluate(() => document.querySelector('#reveal .note')?.textContent || '');
+  check(G, 'Q25 "perfectly elastic demand curve" note says the firm, not the market, faces horizontal demand', /price-taking firm/.test(pce) && /market demand curve still slopes downwards/.test(pce), pce);
+  // Least-seen topic: after a Daily, one tap starts Practice in it and leaves the player's topics as they were.
+  const least = await p.evaluate(() => { const S0 = __G.store.exposure; __G.store.exposure = {}; for (const q of __G.ACTIVE) if (q.topic !== 'labour') __G.store.exposure[q.id] = { n: 1, last: 1 };
+    const k = __G.leastTopic(); __G.store.practice = null; const keep = JSON.stringify(__G.store.topics); const b = document.getElementById('leastGo'); b.dataset.k = k; b.click();
+    const r = { k, topics: [...new Set(__G.S.list.map(q => q.topic))], kept: JSON.stringify(__G.store.topics) === keep, mode: __G.S.mode }; __G.store.exposure = S0; return r; });
+  check(G, 'least-seen topic is the one with the smallest share seen, and its button starts Practice there without changing your topic choice', least.k === 'labour' && least.mode === 'practice' && least.topics.length === 1 && least.topics[0] === 'labour' && least.kept, least);
+  // Margin call split: a recent miss is "missed"; always right but only common answers is "rarer".
+  const mc = await p.evaluate(() => { const [a, b, c] = __G.ACTIVE; __G.store.stats = { [a.id]: { n: 3, s: 75, b: 25, recent: [25, 25, 25] }, [b.id]: { n: 2, s: 25, b: 25, recent: [25, 0] }, [c.id]: { n: 2, s: 200, b: 100, recent: [100, 100] } };
+    return { a: [__G.isMissed(a), __G.isRarer(a)], b: [__G.isMissed(b), __G.isRarer(b)], c: [__G.isMissed(c), __G.isRarer(c)] }; });
+  check(G, 'Margin call separates missed prompts from correct-but-common ones (and leaves rare hits out)', mc.a.join() === 'false,true' && mc.b.join() === 'true,false' && mc.c.join() === 'false,false', mc);
+  // Wrapped: today's best answer is hidden until the Daily closes.
+  const wr = await p.evaluate(() => { const ids = __G.dailyIds('2026-12-14'); __G.store.daily = { '2026-12-14': { done: true, score: 100, max: 700, res: [{ id: ids[0], i: 'x', a: 0, n: 'Secret today answer', t: 5, p: 100 }] } };
+    const w = __G.wrappedData(), t = __G.wrappedText(w); __G.openWrapped(); const card = document.getElementById('wrappedDialog').textContent; document.getElementById('wrappedDialog').close(); return { t, card }; });
+  check(G, 'Wrapped hides today’s best answer (text and card) until the Daily closes, and says "This week so far"', !/Secret today answer/.test(wr.t + wr.card) && /hidden until/i.test(wr.t) && /This week so far/.test(wr.card), wr);
+  await g.close();
+  // Daily draft survives a reload and is restored with the original deadline.
+  const d = await H.openGame({ time: NOON('2026-12-14'), mutate: AI_OFF });
+  await d.page.evaluate(() => { const i = document.getElementById('intro'); if (i?.open) i.close(); __G.start('daily'); });
+  await d.page.fill('#inp', 'draft before reload'); await d.page.clock.runFor(3000);
+  await d.page.reload(); await d.page.waitForFunction(() => window.__G && window.__G.Q);
+  await d.page.evaluate(() => { const i = document.getElementById('intro'); if (i?.open) i.close(); __G.start('daily'); });
+  const dr = await d.page.evaluate(() => ({ v: document.getElementById('inp').value, el: Date.now() - __G.S.startedAt }));
+  check(G, 'a Daily reload keeps the text in the answer box and the clock keeps running from the original start', dr.v === 'draft before reload' && dr.el >= 2500, dr);
+  await d.close();
+}
+
 // ---- AI answer checker (client side). The Worker is always mocked or unreachable here. ----
 const AI_ON = h => h.replace(/const AI_URL='[^']*'/, "const AI_URL='https://ai.test/check'");
 const AI_OFF = h => h.replace(/const AI_URL='[^']*'/, "const AI_URL=''");
@@ -557,13 +699,14 @@ async function aiTests() {
     check(G, 'timeout: shows "Checking…" and holds the clock while waiting', mid.fb === 'Checking…' && mid.checking && mid2.secs === mid.secs, { before, mid, mid2 });
     check(G, 'timeout: no rejected guess, round stays open', /checker timed out/i.test(after.fb) && !after.res.length && !after.tries.length, after);
     await g.close(); }
-  // 5. match: scored at the listed answer's tier; no HFT for a fast AI-accepted answer; check time excluded from ms
+  // 5. match: scored at the listed answer's tier; HFT for a fast checker match (V5.26); check time excluded from ms
   { let k = -1; const g = await aiGame(async () => { await new Promise(r => setTimeout(r, 1200)); return { verdict: 'match', id: k }; });
     k = await g.page.evaluate(() => { __G.start('daily'); const q = __G.S.list[0]; return q.ans.reduce((b, a, i) => a.tier > q.ans[b].tier ? i : b, 0); });
     const want = await g.page.evaluate(k => __G.S.list[0].ans[k], k);
     await typeIn(g.page, 'zzqx reworded answer'); await g.page.waitForFunction(() => __G.S.res.length === 1, null, { timeout: 4000 }); const s = await st(g.page);
     check(G, 'match: scores the listed answer at its tier', s.res[0].t === want.tier && s.res[0].name === want.name && s.res[0].aiv, { s, want });
-    check(G, 'match: no High-Frequency Trader (or any prompt trophy) from an AI verdict', !s.troph.includes('hft'), s.troph);
+    // V5.26 (audit, Noah's request): a checker match to a listed answer counts like a local match (was: no trophy from any AI verdict).
+    check(G, 'match: a fast checker match to a listed answer earns High-Frequency Trader like a local match', s.troph.includes('hft'), s.troph);
     check(G, 'match: check time is left out of the recorded response time', s.res[0].ms < 1000, s.res[0].ms);
     check(G, 'request carries only rev, prompt id, list hash, the answer and (if it changed) its spelling correction', Object.keys(g.hits[0]).every(k => ['a', 'c', 'h', 'id', 'rev'].includes(k)) && ['a', 'h', 'id', 'rev'].every(k => k in g.hits[0]), g.hits[0]);
     await g.close(); }
@@ -571,6 +714,7 @@ async function aiTests() {
   { const g = await aiGame(() => ({ verdict: 'new', id: null }));
     await g.page.evaluate(() => __G.start('daily'));
     await typeIn(g.page, 'zzqx brand new idea'); await g.page.waitForFunction(() => __G.S.res.length === 1); const s = await st(g.page);
+    check(G, 'new: an unlisted checker answer earns no prompt trophy (High-Frequency Trader)', !s.troph.includes('hft'), s.troph);
     check(G, 'new: scores at the lowest tier under the player\'s own words', s.res[0].t === 1 && s.res[0].name === 'zzqx brand new idea', s);
     await g.page.reload(); await g.page.waitForFunction(() => window.__G && window.__G.Q);
     const r = await g.page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); __G.start('daily'); return { res: __G.S.res.map(x => ({ t: x.tier, n: x.ans && x.ans.name, aiv: x.aiv })), issues: __G.recoveryIssues, valid: __G.validateSave(JSON.parse(localStorage.getItem('giffen-v1'))), rep: __G.repairSave(JSON.parse(localStorage.getItem('giffen-v1'))) }; });
@@ -620,7 +764,7 @@ async function aiTests() {
     const s = await st(g.page), bank = JSON.parse(require('fs').readFileSync(require('../tools/build-bank').OUT, 'utf8'));
     check(G, '"playgrounds" on the common-access prompts (224, 98): no AI call, "Not on the list", no score', g.hits.length === 0 && !s.res.length, { hits: g.hits, s });
     for (const [id, a] of CASES.AI_BLOCKED.slice(2)) { const n0 = g.hits.length;
-      await g.page.evaluate(id => { __G.start('practice'); __G.S.list[__G.S.i] = __G.Q[id]; }, id);
+      await g.page.evaluate(id => { __G.start('practice'); __G.S.list[__G.S.i] = __G.Q[id]; __G.S.tries = []; }, id); // a fresh prompt: Practice resumes the last round's tries, and "brain drain" is ruled out on both 84 and 190
       await typeIn(g.page, a); await g.page.waitForFunction(() => document.getElementById('fb').textContent === 'Not on the list');
       const s2 = await st(g.page); check(G, `V5.3+: "${a}" on ${id} is ruled out: no AI call, no score`, g.hits.length === n0 && !s2.res.length, { hits: g.hits.slice(n0), s2 });
       check(G, `V5.3+: bank.json lists "${a}" as ruled out on ${id} in every revision`, ['35', '4', '5', '6'].every(r => ((bank.revs[r].find(e => e.id === id) || {}).no || []).includes(a)), null); }
@@ -633,7 +777,7 @@ async function aiTests() {
       await g.page.evaluate(([mode, q]) => { __G.start(mode); if (q != null) __G.S.list[__G.S.i] = __G.Q[q]; }, [mode, q]);
       if (text) { await g.page.fill('#inp', text); }
       await g.page.clock.fastForward(26000); await g.page.waitForSelector('#next', { timeout: 6000 });
-      const r = await g.page.evaluate(() => { const r = __G.S.res[0]; return { t: r.tier, to: r.timeout, ms: r.ms, aiv: r.aiv, name: r.ans && r.ans.name, tries: r.tries.map(x => x.i), title: document.getElementById('reveal').textContent.slice(0, 200) }; });
+      const r = await g.page.evaluate(() => { const r = __G.S.res[0]; return { t: r.tier, to: r.timeout, ms: r.ms, aiv: r.aiv, name: r.ans && r.ans.name, tries: r.tries.map(x => x.i), title: document.getElementById('reveal').textContent.slice(0, 200), rows: document.querySelector('#reveal .rtry')?.textContent || '' }; });
       const saved = await g.page.evaluate(() => localStorage.getItem('giffen-v1'));
       await g.close(); return { r, hits: g.hits, saved }; };
     const m = await fin({ text: 'zzqx reworded', reply: () => ({ verdict: 'match', id: 0 }) });
@@ -644,7 +788,8 @@ async function aiTests() {
     const w = await fin({ text: 'zzqx nonsense' });
     check(G, 'final guess (V5.0): a wrong final guess is one check, kept as a rejected guess, then "Out of time" with 0', w.hits.length === 1 && w.r.t === 0 && w.r.to && w.r.tries.includes('zzqx nonsense'), w);
     const failed = await fin({text:'zzqx final', reply:() => ({verdict:'unavailable'})});
-    check(G, 'unverified final answer explains the outage and timeout', failed.r.to && failed.r.t === 0 && !failed.r.tries.length && /checker unavailable/i.test(failed.r.title), failed.r);
+    // V5.26 (audit): the unchecked final answer is kept as a 0-point rejected row, so it can still be reported (was: no row).
+    check(G, 'unverified final answer explains the outage and timeout, and keeps the answer as a reportable row with 0 points', failed.r.to && failed.r.t === 0 && failed.r.tries.length === 1 && failed.r.tries[0] === 'zzqx final' && /checker unavailable/i.test(failed.r.title) && /not checked in time/.test(failed.r.rows), failed.r);
     const e = await fin({});
     check(G, 'final guess (V5.0): an empty box is "Out of time" with no check', e.hits.length === 0 && e.r.t === 0 && e.r.to, e);
     const n5 = await fin({ time: NOON('2026-12-05'), mode: 'daily', text: 'zzqx brand new idea', reply: () => ({ verdict: 'new', id: null }) });
@@ -746,7 +891,11 @@ async function p1BankTests(page) {
   await matcherTests(page, 'P1 answers (bank revision 6)', false, CASES.P1);
   const r = await page.evaluate(list => list.map(([id, input]) => { const v6 = __T.verdict(input, __G.bankFor(6)[id]), v5 = __T.verdict(input, __G.bankFor(5)[id]); return { id, input, t6: v6.tier, t5: v5.tier }; }), CASES.P1_SAME_TIER);
   for (const x of r) check('P1 answers (bank revision 6)', `q${x.id} "${x.input}" keeps its revision-5 tier (${x.t5})`, x.t5 && x.t6 === x.t5, x);
-  const rt = await page.evaluate(list => list.map(([id, name, t]) => { const a6 = __G.bankFor(6)[id].ans.find(a => a.name === name), a5 = __G.bankFor(5)[id].ans.find(a => a.name === name), v = __T.verdict(name, __G.bankFor(6)[id]); return { id, name, t, t6: a6 && a6.tier, t5: a5 && a5.tier, typed: v.tier }; }).filter(x => x.t6 !== x.t || x.t5 !== 1 || x.typed !== x.t), CASES.P1_TIERS);
+  const changes = await page.evaluate(list => list.map(([id, input, oldTier, newTier]) => ({
+    id, input, oldTier, newTier, t5: __T.verdict(input, __G.bankFor(5)[id]).tier, t6: __T.verdict(input, __G.bankFor(6)[id]).tier
+  })), CASES.P1_RETIERED);
+  for (const x of changes) check('P1 answers (bank revision 6)', `q${x.id} "${x.input}" changes only in revision 6`, x.t5 === x.oldTier && x.t6 === x.newTier, x);
+  const rt = await page.evaluate(list => list.map(([id, name, t]) => { const a6 = __G.match(name,__G.bankFor(6)[id])?.a, a5 = __G.bankFor(5)[id].ans.find(a => a.name === name), v = __T.verdict(name, __G.bankFor(6)[id]); return { id, name, t, t6: a6 && a6.tier, t5: a5 && a5.tier, typed: v.tier }; }).filter(x => x.t6 !== x.t || x.t5 !== 1 || x.typed !== x.t), CASES.P1_TIERS);
   check('P1 answers (bank revision 6)', `${CASES.P1_TIERS.length} re-rated long-named answers: new tier in revision 6, typing the name scores it, still 10 points in revision 5`, !rt.length, rt.slice(0, 5));
   const rv = await page.evaluate(() => ({ rev: __G.BANK_REV, v: [['2026-12-31', __G.bankVersionFor('2026-12-31')], ['2027-01-01', __G.bankVersionFor('2027-01-01')]] }));
   check('P1 bank revisions frozen', 'bank revision 6 is current for Practice and starts in the Daily on 1 Jan 2027 (31 Dec stays on 5)', rv.rev === 6 && rv.v[0][1] === 5 && rv.v[1][1] === 6, rv);
@@ -818,17 +967,162 @@ async function p1ShareSweep(page) {
     G.S = save; return bad; });
   check('Share text', `challenge line never quotes a prompt (all ${await page.evaluate(() => __G.ACTIVE.length)} active prompts as the best answer)`, !r.length, { count: r.length, sample: r.slice(0, 3) });
 }
+// V5.30 search pages: types-of-goods explainers, topic quiz pages, breadcrumbs on every static page, IndexNow key.
+async function p1SearchPagesTests(page) {
+  const fs = require('fs'), path = require('path'), R = f => { try { return fs.readFileSync(path.join(H.ROOT, f), 'utf8'); } catch (e) { return ''; } };
+  const S = 'Search pages (V5.30)', sm = R('sitemap.xml'), html = R('index.html');
+  const { GOODS, TOPIC_PAGES } = await import(path.join(H.ROOT, 'tools/seo-content.mjs'));
+  const goods = ['/types-of-goods/'].concat(Object.values(GOODS).map(g => `/types-of-goods/${g.slug}/`)), topics = ['/topics/'].concat(Object.values(TOPIC_PAGES).map(t => `/topics/${t.slug}/`));
+  const bad = goods.concat(topics).filter(u => { const p = R(u.slice(1) + 'index.html'); return !p || !p.includes(`<link rel="canonical" href="https://giffen-game.github.io${u}">`) || !/<a class="btn" href="\/">Play today/.test(p) || !sm.includes(`<loc>https://giffen-game.github.io${u}</loc>`); });
+  check(S, `${goods.length} types-of-goods and ${topics.length} topic pages exist, canonical, with a Play link, in the sitemap`, !bad.length, bad);
+  const hub = R('topics/index.html'), rounds = [...hub.matchAll(/<details><summary>Check answer (\d+)<\/summary><p>([^<]+)<\/p><p><a href="([^"]+)"/g)];
+  check(S, 'revision quiz has one worked answer and a relevant link per topic', rounds.length === topics.length - 1 && topics.slice(1).every(u => rounds.some(m => m[3] === u)) && rounds.every((m,i) => +m[1] === i+1), rounds.length);
+  const titles = goods.concat(topics).map(u => (R(u.slice(1) + 'index.html').match(/<title>([^<]+)/) || [])[1]);
+  check(S, 'search pages have unique titles', new Set(titles).size === titles.length && titles.every(Boolean), titles);
+  const gp = R('types-of-goods/giffen-good/index.html'), vp = R('types-of-goods/veblen-good/index.html');
+  check(S, 'Giffen and Veblen pages keep their attributions (Giffen, Marshall 1895, Jensen and Miller 2008; Veblen 1899, Leibenstein 1950)', /Sir Robert Giffen/.test(gp) && /Alfred Marshall[^.]*1895/.test(gp) && /Jensen and Nolan Miller \(2008/.test(gp) && /Theory of the Leisure Class<\/i> \(1899\)/.test(vp) && /Leibenstein in 1950/.test(vp), null);
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+  const linkedDays = goods.concat(topics).flatMap(u => [...R(u.slice(1) + 'index.html').matchAll(/href="\/answers\/(\d{4}-\d{2}-\d{2})\/"/g)].map(m => m[1]));
+  check(S, 'example answers and prompts on search pages come only from finished Dailies (never today)', linkedDays.length > 0 && linkedDays.every(d => d < today && fs.existsSync(path.join(H.ROOT, 'answers', d))), { today, bad: linkedDays.filter(d => d >= today) });
+  const counts = await page.evaluate(() => Object.fromEntries(Object.keys(__G.TOPICS).map(k => [k, __G.ACTIVE.filter(q => q.topic === k).length]))), labels = await page.evaluate(() => __G.TOPICS);
+  const wrongN = Object.entries(TOPIC_PAGES).filter(([k, t]) => !R(`topics/${t.slug}/index.html`).includes(`Giffen has ${counts[k]} open-ended prompts`) || !R(`topics/${t.slug}/index.html`).includes(`select <b>${labels[k].replace(/&/g, '&amp;')}</b>`));
+  check(S, 'each topic page states the same prompt count as the game\'s Practice chip and names the chip', !wrongN.length, { counts, wrong: wrongN.map(x => x[0]) });
+  const pages = ['how-to-play/', 'answers/'].concat(goods.concat(topics).map(u => u.slice(1)), fs.readdirSync(path.join(H.ROOT, 'answers')).filter(d => /^\d/.test(d)).map(d => `answers/${d}/`));
+  const noCrumb = pages.filter(p => { const m = R(p + 'index.html').match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/); try { const j = JSON.parse(m[1]); return j['@type'] !== 'BreadcrumbList' || j.itemListElement.at(-1).item !== `https://giffen-game.github.io/${p}`; } catch (e) { return true; } });
+  check(S, `all ${pages.length} static pages carry a BreadcrumbList ending at their own URL`, !noCrumb.length, noCrumb);
+  check(S, 'home footer and How to play link the topic and types-of-goods pages', /<footer class="foot">[\s\S]*href="\/topics\/"[\s\S]*href="\/types-of-goods\/"[\s\S]*<\/footer>/.test(html) && /href="\/types-of-goods\/giffen-good\/"/.test(R('how-to-play/index.html')), null);
+  const soc = /href="https:\/\/www\.tiktok\.com\/@giffen\.game" rel="me">TikTok<\/a> · <a class="mlink" href="https:\/\/www\.instagram\.com\/giffen\.game\/" rel="me">Instagram<\/a>/;
+  const ldSame = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]).sameAs || []);
+  check(S, 'TikTok and Instagram (@giffen.game) linked in the home, How to play and search-page footers (the static-page footer is shown, not hidden by the game\'s off-home rule), and in the home JSON-LD sameAs', /body\.sp \.foot\{display:block/.test(R('styles.css')) && soc.test(html) && soc.test(R('how-to-play/index.html')) && soc.test(R('topics/index.html')) && ldSame.length === 2 && ldSame.every(a => a.length === 2 && a.every(u => /^https:\/\/www\.(tiktok\.com\/@giffen\.game|instagram\.com\/giffen\.game\/)$/.test(u))), ldSame);
+  // V5.31: homepage metadata and one visible line target "Krillion-style A-level economics" searches; titles stay short enough for Google
+  const title = (html.match(/<title>([^<]+)/) || [])[1] || '', desc = (html.match(/<meta name="description" content="([^"]+)"/) || [])[1] || '', line = 'Like Krillion, but for A-level economics: the rarer your correct answer, the more it scores.';
+  const same = ['og:title', 'twitter:title'].every(k => html.includes(`content="${title}"`.replace('content', k.startsWith('og') ? `property="${k}" content` : `name="${k}" content`))) && ['og:description', 'twitter:description'].every(k => html.includes(`${k.startsWith('og') ? 'property' : 'name'}="${k}" content="${desc}"`));
+  check(S, 'home title (≤65 chars), description, Open Graph, Twitter and VideoGame text say free, daily, Krillion-style A-level economics; the visible line is on home and How to play; non-affiliation with Krillion is stated', title.length <= 65 && /Krillion-Style/.test(title) && /A-Level Economics/.test(title) && /free, daily, Krillion-style A-level &amp; IB economics game, also an economics game to play in class/.test(desc) && /rarer your correct answer/.test(desc) && same && /"description":"A free, daily, Krillion-style A-level & IB economics trivia game/.test(html) && html.includes(`<p class="kline">${line}</p>`) && R('how-to-play/index.html').includes(`<p class="sp-lede">${line}</p>`) && /Not affiliated with Krillion or any exam board/.test(html) && /affiliated with Krillion/.test(R('how-to-play/index.html')), { title, len: title.length, desc, same });
+  const keyFile = fs.readdirSync(H.ROOT).find(f => /^[0-9a-f]{32}\.txt$/.test(f)), wf = R('.github/workflows/daily-pages.yml');
+  check(S, 'IndexNow key file holds its own name, and the nightly workflow pings with it and commits the new page folders', keyFile && R(keyFile) === keyFile.slice(0, 32) && wf.includes(keyFile.slice(0, 32)) && /git add answers topics types-of-goods sitemap\.xml/.test(wf), keyFile);
+}
 async function p1SiteTests() {
   const fs = require('fs'), path = require('path'), R = f => { try { return fs.readFileSync(path.join(H.ROOT, f), 'utf8'); } catch (e) { return ''; } };
   const G = 'P1 search engines', robots = R('robots.txt'), sm = R('sitemap.xml'), html = R('index.html');
   check(G, 'robots.txt allows crawling and names the sitemap', /User-agent:\s*\*/i.test(robots) && /^Allow:\s*\/\s*$/im.test(robots) && /Sitemap:\s*https:\/\/giffen-game\.github\.io\/sitemap\.xml/i.test(robots), robots);
   check(G, 'sitemap has a lastmod date', /<lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/.test(sm), sm);
+  // V5.22 SEO pages
+  const S = 'Static pages (V5.22)', today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+  const days = fs.existsSync(path.join(H.ROOT, 'answers')) ? fs.readdirSync(path.join(H.ROOT, 'answers')).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort() : [];
+  check(S, 'answers archive has past days and never today or a future day', days.length > 0 && days[0] === '2026-12-01' && days.every(d => d < today), { first: days[0], last: days.at(-1), today });
+  const { dailyIds, bankVersionFor } = await import(path.join(H.ROOT, 'worker/leaderboard/rules.mjs')), bank = JSON.parse(R('bank.json')), esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const wrong = days.filter(d => { const p = R(`answers/${d}/index.html`); return !dailyIds(d).every(id => { const q = bank.revs[bankVersionFor(d)][id]; return p.includes(esc(q.q)) && q.ans.every(a => p.includes(esc(a[0]))); }) || !p.includes(`<link rel="canonical" href="https://giffen-game.github.io/answers/${d}/">`); });
+  check(S, 'each answers page lists that day\'s seven Daily prompts and all their accepted answers, with its own canonical URL', days.length && !wrong.length, wrong);
+  const titles = days.map(d => (R(`answers/${d}/index.html`).match(/<title>([^<]+)/) || [])[1]);
+  check(S, 'answers pages have unique titles', new Set(titles).size === days.length && titles.every(Boolean), titles.slice(0, 2));
+  check(S, 'sitemap lists home, how to play, the answers index and every answers page', ['/', '/how-to-play/', '/answers/'].concat(days.map(d => `/answers/${d}/`)).every(u => sm.includes(`<loc>https://giffen-game.github.io${u}</loc>`)) && !new RegExp(`answers/${today}`).test(sm), null);
+  const how = R('how-to-play/index.html'), words = how.slice(how.indexOf('<body')).replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+  check(S, `how-to-play page is static text (${words} words), canonical, with a Play link`, words >= 350 && /<link rel="canonical" href="https:\/\/giffen-game\.github\.io\/how-to-play\/">/.test(how) && /<a class="btn" href="\/">Play today/.test(how) && !/<script(?! defer src='https:\/\/static\.cloudflareinsights| type="application\/ld\+json")/.test(how), words);
+  check(S, 'footer and How to play dialog link to the how-to-play page; footer links past answers', /<footer class="foot">[\s\S]*href="\/how-to-play\/"[\s\S]*href="\/answers\/"[\s\S]*<\/footer>/.test(html) && /<dialog class="intro" id="intro"[\s\S]*?href="\/how-to-play\/"[\s\S]*?<\/dialog>/.test(html), null);
+  // V5.23: whole-row archive links tall enough to tap; How to play tier wording matches the game's Price List (RARITY)
+  const idx = R('answers/index.html'), css = R('styles.css'), rar = (html.match(/const RARITY=\[([^\]]*)\]/) || [])[1] || '';
+  const rows = [...idx.matchAll(/<li><a href="\/answers\/(\d{4}-\d{2}-\d{2})\/"><span class="sp-date">[^<]+<\/span> <span class="dim">· [^<]+<\/span><\/a><\/li>/g)].length;
+  const blurbs = [...how.matchAll(/<b class="sp-tier"[^>]*>[^<]*<\/b> ([^<]+)<\/li>/g)].map(m => m[1].toLowerCase()), gameWords = rar.split(',').slice(1).map(x => x.trim().replace(/^'|'$/g, '').toLowerCase());
+  check(S, 'answers index: each day is one whole-row link padded to at least 44 px; day-to-day links padded too', rows === days.length && /\.sp-days a\{display:block;padding:12px 0/.test(css) && /\.sp-nav a\{display:inline-block;padding:12px 0\}/.test(css), { rows, days: days.length });
+  check(S, 'How to play tier descriptions match the game\'s Price List wording', blurbs.length === 5 && JSON.stringify(blurbs) === JSON.stringify(gameWords), { blurbs, gameWords });
+  check(S, '404.html (noindex, links home) and llms.txt exist', /noindex/.test(R('404.html')) && /href="\/"/.test(R('404.html')) && /^# Giffen/.test(R('llms.txt')), null);
   const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => { try { return JSON.parse(m[1]); } catch (e) { return { bad: m[1].slice(0, 80) }; } });
   const all = ld.flatMap(x => x['@graph'] || [x]), vg = all.find(x => [].concat(x['@type']).includes('VideoGame'));
   check(G, 'JSON-LD parses and keeps the WebSite entry', ld.length && !ld.some(x => x.bad) && all.some(x => x['@type'] === 'WebSite'), ld);
   check(G, 'JSON-LD VideoGame: name, url, description, genre, free offer, browser platform, en-GB, image', vg && vg.name === 'Giffen' && vg.url === 'https://giffen-game.github.io/' && vg.description && vg.genre && vg.isAccessibleForFree === true && vg.offers && String(vg.offers.price) === '0' && /browser/i.test(vg.gamePlatform) && vg.inLanguage === 'en-GB' && /og\.png$/.test(vg.image || ''), vg);
   check(G, 'title, description, canonical, Open Graph and Twitter tags kept', /<title>[^<]+<\/title>/.test(html) && /<meta name="description" content="[^"]{50,}"/.test(html) && /<link rel="canonical" href="https:\/\/giffen-game\.github\.io\/"/.test(html) && /property="og:image"/.test(html) && /name="twitter:card"/.test(html), null);
 }
+async function homeCardTests() {
+  // V5.28: the Daily card groups the event with the daily target, and its secondary links fit a 360 px phone.
+  for (const done of [false, true]) {
+    const g = await H.openGame({ time: '2026-12-03T10:00:00Z', viewport: { width: 360, height: 800 } });
+    const r = await g.page.evaluate(done => { document.querySelectorAll('dialog[open]').forEach(d => d.close());
+      if (done) { __G.store.daily['2026-12-03'] = { done: true, score: 240, ids: [0, 1, 2, 3, 4, 5, 6], res: [] }; __G.store.practice = {}; __G.renderHome(); }
+      const c = document.querySelector('.ticketP').getBoundingClientRect(), box = document.querySelector('.hday');
+      return { grouped: box.contains(document.getElementById('dailyTarget')) && box.contains(document.getElementById('hEvent')),
+        over: [...document.querySelectorAll('.ticketP *')].filter(e => e.getBoundingClientRect().right > c.right + 1).map(e => e.id || e.className),
+        links: ['hGo', 'hPrac', 'hHow', 'hCity', 'homeBoard'].every(id => document.getElementById(id)?.getClientRects().length) }; }, done);
+    check('Home card (V5.28)', `${done ? 'after' : 'before'} the Daily: event and target share a box, all five actions show, nothing overflows at 360 px`, r.grouped && r.links && !r.over.length, r);
+    check('Console', `no page errors on the home card (${done ? 'after' : 'before'} the Daily)`, !g.errors.length, g.errors);
+    if (!done) {
+      // Links stay on one line each (a wrapped label's underline overlapped its second line on a phone).
+      const one = await g.page.evaluate(() => [...document.querySelectorAll('.hact .link,.hact>.board-open')].every(e => e.getClientRects().length === 1 && e.getBoundingClientRect().height <= 46));
+      check('Home card (V5.28)', 'each secondary link sits on one line at 360 px', one, one);
+      // Settings opens from the gear in the top bar; the tab row shows six tabs.
+      await g.page.click('#setBtn');
+      // V5.32: the gear opens a side panel (a modal dialog) instead of a tab further down the page; Esc closes it and focus returns to the gear.
+      const st = await g.page.evaluate(() => { const d = document.getElementById('setDrawer'); d.getAnimations().forEach(a => a.finish()); const r = d.getBoundingClientRect();
+        return { open: d.open, filled: !!d.querySelector('#settingSound'), focus: document.activeElement.id, side: Math.abs(r.right - document.documentElement.clientWidth) < 2 && r.top <= 1,
+          tabs: [...document.querySelectorAll('[role=tab]')].filter(t => t.getClientRects().length).length, reach: document.querySelector('[role=tab][tabindex="0"]') !== null }; });
+      await g.page.keyboard.press('Escape');
+      const shut = await g.page.evaluate(() => !document.getElementById('setDrawer').open && document.activeElement.id === 'setBtn');
+      await g.page.focus('#tab-city'); await g.page.evaluate(() => document.getElementById('tab-city').click()); await g.page.keyboard.press('ArrowRight');
+      const kb = await g.page.evaluate(() => __G.store.tab);
+      check('Home card (V5.28)', 'the gear opens the Settings side panel (Esc closes it, focus returns to the gear), six tabs show, the tab row stays reachable, and ArrowRight from City goes to Practice', st.open && st.filled && st.focus === 'setClose' && st.side && shut && st.tabs === 6 && st.reach && kb === 'practice', { st, shut, kb });
+      await g.page.evaluate(() => __G.start('practice'));
+      const hid = await g.page.evaluate(() => !document.getElementById('setBtn').getClientRects().length);
+      check('Home card (V5.28)', 'the gear is hidden during a round', hid, hid);
+    }
+    await g.close();
+  }
+}
+async function resultLayoutTests() {
+  // V5.28: the expanded answer list spans the result panel on desktop (it was a ~300 px side column), every tier
+  // badge keeps its icon, and the rejected guesses with their Report buttons come after the list.
+  for (const w of [1280, 390]) {
+    const g = await H.openGame({ time: '2026-12-03T10:00:00Z', viewport: { width: w, height: 900 }, reducedMotion: 'reduce' });
+    const { page } = g;
+    await page.route('**/check', r => r.fulfill({ json: { verdict: 'wrong' }, headers: { 'access-control-allow-origin': '*' } }));
+    await page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __G.start('daily'); });
+    await page.fill('#inp', 'zzqx nonsense'); await page.press('#inp', 'Enter');
+    await page.waitForFunction(() => !__G.S.checking);
+    await page.clock.fastForward(26000); await page.waitForSelector('#next');
+    const r = await page.evaluate(() => { const rv = document.getElementById('reveal'), d = rv.querySelector('details'); d.open = true;
+      const kids = [...rv.children];
+      return { ratio: d.getBoundingClientRect().width / rv.clientWidth, icons: [...d.querySelectorAll('.tag svg')].every(s => s.getBoundingClientRect().width > 0),
+        order: kids.indexOf(d) < kids.indexOf(rv.querySelector(':scope>.rtl')), inRes: !!rv.querySelector('.res .rtl') }; });
+    check('Result screen (V5.28)', `${w} px: the answer list spans the panel, tier icons show, rejected guesses follow the list`, r.ratio > 0.85 && r.icons && r.order && !r.inRes, r);
+    check('Console', `no page errors on the result screen at ${w} px`, !g.errors.length, g.errors);
+    await g.close();
+  }
+}
+async function classModeTests() {
+  const G = 'Class mode (V5.33)';
+  // URL settings: valid values are kept, anything else falls back to 5 prompts, All topics, no timer.
+  const g = await H.openGame({ time: '2026-12-16T10:00:00Z', viewport: { width: 1280, height: 900 } });
+  const u = await g.page.evaluate(() => [['?mode=class&n=7&topic=macro&timer=120'], ['?mode=class&n=3&topic=MICRO&timer=60'], ['?mode=class'], ['?mode=class&n=4&topic=econ&timer=90'], ['?n=5&topic=all&timer=abc'], ['?mode=class&n=7&topic=macro&timer=180']]
+    .map(([q]) => { const o = __G.classOpts(q); return [q, o, __G.classUrl(o)]; }));
+  const want = [{ n: 7, topic: 'macro', timer: 120 }, { n: 3, topic: 'micro', timer: 60 }, { n: 5, topic: 'all', timer: 0 }, { n: 5, topic: 'all', timer: 0 }, { n: 5, topic: 'all', timer: 0 }, { n: 7, topic: 'macro', timer: 180 }];
+  check(G, 'URL settings parse (n 3/5/7, topic all/micro/macro, timer off/60/120/180), bad values fall back to the defaults, and the URL round-trips', u.every(([q, o], i) => JSON.stringify(o) === JSON.stringify(want[i])) && __roundTrip(u), u);
+  const pools = await g.page.evaluate(() => { const all = __G.classPool('all'), mi = __G.classPool('micro'), ma = __G.classPool('macro');
+    return { all: all.length, active: __G.ACTIVE.length, split: mi.length + ma.length, rev6: all.every(q => q.revision === 6 && !__G.RETIRED.has(q.id)), micro: mi.every(q => __G.CLASS_MICRO.includes(q.topic)), macro: ma.every(q => !__G.CLASS_MICRO.includes(q.topic)) }; });
+  check(G, 'prompts come from the Practice bank (rev 6, retired prompts left out); Micro and Macro split it with nothing lost', pools.all === pools.active && pools.split === pools.all && pools.rev6 && pools.micro && pools.macro, pools);
+  await g.close();
+  // A bookmarked URL opens the setup with its settings; then a whole round leaves the player's save as it was.
+  const b = await H.openGame({ time: '2026-12-16T10:00:00Z', viewport: { width: 390, height: 844 }, mutate: h => h.replace("new URLSearchParams(location.search).get('mode')==='class'?classOpts(location.search)", "true?classOpts('?mode=class&n=3&topic=micro&timer=60')") });
+  const { page } = b, sent = [];
+  await page.route('**/check', r => { sent.push(JSON.parse(r.request().postData())); return r.fulfill({ json: { verdict: 'new', id: null }, headers: { 'access-control-allow-origin': '*' } }); });
+  await page.waitForFunction(() => __G.writeReady); await page.waitForTimeout(300); // the save system starts after boot and must not send the teacher home
+  const boot = await page.evaluate(() => ({ screen: document.body.dataset.screen, url: location.search, n: document.querySelector('#cSetup input[name=n]:checked')?.value, t: document.querySelector('#cSetup input[name=topic]:checked')?.value, tm: document.querySelector('#cSetup input[name=timer]:checked')?.value, intro: document.getElementById('intro').open }));
+  check(G, 'a bookmarked Class mode URL opens straight to the setup with its settings ticked (no intro popup)', boot.screen === 'class' && boot.url === '?mode=class&n=3&topic=micro&timer=60' && boot.n === '3' && boot.t === 'micro' && boot.tm === '60' && !boot.intro, boot);
+  const KEYS = ['stats', 'life', 'rank', 'buildDates', 'daily', 'archive', 'history', 'trophies', 'practice', 'topics', 'timer'];
+  const before = await page.evaluate(K => { const s = __G.store; s.life = 120; s.stats[3] = { b: 25, n: 1, s: 25, recent: [25] }; return JSON.stringify(K.map(k => s[k])) + JSON.stringify(__G.streaks()); }, KEYS);
+  await page.click('#cGo');
+  for (let i = 0; i < 3; i++) {
+    const names = await page.evaluate(() => { const q = __G.S.list[__G.S.list.length ? document.querySelector('#classH').textContent.match(/Prompt (\d)/)[1] - 1 : 0]; return [q.ans[0].name, q.ans[q.ans.length - 1].name]; });
+    for (const a of [...names, names[0], 'qqzx frobnicate', 'zzz']) { await page.fill('#cInp', a); await page.press('#cInp', 'Enter'); await page.waitForFunction(() => !document.getElementById('cInp')?.readOnly); }
+    await page.click('#cReveal'); await page.click('#cNext');
+  }
+  const end = await page.evaluate(K => ({ after: JSON.stringify(K.map(k => __G.store[k])) + JSON.stringify(__G.streaks()), total: +document.querySelector('.cbig b').textContent, screen: document.body.dataset.screen, mode: __G.S.mode }), KEYS);
+  check(G, 'a full Class round scores (list answers, a duplicate refused, checker answers) yet leaves stats, lifetime points, rank, Dailies, history, trophies, streaks and Practice untouched', end.after === before && end.total > 0 && end.screen === 'class' && end.mode === 'class', { total: end.total, same: end.after === before });
+  check(G, 'Class mode checks are tagged m:"class" and stay within the per-prompt check allowance', sent.length > 0 && sent.every(x => x.m === 'class') && sent.length <= 3 * 3, sent.length);
+  await page.click('#cLeave'); await page.waitForTimeout(300);
+  const home = await page.evaluate(() => ({ screen: document.body.dataset.screen, url: location.search }));
+  check(G, 'leaving Class mode goes home and clears the class settings from the address', home.screen === 'home' && !home.url, home);
+  check('Console', 'no page errors in Class mode', !b.errors.length, b.errors);
+  await b.close();
+}
+function __roundTrip(u) { return u.every(([, o, url]) => url === `?mode=class&n=${o.n}&topic=${o.topic}&timer=${o.timer}`); }
 async function p1UiTests() {
   const old = H.source(V47), now = H.source('WORK') + H.source('WORK', 'styles.css');
   const fira = (old.match(/@font-face\{font-family:'Fira Sans'[^}]*\}/g) || []).join('').length;
@@ -942,7 +1236,9 @@ const BEACON = H.source('a452803').match(/<script defer src='https:\/\/static\.c
 async function statsTests() {
   const G = 'Visitor stats (V5.1)', fs = require('fs'), path = require('path');
   const html = fs.readFileSync(path.join(H.ROOT, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(H.ROOT, 'sw.js'), 'utf8');
-  check(G, 'Cloudflare Web Analytics snippet appears exactly once, verbatim, just before </body>', html.split(BEACON).length === 2 && /^\s*<\/body>/.test(html.slice(html.indexOf(BEACON) + BEACON.length)), null);
+  // V5.34: a small loader adds the same beacon (same address and site token) unless the owner muted this device on stats.html.
+  const bTok = BEACON.match(/data-cf-beacon='([^']+)'/)[1], loader = (html.match(/<script>[^\n]*cloudflareinsights[^\n]*<\/script>/g) || []);
+  check(G, 'Cloudflare Web Analytics loader appears exactly once, just before </body>, with the deployed address and site token', loader.length === 1 && html.split('cloudflareinsights').length === 2 && loader[0].includes("b.src='https://static.cloudflareinsights.com/beacon.min.js'") && loader[0].includes(`b.setAttribute('data-cf-beacon','${bTok}')`) && /^\s*<\/body>/.test(html.slice(html.indexOf(loader[0]) + loader[0].length)), loader);
   check(G, 'service worker leaves cross-origin requests (the beacon) to the browser and never caches them', /url\.origin!==self\.location\.origin\)return/.test(sw.replace(/\s/g, '')) && !/cloudflareinsights/.test(sw), null);
   // The beacon loads (stubbed) with no console errors; the completion ping goes once per device per Daily.
   const run = async ({ time = NOON('2026-12-05'), mode = 'daily', reply = () => ({ ok: true }), storage, mutate = AI_ON } = {}) => {
@@ -966,6 +1262,8 @@ async function statsTests() {
   await a.page.reload(); await a.page.waitForFunction(() => window.__G && __G.Q); await a.page.waitForTimeout(300);
   check(G, 'not sent again after a reload (once per device per Daily)', fin(a).length === 1, a.done.length); await a.close();
   const p = await run({ mode: 'practice' }); check(G, 'Practice rounds send nothing', p.done.length === 0, p.done); await p.close();
+  // V5.34: "Don't count this device" on stats.html sets giffen-no-stats on the site; the game then sends no pings and loads no beacon.
+  const mu = await run({ storage: { 'giffen-no-stats': '1' } }); check(G, 'a device muted on stats.html sends no stats pings and loads no visitor beacon (V5.34)', mu.done.length === 0 && mu.beacon === 0 && !mu.errors.length, { done: mu.done, beacon: mu.beacon, errors: mu.errors }); await mu.close();
   const off = await run({ mutate: AI_OFF }); check(G, 'with the Worker switched off (AI_URL empty) nothing is sent', off.done.length === 0, off.done); await off.close();
   // A failed send (old Worker: 404) is retried on the next load, then stops once accepted.
   const f = await run({ reply: () => 404 }); const st = JSON.parse(f.saved); await f.close();
@@ -991,7 +1289,9 @@ async function statsPageTests() {
   const G = 'Stats page (V5.2)', fs = require('fs'), path = require('path'), R = f => { try { return fs.readFileSync(path.join(H.ROOT, f), 'utf8'); } catch (e) { return ''; } };
   const page0 = R('stats.html'), idx = R('index.html');
   check(G, 'stats.html exists, noindex, kept out of the sitemap, robots.txt, the game and the service-worker cache', !!page0 && /<meta name="robots" content="noindex, ?nofollow">/.test(page0) && !/stats/.test(R('sitemap.xml')) && /^Disallow:\s*\/stats\.html\s*$/m.test(R('robots.txt')) && !/stats\.html/.test(idx) && !/stats/.test(R('sw.js')), null);
-  check(G, 'the key is never written to localStorage or put in a URL (source check)', !!page0 && !/localStorage/.test(page0) && !/[?&#]key=/i.test(page0) && /sessionStorage/.test(page0), null);
+  // V5.34: the only localStorage use is the "Don't count this device" flag (MUTE), never the key.
+  const lsUses = page0.match(/localStorage\.\w+\([^)]*\)/g) || [];
+  check(G, 'the key is never written to localStorage or put in a URL (source check)', !!page0 && lsUses.length > 0 && lsUses.every(x => /\(MUTE/.test(x)) && !/[?&#]key=/i.test(page0) && /sessionStorage/.test(page0), lsUses);
   const KEY = require('node:crypto').randomUUID(), today = '2026-12-20';
   const open = async ({ stats = 'ok', traffic = 'ok' } = {}) => {
     const g = await H.openGame({ time: '2026-12-20T12:00:00Z' }); g.reqs = [];
@@ -1017,7 +1317,7 @@ async function statsPageTests() {
   check(G, 'the key goes only in the Authorization header, to /stats and /traffic; not in any URL or localStorage, kept in sessionStorage', ok.some(r => r.url.endsWith('/stats')) && ok.some(r => r.url.endsWith('/traffic')) && g.reqs.every(r => !r.url.includes(KEY)) && !st.url.includes(KEY) && st.ls === 0 && st.ss.includes(KEY), { reqs: g.reqs, st });
   const rows = await g.page.$$eval('#table tbody tr', trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
   const r5 = rows.find(r => r[0].includes('5 Dec')), rT = rows[rows.length - 1];
-  check(G, 'table: one row per London day for the last 30 days (21 Nov to 20 Dec): started, finished, visits, page views, shares; 0 where none', rows.length === 30 && /21 Nov/.test(rows[0][0]) && /20 Dec/.test(rT[0]) && r5 && r5.slice(1).join() === '0,41,60,150,0' && rT.slice(1).join() === '0,12,20,31,0' && rows.filter(r => r.slice(1).join() === '0,0,0,0,0').length === 28, { first: rows[0], r5, last: rT, n: rows.length });
+  check(G, 'table: one row per London day for the last 30 days (21 Nov to 20 Dec): started, finished, visits, page views, shares; 0 where none, – for starts before they were counted (V5.34)', rows.length === 30 && /21 Nov/.test(rows[0][0]) && /20 Dec/.test(rT[0]) && r5 && r5.slice(1).join() === '–,41,60,150,0' && rT.slice(1).join() === '–,12,20,31,0' && rows.filter(r => r.slice(1).join() === '–,0,0,0,0').length === 28, { first: rows[0], r5, last: rT, n: rows.length });
   const charts = await g.page.$$eval('#p-overview svg[role=img]', ss => ss.map(s => ({ label: s.getAttribute('aria-label'), bars: s.querySelectorAll('rect.bar').length, titles: s.querySelectorAll('title').length })));
   check(G, 'Overview: two labelled charts (finished and started; visits and page views), every bar with a hover title', charts.length === 2 && charts.every(c => c.label && c.bars >= 30 && c.titles >= 30) && /finish/i.test(charts[0].label) && /start/i.test(charts[0].label) && /visit/i.test(charts[1].label) && /page view/i.test(charts[1].label), charts);
   const n0 = g.reqs.length; await g.page.reload(); await g.page.waitForTimeout(400);
@@ -1038,34 +1338,53 @@ async function statsTabsTests() {
   const G = 'Stats page tabs (V5.17)', KEY = require('node:crypto').randomUUID(), T = '2026-12-20', path = require('path');
   const rules = await import(path.join(H.ROOT, 'worker/leaderboard/rules.mjs')), ids = rules.dailyIds('2026-12-19'), rev = rules.bankVersionFor('2026-12-19');
   const bank = JSON.parse(require('fs').readFileSync(path.join(H.ROOT, 'bank.json'), 'utf8'));
-  const rows = [['done', '2026-12-19', '1', '200-299', 6, 1500, 290], ['done', '2026-12-19', '7-29', '300-399', 4, 1400, 380], ['start', '2026-12-19', '', '', 20, 0, 0], ['share', '2026-12-19', '', '', 3, 0, 0],
+  const rows = [['done', '2026-12-10', '', '', 5, 0, 0], ['done', '2026-12-19', '1', '200-299', 6, 1500, 290], ['done', '2026-12-19', '7-29', '300-399', 4, 1400, 380], ['start', '2026-12-19', '', '', 20, 0, 0], ['share', '2026-12-19', '', '', 3, 0, 0],
     ['ai', '2026-12-19', '', '', 42, 0, 0], ['join', '2026-12-19', '', '', 5, 1500, 410], ['left', '2026-12-18', '2', '', 4, 0, 0],
-    ...[0, 1, 2, 3, 4, 5, 6].map(i => ['tier', '2026-12-19', String(i), i === 3 ? '0' : '5', 10, 0, 0])];
+    ...[0, 1, 2, 3, 4, 5, 6].map(i => ['tier', '2026-12-19', String(i), i === 3 ? '0' : '5', 10, 0, 0]), ...[0, 1, 2, 3, 4, 5, 6].map(i => ['tier', '2026-12-18', String(i), '2', 1, 0, 0])];
   const g = await H.openGame({ time: T + 'T12:00:00Z' }); g.reqs = [];
   await g.page.route('https://giffen-checker.giffen-game.workers.dev/**', r => { const u = new URL(r.request().url()); g.reqs.push(u.pathname);
     const send = b => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b) });
-    if (u.pathname === '/stats') return send({ days: [{ day: '2026-12-19', completed: 10 }], rows, aiToday: 7 });
-    if (u.pathname === '/traffic') return send({ days: [{ day: '2026-12-19', visits: 40, views: 90 }], sources: [{ name: 'www.tiktok.com', visits: 30, views: 60 }, { name: '', visits: 10, views: 30 }], devices: [{ name: 'mobile', visits: 35, views: 80 }], countries: [{ name: 'GB', visits: 40, views: 90 }] });
-    if (u.pathname === '/log') return send({ items: [{ rev, prompt: ids[0], h: 'x', answer: 'A <b>brand</b> new answer', verdict: 'new', listed: null, at: '2026-12-19T10:00:00.000Z' }, { rev, prompt: ids[0], h: 'x', answer: 'already reviewed', verdict: 'new', listed: null, at: '2026-12-09T10:00:00.000Z' }], cursor: null });
+    if (u.pathname === '/stats') return send({ days: [{ day: '2026-12-19', completed: 10 }], rows, aiToday: 7, exactFrom: '2026-12-19' });
+    if (u.pathname === '/traffic') return send({ days: [{ day: '2026-12-19', visits: 40, views: 90 }], sources: [{ name: 'www.tiktok.com', visits: 30, views: 60 }, { name: '', visits: 10, views: 30 }], devices: [{ name: 'mobile', visits: 35, views: 80 }], countries: [{ name: 'GB', visits: 40, views: 90 }],
+      total: { visits: 50, views: 120 }, w7: { total: { visits: 8, views: 9 }, sources: [{ name: 'www.instagram.com', visits: 8, views: 9 }], devices: [{ name: 'desktop', visits: 8, views: 9 }], countries: [{ name: 'FR', visits: 8, views: 9 }] } });
+    if (u.pathname === '/log') return send({ items: [{ rev, prompt: ids[0], h: 'x', answer: 'A <b>brand</b> new answer', verdict: 'new', listed: null, at: '2026-12-19T10:00:00.000Z' }, { rev, prompt: ids[0], h: 'x', answer: 'already reviewed', verdict: 'new', listed: null, at: '2026-12-09T10:00:00.000Z' }, { rev, prompt: 256, h: 'x', answer: 'Concert', verdict: 'new', listed: null, at: '2026-12-17T10:00:00.000Z' }], cursor: null });
     return send({}); });
   await g.page.route('https://giffen-leaderboard.giffen-game.workers.dev/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"entries":[]}' }));
   await g.page.goto('http://giffen.test/stats.html'); await g.page.fill('#key', KEY); await g.page.press('#key', 'Enter'); await g.page.waitForTimeout(500);
   const tabs = await g.page.$$eval('[role=tab]', b => b.map(x => [x.textContent, x.getAttribute('aria-selected'), x.tabIndex]));
-  check(G, 'five tabs (Overview, Players, Prompts, Answers, Leaderboard); Overview open, only the open tab in the Tab order', tabs.map(t => t[0]).join() === 'Overview,Players,Prompts,Answers,Leaderboard' && tabs.filter(t => t[1] === 'true').length === 1 && tabs[0][1] === 'true' && tabs.filter(t => t[2] === 0).length === 1, tabs);
-  check(G, 'Overview tiles: finished, started, finish rate against visits', (await g.page.textContent('#tDone')) === '10' && (await g.page.textContent('#tStart')) === '20' && (await g.page.textContent('#tRate')) === '25%', null);
+  check(G, 'six tabs (Overview, Players, V5.36 Google, Prompts, Answers, Leaderboard); Overview open, only the open tab in the Tab order', tabs.map(t => t[0]).join() === 'Overview,Players,Google,Prompts,Answers,Leaderboard' && tabs.filter(t => t[1] === 'true').length === 1 && tabs[0][1] === 'true' && tabs.filter(t => t[2] === 0).length === 1, tabs);
+  check(G, 'Overview tiles: finished, started, finish rate against visits', (await g.page.textContent('#tDone')) === '15' && (await g.page.textContent('#tStart')) === '20' && (await g.page.textContent('#tRate')) === '25%', null);
+  // V5.34: rates compare only days with both numbers: 5 finishes on 10 Dec, before starts or visits were counted, are left out of both.
+  const ov = await g.page.evaluate(() => ({ c: document.getElementById('cRate').textContent, dots: document.querySelectorAll('#chart1 circle').length, line: document.querySelectorAll('#chart1 polyline').length, ex: document.getElementById('exactNote').textContent }));
+  check(G, 'Overview (V5.34): started-to-finished rate uses only days since starts were counted; the Started line starts there (a gap, not 0s); exact-from date named', /^50% of started Dailies were finished \(10 of 20, from 19 Dec\)$/.test(ov.c) && ov.dots === 2 && ov.line === 1 && /exact from 19 Dec/.test(ov.ex), ov);
   await g.page.focus('#t-overview'); await g.page.keyboard.press('ArrowRight');
   const kb = await g.page.evaluate(() => ({ hash: location.hash, focus: document.activeElement.id, shown: [...document.querySelectorAll('[role=tabpanel]')].filter(p => !p.hidden).map(p => p.id) }));
   check(G, 'arrow keys move between tabs, show one panel and put it in the address (#players)', kb.hash === '#players' && kb.focus === 't-players' && kb.shown.join() === 'p-players', kb);
   const pl = await g.page.evaluate(() => ({ src: document.getElementById('sources').textContent, dev: document.getElementById('devices').textContent, co: document.getElementById('countries').textContent, st: document.getElementById('streaks').textContent, sh: document.getElementById('tShareRate').textContent, ev: document.querySelectorAll('#events tbody tr').length }));
   check(G, 'Players: sources named (TikTok, no referrer), phones, countries by name, streak bands, shares per 100 finishes, event table', /TikTok/.test(pl.src) && /No referrer/.test(pl.src) && /Phone/.test(pl.dev) && /United Kingdom/.test(pl.co) && /First day of a streak\s*6/.test(pl.st) && /7 to 29 days in a row\s*4/.test(pl.st) && pl.sh === '30' && pl.ev >= 1, pl);
+  // V5.34: percentages are of all visits (the rest as "Other"); the lists follow the Period picker (7 days, else Cloudflare's 31).
+  const ev = await g.page.$$eval('#events tbody tr', trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
+  check(G, 'Players (V5.34): sources as a share of all visits with an "Other" row; event days count only days since the first finish', /TikTok\s*30 · 60%/.test(pl.src) && /Other\s*10 · 20%/.test(pl.src) && ev.reduce((n, r) => n + +r[1], 0) === 11, { src: pl.src, ev });
+  await g.page.selectOption('#range', '7'); await g.page.waitForTimeout(100);
+  const p7 = await g.page.evaluate(() => ({ src: document.getElementById('sources').textContent, co: document.getElementById('countries').textContent, n: document.getElementById('srcNote').textContent }));
+  check(G, 'Players (V5.34): "Last 7 days" shows that week\'s sources, devices and countries', /Instagram/.test(p7.src) && !/TikTok/.test(p7.src) && /France/.test(p7.co) && /^Last 7 days/.test(p7.n), p7);
+  await g.page.selectOption('#range', '30');
   await g.page.click('#t-prompts'); await g.page.waitForTimeout(200);
   const pr = await g.page.$$eval('#prompts tbody tr', trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
   check(G, 'Prompts: the latest Daily with its seven real prompt texts, average points, share with no score, hardest flagged', pr.length === 7 && pr[0][1].startsWith(bank.revs[rev][ids[0]].q) && pr[3][3] === '100%' && /Hardest/.test(pr[3][1]) && pr[0][3] === '0%' && pr[0][4] === '100%', pr);
+  const smp = await g.page.evaluate(() => document.getElementById('pSample').hidden); // 19 Dec is exact (exactFrom)
+  check(G, 'Prompts (V5.21): each row says how many finished Dailies it is based on; no small-sample warning at 10', pr.every(r => r[5] === '10') && smp, { pr, smp });
+  await g.page.selectOption('#pday', '2026-12-18'); await g.page.waitForTimeout(100);
+  const few = await g.page.evaluate(() => ({ hidden: document.getElementById('pSample').hidden, text: document.getElementById('pSample').textContent, n: [...document.querySelectorAll('#prompts tbody tr')].map(tr => tr.cells[5].textContent) }));
+  check(G, 'Prompts (V5.21): a Daily with only 1 finish warns that one player can swing a whole row', !few.hidden && /Only 1 finished Daily so far/.test(few.text) && few.n.every(x => x === '1'), few);
+  check(G, 'Prompts (V5.34): a day before exact counting says its rows come from a sample', /Cloudflare sample/.test(few.text) && /exact from 19 Dec/.test(few.text), few.text);
+  const left18 = await g.page.textContent('#left');
+  await g.page.selectOption('#pday', '2026-12-19');
   const pp = await g.page.evaluate(() => [document.getElementById('spread').textContent, document.getElementById('left').textContent]);
-  check(G, 'Prompts: score spread for that Daily and where unfinished Dailies stopped', /200 to 299 points\s*6/.test(pp[0]) && /Stopped after 2 of 7\s*4/.test(pp[1]), pp);
+  check(G, 'Prompts: score spread for that Daily, and where that Daily\'s unfinished games stopped (V5.34: per Daily, and "reported from" for the last two days)', /200 to 299 points\s*6/.test(pp[0]) && /Stopped after 2 of 7\s*4/.test(left18) && /reported from 21 Dec/.test(pp[1]) && !/Stopped after 2 of 7\s*4/.test(pp[1]), { pp, left18 });
   await g.page.click('#t-answers'); await g.page.waitForTimeout(300);
   const an = await g.page.evaluate(() => ({ rows: [...document.querySelectorAll('#newAnswers tbody tr')].map(tr => [...tr.cells].map(c => c.textContent)), html: document.querySelector('#newAnswers tbody').innerHTML, note: document.getElementById('aiNote').textContent, logNote: document.getElementById('logNote').textContent, bars: document.querySelectorAll('#chart3 rect.bar').length }));
-  check(G, 'Answers (V5.18): answers logged before the last review are hidden, and the note says how many', an.rows.length === 1 && /1 older answer, already reviewed \(up to 10 Dec\), is hidden/.test(an.logNote), an.logNote);
+  check(G, 'Answers (V5.18, V5.35): answers logged before the last review, and that review\'s 17 Dec answers, are hidden, and the note says how many', an.rows.length === 1 && /2 older answers, already reviewed \(up to 17 Dec\), are hidden/.test(an.logNote), an.logNote);
   check(G, 'Answers: AI checks chart and today\'s count; new answers listed with the prompt text, as text (no HTML injected)', an.bars === 30 && /Today so far: 7/.test(an.note) && an.rows.length === 1 && an.rows[0][1] === bank.revs[rev][ids[0]].q && an.rows[0][2] === 'A <b>brand</b> new answer' && !/<b>/.test(an.html) && g.reqs.includes('/log'), an);
   await g.page.click('#t-board'); await g.page.waitForTimeout(200);
   const pb = await g.page.$$eval('#pastBoard tbody tr', trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
@@ -1074,16 +1393,74 @@ async function statsTabsTests() {
   check(G, 'the period picker changes every view (7 days: 7 rows, 7 bars)', (await g.page.$$('#table tbody tr')).length === 7 && (await g.page.$$('#chart1 rect.bar')).length === 7, null);
   await g.page.reload(); await g.page.waitForTimeout(500);
   check(G, 'reloading keeps the open tab from the address', await g.page.evaluate(() => !document.getElementById('p-overview').hidden && document.getElementById('t-overview').getAttribute('aria-selected') === 'true'), null);
+  // V5.34: "Don't count this device" sets (and clears) the flag the game reads.
+  await g.page.click('#mute'); const m1 = await g.page.evaluate(() => [localStorage.getItem('giffen-no-stats'), document.getElementById('mute').getAttribute('aria-pressed'), document.getElementById('muteNote').textContent]);
+  await g.page.click('#mute'); const m2 = await g.page.evaluate(() => [localStorage.getItem('giffen-no-stats'), document.getElementById('mute').textContent]);
+  check(G, '"Don\'t count this device" sets the game\'s giffen-no-stats flag, says so, and can be undone (V5.34)', m1[0] === '1' && m1[1] === 'true' && /isn.t counted/.test(m1[2]) && m2[0] === null && /Don.t count this device/.test(m2[1]), { m1, m2 });
   const errs = g.errors.filter(e => !/status of 401/.test(e));
   check(G, 'no console errors while using every tab', !errs.length, errs); await g.close();
+}
+
+// ---------- V5.36 stats page: Google tab (Search Console through the checker's /search) ----------
+async function statsSearchTests() {
+  const G = 'Stats page Google tab (V5.36)', KEY = require('node:crypto').randomUUID(), T = '2026-12-20';
+  const open = async mode => {
+    const g = await H.openGame({ time: T + 'T12:00:00Z' }); g.reqs = [];
+    await g.page.route('https://giffen-checker.giffen-game.workers.dev/**', r => { const u = new URL(r.request().url()); g.reqs.push(u.pathname + u.search);
+      const send = (st, b) => r.fulfill({ status: st, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b) });
+      if (u.pathname === '/stats') return send(200, { days: [{ day: '2026-12-19', completed: 10 }] });
+      if (u.pathname === '/traffic') return send(200, { days: [] });
+      if (u.pathname !== '/search') return send(200, {});
+      if (mode === 'setup') return send(503, { error: 'setup', detail: 'set the GSC_CLIENT_ID, GSC_CLIENT_SECRET and GSC_REFRESH_TOKEN secrets' });
+      if (mode === 'denied') return send(502, { error: 'google', status: 403, detail: 'User does not have sufficient permission for site.', site: 'https://giffen-game.github.io/' });
+      if (mode === 'expired') return send(502, { error: 'google', stage: 'sign-in', detail: 'invalid_grant: Token has been expired or revoked.', site: 'https://giffen-game.github.io/' });
+      const n = +u.searchParams.get('days');
+      return send(200, { site: 'https://giffen-game.github.io/', days: [{ day: '2026-12-19', clicks: 4, impressions: 100, position: 6 }, { day: '2026-12-18', clicks: 1, impressions: 100, position: 10 }, { day: '2026-11-10', clicks: 1, impressions: 50, position: 20 }],
+        queries: n === 7 ? [{ name: 'seven day search', clicks: 1, impressions: 9, position: 3 }] : [{ name: 'giffen <b>game</b>', clicks: 3, impressions: 40, position: 1.2 }, { name: 'a level economics game', clicks: 2, impressions: 60, position: 7.5 }],
+        pages: [{ name: 'https://giffen-game.github.io/answers/', clicks: 2, impressions: 70, position: 9 }] }); });
+    await g.page.route('https://giffen-leaderboard.giffen-game.workers.dev/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"entries":[]}' }));
+    await g.page.goto('http://giffen.test/stats.html'); await g.page.fill('#key', KEY); await g.page.press('#key', 'Enter'); await g.page.waitForTimeout(400); return g; };
+  const g = await open('ok');
+  check(G, 'Google search data is only asked for when the Google tab opens', !g.reqs.some(x => x.startsWith('/search')), g.reqs);
+  await g.page.click('#t-search'); await g.page.waitForTimeout(300);
+  const v = await g.page.evaluate(() => ({ hash: location.hash, t: ['gClicks', 'gImpr', 'gCtr', 'gPos', 'cgClicks'].map(id => document.getElementById(id).textContent), msg: document.getElementById('gscMsg').textContent,
+    q: [...document.querySelectorAll('#gQueries tbody tr')].map(tr => [...tr.cells].map(c => c.textContent)), html: document.querySelector('#gQueries tbody').innerHTML, p: [...document.querySelectorAll('#gPages tbody tr')].map(tr => tr.cells[0].textContent),
+    svg: (s => s && [s.getAttribute('aria-label'), s.querySelectorAll('rect.bar').length])(document.querySelector('#gChart svg[role=img]')), note: document.getElementById('gscNote').textContent }));
+  check(G, 'tiles: clicks, times shown, share clicked, impressions-weighted average position, change on the previous 30 days', v.hash === '#search' && v.t.join('|') === '5|200|3%|8.0|▲ +400% on the previous 30 days' && !v.msg, v);
+  check(G, 'top searches (as text, no HTML injected) and top pages (path only), a labelled 30-day chart, and a note on Google\'s delay and privacy', v.q.length === 2 && v.q[0].join('|') === 'giffen <b>game</b>|3|40|1.2' && !/<b>/.test(v.html) && v.p.join() === '/answers/' && v.svg && /Google/.test(v.svg[0]) && v.svg[1] === 30 && /2 to 3 days/.test(v.note), v);
+  check(G, 'asked the checker for the chosen period with the key in the header only', g.reqs.includes('/search?days=30') && g.reqs.every(x => !x.includes(KEY)), g.reqs);
+  await g.page.selectOption('#range', '7'); await g.page.waitForTimeout(300);
+  const q7 = await g.page.$$eval('#gQueries tbody tr', trs => trs.map(tr => tr.cells[0].textContent));
+  check(G, 'changing the period fetches that period', g.reqs.includes('/search?days=7') && q7.join() === 'seven day search' && (await g.page.$$('#gChart rect.bar')).length === 7, { reqs: g.reqs, q7 });
+  await g.page.selectOption('#range', '30'); await g.page.waitForTimeout(200);
+  check(G, 'going back to a period already loaded doesn\'t ask again', g.reqs.filter(x => x === '/search?days=30').length === 1, g.reqs);
+  await g.page.click('#t-players'); await g.page.keyboard.press('ArrowRight');
+  check(G, 'the Google tab sits between Players and Prompts for the arrow keys', await g.page.evaluate(() => document.activeElement.id === 't-search' && !document.getElementById('p-search').hidden), null);
+  for (const w of [390, 1280]) { await g.page.setViewportSize({ width: w, height: 900 }); const ov = await g.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    check(G, `no sideways scrolling at ${w} px`, ov <= 0, ov); }
+  check(G, 'no console errors on the Google tab', !g.errors.length, g.errors); await g.close();
+  const s = await open('setup'); await s.page.click('#t-search'); await s.page.waitForTimeout(300);
+  const sm = await s.page.evaluate(() => [document.getElementById('gscMsg').textContent, document.getElementById('gscData').hidden, document.getElementById('gscMsg').getAttribute('role')]);
+  check(G, 'before the Google key is added, the tab says how to set it up (and hides the empty numbers)', /Not set up yet/.test(sm[0]) && /SETUP-AI-CHECKER/.test(sm[0]) && /V5\.37/.test(sm[0]) && /GSC_REFRESH_TOKEN/.test(sm[0]) && !/GSC_KEY/.test(sm[0]) && sm[1] && sm[2] === 'status', sm);
+  await s.page.click('#t-overview'); await s.page.waitForTimeout(100);
+  check(G, 'the other tabs still work when Google is not set up', (await s.page.$$('#table tbody tr')).length === 30, null); await s.close();
+  const d = await open('denied'); await d.page.click('#t-search'); await d.page.waitForTimeout(300);
+  const dm = await d.page.textContent('#gscMsg');
+  check(G, 'if Google refuses the site (V5.37), the tab shows Google\'s words and says to make the token as the property\'s owner (no user to add)', /sufficient permission/.test(dm) && /owns https:\/\/giffen-game\.github\.io\//.test(dm) && !/Restricted|service account|as a user/i.test(dm), dm); await d.close();
+  const x = await open('expired'); await x.page.click('#t-search'); await x.page.waitForTimeout(300);
+  const xm = await x.page.textContent('#gscMsg');
+  check(G, 'if Google refuses the saved sign-in (V5.37), the tab says the refresh token expired, how to replace it, and about Testing apps', /refused the saved sign-in/.test(xm) && /expired or was revoked/.test(xm) && /GSC_REFRESH_TOKEN/.test(xm) && /Testing/.test(xm), xm); await x.close();
 }
 
 (async () => {
   const t0 = Date.now();
   try {
-    if (process.env.ONLY === 'p1') { const g = await H.openGame({ time: NOON('2026-12-03') }); await g.page.evaluate(PAGE_HELPERS); await matcherTests(g.page); await dailyTests(g.page); await p1BankTests(g.page); await p1RotationTests(g.page); await p1ShareSweep(g.page); await g.close(); await p1FrozenRevs(); await p1ScheduleFrozen(); await p1SiteTests(); await p1UiTests(); throw 'ONLY'; }
+    if (process.env.ONLY === 'p1') { const g = await H.openGame({ time: NOON('2026-12-03') }); await g.page.evaluate(PAGE_HELPERS); await matcherTests(g.page); await dailyTests(g.page); await p1BankTests(g.page); await p1RotationTests(g.page); await p1ShareSweep(g.page); await p1SearchPagesTests(g.page); await g.close(); await p1FrozenRevs(); await p1ScheduleFrozen(); await p1SiteTests(); await p1UiTests(); throw 'ONLY'; }
+    if (process.env.ONLY === 'class') { await classModeTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'wrapped') { await wrappedTests(); throw 'ONLY'; }
-    if (process.env.ONLY === 'ai') { await aiTests(); await statsTests(); await statsPageTests(); await statsTabsTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
+    if (process.env.ONLY === 'chart') { await liftTests(); throw 'ONLY'; }
+    if (process.env.ONLY === 'audit') { await auditFixes(); await auditFixes2(); throw 'ONLY'; }
+    if (process.env.ONLY === 'ai') { await aiTests(); await statsTests(); await statsPageTests(); await statsTabsTests(); await statsSearchTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
     const g = await H.openGame({ time: NOON('2026-12-03') });
     await g.page.evaluate(PAGE_HELPERS);
     const now = await matcherTests(g.page);
@@ -1107,7 +1484,9 @@ async function statsTabsTests() {
     await matcherTests(g.page, 'V5.4 answers (bank revision 6)', false, CASES.AIV54);
     await matcherTests(g.page, 'V5.6 answers (bank revision 6)', false, CASES.AIV56);
     await matcherTests(g.page, 'V5.9 answers (bank revision 6)', false, CASES.AIV59);
+    await matcherTests(g.page, 'V5.19 audit', false, CASES.AIV519);
     await matcherTests(g.page, 'V5.18 answers (bank revision 6)', false, CASES.AIV518);
+    await matcherTests(g.page, 'V5.35 answers (bank revision 6)', false, CASES.AIV535);
     { const r = await g.page.evaluate(() => { const G = __G, W = G.V6_WORDING, ids = Object.keys(W).map(Number), B5 = G.bankFor(5), gone = [355, 285, 286];
         const wrong6 = ids.filter(id => G.Q[id].q !== W[id]), same5 = ids.filter(id => B5[id].q === W[id]), act = G.ACTIVE.filter(q => gone.includes(q.id)).map(q => q.id);
         const bad = []; for (const id of ids) for (const a of G.Q[id].ans) { const m = G.match(a.name, G.Q[id]); if (!m || m.want || m.a !== a) bad.push(id + ' ' + a.name); }
@@ -1143,19 +1522,27 @@ async function statsTabsTests() {
       check('V5.3 answers (bank revision 6)', 'revision 5 (today\'s Daily) is unchanged: the V5.3 spellings are not listed there', r5.every(k => k !== 'hit'), r5); }
     { const r5 = await g.page.evaluate(() => [['food shortages', 424], ['tariffs', 145], ['peat', 62], ['linda yueh', 442], ['nigeria', 193], ['christmas goods', 253], ['wealth hoarding', 414], ['toys', 240]].map(([a, id]) => __T.verdict(a, __G.bankFor(5)[id]).kind));
       check('V5.18 answers (bank revision 6)', 'revision 5 (December Dailies) is unchanged: the V5.18 answers and spellings are not listed there', r5.every(k => k !== 'hit'), r5); }
+    { const r5 = await g.page.evaluate(() => [['monetary overhang', 36], ['bale wrapper', 246], ['fortnite', 256], ['mortgage', 161], ['bread', 15], ['insider trading', 204], ['ebitda', 106], ['strava', 266]].map(([a, id]) => __T.verdict(a, __G.bankFor(5)[id]).kind));
+      check('V5.35 answers (bank revision 6)', 'revision 5 (December Dailies) is unchanged: the V5.35 answers and spellings are not listed there', r5.every(k => k !== 'hit'), r5); }
     check('V4.9 answers (bank revision 6)', 'every revision-6 addition, alias and split found its answer (V6_MISS empty)', !(await g.page.evaluate(() => __G.V6_MISS.length)), await g.page.evaluate(() => __G.V6_MISS));
     await p1RotationTests(g.page);
     await p1ShareSweep(g.page);
+    await p1SearchPagesTests(g.page);
     await g.close();
     await p1FrozenRevs();
     await p1ScheduleFrozen();
     await p1SiteTests();
     await p1UiTests();
+    await resultLayoutTests();
+    await homeCardTests();
+    await classModeTests();
     await wrappedTests();
     await contrarianUI();
+    await auditFixes();
+    await auditFixes2();
     await aiTests();
     await statsTests();
-    await statsPageTests(); await statsTabsTests();
+    await statsPageTests(); await statsTabsTests(); await statsSearchTests();
     { const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); }
     await scheduleVsDeployed();
     await scheduleMutation();
@@ -1164,6 +1551,7 @@ async function statsTabsTests() {
     await inAppRollover();
     await midnightStraddle();
     await flowTests();
+    await practiceShortcutTests();
     await liftTests();
     await fxTests();
     await migrationTests();

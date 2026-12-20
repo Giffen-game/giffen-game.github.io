@@ -566,12 +566,12 @@
  },
  {
   "group": "P0-1 purpose clauses",
-  "name": "195 correct answers + the prompt's own goal never get \"wrong direction\" (Contrarian)",
+  "name": "192 correct answers + the prompt's own goal never get \"wrong direction\" (Contrarian)",
   "ok": true
  },
  {
   "group": "P0-1 purpose clauses",
-  "name": "195 correct answers + the OPPOSITE goal never score",
+  "name": "192 correct answers + the OPPOSITE goal never score",
   "ok": true
  },
  {
@@ -581,7 +581,7 @@
  },
  {
   "group": "Answer recognition: full-bank self-match sweep",
-  "name": "all 29810 active keys accepted",
+  "name": "all 29924 active keys accepted",
   "ok": true
  },
  {
@@ -897,12 +897,12 @@
  },
  {
   "group": "P1 answers (bank revision 6)",
-  "name": "q137 \"tax avoidance\" → {\"tier\":5}",
+  "name": "q137 \"tax avoidance\" → {\"tier\":4}",
   "ok": true
  },
  {
   "group": "P1 answers (bank revision 6)",
-  "name": "q137 \"tax evasion\" → {\"tier\":5}",
+  "name": "q137 \"tax evasion\" → {\"tier\":4}",
   "ok": true
  },
  {
@@ -917,7 +917,7 @@
  },
  {
   "group": "P1 answers (bank revision 6)",
-  "name": "q190 \"tax evasion\" → {\"tier\":2}",
+  "name": "q190 \"tax evasion\" → {\"tier\":3}",
   "ok": true
  },
  {
@@ -1002,21 +1002,6 @@
  },
  {
   "group": "P1 answers (bank revision 6)",
-  "name": "q137 \"tax evasion\" keeps its revision-5 tier (5)",
-  "ok": true
- },
- {
-  "group": "P1 answers (bank revision 6)",
-  "name": "q137 \"tax avoidance\" keeps its revision-5 tier (5)",
-  "ok": true
- },
- {
-  "group": "P1 answers (bank revision 6)",
-  "name": "q190 \"tax evasion\" keeps its revision-5 tier (2)",
-  "ok": true
- },
- {
-  "group": "P1 answers (bank revision 6)",
   "name": "q190 \"tax avoidance\" keeps its revision-5 tier (2)",
   "ok": true
  },
@@ -1052,6 +1037,21 @@
  },
  {
   "group": "P1 answers (bank revision 6)",
+  "name": "q137 \"tax evasion\" changes only in revision 6",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q137 \"tax avoidance\" changes only in revision 6",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
+  "name": "q190 \"tax evasion\" changes only in revision 6",
+  "ok": true
+ },
+ {
+  "group": "P1 answers (bank revision 6)",
   "name": "53 re-rated long-named answers: new tier in revision 6, typing the name scores it, still 10 points in revision 5",
   "ok": true
  },
@@ -1072,7 +1072,7 @@
  },
  {
   "group": "V4.9 answers (bank revision 6)",
-  "name": "q271 \"police equipment\" → {\"tier\":1}",
+  "name": "q271 \"police equipment\" → {\"tier\":4}",
   "ok": true
  },
  {
@@ -1132,7 +1132,7 @@
  },
  {
   "group": "V5.3 answers (bank revision 6)",
-  "name": "q426 \"larger consumer base\" → {\"tier\":1}",
+  "name": "q426 \"larger consumer base\" → {\"tier\":4}",
   "ok": true
  },
  {
@@ -1167,7 +1167,7 @@
  },
  {
   "group": "V5.4 answers (bank revision 6)",
-  "name": "q16 \"weight-loss drugs\" → {\"tier\":3}",
+  "name": "q16 \"weight-loss drugs\" → {\"tier\":5}",
   "ok": true
  },
  {
@@ -1192,7 +1192,7 @@
  },
  {
   "group": "V5.4 answers (bank revision 6)",
-  "name": "q231 \"microfinance\" → {\"tier\":3}",
+  "name": "q231 \"microfinance\" → {\"tier\":4}",
   "ok": true
  },
  {
@@ -1202,7 +1202,7 @@
  },
  {
   "group": "V5.4 answers (bank revision 6)",
-  "name": "q82 \"yachts\" → {\"tier\":3}",
+  "name": "q82 \"yachts\" → {\"tier\":4}",
   "ok": true
  },
  {
@@ -1212,7 +1212,7 @@
  },
  {
   "group": "V5.4 answers (bank revision 6)",
-  "name": "q126 \"immigration\" → {\"tier\":1}",
+  "name": "q126 \"immigration\" → {\"tier\":3}",
   "ok": true
  },
  {
@@ -1322,7 +1322,7 @@
  },
  {
   "group": "V5.6 answers (bank revision 6)",
-  "name": "q271 \"semiconductor chips\" → {\"tier\":3}",
+  "name": "q271 \"semiconductor chips\" → {\"tier\":4}",
   "ok": true
  },
  {
@@ -1432,7 +1432,7 @@
  },
  {
   "group": "V5.9 answers (bank revision 6)",
-  "name": "q88 \"cigarettes and snus\" → {\"tier\":4}",
+  "name": "q88 \"cigarettes and snus\" → {\"tier\":5}",
   "ok": true
  },
  {
@@ -1772,7 +1772,7 @@
  },
  {
   "group": "V5.9 answers (bank revision 6)",
-  "name": "q240 \"guns\" → {\"tier\":3}",
+  "name": "q240 \"guns\" → {\"tier\":4}",
   "ok": true
  },
  {
@@ -1793,6 +1793,186 @@
  {
   "group": "V5.9 answers (bank revision 6)",
   "name": "q270 \"principal agent problem\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q0 \"research and development\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q246 \"farm machinery\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q245 \"unpaid community work\" → {\"sameAs\":\"volunteering\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q245 \"volunteering\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q27 \"strategic interdependence\" → {\"sameAs\":\"interdependence\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q101 \"pure competition\" → {\"sameAs\":\"perfect competition\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q101 \"perfect competition\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q334 \"avoid concentration\" → {\"sameAs\":\"diversification\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q334 \"diversification\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q321 \"NIM\" → {\"sameAs\":\"net interest income\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q321 \"net interest income\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q321 \"net interest margin\" → {\"sameAs\":\"net interest income\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q174 \"donating to Wikipedia\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q370 \"loan approval time\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q79 \"nickel ore\" → {\"sameAs\":\"nickel\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q79 \"nickel\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q79 \"groundwater in deep aquifers\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q79 \"fossil water\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q79 \"non-recharging deep aquifers\" → {\"sameAs\":\"fossil groundwater\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q27 \"game theory\" → {\"sameAs\":\"strategic interdependence\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q27 \"game theory\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q9 \"producer responsibility for electronic waste\" → {\"sameAs\":\"extended producer responsibility\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q98 \"fishing grounds\" → {\"sameAs\":\"fish stocks\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q21 \"financial economies\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q21 \"economies of scope\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q239 \"germanium\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q38 \"hysteresis\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q317 \"doctors\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q325 \"credit history\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q325 \"predict repayment\" → ok",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q204 \"asymmetric information\" → {\"notSameAs\":\"adverse selection\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q337 \"loss-absorbing capacity\" → {\"sameAs\":\"absorb losses\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q351 \"time pressure\" → {\"sameAs\":\"limited time\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q351 \"bounded rationality\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q366 \"low import intensity\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.19 audit",
+  "name": "q366 \"lower imports\" → {\"tier\":2}",
   "ok": true
  },
  {
@@ -1932,7 +2112,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q114 \"website domain cost\" → {\"tier\":5}",
+  "name": "q114 \"website domain cost\" → {\"tier\":4}",
   "ok": true
  },
  {
@@ -2222,12 +2402,12 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q370 \"loan approval times\" → {\"tier\":4}",
+  "name": "q370 \"loan approval times\" → no",
   "ok": true
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q370 \"loan approval times\" → {\"sameAs\":\"transmission delays\"}",
+  "name": "q370 \"transmission delays\" → no",
   "ok": true
  },
  {
@@ -2422,7 +2602,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q84 \"lack of skilled workers\" → {\"tier\":5}",
+  "name": "q84 \"lack of skilled workers\" → {\"tier\":3}",
   "ok": true
  },
  {
@@ -2537,7 +2717,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q37 \"higher mortgage defaults\" → {\"tier\":4}",
+  "name": "q37 \"higher mortgage defaults\" → {\"tier\":3}",
   "ok": true
  },
  {
@@ -2547,7 +2727,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q253 \"natural gas\" → {\"tier\":2}",
+  "name": "q253 \"natural gas\" → {\"tier\":3}",
   "ok": true
  },
  {
@@ -2622,7 +2802,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q239 \"germanium\" → {\"tier\":5}",
+  "name": "q239 \"germanium ore\" → {\"tier\":5}",
   "ok": true
  },
  {
@@ -2737,7 +2917,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q238 \"real estate agents\" → {\"tier\":2}",
+  "name": "q238 \"real estate agents\" → {\"tier\":3}",
   "ok": true
  },
  {
@@ -2802,7 +2982,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q202 \"contestable\" → {\"tier\":5}",
+  "name": "q202 \"contestable\" → {\"tier\":3}",
   "ok": true
  },
  {
@@ -2847,7 +3027,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q373 \"no corruption\" → {\"tier\":2}",
+  "name": "q373 \"no corruption\" → {\"tier\":1}",
   "ok": true
  },
  {
@@ -2977,7 +3157,7 @@
  },
  {
   "group": "V5.18 answers (bank revision 6)",
-  "name": "q373 \"lack of corruption\" → {\"tier\":2}",
+  "name": "q373 \"lack of corruption\" → {\"tier\":1}",
   "ok": true
  },
  {
@@ -3028,6 +3208,1006 @@
  {
   "group": "V5.18 answers (bank revision 6)",
   "name": "q360 \"bulk deals\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q254 \"imminent war\" → {\"sameAs\":\"supply disruption risk\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q439 \"contracts information failure\" → {\"sameAs\":\"access to information\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q387 \"discouraged worker\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q387 \"discouraged worker\" → {\"sameAs\":\"becoming a discouraged worker\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q387 \"sucidal thoughts\" → {\"sameAs\":\"mental health problems\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q387 \"homeless\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q387 \"homeless\" → {\"sameAs\":\"homelessness\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q387 \"divorce\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q387 \"divorce\" → {\"sameAs\":\"relationship breakdown\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q387 \"homelessness\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q387 \"homelessness\" → {\"sameAs\":\"homelessness\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q85 \"no trade unions\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q85 \"government failure\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q85 \"difficulty entering markets\" → {\"sameAs\":\"monopolies\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q256 \"concert\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q256 \"concert\" → {\"sameAs\":\"concert\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q256 \"fortnite\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q256 \"fortnite\" → {\"sameAs\":\"online multiplayer games\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q256 \"wifi\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q256 \"wifi\" → {\"sameAs\":\"password-protected wi-fi\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q13 \"max prices\" → {\"sameAs\":\"distorted price signals\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q106 \"ebitda\" → {\"sameAs\":\"profit\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q59 \"unknown price limit\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q161 \"mortgage\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q161 \"mortgage\" → {\"sameAs\":\"mortgage loans\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q358 \"prior knowledge\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q248 \"working condition\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q248 \"working condition\" → {\"sameAs\":\"good working conditions\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q248 \"efficiency wages\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q248 \"efficiency wages\" → {\"sameAs\":\"efficiency wages\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q248 \"on-site pet care\" → {\"sameAs\":\"perks\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q248 \"company property\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q248 \"leisure\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q204 \"insider trading\" → {\"sameAs\":\"asymmetric information\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q204 \"bounded rationality\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q204 \"failed guidance\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q36 \"monetary overhang\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q36 \"monetary overhang\" → {\"sameAs\":\"monetary overhang\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q36 \"nominal gdp\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q36 \"less bonds sold\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q372 \"crowding out\" → {\"sameAs\":\"less investment\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q372 \"improved trade surplus\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q372 \"inflation\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q247 \"demerit good regulation\" → {\"sameAs\":\"regulation\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q247 \"imperfect competition\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q247 \"safety nets\" → {\"sameAs\":\"welfare transfers\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q280 \"in case of recession\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q280 \"for market power\" → {\"sameAs\":\"deterrence of entry\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q61 \"toilet and toilet brush\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q61 \"toilet and toilet brush\" → {\"sameAs\":\"toilet and toilet brush\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q61 \"jet fuel and jet engines\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q61 \"jet fuel and jet engines\" → {\"sameAs\":\"jet engines and jet fuel\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q61 \"books and bookmarks\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q61 \"books and bookmarks\" → {\"sameAs\":\"books and bookmarks\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q131 \"quantitative tightening\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q131 \"quantitative tightening\" → {\"sameAs\":\"quantitative tightening\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q56 \"reduced unions\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q288 \"transformation costs\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q14 \"nuclear plants\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q389 \"covid\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q389 \"covid\" → {\"sameAs\":\"pandemic\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q249 \"vertical framing\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q249 \"dredging\" → {\"sameAs\":\"land reclamation\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q249 \"enclosure\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q1 \"wood\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q1 \"sky\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q1 \"public park\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q1 \"street lights\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q1 \"tap water\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q244 \"limited capacity\" → {\"sameAs\":\"increasing opportunity costs\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q244 \"economies of scale\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q244 \"political instability\" → {\"sameAs\":\"risk\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q244 \"low local supply\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q244 \"to protect infant industries\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q244 \"to protect infant industries\" → {\"sameAs\":\"protecting infant industries\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q244 \"lack of training\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q244 \"in order to protect their economy if trade collap\" → {\"sameAs\":\"strategic resilience\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q244 \"high start up costs\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q244 \"no capital\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q244 \"lack of resources\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q246 \"computers\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q246 \"computers\" → {\"sameAs\":\"farm computers\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q246 \"trailer\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q246 \"trailer\" → {\"sameAs\":\"trailer\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q246 \"hay bail wrapper\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q246 \"hay bail wrapper\" → {\"sameAs\":\"bale wrapper\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q246 \"hoe\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q246 \"hoe\" → {\"sameAs\":\"hoe\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q381 \"inability to spend on healthcare\" → {\"sameAs\":\"reduced fiscal space\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q381 \"high bond yields\" → {\"sameAs\":\"higher risk premium\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q266 \"public transport\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q266 \"emails\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q266 \"emails\" → {\"sameAs\":\"email\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q266 \"the internet\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q266 \"the internet\" → {\"sameAs\":\"the internet\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q266 \"world wide web\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q266 \"world wide web\" → {\"sameAs\":\"the internet\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q266 \"strava\" → {\"sameAs\":\"social media\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q266 \"internet\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q266 \"internet\" → {\"sameAs\":\"the internet\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q94 \"phone bill maximum\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q94 \"fizzy drinks\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q178 \"recency bias\" → {\"sameAs\":\"availability bias\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q178 \"weakness at computation\" → {\"sameAs\":\"bounded rationality\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q409 \"resource discovery\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q335 \"faulty rating agencies\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q335 \"faulty rating agencies\" → {\"sameAs\":\"credit rating agency failures\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q274 \"externalities\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q16 \"vr headsets\" → {\"sameAs\":\"gadgets\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q229 \"resource discovery\" → {\"sameAs\":\"commodity export boom\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q171 \"zak hobbs\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q378 \"tax rate already too high\" → {\"sameAs\":\"laffer curve effect\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q416 \"high gdp per capita\" → {\"sameAs\":\"higher incomes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q238 \"streaming\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q238 \"streaming\" → {\"sameAs\":\"streaming services\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q238 \"car mechanic\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q238 \"car mechanic\" → {\"sameAs\":\"car repairs\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q238 \"plumbers\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q238 \"plumbers\" → {\"sameAs\":\"plumbing\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q238 \"private equity\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q238 \"private equity\" → {\"sameAs\":\"private equity\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q238 \"financial advisory\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q238 \"financial advisory\" → {\"sameAs\":\"financial advice\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q238 \"wealth management\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q238 \"wealth management\" → {\"sameAs\":\"financial advice\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q304 \"strike\" → {\"sameAs\":\"trade union\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q39 \"improve welfare\" → {\"sameAs\":\"higher living standards\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q119 \"occupational mobility of labout\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q307 \"they choose their own hours\" → {\"sameAs\":\"flexibility\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q82 \"electric vehicle\" → {\"sameAs\":\"car\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q363 \"language barrier\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q363 \"language barrier\" → {\"sameAs\":\"language barrier\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q272 \"no upkeep\" → {\"sameAs\":\"tenant-landlord principal-agent problem\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q30 \"water bill\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q30 \"water bill\" → {\"sameAs\":\"utility costs\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q18 \"junk food\" → {\"sameAs\":\"obesity costs to the nhs\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q18 \"gambling debt\" → {\"sameAs\":\"gambling harm to families\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q18 \"smell\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q211 \"trading block\" → {\"sameAs\":\"regional trade agreement\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q218 \"cpi minus housing costs\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q371 \"less investing\" → {\"sameAs\":\"weak credit demand\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q371 \"low capital demand\" → {\"sameAs\":\"weak credit demand\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q11 \"residential radon testing kit\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q11 \"residential radon testing kit\" → {\"sameAs\":\"radon testing kits\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q11 \"donated organs\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q11 \"vasectomy\" → {\"sameAs\":\"contraception\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q427 \"intellectual loss\" → {\"sameAs\":\"brain drain\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q190 \"using raw material\" → {\"sameAs\":\"resource depletion\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q190 \"enclave development with weak backward linkages\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q190 \"enclave development with weak backward linkages\" → {\"sameAs\":\"enclave development\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q190 \"brain drain\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q190 \"desertification\" → {\"sameAs\":\"environmental damage\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q190 \"low local capital\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q80 \"krill\" → {\"sameAs\":\"fish stocks\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q80 \"rose oil\" → {\"sameAs\":\"crops\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q133 \"increase reserve requirements\" → {\"sameAs\":\"higher reserve requirements\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q313 \"less regulation\" → {\"sameAs\":\"anti-union policies\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q29 \"research and development\" → {\"sameAs\":\"launching new products\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q383 \"lower long run average costs\" → {\"sameAs\":\"lower costs\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q65 \"removes consumer and producer surplus\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q273 \"not auctioned first\" → {\"sameAs\":\"free allocation windfalls\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q3 \"ipad\" → {\"sameAs\":\"computers\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q6 \"skills shortage\" → {\"sameAs\":\"costs of production\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q6 \"availability of resources\" → {\"sameAs\":\"price of raw materials\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q147 \"energy subsidies\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q15 \"rice\" → {\"sameAs\":\"bulk rice\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q15 \"used houses\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q15 \"potatoe\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q15 \"potatoe\" → {\"sameAs\":\"potatoes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q15 \"secondhand golf clubs\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q15 \"secondhand golf clubs\" → {\"sameAs\":\"second-hand sports equipment\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q15 \"bread\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q15 \"bread\" → {\"sameAs\":\"bread\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q79 \"tarsands\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q79 \"tarsands\" → {\"sameAs\":\"tar sands\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q132 \"redundancy\" → {\"sameAs\":\"unemployment\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q132 \"less exports\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q132 \"reduced gdp\" → {\"sameAs\":\"recession\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q132 \"less demand\" → {\"sameAs\":\"consumers delay spending\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q179 \"grazing\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q161 \"mortgage-backed security\" → {\"sameAs\":\"mortgage-backed security\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q161 \"mortgage-backed security\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q248 \"wages\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q248 \"performance-related pay\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q266 \"telephone networks\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q256 \"streaming service\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q3 \"computers\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q15 \"bulk rice\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q131 \"falling money supply\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q372 \"lower inflation\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q204 \"asymmetric information\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q238 \"banking\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q61 \"cars and petrol\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q61 \"jet fuel and jet engines\" → {\"sameAs\":\"jet engines and jet fuel\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q30 \"labour costs\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q363 \"low literacy\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q389 \"war\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q246 \"baler\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q387 \"poverty\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "q79 \"oil\" → {\"tier\":1}",
   "ok": true
  },
  {
@@ -3106,6 +4286,11 @@
   "ok": true
  },
  {
+  "group": "V5.35 answers (bank revision 6)",
+  "name": "revision 5 (December Dailies) is unchanged: the V5.35 answers and spellings are not listed there",
+  "ok": true
+ },
+ {
   "group": "V4.9 answers (bank revision 6)",
   "name": "every revision-6 addition, alias and split found its answer (V6_MISS empty)",
   "ok": true
@@ -3143,6 +4328,61 @@
  {
   "group": "Share text",
   "name": "challenge line never quotes a prompt (all 384 active prompts as the best answer)",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "6 types-of-goods and 10 topic pages exist, canonical, with a Play link, in the sitemap",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "revision quiz has one worked answer and a relevant link per topic",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "search pages have unique titles",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "Giffen and Veblen pages keep their attributions (Giffen, Marshall 1895, Jensen and Miller 2008; Veblen 1899, Leibenstein 1950)",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "example answers and prompts on search pages come only from finished Dailies (never today)",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "each topic page states the same prompt count as the game's Practice chip and names the chip",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "all 37 static pages carry a BreadcrumbList ending at their own URL",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "home footer and How to play link the topic and types-of-goods pages",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "TikTok and Instagram (@giffen.game) linked in the home, How to play and search-page footers (the static-page footer is shown, not hidden by the game's off-home rule), and in the home JSON-LD sameAs",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "home title (≤65 chars), description, Open Graph, Twitter and VideoGame text say free, daily, Krillion-style A-level economics; the visible line is on home and How to play; non-affiliation with Krillion is stated",
+  "ok": true
+ },
+ {
+  "group": "Search pages (V5.30)",
+  "name": "IndexNow key file holds its own name, and the nightly workflow pings with it and commits the new page folders",
   "ok": true
  },
  {
@@ -3208,6 +4448,51 @@
  {
   "group": "P1 search engines",
   "name": "sitemap has a lastmod date",
+  "ok": true
+ },
+ {
+  "group": "Static pages (V5.22)",
+  "name": "answers archive has past days and never today or a future day",
+  "ok": true
+ },
+ {
+  "group": "Static pages (V5.22)",
+  "name": "each answers page lists that day's seven Daily prompts and all their accepted answers, with its own canonical URL",
+  "ok": true
+ },
+ {
+  "group": "Static pages (V5.22)",
+  "name": "answers pages have unique titles",
+  "ok": true
+ },
+ {
+  "group": "Static pages (V5.22)",
+  "name": "sitemap lists home, how to play, the answers index and every answers page",
+  "ok": true
+ },
+ {
+  "group": "Static pages (V5.22)",
+  "name": "how-to-play page is static text (713 words), canonical, with a Play link",
+  "ok": true
+ },
+ {
+  "group": "Static pages (V5.22)",
+  "name": "footer and How to play dialog link to the how-to-play page; footer links past answers",
+  "ok": true
+ },
+ {
+  "group": "Static pages (V5.22)",
+  "name": "answers index: each day is one whole-row link padded to at least 44 px; day-to-day links padded too",
+  "ok": true
+ },
+ {
+  "group": "Static pages (V5.22)",
+  "name": "How to play tier descriptions match the game's Price List wording",
+  "ok": true
+ },
+ {
+  "group": "Static pages (V5.22)",
+  "name": "404.html (noindex, links home) and llms.txt exist",
   "ok": true
  },
  {
@@ -3283,6 +4568,96 @@
  {
   "group": "Console",
   "name": "no page errors during the P1 UI checks",
+  "ok": true
+ },
+ {
+  "group": "Result screen (V5.28)",
+  "name": "1280 px: the answer list spans the panel, tier icons show, rejected guesses follow the list",
+  "ok": true
+ },
+ {
+  "group": "Console",
+  "name": "no page errors on the result screen at 1280 px",
+  "ok": true
+ },
+ {
+  "group": "Result screen (V5.28)",
+  "name": "390 px: the answer list spans the panel, tier icons show, rejected guesses follow the list",
+  "ok": true
+ },
+ {
+  "group": "Console",
+  "name": "no page errors on the result screen at 390 px",
+  "ok": true
+ },
+ {
+  "group": "Home card (V5.28)",
+  "name": "before the Daily: event and target share a box, all five actions show, nothing overflows at 360 px",
+  "ok": true
+ },
+ {
+  "group": "Console",
+  "name": "no page errors on the home card (before the Daily)",
+  "ok": true
+ },
+ {
+  "group": "Home card (V5.28)",
+  "name": "each secondary link sits on one line at 360 px",
+  "ok": true
+ },
+ {
+  "group": "Home card (V5.28)",
+  "name": "the gear opens the Settings side panel (Esc closes it, focus returns to the gear), six tabs show, the tab row stays reachable, and ArrowRight from City goes to Practice",
+  "ok": true
+ },
+ {
+  "group": "Home card (V5.28)",
+  "name": "the gear is hidden during a round",
+  "ok": true
+ },
+ {
+  "group": "Home card (V5.28)",
+  "name": "after the Daily: event and target share a box, all five actions show, nothing overflows at 360 px",
+  "ok": true
+ },
+ {
+  "group": "Console",
+  "name": "no page errors on the home card (after the Daily)",
+  "ok": true
+ },
+ {
+  "group": "Class mode (V5.33)",
+  "name": "URL settings parse (n 3/5/7, topic all/micro/macro, timer off/60/120/180), bad values fall back to the defaults, and the URL round-trips",
+  "ok": true
+ },
+ {
+  "group": "Class mode (V5.33)",
+  "name": "prompts come from the Practice bank (rev 6, retired prompts left out); Micro and Macro split it with nothing lost",
+  "ok": true
+ },
+ {
+  "group": "Class mode (V5.33)",
+  "name": "a bookmarked Class mode URL opens straight to the setup with its settings ticked (no intro popup)",
+  "ok": true
+ },
+ {
+  "group": "Class mode (V5.33)",
+  "name": "a full Class round scores (list answers, a duplicate refused, checker answers) yet leaves stats, lifetime points, rank, Dailies, history, trophies, streaks and Practice untouched",
+  "ok": true
+ },
+ {
+  "group": "Class mode (V5.33)",
+  "name": "Class mode checks are tagged m:\"class\" and stay within the per-prompt check allowance",
+  "ok": true
+ },
+ {
+  "group": "Class mode (V5.33)",
+  "name": "leaving Class mode goes home and clears the class settings from the address",
+  "ok": true
+ },
+ {
+  "group": "Console",
+  "name": "no page errors in Class mode",
   "ok": true
  },
  {
@@ -3386,6 +4761,81 @@
   "ok": true
  },
  {
+  "group": "Audit fixes (V5.26)",
+  "name": "a phrase that denies a listed answer (\"not <answer>\") no longer scores as that answer (146 audit cases)",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "legitimate negatives still score (not smoking, not raising prices, no barriers to entry, not enough supply)",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "every listed answer on an active prompt still matches its own tier (positive control)",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "Practice topic buttons add up to the playable prompts",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "the leaderboard choice comes before Play and says it lists your score and shares accepted answers in the top 10",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "the privacy note says top 10, not top three",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "suggested answers show event prices (QE adds 10: 55, 80, 110), not base points",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "a reported answer says \"Saved on this device\" and offers \"Email this answer\"",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "Giffen hunter counts a checker match to a listed answer, but not a new unlisted checker answer",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "after a miss, the analyst’s note explains a suggested rarer answer and sits above Next",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "Q25 \"perfectly elastic demand curve\" note says the firm, not the market, faces horizontal demand",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "least-seen topic is the one with the smallest share seen, and its button starts Practice there without changing your topic choice",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "Margin call separates missed prompts from correct-but-common ones (and leaves rare hits out)",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "Wrapped hides today’s best answer (text and card) until the Daily closes, and says \"This week so far\"",
+  "ok": true
+ },
+ {
+  "group": "Audit fixes (V5.26)",
+  "name": "a Daily reload keeps the text in the answer box and the clock keeps running from the original start",
+  "ok": true
+ },
+ {
   "group": "AI checker: game side",
   "name": "bank.json matches index.html (run node tools/build-bank.js after editing the bank)",
   "ok": true
@@ -3422,7 +4872,7 @@
  },
  {
   "group": "AI checker: game side",
-  "name": "match: no High-Frequency Trader (or any prompt trophy) from an AI verdict",
+  "name": "match: a fast checker match to a listed answer earns High-Frequency Trader like a local match",
   "ok": true
  },
  {
@@ -3433,6 +4883,11 @@
  {
   "group": "AI checker: game side",
   "name": "request carries only rev, prompt id, list hash, the answer and (if it changed) its spelling correction",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "new: an unlisted checker answer earns no prompt trophy (High-Frequency Trader)",
   "ok": true
  },
  {
@@ -4012,6 +5467,476 @@
  },
  {
   "group": "AI checker: game side",
+  "name": "V5.3+: \"no trade unions\" on 85 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"no trade unions\" as ruled out on 85 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"government failure\" on 85 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"government failure\" as ruled out on 85 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"unknown price limit\" on 59 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"unknown price limit\" as ruled out on 59 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"prior knowledge\" on 358 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"prior knowledge\" as ruled out on 358 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"company property\" on 248 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"company property\" as ruled out on 248 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"leisure\" on 248 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"leisure\" as ruled out on 248 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"bounded rationality\" on 204 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"bounded rationality\" as ruled out on 204 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"failed guidance\" on 204 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"failed guidance\" as ruled out on 204 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"nominal gdp\" on 36 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"nominal gdp\" as ruled out on 36 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"less bonds sold\" on 36 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"less bonds sold\" as ruled out on 36 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"improved trade surplus\" on 372 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"improved trade surplus\" as ruled out on 372 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"inflation\" on 372 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"inflation\" as ruled out on 372 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"imperfect competition\" on 247 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"imperfect competition\" as ruled out on 247 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"in case of recession\" on 280 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"in case of recession\" as ruled out on 280 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"reduced unions\" on 56 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"reduced unions\" as ruled out on 56 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"transformation costs\" on 288 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"transformation costs\" as ruled out on 288 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"nuclear plants\" on 14 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"nuclear plants\" as ruled out on 14 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"vertical framing\" on 249 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"vertical framing\" as ruled out on 249 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"enclosure\" on 249 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"enclosure\" as ruled out on 249 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"wood\" on 1 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"wood\" as ruled out on 1 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"sky\" on 1 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"sky\" as ruled out on 1 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"public park\" on 1 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"public park\" as ruled out on 1 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"street lights\" on 1 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"street lights\" as ruled out on 1 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"tap water\" on 1 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"tap water\" as ruled out on 1 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"economies of scale\" on 244 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"economies of scale\" as ruled out on 244 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"low local supply\" on 244 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"low local supply\" as ruled out on 244 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"lack of training\" on 244 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"lack of training\" as ruled out on 244 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"high start up costs\" on 244 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"high start up costs\" as ruled out on 244 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"no capital\" on 244 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"no capital\" as ruled out on 244 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"lack of resources\" on 244 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"lack of resources\" as ruled out on 244 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"public transport\" on 266 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"public transport\" as ruled out on 266 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"phone bill maximum\" on 94 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"phone bill maximum\" as ruled out on 94 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"fizzy drinks\" on 94 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"fizzy drinks\" as ruled out on 94 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"resource discovery\" on 409 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"resource discovery\" as ruled out on 409 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"externalities\" on 274 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"externalities\" as ruled out on 274 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"zak hobbs\" on 171 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"zak hobbs\" as ruled out on 171 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"occupational mobility of labout\" on 119 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"occupational mobility of labout\" as ruled out on 119 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"smell\" on 18 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"smell\" as ruled out on 18 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"cpi minus housing costs\" on 218 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"cpi minus housing costs\" as ruled out on 218 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"donated organs\" on 11 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"donated organs\" as ruled out on 11 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"brain drain\" on 190 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"brain drain\" as ruled out on 190 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"low local capital\" on 190 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"low local capital\" as ruled out on 190 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"removes consumer and producer surplus\" on 65 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"removes consumer and producer surplus\" as ruled out on 65 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"energy subsidies\" on 147 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"energy subsidies\" as ruled out on 147 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"used houses\" on 15 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"used houses\" as ruled out on 15 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"less exports\" on 132 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"less exports\" as ruled out on 132 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"grazing\" on 179 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"grazing\" as ruled out on 179 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
   "name": "bank.json lists \"playgrounds\" as ruled out on 224 (every revision) and 98, for the Worker",
   "ok": true
  },
@@ -4037,7 +5962,7 @@
  },
  {
   "group": "AI checker: game side",
-  "name": "unverified final answer explains the outage and timeout",
+  "name": "unverified final answer explains the outage and timeout, and keeps the answer as a reportable row with 0 points",
   "ok": true
  },
  {
@@ -4112,7 +6037,7 @@
  },
  {
   "group": "Visitor stats (V5.1)",
-  "name": "Cloudflare Web Analytics snippet appears exactly once, verbatim, just before </body>",
+  "name": "Cloudflare Web Analytics loader appears exactly once, just before </body>, with the deployed address and site token",
   "ok": true
  },
  {
@@ -4148,6 +6073,11 @@
  {
   "group": "Visitor stats (V5.1)",
   "name": "Practice rounds send nothing",
+  "ok": true
+ },
+ {
+  "group": "Visitor stats (V5.1)",
+  "name": "a device muted on stats.html sends no stats pings and loads no visitor beacon (V5.34)",
   "ok": true
  },
  {
@@ -4192,7 +6122,7 @@
  },
  {
   "group": "Stats page (V5.2)",
-  "name": "table: one row per London day for the last 30 days (21 Nov to 20 Dec): started, finished, visits, page views, shares; 0 where none",
+  "name": "table: one row per London day for the last 30 days (21 Nov to 20 Dec): started, finished, visits, page views, shares; 0 where none, – for starts before they were counted (V5.34)",
   "ok": true
  },
  {
@@ -4227,12 +6157,17 @@
  },
  {
   "group": "Stats page tabs (V5.17)",
-  "name": "five tabs (Overview, Players, Prompts, Answers, Leaderboard); Overview open, only the open tab in the Tab order",
+  "name": "six tabs (Overview, Players, V5.36 Google, Prompts, Answers, Leaderboard); Overview open, only the open tab in the Tab order",
   "ok": true
  },
  {
   "group": "Stats page tabs (V5.17)",
   "name": "Overview tiles: finished, started, finish rate against visits",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "Overview (V5.34): started-to-finished rate uses only days since starts were counted; the Started line starts there (a gap, not 0s); exact-from date named",
   "ok": true
  },
  {
@@ -4247,17 +6182,42 @@
  },
  {
   "group": "Stats page tabs (V5.17)",
+  "name": "Players (V5.34): sources as a share of all visits with an \"Other\" row; event days count only days since the first finish",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "Players (V5.34): \"Last 7 days\" shows that week's sources, devices and countries",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
   "name": "Prompts: the latest Daily with its seven real prompt texts, average points, share with no score, hardest flagged",
   "ok": true
  },
  {
   "group": "Stats page tabs (V5.17)",
-  "name": "Prompts: score spread for that Daily and where unfinished Dailies stopped",
+  "name": "Prompts (V5.21): each row says how many finished Dailies it is based on; no small-sample warning at 10",
   "ok": true
  },
  {
   "group": "Stats page tabs (V5.17)",
-  "name": "Answers (V5.18): answers logged before the last review are hidden, and the note says how many",
+  "name": "Prompts (V5.21): a Daily with only 1 finish warns that one player can swing a whole row",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "Prompts (V5.34): a day before exact counting says its rows come from a sample",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "Prompts: score spread for that Daily, and where that Daily's unfinished games stopped (V5.34: per Daily, and \"reported from\" for the last two days)",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "Answers (V5.18, V5.35): answers logged before the last review, and that review's 17 Dec answers, are hidden, and the note says how many",
   "ok": true
  },
  {
@@ -4282,7 +6242,82 @@
  },
  {
   "group": "Stats page tabs (V5.17)",
+  "name": "\"Don't count this device\" sets the game's giffen-no-stats flag, says so, and can be undone (V5.34)",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
   "name": "no console errors while using every tab",
+  "ok": true
+ },
+ {
+  "group": "Stats page Google tab (V5.36)",
+  "name": "Google search data is only asked for when the Google tab opens",
+  "ok": true
+ },
+ {
+  "group": "Stats page Google tab (V5.36)",
+  "name": "tiles: clicks, times shown, share clicked, impressions-weighted average position, change on the previous 30 days",
+  "ok": true
+ },
+ {
+  "group": "Stats page Google tab (V5.36)",
+  "name": "top searches (as text, no HTML injected) and top pages (path only), a labelled 30-day chart, and a note on Google's delay and privacy",
+  "ok": true
+ },
+ {
+  "group": "Stats page Google tab (V5.36)",
+  "name": "asked the checker for the chosen period with the key in the header only",
+  "ok": true
+ },
+ {
+  "group": "Stats page Google tab (V5.36)",
+  "name": "changing the period fetches that period",
+  "ok": true
+ },
+ {
+  "group": "Stats page Google tab (V5.36)",
+  "name": "going back to a period already loaded doesn't ask again",
+  "ok": true
+ },
+ {
+  "group": "Stats page Google tab (V5.36)",
+  "name": "the Google tab sits between Players and Prompts for the arrow keys",
+  "ok": true
+ },
+ {
+  "group": "Stats page Google tab (V5.36)",
+  "name": "no sideways scrolling at 390 px",
+  "ok": true
+ },
+ {
+  "group": "Stats page Google tab (V5.36)",
+  "name": "no sideways scrolling at 1280 px",
+  "ok": true
+ },
+ {
+  "group": "Stats page Google tab (V5.36)",
+  "name": "no console errors on the Google tab",
+  "ok": true
+ },
+ {
+  "group": "Stats page Google tab (V5.36)",
+  "name": "before the Google key is added, the tab says how to set it up (and hides the empty numbers)",
+  "ok": true
+ },
+ {
+  "group": "Stats page Google tab (V5.36)",
+  "name": "the other tabs still work when Google is not set up",
+  "ok": true
+ },
+ {
+  "group": "Stats page Google tab (V5.36)",
+  "name": "if Google refuses the site (V5.37), the tab shows Google's words and says to make the token as the property's owner (no user to add)",
+  "ok": true
+ },
+ {
+  "group": "Stats page Google tab (V5.36)",
+  "name": "if Google refuses the saved sign-in (V5.37), the tab says the refresh token expired, how to replace it, and about Testing apps",
   "ok": true
  },
  {
@@ -4697,6 +6732,11 @@
  },
  {
   "group": "AI checker: Worker (mocked API)",
+  "name": "class mode: checks are counted and tagged; ordinary checks are not",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
   "name": "done: plain-text body is accepted (no CORS preflight from the game)",
   "ok": true
  },
@@ -4727,7 +6767,37 @@
  },
  {
   "group": "AI checker: Worker (mocked API)",
-  "name": "done: per-IP rate limit applies",
+  "name": "done: per-IP rate limit applies (V5.34: its own allowance, PING_PER_MIN)",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "done (V5.34): answer checks do not use up the stats allowance, and 30 finishes from one address in a minute all count",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "done (V5.34): with D1 bound every finish is counted exactly (one counter per kind, day and band), alongside Analytics Engine",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "done (V5.34): if the D1 write fails the game is told {ok:false}, so it sends the finish again later",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "class mode and ai counter (V5.34): also counted exactly in D1",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "board-count (V5.34): only the leaderboard Worker (service binding, no Origin) may add a board entry; it is counted in D1",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "stats (V5.34): from the day after D1 started, its exact rows replace the sampled ones; older days stay from Analytics Engine",
   "ok": true
  },
  {
@@ -4757,6 +6827,11 @@
  },
  {
   "group": "AI checker: Worker (mocked API)",
+  "name": "traffic (V5.34): the last 7 days and each window's total come from a separate query; if it fails, the 31-day lists still come back",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
   "name": "log (V5.17): the stats page may read /log from the site with the admin key (CORS for the site only)",
   "ok": true
  },
@@ -4773,6 +6848,21 @@
  {
   "group": "AI checker: Worker (mocked API)",
   "name": "failed keys: 5 wrong keys from one address lock it out for 15 minutes (even the right key gets 429); others are unaffected",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "review batch 6 (V5.35): ruled-out answers override stored \"new\" verdicts in every revision, with the real bank.json",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "search (V5.37): needs ADMIN_KEY; swaps the owner's refresh token for an access token; returns days, top searches and top pages",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "search (V5.37): without all three secrets it says what to set; a refused sign-in and a refused site are passed on in words, with no secrets",
   "ok": true
  },
  {
@@ -4996,33 +7086,88 @@
   "ok": true
  },
  {
-  "group": "Answer lift",
-  "name": "the lift plays after a scoring answer",
+  "group": "Practice shortcut (V5.20)",
+  "name": "before the Daily: Play stays the main button, Practice round is a link beside it",
   "ok": true
  },
  {
-  "group": "Answer lift",
-  "name": "no trophy banner covers the lift while it plays (a 3-second answer earns one)",
+  "group": "Practice shortcut (V5.20)",
+  "name": "the top-card button starts a practice round",
   "ok": true
  },
  {
-  "group": "Answer lift",
-  "name": "Enter skips the lift without moving to the next prompt",
+  "group": "Practice shortcut (V5.20)",
+  "name": "after the Daily: practice becomes the main button and offers to resume; the Daily button stays as a link",
   "ok": true
  },
  {
-  "group": "Answer lift",
-  "name": "a held-back trophy banner appears once the lift stops",
+  "group": "Practice shortcut (V5.20)",
+  "name": "with no topics ticked it opens the Practice tab and shows the hint instead of doing nothing",
   "ok": true
  },
  {
-  "group": "Answer lift",
+  "group": "Console",
+  "name": "no page errors around the practice shortcut",
+  "ok": true
+ },
+ {
+  "group": "Answer chart",
+  "name": "the full-screen day chart plays after a scoring answer",
+  "ok": true
+ },
+ {
+  "group": "Answer chart",
+  "name": "no trophy banner covers the chart while it plays (a 3-second answer earns one)",
+  "ok": true
+ },
+ {
+  "group": "Answer chart",
+  "name": "Enter skips the chart without moving to the next prompt",
+  "ok": true
+ },
+ {
+  "group": "Answer chart",
+  "name": "a held-back trophy banner appears once the chart stops",
+  "ok": true
+ },
+ {
+  "group": "Answer chart",
   "name": "the next prompt starts with its full clock",
   "ok": true
  },
  {
-  "group": "Answer lift",
-  "name": "leaving the round with Back ends the lift",
+  "group": "Answer chart",
+  "name": "leaving the round with Back ends the chart",
+  "ok": true
+ },
+ {
+  "group": "Answer chart",
+  "name": "the chart covers the whole phone screen, names the prompt and is hidden from screen readers",
+  "ok": true
+ },
+ {
+  "group": "Answer chart",
+  "name": "a tap on the chart skips it and stays on the result",
+  "ok": true
+ },
+ {
+  "group": "Answer chart",
+  "name": "it shrinks back into the small chart in the prompt panel, then is removed",
+  "ok": true
+ },
+ {
+  "group": "Answer chart",
+  "name": "the shrunk chart is gone afterwards",
+  "ok": true
+ },
+ {
+  "group": "Answer chart",
+  "name": "the next prompt eases in rather than snapping",
+  "ok": true
+ },
+ {
+  "group": "Answer chart",
+  "name": "no chart with reduced motion (the small chart in the prompt panel still updates)",
   "ok": true
  },
  {
@@ -5058,6 +7203,16 @@
  {
   "group": "Street and vault",
   "name": "reduced motion: no animation, ringing, flying notes, walking-off or glint (prices and queues still change)",
+  "ok": true
+ },
+ {
+  "group": "Street and vault",
+  "name": "Christmas (V5.29): snow and a tree whose presents give Waldfogel’s deadweight loss of Christmas (1993); its button overlaps no other egg; nothing shifts",
+  "ok": true
+ },
+ {
+  "group": "Street and vault",
+  "name": "Christmas (V5.29): gone outside 1 Dec to 6 Jan",
   "ok": true
  },
  {
@@ -5297,7 +7452,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 5ca6522 5.17 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 38aca27 5.35 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

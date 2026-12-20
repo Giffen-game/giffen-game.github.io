@@ -223,8 +223,7 @@ s{text-decoration-thickness:2px;text-decoration-color:var(--red)}
 .frow .flap{margin:0}
 .stamp{display:inline-block;padding:8px 10px 6px;border:4px solid var(--c);background:var(--bg);color:var(--c);font:24px/1 var(--px);letter-spacing:.125em;transform:rotate(-8deg);animation:stamp .3s steps(3) both}
 @keyframes stamp{from{transform:rotate(-8deg) scale(2.6);opacity:0}}
-.flash{position:fixed;inset:0;z-index:5;pointer-events:none;background:var(--c);opacity:0;animation:flash .5s steps(4) both}
-@keyframes flash{from{opacity:.4}}
+
 .better{margin:16px 0 0}.better span{color:var(--muted)}
 details{margin-top:14px;background:var(--panel2);border:2px solid var(--line);padding:2px 14px}
 summary{cursor:pointer;list-style:none;padding:12px 0 10px;font:16px/1.25 var(--px);letter-spacing:.125em;color:var(--amber)}
@@ -265,7 +264,7 @@ textarea{width:100%;min-height:84px;margin-top:10px;padding:10px;background:#000
 .ra{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;align-items:center}
 .ap{color:var(--muted);font-size:15px}
 .toast{}
-@media(prefers-reduced-motion:reduce){.toast{animation:none!important}.tape,.float svg,.glv.tap .hand,.glv.shrug .hand,.chart .cur,.chart .new,.fl.go,.stamp,.flash,.field.shake{animation:none!important}.flash{display:none}}
+@media(prefers-reduced-motion:reduce){.toast{animation:none!important}.tape,.float svg,.glv.tap .hand,.glv.shrug .hand,.chart .cur,.chart .new,.fl.go,.stamp,.field.shake{animation:none!important}.flash{display:none}}
 
 .gselect{max-width:100%;background:#131921;color:#f3ecd9;border:1px solid #697481;border-radius:4px;padding:9px;font:inherit;min-height:40px;color-scheme:dark}.gselect:focus-visible{outline:2px solid #ffb000;outline-offset:2px}.tabs{flex-wrap:wrap}.tab{min-width:0}#tabBlock{position:fixed;inset:0;z-index:9999;background:#090b0eee;display:grid;place-items:center;padding:20px}#tabBlock[hidden]{display:none}#tabBlock .panel{padding:24px;max-width:440px}#dailyTarget{margin-top:10px}#archiveHistory button{margin:5px 0;width:100%;text-align:left}.gbar{display:grid;grid-template-columns:72px 1fr 30px;gap:8px;align-items:center;margin:6px 0}.gbar i{display:block;height:10px;background:#c9a064;max-width:100%}.gchart{width:100%;max-height:150px}.gsmall{font-size:.85rem;margin:8px 0}.gsub{margin:18px 0 6px}.ghelp{margin:8px 0;color:var(--muted)}.ghelp b{color:#f3ecd9}#saveNotice[hidden]{display:none}
 
@@ -445,10 +444,6 @@ button.logo {background:none;border:0;color:inherit;cursor:pointer;padding:0}
 .foot{width:calc(100% - 2*max(4vw,14px));max-width:calc(1120px - 2*max(4vw,14px));margin:calc(var(--s)*6) auto 0;padding:12px 16px 14px}
 @media(max-width:600px){.panel{padding-inline:14px}.ph,.tabs{margin-inline:-14px}.ph{padding-inline:14px}}
 /* answer lift (index.html lift()) */
-.lift{grid-column:1/-1;position:relative;justify-self:start;max-width:100%;border:2px solid #06090f;box-shadow:0 0 0 2px #6b4b22;margin:2px 2px 4px;cursor:default}
-.lift canvas{display:block;image-rendering:pixelated}
-.lift-l{position:absolute;font:12px/1 var(--px);letter-spacing:.08em;color:#6d7885;white-space:nowrap;padding-top:6px}
-.lift-l.on{color:var(--c)}
 .field{position:relative}
 .field.way::after{content:"";position:absolute;right:10px;top:50%;width:12px;height:18px;margin-top:-9px;pointer-events:none;image-rendering:pixelated;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 6' shape-rendering='crispEdges'%3E%3Cpath fill='%23ff5a4f' d='M1 0h2v4H1zM0 3h4v1H0zM1 4h2v1H1z'/%3E%3Cpath fill='%23ff5a4f' d='M1.5 5h1v1h-1z' opacity='.6'/%3E%3C/svg%3E") center/contain no-repeat;
@@ -538,3 +533,155 @@ body.v4-reduced .world{animation:none}
   .psign li{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:2px solid #1d2530;font:15px/1 var(--px);letter-spacing:.1em;text-transform:uppercase}
   .psign b{font-weight:400;min-width:3ch;text-align:right;background:#05080c;padding:4px 6px;border:2px solid #222b36}
 }
+
+/* V5.22 static pages: how to play, past answers, 404 (body.sp; the game never uses these classes) */
+.sp-main{max-width:760px;margin:0 auto;padding:24px max(4vw,14px) 8px}
+.sp h1{margin:0 0 12px;color:var(--amber);font:22px/1.3 var(--px);letter-spacing:.1em;text-transform:uppercase}
+.sp h2{margin:14px 0 10px;color:var(--amber);font:16px/1.4 var(--px);letter-spacing:.1em;text-transform:uppercase}
+.sp-q h2{font:17px/1.4 'Pixelify Sans',var(--tx);letter-spacing:0;text-transform:none;color:var(--cream)}
+.sp-q h2 span{display:block;margin-bottom:4px;color:var(--amber);font:13px/1.2 var(--px);letter-spacing:.12em;text-transform:uppercase}
+.sp-head{margin-bottom:18px}.sp-q{margin:0 0 18px}.sp p{margin:0 0 12px}.sp .dim{color:var(--muted)}
+.sp main a:not(.btn):not(.mlink){color:var(--amber);text-underline-offset:3px}
+.sp-kicker{font:13px/1 var(--px);letter-spacing:.12em;text-transform:uppercase}
+.sp-play .btn{display:inline-flex;align-items:center;text-decoration:none}
+.sp-tiers,.sp-days{list-style:none;margin:0;padding:0}
+.sp-tiers li,.sp-days li{padding:8px 0;border-top:1px dashed #29333f}.sp-tiers li:first-child,.sp-days li:first-child{border-top:0}
+.sp-tier{display:block;color:var(--c);font:13px/1.4 var(--px);letter-spacing:.1em;text-transform:uppercase}
+.sp-nav{display:flex;justify-content:space-between;gap:12px;margin:0 0 18px}
+.sp-foot .mlink{font-size:inherit}
+.sp a:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+/* V5.23 static pages: full-row archive links and day links at least 44 px tall to tap */
+.sp-days li{padding:0}.sp-days a{display:block;padding:12px 0;text-decoration:none}.sp-days .sp-date{text-decoration:underline;text-underline-offset:3px}
+.sp-nav a{display:inline-block;padding:12px 0}
+/* V5.24 day chart: a full-screen price chart of the round after each answer (index.html dayFX) */
+#dayFX{position:fixed;inset:0;z-index:50;cursor:pointer;touch-action:none}
+.dfx-in{position:absolute;inset:0;background:#0b1016;transition:clip-path .38s ease-in-out}
+#dayFX.dfx-tail{pointer-events:none}
+#pQ.enter,#form.enter{animation:qin .25s ease-out}
+@keyframes qin{from{opacity:.35;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){#pQ.enter,#form.enter{animation:none}}
+body.v4-reduced #pQ.enter,body.v4-reduced #form.enter{animation:none}
+#dayFX canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.dfx-hud{position:absolute;left:8px;right:8px;top:8px;max-width:640px;margin:0 auto;padding:2px 8px 6px;background:var(--panel);background-clip:padding-box;border:12px solid transparent;border-image:url(art/frame.png) 4 repeat;image-rendering:pixelated}
+.dfx-hud b{display:block;font:12px/1.4 var(--px);letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.dfx-hud span{font:16px/1.35 'Pixelify Sans',var(--tx);color:var(--cream)}
+/* V5.25 leaderboard: places 4 to 10 as a list under the podium */
+.daily-board .board-rest{list-style:none;margin:10px 0 4px;padding:0}
+.daily-board .board-rest .board-player{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:8px;align-items:baseline;margin:4px 0;background:#16202b;border-color:#364553}
+.daily-board .board-rest .board-rank{color:#a5b0bb;font:14px/1 var(--px);letter-spacing:.06em}
+.daily-board .board-rest strong{overflow-wrap:anywhere;font-weight:400;color:var(--cream)}
+.daily-board .board-rest b{color:var(--gold);font:14px/1 var(--px);letter-spacing:.08em;font-weight:400;white-space:nowrap}
+.daily-board .board-rest button.board-player:is(:hover,[aria-pressed=true]){background:#35291a;border-color:var(--amber)}
+.daily-board .board-rest button.board-player:is(:hover,[aria-pressed=true]) strong{color:var(--amber)}
+/* V5.26 audit fixes: the leaderboard choice sits above Play with a plain explanation */
+.board-opt{align-items:flex-start}
+.board-opt small{display:block;font-size:.76rem;color:#a5b0bb;margin-top:.15rem}
+.board-opt input{margin-top:.15rem;height:1rem;min-height:0}
+.rtry .apd{line-height:1.4}.rtry .apd+.mlink{min-height:30px;display:inline-flex;align-items:center}
+/* V5.27 audit fixes: the miss note spans the result card above Next; the trophy-vault rule note sits on a solid back */
+.res>.note{grid-column:1/-1;margin:0}.res>.note span{display:block;margin:0 0 6px}
+#tp-trophies>.note{background:#0b1119;border:2px solid #303a48;padding:10px 12px;margin-top:12px;color:#a5b0bb}
+
+/* ---------- V5.28: result screen order and a full-width answer list on desktop ---------- */
+/* Only the "rarer answers" line and the analyst's note sit beside the score; the answer list and rejected guesses
+   span the whole panel, so each tier reads as one row instead of a narrow, word-by-word column. */
+@media(min-width:900px){
+  #reveal>.res{grid-row:1/span 2}
+  #reveal>:not(.res,.better,.note){grid-column:1/-1}
+}
+#reveal>.rtl{margin-top:14px;padding-top:10px;border-top:1px dashed #303a48}
+.rcap{font-size:13px}
+/* The label column fits the longest tier badge with its icon; before, the icon was squeezed to nothing. */
+.tiers .tag svg{flex:none}
+@media(min-width:481px){.tiers li{grid-template-columns:max-content minmax(0,1fr)}.tiers .tag{min-width:11.5em}}
+
+/* ---------- V5.28: a calmer Daily card ---------- */
+/* Today's facts (event and target) share one box; then the leaderboard choice, the Play button on its own line,
+   and one quiet row of smaller links (practice, how to play, city, leaderboard) instead of four loud rows. */
+.hday{margin:0 0 14px;background:#18160d;border:2px dashed var(--brass);padding:10px 12px}
+.hday>.event,.hday>#dailyTarget{margin:0;padding:0;border:0;background:none}
+.hday>.event:not([hidden])+#dailyTarget{margin-top:8px;padding-top:8px;border-top:1px dashed #5a4a2c}
+.hday:has(>#dailyTarget:empty)>.event{margin:0}
+.hday:has(>.event[hidden]):has(>#dailyTarget:empty){display:none}
+/* The links never break inside a label (a wrapped label's underline ran through its second line on phones);
+   whole links wrap to the next line instead. The empty ::after forces a line break straight after Play. */
+.hact{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;margin-top:6px}
+.hact>#hBtns{display:contents}
+.hact>#hBtns>.btn{order:0;max-width:100%;white-space:normal;margin:0 0 6px}
+.hact::after{content:"";order:1;flex-basis:100%}
+.hact .link,.hact>.board-open{order:2;white-space:nowrap}
+.hact .link,.hact>.board-open{min-height:44px;font:14px/1 var(--px);letter-spacing:.1em}
+.hact>.board-open{white-space:nowrap!important;margin:0;padding:0 2px;border:0;background:none;color:var(--amberD);text-decoration:underline;text-underline-offset:4px}
+.hact>.board-open:hover{color:var(--amber)}
+.ticketP .habout{margin:10px 0 0;font-size:13px}
+
+/* V5.28: Settings moves from the tabs to a gear beside Sound, so the phone tabs fit in three rows of two. */
+.top{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:'logo stat set snd'}
+.top #setBtn{grid-area:set;margin:0}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'logo set snd' 'stat stat stat'}}
+body:not([data-screen=home]) #setBtn{display:none}
+@media(min-width:821px){.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:360px){.top{column-gap:8px}.top .logo{font-size:20px;gap:6px}}
+/* V5.29 Christmas (1 Dec to 6 Jan, body.xmas): a pixel snow cap on the Play button and the market prices board. */
+body.xmas #hBtns .btn:first-child,body.xmas .psign{position:relative}
+body.xmas #hBtns .btn:first-child::before,body.xmas .psign::before{content:"";position:absolute;left:calc(var(--s)*-1);right:calc(var(--s)*-1);bottom:100%;height:calc(var(--s)*2);pointer-events:none;image-rendering:pixelated;
+  background:linear-gradient(#f3f6fa,#f3f6fa) bottom/100% var(--s) no-repeat,repeating-linear-gradient(90deg,transparent 0 var(--s),#f3f6fa 0 calc(var(--s)*4),transparent 0 calc(var(--s)*6))}
+body.xmas .psign::before{bottom:calc(100% + var(--f)*3)}
+/* V5.30 search pages: explainer text on the types-of-goods pages (body text, bulleted lists) */
+.sp-text ul.sp-list{margin:0 0 12px;padding-left:1.3em;list-style:square}.sp-list li{margin:0 0 8px}
+.sp-text .sp-tier{display:inline;margin-right:4px}
+/* V5.30: static pages have no data-screen, so the game's "hide the footer off the home screen" rule hid their footer links */
+body.sp .foot{display:block;max-width:calc(760px - 2*max(4vw,14px))}
+/* V5.31 one-line "like Krillion" summary under the home heading and at the top of How to play */
+.ticketP .kline{margin:-2px 0 10px;font-size:14px;line-height:1.45;color:var(--cream)}
+.sp-lede{color:var(--cream);font-weight:700}
+/* V5.32: Settings is a side panel that slides in from the right (full width on phones). */
+dialog.set-drawer{position:fixed;inset:0 0 0 auto;margin:0;width:min(440px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;overflow:auto;box-sizing:border-box;background-color:#101720;color:var(--cream);padding:16px;animation:setIn .22s ease-out}
+dialog.set-drawer::backdrop{background:#000a}
+.set-drawer .ph{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.set-drawer h2{margin:0;font-size:18px;color:var(--amber)}
+.set-drawer #setClose{min-height:44px;padding:0 6px;font:14px/1 var(--px);letter-spacing:.1em}
+.set-drawer>.dim{margin:6px 0 0;font-size:13px}
+.set-drawer .v4-grid{grid-template-columns:1fr}
+@keyframes setIn{from{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){dialog.set-drawer{animation:none}}
+body.v4-reduced dialog.set-drawer{animation:none}
+/* V5.33 Class mode: projector-friendly. Full width, big type, solid panels over the busy art, calm sky (no animation). */
+.ticketP .hclass{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}.ticketP .hclass b{color:var(--cream);font-weight:600}
+body[data-screen=class] .scene{--sh:88px}
+body[data-screen=class] .scene .handHome{top:auto;bottom:6px}
+body[data-screen=class] .tape{animation-play-state:paused!important}
+body[data-screen=class] .wrap{max-width:1600px}
+.classm[hidden]{display:none}
+.classm .panel{margin-bottom:16px}
+.classm .ph h1,.classm .ph h2{margin:0;font:inherit;letter-spacing:inherit;color:inherit}
+.classm .ph h1{font-size:clamp(18px,2vw,26px)}
+.classm .ph>span{font-size:clamp(14px,1.4vw,20px)}
+.classm .clede{margin:0 0 16px;font-size:clamp(16px,1.6vw,22px);line-height:1.45;color:var(--cream);max-width:70ch}
+.classm .cbook{margin:4px 0 12px}
+#cSetup{display:block;margin:0}
+.cgrp{border:0;margin:0 0 6px;padding:0}.cgrp legend{padding:0;margin:0 0 8px;font:15px/1.2 var(--px);letter-spacing:.125em;color:var(--amber)}
+.cgrp .togs{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.cgrp .tog small{margin-left:auto}
+.cbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:0 0 10px;font:clamp(16px,1.6vw,22px)/1.2 var(--px);letter-spacing:.1em;color:var(--cream)}
+.cbar>span{background:#000;border:2px solid var(--line);padding:8px 12px}.cbar b{color:var(--amber)}
+.cbar .link{background:var(--board,#000);padding:0 10px;border:2px solid #6b4b22;color:var(--cream)}
+.cboard .cprompt{margin:0;padding:4px 0 8px 14px;border-left:4px solid var(--amberD);font:400 clamp(26px,4.6vw,64px)/1.3 'Pixelify Sans',var(--tx);color:var(--cream);text-wrap:balance;-webkit-font-smoothing:none}
+.cclock{font-size:clamp(22px,3vw,44px)!important;color:var(--cream)}.cclock.low{color:var(--red)}
+.cform{margin:0 0 4px}.cform input{font-size:clamp(18px,2.2vw,30px)}.cform .btn{min-height:clamp(56px,5vw,72px);font-size:clamp(16px,1.6vw,22px)}
+.cfb{font-size:clamp(16px,1.8vw,24px);min-height:1.5em;margin:0 0 12px;padding:10px 12px;background:#000;color:var(--cream)}
+.cfb.miss{color:#ff7a70}.cfb.way{color:var(--amber)}
+.clist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.clist li{display:grid;grid-template-columns:max-content minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:8px 10px;background:#0b1017;border-left:4px solid var(--c,var(--line));font-size:clamp(17px,2vw,28px);color:var(--cream)}
+.clist li b{font:clamp(16px,1.8vw,26px)/1 var(--px);color:var(--c)}.clist small{color:var(--muted);font-size:.7em}
+.clist .tag{font-size:clamp(13px,1.2vw,18px)}
+.clist .cempty{display:block;border-left-color:var(--line);color:var(--muted);font-size:clamp(15px,1.5vw,20px)}
+.cgot .tried{margin:10px 0 0;font-size:clamp(15px,1.5vw,20px);list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px}
+.cgot .tried li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}.cgot .tried .why{color:var(--muted);font-size:.8em}
+.cact .btn{font-size:clamp(16px,1.6vw,22px);min-height:clamp(52px,4.6vw,68px)}
+.cans .tiers li{font-size:clamp(16px,1.8vw,26px);line-height:1.45;color:var(--cream)}
+.cans .tiers .tag{font-size:clamp(14px,1.3vw,20px)}
+.cbig{margin:0 0 6px;font:clamp(20px,2.4vw,32px)/1 var(--px);letter-spacing:.1em;color:var(--cream)}.cbig b{font-size:clamp(56px,9vw,128px);color:var(--amber);margin-right:10px}
+.cends{margin:0 0 16px;padding-left:1.6em;display:grid;gap:8px;font-size:clamp(15px,1.6vw,22px);color:var(--cream)}
+.cends li{padding:6px 0;border-top:1px dashed #29333f}.cends li span{display:block}.cends b{color:var(--amber);margin-right:10px}.cends small{color:var(--muted)}
+@media(max-width:480px){.clist li{grid-template-columns:minmax(0,1fr) auto}.clist li .tag{grid-column:1/-1;justify-self:start}}

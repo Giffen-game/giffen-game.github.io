@@ -370,6 +370,19 @@ test('done: one Analytics Engine data point (date only), no KV write, nothing ab
   eq(A.pts, [{ blobs: ['done', today()], doubles: [1], indexes: [today()] }]);
   eq(store.puts, 0, 'KV writes'); eq(s.calls.length, 0, 'model calls');
 });
+// V5.33: Class mode checks are tagged so the owner can see their use: one 'class' point per check (cached or not),
+// the model call's 'ai' point carries 'class', and the stored verdict's metadata says so. Other checks are unchanged.
+test('class mode: checks are counted and tagged; ordinary checks are not', async () => {
+  const A = ae(), store = kv(), s = setup({ env: { STATS: A }, kvStore: store, model: () => ({ verdict: 'new', id: null }) });
+  eq((await s.send({ ...ask('expectations of future prices'), m: 'class' })).j, { verdict: 'new', id: null });
+  eq((await s.send({ ...ask('expectations of future prices'), m: 'class' })).j, { verdict: 'new', id: null, cached: true });
+  await s.send(ask('consumer confidence'));
+  const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+  eq(A.pts.filter(p => p.blobs[0] === 'class').length, 2, 'class points');
+  eq(A.pts.filter(p => p.blobs[0] === 'ai').map(p => p.blobs), [['ai', d, 'class'], ['ai', d, '']]);
+  const log = (await (await W.fetch(new Request('https://w.test/log', { headers: { authorization: 'Bearer ' + 'k'.repeat(20) } }), { ...s.env, ADMIN_KEY: 'k'.repeat(20) })).json()).items;
+  eq(log.map(x => [x.answer, x.mode || '']).sort(), [['consumer confidence', ''], ['expectations of future prices', 'class']]);
+});
 test('done: plain-text body is accepted (no CORS preflight from the game)', async () => {
   const A = ae(), s = setup({ env: { STATS: A } });
   const r = await W.fetch(new Request('https://w.test/done', { method: 'POST', headers: { origin: ORIGIN, 'content-type': 'text/plain', 'cf-connecting-ip': '1.2.3.5' }, body: JSON.stringify({ d: today() }) }), s.env);
@@ -409,10 +422,70 @@ test('done: without the Analytics Engine binding it answers {ok:false} and still
   const store = kv(), s = setup({ kvStore: store });
   eq((await done(s, { d: today() })).j, { ok: false }); eq(store.puts, 0);
 });
-test('done: per-IP rate limit applies', async () => {
-  const A = ae(), s = setup({ env: { STATS: A, RATE_PER_MIN: 3 } });
+test('done: per-IP rate limit applies (V5.34: its own allowance, PING_PER_MIN)', async () => {
+  const A = ae(), s = setup({ env: { STATS: A, PING_PER_MIN: 3 } });
   for (let i = 0; i < 5; i++) await done(s, { d: today() });
   eq(A.pts.length, 3);
+});
+// V5.34: a class on one school connection: answer checks used up the 12-a-minute allowance and finishes were refused.
+test('done (V5.34): answer checks do not use up the stats allowance, and 30 finishes from one address in a minute all count', async () => {
+  const A = ae(), s = setup({ env: { STATS: A } });
+  for (let i = 0; i < 14; i++) await s.send(ask('answer ' + i));
+  for (let i = 0; i < 30; i++) eq((await done(s, { d: today() })).j, { ok: true });
+  eq(A.pts.filter(p => p.blobs[0] === 'done').length, 30);
+});
+// V5.34: exact counts in D1. A stand-in for D1 on Node's built-in SQLite.
+async function d1() {
+  process.removeAllListeners('warning'); const { DatabaseSync } = await import('node:sqlite'); const db = new DatabaseSync(':memory:');
+  const st = (q, args = []) => ({ bind: (...a) => st(q, a), _run() { return db.prepare(q).run(...args); }, async run() { return this._run(); },
+    async all() { return { results: db.prepare(q).all(...args) }; }, async first(c) { const r = db.prepare(q).get(...args); return r ? (c ? r[c] : r) : null; } });
+  return { db, prepare: q => st(q), async batch(list) { db.exec('BEGIN'); try { for (const x of list) x._run(); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; } } };
+}
+const LDN = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+test('done (V5.34): with D1 bound every finish is counted exactly (one counter per kind, day and band), alongside Analytics Engine', async () => {
+  const A = ae(), DB = await d1(), s = setup({ env: { STATS: A, DB } }), d = today();
+  for (let i = 0; i < 3; i++) eq((await done(s, { d, s: 345, t: [0, 1, 2, 3, 4, 5, 5], k: 9 })).j, { ok: true });
+  await done(s, { d, s: 120, t: [1, 1, 1, 1, 1, 1, 1], k: 1 }); await done(s, { d, e: 'start' });
+  const rows = DB.db.prepare('SELECT * FROM counts ORDER BY kind, a, b').all().map(r => [r.kind, r.a, r.b, r.n, r.total, r.top]);
+  eq(rows.filter(r => r[0] === 'done'), [['done', '1', '100-199', 1, 120, 120], ['done', '7-29', '300-399', 3, 1035, 345]]);
+  eq(rows.filter(r => r[0] === 'tier' && r[1] === '0'), [['tier', '0', '0', 3, 0, 0], ['tier', '0', '1', 1, 0, 0]]);
+  eq(rows.filter(r => r[0] === 'tier').reduce((n, r) => n + r[3], 0), 28, 'seven prompt rows per finish');
+  eq(rows.find(r => r[0] === 'start'), ['start', '', '', 1, 0, 0]);
+  eq(DB.db.prepare("SELECT v FROM meta WHERE k = 'since'").get().v, LDN());
+  eq(A.pts.length, 4 * 8 + 1, 'Analytics Engine still gets every row');
+});
+test('done (V5.34): if the D1 write fails the game is told {ok:false}, so it sends the finish again later', async () => {
+  const DB = await d1(); DB.batch = async () => { throw new Error('D1 down'); };
+  const s = setup({ env: { STATS: ae(), DB } });
+  eq((await done(s, { d: today() })).j, { ok: false });
+});
+test('class mode and ai counter (V5.34): also counted exactly in D1', async () => {
+  const DB = await d1(), s = setup({ env: { DB }, model: () => ({ verdict: 'new', id: null }) });
+  await s.send({ ...ask('expectations of future prices'), m: 'class' }); await s.send({ ...ask('expectations of future prices'), m: 'class' }); await s.send(ask('consumer confidence'));
+  const n = (k, a) => DB.db.prepare('SELECT SUM(n) n FROM counts WHERE kind = ?' + (a != null ? ' AND a = ?' : '')).get(...(a != null ? [k, a] : [k])).n;
+  eq([n('class'), n('ai'), n('ai', 'class')], [2, 2, 1]);
+});
+test('board-count (V5.34): only the leaderboard Worker (service binding, no Origin) may add a board entry; it is counted in D1', async () => {
+  const DB = await d1(), s = setup({ env: { DB } }), d = today();
+  const call = (body, url = 'https://checker/board-count', headers = {}) => W.fetch(new Request(url, { method: 'POST', headers, body: JSON.stringify(body) }), s.env, {});
+  eq((await call({ d, s: 410 })).status, 200); eq((await call({ d, s: 45 })).status, 200);
+  eq((await call({ d, s: 45 }, 'https://giffen-checker.example.workers.dev/board-count')).status, 403);
+  eq((await call({ d, s: 45 }, undefined, { origin: ORIGIN })).status, 403);
+  for (const b of [{ d: '2020-01-01', s: 1 }, { d, s: -1 }, { d, s: '9' }, {}]) eq((await call(b)).status, 400);
+  eq(DB.db.prepare("SELECT n, total, top FROM counts WHERE kind = 'join'").get(), { n: 2, total: 455, top: 410 });
+});
+test('stats (V5.34): from the day after D1 started, its exact rows replace the sampled ones; older days stay from Analytics Engine', async () => {
+  const DB = await d1(), s = setup({ env: { CF_ACCOUNT_ID: 'a', CF_API_TOKEN: 't', DB } });
+  DB.db.exec("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL); CREATE TABLE IF NOT EXISTS counts (kind TEXT NOT NULL, day TEXT NOT NULL, a TEXT NOT NULL, b TEXT NOT NULL, n INTEGER NOT NULL, total INTEGER NOT NULL, top INTEGER NOT NULL, PRIMARY KEY (kind, day, a, b))");
+  DB.db.exec("INSERT INTO meta VALUES ('since', '2026-12-18'); INSERT INTO counts VALUES ('done', '2026-12-18', '1', '400-499', 1, 410, 410), ('done', '2026-12-19', '1', '400-499', 5, 2100, 485), ('tier', '2026-12-19', '0', '3', 5, 0, 0)");
+  const f0 = globalThis.fetch;
+  globalThis.fetch = async (url, init) => String(url).includes('analytics_engine') ? new Response(JSON.stringify({ data: [
+    { kind: 'done', day: '2026-12-19', a: '1', b: '400-499', n: 2, total: 820, top: 410 }, { kind: 'done', day: '2026-12-18', a: '1', b: '400-499', n: 4, total: 1640, top: 410 },
+    { kind: 'done', day: '2026-12-17', a: '1', b: '400-499', n: 6, total: 2460, top: 410 }] })) : f0(url, init);
+  const r = await s.send(null, { method: 'GET', path: '/stats', headers: ADMIN }); globalThis.fetch = f0;
+  eq(r.j.exactFrom, '2026-12-19');
+  eq(r.j.days, [{ day: '2026-12-19', completed: 5 }, { day: '2026-12-18', completed: 4 }, { day: '2026-12-17', completed: 6 }]);
+  eq(r.j.rows.find(x => x[0] === 'tier'), ['tier', '2026-12-19', '0', '3', 5, 0, 0]);
 });
 test('stats: needs ADMIN_KEY; returns completions per London day from the Analytics Engine SQL API', async () => {
   const s = setup({ env: { CF_ACCOUNT_ID: 'acc123', CF_API_TOKEN: 'tok456' } }), sql = [];
@@ -425,7 +498,7 @@ test('stats: needs ADMIN_KEY; returns completions per London day from the Analyt
   eq(r.j.days, [{ day: '2026-12-05', completed: 41 }, { day: '2026-12-06', completed: 57 }]);
   eq(r.j.rows[1], ['done', '2026-12-05', '1', '200-299', 11, 2750, 290]); eq(r.j.rows[2][0], 'start'); eq(r.j.aiToday, 0);
   eq([sql.length, sql[0].url, sql[0].auth], [1, 'https://api.cloudflare.com/client/v4/accounts/acc123/analytics_engine/sql', 'Bearer tok456']);
-  if (!/FROM giffen_dailies/.test(sql[0].body) || !/GROUP BY kind, day/.test(sql[0].body) || !/SUM\(_sample_interval\)/.test(sql[0].body)) throw new Error(sql[0].body);
+  if (!/FROM giffen_dailies/.test(sql[0].body) || !/GROUP BY kind, day/.test(sql[0].body) || !/SUM\(_sample_interval\)/.test(sql[0].body) || !/ORDER BY day DESC/.test(sql[0].body)) throw new Error(sql[0].body);
   globalThis.fetch = f0;
 });
 test('stats: without the account settings it says what is missing (no secrets echoed)', async () => {
@@ -445,7 +518,7 @@ test('traffic: needs ADMIN_KEY; asks Cloudflare GraphQL for Web Analytics of gif
   const r = await s.send(null, { method: 'GET', path: '/traffic', headers: ADMIN }); G.restore();
   eq(r.j.days, [{ day: '2026-07-02', visits: 3, views: 7 }, { day: '2026-12-05', visits: 6, views: 15 }]);
   const q = G.calls.find(c => /datetimeHour/.test(c.b.query));
-  eq([G.calls.length, q.auth, q.b.variables.account, q.b.variables.host], [2, 'Bearer tok456', 'acc123', 'giffen-game.github.io']);
+  eq([G.calls.length, q.auth, q.b.variables.account, q.b.variables.host], [3, 'Bearer tok456', 'acc123', 'giffen-game.github.io']);
   if (!/rumPageloadEventsAdaptiveGroups/.test(q.b.query) || !/requestHost/.test(q.b.query) || !/datetimeHour/.test(q.b.query)) throw new Error(q.b.query);
   if (Date.parse(q.b.variables.until) - Date.parse(q.b.variables.since) > 32 * 86400000) throw new Error('more than ~31 days asked');
 });
@@ -464,6 +537,19 @@ test('traffic (V5.17): also returns top sources, devices and countries; if that 
   G = gql(b => /refererHost/.test(b.query) ? { data: null, errors: [{ message: 'unknown field' }] } : { data: { viewer: { accounts: [day] } } });
   r = await s.send(null, { method: 'GET', path: '/traffic', headers: ADMIN }); G.restore();
   eq([r.status, r.j.days.length, r.j.breakdownError, 'sources' in r.j], [200, 1, 'unknown field', false]);
+});
+test('traffic (V5.34): the last 7 days and each window\'s total come from a separate query; if it fails, the 31-day lists still come back', async () => {
+  const s = setup({ env: { CF_ACCOUNT_ID: 'acc123', CF_API_TOKEN: 'tok456' } }), day = { rows: [] }, src = [{ count: 9, sum: { visits: 3 }, dimensions: { name: 'www.tiktok.com' } }];
+  const lists = { sources: src, devices: [], countries: [] };
+  let G = gql(b => /w7total/.test(b.query) ? { data: { viewer: { accounts: [{ total: [{ count: 50, sum: { visits: 40 } }], w7total: [{ count: 12, sum: { visits: 10 } }], w7sources: src, w7devices: [], w7countries: [] }] } } }
+    : /refererHost/.test(b.query) ? { data: { viewer: { accounts: [lists] } } } : { data: { viewer: { accounts: [day] } } });
+  let r = await s.send(null, { method: 'GET', path: '/traffic', headers: ADMIN }); G.restore();
+  const x = G.calls.find(c => /w7total/.test(c.b.query)).b.variables;
+  eq(Math.round((Date.parse(x.until) - Date.parse(x.since7)) / 86400000), 7);
+  eq([r.j.total, r.j.w7.total, r.j.w7.sources.length, r.j.sources.length], [{ visits: 40, views: 50 }, { visits: 10, views: 12 }, 1, 1]);
+  G = gql(b => /w7total/.test(b.query) ? { data: null, errors: [{ message: 'no' }] } : /refererHost/.test(b.query) ? { data: { viewer: { accounts: [lists] } } } : { data: { viewer: { accounts: [day] } } });
+  r = await s.send(null, { method: 'GET', path: '/traffic', headers: ADMIN }); G.restore();
+  eq([r.status, r.j.sources.length, 'w7' in r.j, 'breakdownError' in r.j], [200, 1, false, false]);
 });
 test('log (V5.17): the stats page may read /log from the site with the admin key (CORS for the site only)', async () => {
   const s = setup();
@@ -494,6 +580,61 @@ test('failed keys: 5 wrong keys from one address lock it out for 15 minutes (eve
   const G = gql(() => ({ data: { viewer: { accounts: [{ rows: [] }] } } }));
   const other = await s.send(null, { method: 'GET', path: '/traffic', headers: { ...ADMIN, 'cf-connecting-ip': '9.9.9.9' } }); G.restore();
   eq(other.status, 200);
+});
+// V5.35: with the real bank.json, every batch-6 ruled-out answer is "wrong" in every revision even when KV holds a stored "new",
+// and the model is never called. (Batch-6 additions and spellings are matched by the game itself, so they never reach the checker.)
+test('review batch 6 (V5.35): ruled-out answers override stored "new" verdicts in every revision, with the real bank.json', async () => {
+  const real = JSON.parse(readFileSync(new URL('../bank.json', import.meta.url), 'utf8')), CASES = (await import('./cases.js')).default;
+  const i = CASES.AI_BLOCKED.findIndex(([id, a]) => id === 85 && a === 'no trade unions'), pairs = CASES.AI_BLOCKED.slice(i);
+  if (i < 0 || pairs.length !== 47) throw new Error('batch-6 block list not found: ' + pairs.length);
+  const store = kv(), s = setup({ kvStore: store, env: { RATE_PER_MIN: 100000 }, model: () => ({ verdict: 'new', id: null }) }), f0 = globalThis.fetch;
+  globalThis.fetch = async (url, init) => String(url) === BANK_URL ? new Response(JSON.stringify(real)) : f0(url, init);
+  let n = 0;
+  try { for (const [id, a] of pairs) for (const rev of ['4', '5', '6']) { const e = real.revs[rev].find(x => x.id === id); if (!e) continue;
+    await store.put(`v:${rev}:${id}:${e.h}:${M.norm(a)}`, JSON.stringify({ verdict: 'new', id: null }));
+    const r = await s.send({ rev: +rev, id, h: e.h, a }); n++;
+    if (r.j.verdict !== 'wrong') throw new Error(`${rev}/${id} "${a}" -> ${JSON.stringify(r.j)}`); }
+    // Control: an answer that isn't ruled out still gets its stored verdict, so the checks above aren't passing by accident.
+    const c = real.revs['6'].find(x => x.id === 256); await store.put(`v:6:256:${c.h}:${M.norm('members-only climbing wall')}`, JSON.stringify({ verdict: 'new', id: null }));
+    eq((await s.send({ rev: 6, id: 256, h: c.h, a: 'members-only climbing wall' })).j, { verdict: 'new', id: null, cached: true }, 'control'); }
+  finally { globalThis.fetch = f0; }
+  eq(s.calls.length, 0, 'model calls'); if (n < 47) throw new Error('only ' + n + ' checked');
+});
+// V5.36, V5.37: the stats page's Google tab reads /search, which signs in as the owner's Google account (refresh token) and asks Search Console.
+const GENV = { GSC_CLIENT_ID: 'cid.apps.googleusercontent.com', GSC_CLIENT_SECRET: 'csecret', GSC_REFRESH_TOKEN: '1//refresh' };
+function gsc(handler, token = () => ({ access_token: 'gtok', expires_in: 3600 })) { const f0 = globalThis.fetch, calls = []; globalThis.fetch = async (url, init = {}) => { url = String(url);
+  if (url === 'https://oauth2.googleapis.com/token') { calls.push({ token: Object.fromEntries(new URLSearchParams(init.body)), type: init.headers['content-type'] }); const t = token(); return new Response(JSON.stringify(t), { status: t.error ? 400 : 200 }); }
+  if (url.startsWith('https://searchconsole.googleapis.com/')) { const b = JSON.parse(init.body); calls.push({ url, auth: init.headers.authorization, b }); const [st, out] = handler(b); return new Response(JSON.stringify(out), { status: st }); }
+  return f0(url, init); }; return { calls, restore: () => { globalThis.fetch = f0; } }; }
+test('search (V5.37): needs ADMIN_KEY; swaps the owner\'s refresh token for an access token; returns days, top searches and top pages', async () => {
+  const s = setup({ env: GENV });
+  const G = gsc(b => [200, { rows: b.dimensions[0] === 'date' ? [{ keys: ['2026-12-16'], clicks: 3, impressions: 120, ctr: 0.025, position: 8.04 }]
+    : b.dimensions[0] === 'query' ? [{ keys: ['giffen game'], clicks: 2, impressions: 40, position: 1.26 }] : [{ keys: ['https://giffen-game.github.io/answers/'], clicks: 1, impressions: 70, position: 12 }] }]);
+  eq((await s.send(null, { method: 'GET', path: '/search' })).status, 401);
+  const r = await s.send(null, { method: 'GET', path: '/search?days=7', headers: ADMIN });
+  const r2 = await s.send(null, { method: 'GET', path: '/search?days=999', headers: ADMIN }); G.restore();
+  eq([r.status, r.r.headers.get('access-control-allow-origin')], [200, ORIGIN]);
+  eq(r.j, { site: 'https://giffen-game.github.io/', days: [{ day: '2026-12-16', clicks: 3, impressions: 120, position: 8 }], queries: [{ name: 'giffen game', clicks: 2, impressions: 40, position: 1.3 }], pages: [{ name: 'https://giffen-game.github.io/answers/', clicks: 1, impressions: 70, position: 12 }] });
+  const tok = G.calls.filter(c => c.token), q = G.calls.filter(c => c.url);
+  eq(tok.length, 1, 'the access token is kept between requests');
+  eq([tok[0].type, tok[0].token], ['application/x-www-form-urlencoded', { grant_type: 'refresh_token', client_id: 'cid.apps.googleusercontent.com', client_secret: 'csecret', refresh_token: '1//refresh' }]);
+  eq([q[0].url, q[0].auth], ['https://searchconsole.googleapis.com/webmasters/v3/sites/https%3A%2F%2Fgiffen-game.github.io%2F/searchAnalytics/query', 'Bearer gtok']);
+  const span = b => Math.round((Date.parse(b.endDate) - Date.parse(b.startDate)) / 86400000) + 1, by = (calls, d) => calls.find(c => c.b.dimensions[0] === d).b;
+  eq([span(by(q.slice(0, 3), 'date')), span(by(q.slice(0, 3), 'query')), span(by(q.slice(0, 3), 'page')), span(by(q.slice(3), 'query'))], [14, 7, 7, 30], 'days asked (an unknown period falls back to 30)');
+  if (JSON.stringify([r.j, r2.j]).includes('csecret') || JSON.stringify([r.j, r2.j]).includes('refresh')) throw new Error('a secret came back to the page');
+});
+test('search (V5.37): without all three secrets it says what to set; a refused sign-in and a refused site are passed on in words, with no secrets', async () => {
+  for (const env of [{}, { ...GENV, GSC_REFRESH_TOKEN: '' }]) { const s = setup({ env }); const r = await s.send(null, { method: 'GET', path: '/search', headers: ADMIN }); eq([r.status, r.j.error], [503, 'setup']); }
+  let s = setup({ env: GENV }), G = gsc(() => [200, {}], () => ({ error: 'invalid_grant', error_description: 'Token has been expired or revoked.' }));
+  let r = await s.send(null, { method: 'GET', path: '/search', headers: ADMIN }); G.restore();
+  eq([r.status, r.j.error, r.j.stage, r.j.detail, G.calls.some(c => c.url)], [502, 'google', 'sign-in', 'invalid_grant: Token has been expired or revoked.', false]);
+  s = setup({ env: GENV }); G = gsc(() => [403, { error: { code: 403, message: "User does not have sufficient permission for site 'https://giffen-game.github.io/'." } }]);
+  r = await s.send(null, { method: 'GET', path: '/search', headers: ADMIN }); G.restore();
+  eq([r.status, r.j.error, r.j.status, /sufficient permission/.test(r.j.detail), r.j.site, 'stage' in r.j], [502, 'google', 403, true, 'https://giffen-game.github.io/', false]);
+  if (/csecret|refresh/.test(JSON.stringify(r.j))) throw new Error('a secret came back to the page');
+  s = setup({ env: GENV }); G = gsc(() => [200, {}]);
+  r = await s.send(null, { method: 'GET', path: '/search', headers: ADMIN }); G.restore();
+  eq([r.status, r.j.days, r.j.queries], [200, [], []], 'no data yet');
 });
 export async function run() {
   const out = [], realFetch = globalThis.fetch;

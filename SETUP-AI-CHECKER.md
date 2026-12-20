@@ -101,9 +101,71 @@ Open https://giffen-game.github.io/stats.html and enter your ADMIN_KEY. It stays
 
 ## Stats page tabs (V5.17)
 
-The page now has five tabs: Overview, Players, Prompts, Answers and Leaderboard, with a period picker (7, 30 or 90 days). To fill them, after you say "merge":
+The page now has five tabs (V5.36 adds a sixth, Google; see "Google search (V5.37)" below): Overview, Players, Prompts, Answers and Leaderboard, with a period picker (7, 30 or 90 days). To fill them, after you say "merge":
 
 1. Redeploy `worker/ai-checker.js` to `giffen-checker` (same bindings and secrets as now). This adds the richer counts, the visitor sources and lets the page read the new-answer log.
 2. Redeploy the leaderboard from `worker/leaderboard` with `npx wrangler deploy`. Its `wrangler.jsonc` now adds an Analytics Engine binding `STATS` to the same dataset `giffen_dailies`, so past boards are counted.
 
 Nothing new is stored about players: the game sends the date, score, the seven tiers and a streak length, with no id and no answers. Most new numbers start from the day V5.17 goes live.
+
+## Exact stats counts (V5.34)
+
+Analytics Engine keeps a sample, so small numbers on the stats page were off. V5.34 adds exact counts in a small D1 database. After you say "merge":
+
+1. Workers & Pages → D1 → Create database, name it `giffen_stats` (free plan is plenty: about 9 writes per finished Daily).
+2. Worker `giffen-checker` → Settings → Bindings → Add → D1 database: variable name `DB`, database `giffen_stats`. Keep the existing `STATS` and `VERDICTS` bindings.
+3. Redeploy `worker/ai-checker.js` to `giffen-checker` (same bindings and secrets as now). The tables are created by the Worker itself.
+4. Redeploy the leaderboard from `worker/leaderboard` with `npx wrangler deploy`, so board entries are counted exactly too.
+
+Exact counts start the day after the binding is added; the stats page says from which day. Earlier days stay as Cloudflare's sample. Nothing new is stored about players.
+
+On the stats page, "Don’t count this device" stops that browser's plays and visits being counted (use it on each phone or computer you play on).
+
+## Google search (V5.37)
+
+The stats page has a **Google** tab: what people searched on Google before they found Giffen, how often Giffen was shown in the results, how often it was clicked, and its average position. The numbers come from Google Search Console.
+
+V5.36 used a Google "service account", but Search Console wouldn't accept it as a user ("email not found"). From V5.37 the checker Worker reads Search Console **as you**: you sign in to Google once, allow read-only access to Search Console, and save the result (a "refresh token") in Cloudflare. Nobody needs adding to Search Console. About 20 minutes, all in your own accounts.
+
+**Never paste the client secret or the refresh token into a chat, an email or the repository.** They only go into Google's own pages and Cloudflare.
+
+Use the Google account that **owns** `https://giffen-game.github.io/` in Search Console for every step.
+
+1. **console.cloud.google.com**, project `giffen-stats` (the one you made for V5.36). Check that **Google Search Console API** is still enabled (search for it; it should say "API enabled").
+2. Menu → **Google Auth Platform** (on some screens: **APIs & Services → OAuth consent screen**). If asked, click **Get started**:
+   - **App name:** `Giffen stats`. **User support email** and **contact email:** your own.
+   - **Audience:** **External**.
+   - Finish and **Create**.
+
+   Then open **Audience** and click **Publish app → Confirm**, so it says **In production**. (While an app is in "Testing", Google cancels its sign-ins after 7 days and the tab stops working.) You don't need to send it for verification; it's only for you.
+3. **Clients → Create client**:
+   - **Application type:** **Web application**. **Name:** `giffen-stats-worker`.
+   - **Authorized redirect URIs → Add URI:** `https://developers.google.com/oauthplayground`
+   - **Create**. A box shows the **Client ID** and **Client secret**. Leave it open, or download the JSON, for the next steps.
+4. Open **developers.google.com/oauthplayground** (Google's own tool for this). Click the **gear icon** (top right):
+   - Tick **Use your own OAuth credentials** and paste the **Client ID** and **Client secret** from step 3.
+   - Leave **Access type** on **Offline**. Close the settings box.
+5. On the left, in the box under the list (**Input your own scopes**), type exactly:
+   `https://www.googleapis.com/auth/webmasters.readonly`
+
+   Click **Authorize APIs**. Sign in with the Google account that owns the Search Console property.
+6. Google says **"Google hasn't verified this app"**. That's expected: it's your own app. Click **Advanced → Go to Giffen stats (unsafe)**, then **Continue** to allow "View Search Console data for your verified sites".
+7. Back in the playground, click **Exchange authorization code for tokens**. Copy the **Refresh token** (it usually starts with `1//`). Ignore the access token; it expires within the hour.
+8. Cloudflare → Workers & Pages → `giffen-checker` → **Settings → Variables and Secrets**. Add three, each with **Type: Secret**:
+   - `GSC_CLIENT_ID`: the Client ID from step 3.
+   - `GSC_CLIENT_SECRET`: the Client secret from step 3.
+   - `GSC_REFRESH_TOKEN`: the refresh token from step 7.
+
+   Also **delete the old `GSC_KEY`** secret; it isn't used any more. Click **Deploy**.
+9. Tidy up the V5.36 service account: in Google Cloud → **IAM & Admin → Service accounts**, delete `giffen-stats@giffen-stats.iam.gserviceaccount.com`. Delete the downloaded `.json` key file from V5.36, and the client JSON from step 3 if you downloaded it.
+10. After you say "merge", redeploy `worker/ai-checker.js` to `giffen-checker` (same bindings and secrets as now, plus the three new ones).
+
+Open the stats page's Google tab. Until the steps are done, it says "Not set up yet". If it shows a message from Google:
+- **"Google refused the saved sign-in … invalid_grant"**: the refresh token has expired or was revoked. Redo steps 4 to 7 and replace `GSC_REFRESH_TOKEN`. If this happens again after about a week, the app is still in Testing: redo step 2's **Publish app**. Google also cancels a refresh token that hasn't been used for 6 months, or when you remove the app's access at **myaccount.google.com → Security → Third-party connections**.
+- **"invalid_client"**: `GSC_CLIENT_ID` or `GSC_CLIENT_SECRET` doesn't match step 3. Paste them again.
+- **"does not have sufficient permission"**: the token was made with a Google account that doesn't own the property. Redo steps 5 to 7 signed in as the owner.
+- **"has not been used in project … or it is disabled"**: step 1. Enable the API and wait a few minutes.
+
+To stop it at any time, delete `GSC_REFRESH_TOKEN` in Cloudflare, or remove "Giffen stats" at **myaccount.google.com → Security → Third-party connections**. It can only read Search Console; it can't change anything in your Google account.
+
+Google's numbers are 2 to 3 days behind and use US Pacific days. Searches made by only a few people are left out by Google, so the list of searches adds up to less than the totals. A new site often shows small numbers for its first weeks.
