@@ -1,0 +1,86 @@
+{
+ "look": "week",
+ "wrapped": {
+  "days": [
+   {
+    "date": "2027-01-04",
+    "res": [
+     {
+      "id": 167,
+      "t": 3,
+      "n": "Creating money",
+      "ms": 9100
+     },
+     {
+      "id": 171,
+      "t": 5,
+      "n": "Matthew Rabin",
+      "ms": 7400
+     },
+     {
+      "id": 106,
+      "t": 2,
+      "n": "Market share",
+      "ms": 11800
+     }
+    ]
+   },
+   {
+    "date": "2027-01-05",
+    "res": [
+     {
+      "id": 302,
+      "t": 2,
+      "n": "Democratic control",
+      "ms": 12500
+     },
+     {
+      "id": 211,
+      "t": 1,
+      "n": "Customs union",
+      "ms": 4200
+     }
+    ]
+   },
+   {
+    "date": "2027-01-06",
+    "res": [
+     {
+      "id": 399,
+      "t": 2,
+      "n": "Tourism spending by foreigners",
+      "ms": 6900
+     },
+     {
+      "id": 190,
+      "t": 3,
+      "n": "Crowding out local firms",
+      "ms": 14100
+     }
+    ]
+   }
+  ]
+ },
+ "slides": [
+  {
+   "head": "GIFFEN ▶ YOUR WEEK",
+   "alt": "YOUR WEEK",
+   "body": "<p class=\"kick px\">FIRST WEEK BACK: DONE</p><h1 class=\"px fit\" data-max=\"110\" data-lines=\"4\">Your Giffen Wrapped is ready</h1><p class=\"desc\" style=\"margin-top:28px;font-size:42px\">Your week of Dailies: best answer, rarest tier, fastest answer, streak.</p>"
+  },
+  {
+   "head": "GIFFEN ▶ EXAMPLE CARD",
+   "alt": "EXAMPLE",
+   "body": "<p class=\"kick px\">EXAMPLE CARD (A MADE-UP WEEK)</p>{{wrapped}}"
+  },
+  {
+   "head": "GIFFEN ▶ WHERE TO FIND IT",
+   "alt": "WHERE",
+   "body": "<p class=\"kick px\">WHERE TO FIND YOURS</p><div class=\"list\" data-max=\"50\"><div class=\"row\"><div class=\"tl px\" style=\"color:#f0b56a\">1</div><div class=\"it\">Open Giffen and go to Portfolio</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#f0b56a\">2</div><div class=\"it\">Tap Your Giffen Wrapped</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#f0b56a\">3</div><div class=\"it\">Share it, or screenshot it</div></div></div><p class=\"desc\" style=\"margin-top:22px\">It lives on your device: no account, no sign-up.</p>"
+  },
+  {
+   "head": "GIFFEN ▶ YOUR TURN",
+   "alt": "GIFFEN",
+   "body": "<p class=\"kick px\">YOUR TURN</p><h1 class=\"px fit\" data-max=\"100\" data-lines=\"4\">Comment your rarest tier this week 👇</h1><div class=\"panel\" style=\"margin-top:36px;padding:26px 28px\"><p class=\"px gold\" style=\"font-size:44px;line-height:1.2\">giffen-game.github.io</p><p class=\"desc muted\" style=\"margin-top:12px\">Fresh Wrapped every Monday.</p></div><p class=\"px amber\" style=\"margin-top:30px;font-size:46px\">Search: Giffen game ▶</p>"
+  }
+ ]
+}

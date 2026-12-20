@@ -1,0 +1,10 @@
+POST: Wed 6 Jan 2027, 21:00 (London time)
+FORMAT: Video, 7 s (stitch-behavioural.mp4). Add a trending sound in TikTok Studio.
+WHAT THIS TESTS: Experiment: a challenge that asks for stitches or comments, late-evening slot. Uses a prompt from the 15 Dec Daily, already closed (it isn't back in the Daily until May).
+
+CAPTION (paste this):
+Kahneman and Thaler score 10. 11 behavioural economists on our list score 100. Stitch this with one, or comment it 👇
+#stitch #alevels #economics #behaviouraleconomics #econtok #studytok
+
+PINNED COMMENT (optional):
+Stitch it or comment it: I'll reply with the tier 👇

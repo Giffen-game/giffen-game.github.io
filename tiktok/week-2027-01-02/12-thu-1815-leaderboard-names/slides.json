@@ -1,0 +1,25 @@
+{
+ "look": "daily",
+ "slides": [
+  {
+   "head": "GIFFEN ▶ DAILY LEADERBOARD",
+   "alt": "LEADERBOARD",
+   "body": "<p class=\"kick px\">DAILY LEADERBOARD</p><h1 class=\"px fit\" data-max=\"88\" data-lines=\"4\">Finish the Daily and the board names you:</h1><p class=\"px gold fit\" data-max=\"110\" data-lines=\"2\" style=\"margin-top:34px;text-align:center\">Hawkish Economist</p><p class=\"desc\" style=\"margin-top:20px;text-align:center\">(a random economics name)</p>"
+  },
+  {
+   "head": "GIFFEN ▶ 900 NAMES",
+   "alt": "900 NAMES",
+   "body": "<p class=\"kick px\">30 WORDS × 30 WORDS</p><h1 class=\"px fit\" data-max=\"84\" data-lines=\"2\">Which one are you?</h1><div class=\"list\" data-max=\"52\"><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">#1</div><div class=\"it\">Elastic Bull</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">#2</div><div class=\"it\">Dovish Cartel</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">#3</div><div class=\"it\">Inferior Monopoly</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">#4</div><div class=\"it\">Frugal Farthing</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">#5</div><div class=\"it\">Veblen Merchant</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">#6</div><div class=\"it\">Giffen Firm</div></div></div><p class=\"desc\" style=\"margin-top:22px\">Comment the name you got 👇</p>"
+  },
+  {
+   "head": "GIFFEN ▶ TOP 10",
+   "alt": "TOP 10",
+   "body": "<p class=\"kick px\">HOW THE BOARD WORKS</p><div class=\"list\" data-max=\"46\"><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">TOP 10</div><div class=\"it\">The 10 best scores of the day</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">1ST–3RD</div><div class=\"it\">On the podium</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">COMPARE</div><div class=\"it\">Finishers can compare answers with the top 10</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">PRIVATE?</div><div class=\"it\">Untick the box before you press Play</div></div></div>"
+  },
+  {
+   "head": "GIFFEN ▶ NEW BOARD AT MIDNIGHT",
+   "alt": "GIFFEN",
+   "body": "<p class=\"kick px\">NEW BOARD EVERY MIDNIGHT</p><h1 class=\"px fit\" data-max=\"100\" data-lines=\"4\">Can you make tomorrow's podium?</h1><div class=\"panel\" style=\"margin-top:36px;padding:26px 28px\"><p class=\"px gold\" style=\"font-size:44px;line-height:1.2\">giffen-game.github.io</p><p class=\"desc muted\" style=\"margin-top:12px\">Free, no sign-up. UK time.</p></div><p class=\"px amber\" style=\"margin-top:30px;font-size:46px\">Search: Giffen game ▶</p>"
+  }
+ ]
+}

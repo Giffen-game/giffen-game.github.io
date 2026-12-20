@@ -1,0 +1,25 @@
+{
+ "look": "daily",
+ "slides": [
+  {
+   "head": "GIFFEN ▶ NEW FOR 2027",
+   "alt": "NEW FOR 2027",
+   "body": "<p class=\"kick px\">SINCE 1 JANUARY</p><h1 class=\"px fit\" data-max=\"118\" data-lines=\"4\">The Daily has a new answer list</h1><p class=\"desc\" style=\"margin-top:28px;font-size:42px\">Some of the new answers were typed by players. Swipe for what changed ▶</p>"
+  },
+  {
+   "head": "GIFFEN ▶ WHAT CHANGED",
+   "alt": "WHAT CHANGED",
+   "body": "<p class=\"kick px\">WHAT CHANGED</p><div class=\"list\" data-max=\"46\"><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">NEW</div><div class=\"it\">Answers players typed, checked by hand, now on the list</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">FAIRER</div><div class=\"it\">Some 100s lowered, so Giffen goods stay rare</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">CLEARER</div><div class=\"it\">26 prompts reworded in the A-level specs' own words</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">TOTAL</div><div class=\"it\">8,043 accepted answers across 384 prompts</div></div></div>"
+  },
+  {
+   "head": "GIFFEN ▶ EVERY DAILY NOW",
+   "alt": "EVERY DAILY",
+   "body": "<p class=\"kick px\">EVERY DAILY FROM 1 JAN</p><h1 class=\"px fit\" data-max=\"84\" data-lines=\"2\">7 prompts, a set mix</h1><div class=\"list\" data-max=\"48\"><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">1</div><div class=\"it\">Economic problem</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">2</div><div class=\"it\">Markets and failure</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">2</div><div class=\"it\">Macro and policy</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#39d353\">2</div><div class=\"it\">Wildcards: firms, labour, global, finance, behavioural or development</div></div></div>"
+  },
+  {
+   "head": "GIFFEN ▶ PLAY TODAY",
+   "alt": "GIFFEN",
+   "body": "<p class=\"kick px\">THINK WE MISSED ONE?</p><h1 class=\"px fit\" data-max=\"100\" data-lines=\"4\">Type it in. The checker can still accept it.</h1><div class=\"panel\" style=\"margin-top:36px;padding:26px 28px\"><p class=\"px gold\" style=\"font-size:44px;line-height:1.2\">giffen-game.github.io</p><p class=\"desc muted\" style=\"margin-top:12px\">Free, no sign-up. New Daily at midnight, UK time.</p></div><p class=\"px amber\" style=\"margin-top:30px;font-size:46px\">Search: Giffen game ▶</p>"
+  }
+ ]
+}

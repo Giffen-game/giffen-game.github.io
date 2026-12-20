@@ -1,0 +1,10 @@
+POST: Tue 5 Jan 2027, 07:30 (London time)
+FORMAT: Video, 6.5 s, loops (loop-fancy-10.mp4). Add a trending sound in TikTok Studio.
+WHAT THIS TESTS: Experiment: 6-second loop with an argument-starting fact (the fancy answer scores 10), at the 7:30am commute slot.
+
+CAPTION (paste this):
+The fancy answer scored 10 😳 The 100-pointer is the same theory. Explain why in the comments 👇
+#alevels #economics #labourmarket #econtok #studytok
+
+PINNED COMMENT (optional):
+Hint: efficiency wage theory says paying above the market wage can make shirking more costly for workers 👀

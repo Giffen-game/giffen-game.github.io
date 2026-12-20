@@ -1,0 +1,25 @@
+Giffen TikTok week 2-8 January 2027. Times are London time (GMT). Each folder has the file(s) to upload and caption.txt
+(caption, hashtags, time, what the post tests, an optional pinned comment). Add a trending sound to every post in TikTok Studio.
+slides.json in a folder is the source of its slides (remake with: node tools/tiktok-cards.js <folder>); don't upload it.
+
+Sat 2 Jan 10:15  01  slideshow (4)  The Daily has a new answer list                      [gap: new answer bank]
+Sat 2 Jan 21:00  02  video 6 s      "Someone really typed this": Grazing, ruled out      [experiment: loop + real wrong answer]
+Sun 3 Jan 16:00  03  slideshow (4)  This week in Giffen, 4-10 Jan                        [proven: this week]
+Sun 3 Jan 21:00  04  video 6.5 s    POV: first econ lesson back                          [experiment: meme]
+Mon 4 Jan 07:30  05  slideshow (4)  Teachers: a 5-minute starter (Class mode)            [experiment: teacher angle]
+Mon 4 Jan 16:30  06  slideshow (13) Guess the tier: 10 points or 100?                    [proven: guess the tier]
+Tue 5 Jan 07:30  07  video 6.5 s    The fancy answer scores 10                           [experiment: loop]
+Tue 5 Jan 18:15  08  slideshow (6)  Mock revision: Name a role of a commercial bank      [proven: one prompt]
+Wed 6 Jan 16:00  09  slideshow (3)  12 A-level econ diagrams, ranked                     [experiment: tier list]
+Wed 6 Jan 21:00  10  video 7 s      Stitch this with a 100-point answer                  [experiment: stitch/duet]
+Thu 7 Jan 07:30  11  video 8.5 s    100-point answers for mocks, Part 1                  [experiment: series]
+Thu 7 Jan 18:15  12  slideshow (4)  Finish the Daily and the board names you             [gap: leaderboard]
+Fri 8 Jan 07:30  13  video 9 s      100-point answers for mocks, Part 2                  [experiment: series]
+Fri 8 Jan 17:00  14  slideshow (4)  Your Giffen Wrapped is ready                         [gap: Wrapped]
+
+Spoilers: the Guess the tier (06) and one-prompt (08) answers are only from Dailies that have already closed (1-19 Dec). The other
+prompts shown (02, 05, 07, 10, 11, 13) aren't back in the Daily until at least late March 2027. No 2027 Daily answers are shown.
+Remake: 03 node tools/tiktok-week.js 2027-01-04 | 06 node tools/tiktok-guess.js 2026-12-19 --mix --post 2027-01-04 --days 90
+08 node tools/tiktok-prompt.js --id 167 --series "Mock revision" --post 2027-01-05 | videos: node tools/tiktok-video/make.cjs <scene>
+(loop-grazing, meme-two-weeks-off, loop-fancy-10, stitch-behavioural, series-1-moral-hazard, series-2-adverse-selection).
+Generators write to tiktok/week, tiktok/guess and tiktok/prompt; move the slides into the folder here.

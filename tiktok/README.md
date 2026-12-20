@@ -19,3 +19,7 @@ Reels and Shorts: `node tools/tiktok-export.js <slide folder> [seconds per slide
 Trophies: `node tools/tiktok-achievements.js` writes `tiktok/achievements/` (16 trophies from `achievements.json`).
 Giffen Wrapped: `node tools/tiktok-wrapped.js <stats.json> [out dir]` with real numbers from the stats page only (`{"monday", "completions": {date: n}, "visits", "views"}`); it refuses anything missing or not a whole number.
 A week of drafts: `node tools/tiktok-drafts.js drafts/week-YYYY-MM-DD.schedule.json` builds `drafts/week-YYYY-MM-DD/` (one folder per post: slides, caption.txt, pinned.txt, sound.txt; README.md checklist) and the zip. Each generator runs with `--post <its day>`, so spoiler guards count from the posting day.
+Card slideshows: `node tools/tiktok-cards.js <folder>` renders `<folder>/slides.json` (`{look, slides: [{head, alt, body}]}`, body in HTML) in the house style with the same safe-zone check; `{{wrapped}}` in a body is the game's real Wrapped card for the example week in `wrapped`.
+Guess the tier made weeks ahead: `--days N` widens the spoiler guard (default 7) and `--mix` draws from every already-played prompt that passes it, for when no single Daily can.
+Short loop videos: `scenes/_beats.js` (`BEATS`): hook and prompt from frame 0, answers landing with real scores, an optional stamp, a note line and a CTA, 6-9 s.
+Week of 2-8 Jan 2027: `tiktok/week-2027-01-02/` (schedule.txt lists the posts).

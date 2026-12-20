@@ -1,0 +1,25 @@
+{
+ "look": "prompt",
+ "slides": [
+  {
+   "head": "GIFFEN ▶ FOR TEACHERS",
+   "alt": "FOR TEACHERS",
+   "body": "<p class=\"kick px\">FIRST LESSON BACK?</p><h1 class=\"px fit\" data-max=\"104\" data-lines=\"4\">A 5-minute economics starter</h1><p class=\"desc\" style=\"margin-top:28px;font-size:42px\">One board. The whole class. No phones, accounts or downloads.</p>"
+  },
+  {
+   "head": "GIFFEN ▶ CLASS MODE",
+   "alt": "CLASS MODE",
+   "body": "<p class=\"kick px\">HOW CLASS MODE WORKS</p><div class=\"list\" data-max=\"48\"><div class=\"row\"><div class=\"tl px\" style=\"color:#7fd6ff\">1</div><div class=\"it\">Open Class mode on the board</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#7fd6ff\">2</div><div class=\"it\">Pick 3, 5 or 7 prompts: Micro, Macro or both</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#7fd6ff\">3</div><div class=\"it\">Students call out answers. You type them in.</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#7fd6ff\">4</div><div class=\"it\">Rarer right answers score more: 10 up to 100</div></div></div>"
+  },
+  {
+   "head": "GIFFEN ▶ TRY ONE",
+   "alt": "TRY ONE",
+   "body": "<p class=\"kick px\">TRY ONE WITH YOUR CLASS</p><p class=\"px\" style=\"font-size:40px;line-height:1.3;margin-top:14px\">Name a motive for a merger or takeover.</p><div class=\"list\" data-max=\"46\"><div class=\"row\"><div class=\"tl px\" style=\"color:#f0b56a\">25 PTS</div><div class=\"it\">Growth</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#7fd6ff\">45 PTS</div><div class=\"it\">Synergies</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#ff8ad8\">70 PTS</div><div class=\"it\">Asset stripping</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#ffd84a\">100 PTS</div><div class=\"it\">Empire building</div></div></div><p class=\"desc\" style=\"margin-top:22px\">Then ask a pair to explain the 100.</p>"
+  },
+  {
+   "head": "GIFFEN ▶ CLASSROOM",
+   "alt": "CLASSROOM",
+   "body": "<p class=\"kick px\">FREE FOR CLASSES</p><h1 class=\"px fit\" data-max=\"96\" data-lines=\"3\">Send this to your econ teacher</h1><div class=\"panel\" style=\"margin-top:36px;padding:26px 28px\"><p class=\"px gold\" style=\"font-size:34px;line-height:1.2;overflow-wrap:anywhere\">giffen-game.github.io/classroom</p><p class=\"desc muted\" style=\"margin-top:12px\">Fan-made. Not affiliated with any exam board.</p></div><p class=\"px amber\" style=\"margin-top:30px;font-size:46px\">Search: Giffen game ▶</p>"
+  }
+ ]
+}

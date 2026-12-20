@@ -1,0 +1,20 @@
+{
+ "look": "week",
+ "slides": [
+  {
+   "head": "GIFFEN ▶ HOT TAKE",
+   "alt": "HOT TAKE",
+   "body": "<p class=\"kick px\">HOT TAKE</p><h1 class=\"px fit\" data-max=\"110\" data-lines=\"4\">12 A-level econ diagrams, ranked</h1><p class=\"desc\" style=\"margin-top:28px;font-size:42px\">By how much they hurt to draw in a mock. Fight me in the comments.</p>"
+  },
+  {
+   "head": "GIFFEN ▶ THE RANKING",
+   "alt": "THE RANKING",
+   "body": "<p class=\"kick px\">EASY → PURE PAIN</p><div class=\"list\" data-max=\"44\"><div class=\"row\"><div class=\"tl px\" style=\"color:#b4c2d1\">FREE</div><div class=\"it\">Supply and demand<br>PPF</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#f0b56a\">NORMAL</div><div class=\"it\">AD/AS<br>Max and min prices<br>Lorenz curve</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#7fd6ff\">LUXURY</div><div class=\"it\">Negative externality<br>Indirect tax<br>Subsidy</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#ff8ad8\">VEBLEN</div><div class=\"it\">Monopoly<br>Perfect competition, short run to long run</div></div><div class=\"row\"><div class=\"tl px\" style=\"color:#ffd84a\">GIFFEN</div><div class=\"it\">Kinked demand curve<br>Monopsony labour market</div></div></div>"
+  },
+  {
+   "head": "GIFFEN ▶ YOUR TURN",
+   "alt": "YOUR TURN",
+   "body": "<p class=\"kick px\">WRONG?</p><h1 class=\"px fit\" data-max=\"100\" data-lines=\"4\">Comment the diagram you'd put in Giffen tier</h1><div class=\"panel\" style=\"margin-top:36px;padding:26px 28px\"><p class=\"px gold\" style=\"font-size:44px;line-height:1.2\">giffen-game.github.io</p><p class=\"desc muted\" style=\"margin-top:12px\">Then play: 7 prompts a day, rarer right answers score more.</p></div><p class=\"px amber\" style=\"margin-top:30px;font-size:46px\">Search: Giffen game ▶</p>"
+  }
+ ]
+}
