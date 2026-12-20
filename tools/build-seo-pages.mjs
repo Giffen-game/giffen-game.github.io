@@ -178,7 +178,8 @@ fs.writeFileSync(path.join(root, 'topics', 'index.html'), page({
   crumbs: [['Topics', '/topics/']],
   body: `<header class="sp-head"><h1>A-level Economics revision games</h1>
 <p>Try the nine-question quiz below or play Giffen, a free daily economics game. You get seven prompts and usually 25 seconds per prompt. Rarer correct answers score more.</p>
-${play}<p>For unlimited revision, open Giffen and choose <b>Practice</b>. Pick a topic and play with or without a timer.</p></header>
+${play}<p>For unlimited revision, open Giffen and choose <b>Practice</b>. Pick a topic and play with or without a timer.</p>
+<p><b>Got five minutes?</b> Play the Daily, then explain one answer you missed. Teaching a group? Try the <a href="/classroom/">one-screen classroom starter</a>.</p></header>
 <section class="panel sp-q"><h2>Quick quiz by topic</h2>
 <p>Give yourself one point for each answer you can explain before you reveal it. Playing in pairs? Take turns answering and let your partner check the reasoning.</p>
 <p><a href="#topics">Browse all nine topics</a></p>
@@ -190,7 +191,7 @@ ${challenges.map(([key, question, answer], i) => `<h2><span>Round ${i + 1} · ${
 // lastmod: the last commit that touched a file, or today for files changed but not yet committed.
 const gitDate = f => { try { return execFileSync('git', ['log', '-1', '--format=%cs', '--', f], {cwd: root, encoding: 'utf8'}).trim() || today; } catch { return today; } };
 const latest = days.length ? nextDay(days.at(-1)) : today;
-const urls = [['/', gitDate('index.html')], ['/how-to-play/', gitDate('how-to-play/index.html')], ['/answers/', latest],
+const urls = [['/', gitDate('index.html')], ['/how-to-play/', gitDate('how-to-play/index.html')], ['/classroom/', gitDate('classroom/index.html')], ['/answers/', latest],
   ['/types-of-goods/', gitDate('tools/seo-content.mjs')], ...Object.values(GOODS).map(g => [`/types-of-goods/${g.slug}/`, latest]),
   ['/topics/', gitDate('topics/index.html')], ...Object.values(TOPIC_PAGES).map(t => [`/topics/${t.slug}/`, latest])]
   .concat(days.slice().reverse().map(k => [`/answers/${k}/`, nextDay(k)]));

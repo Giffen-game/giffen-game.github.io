@@ -1,4 +1,6 @@
 # Changelog
+## Classroom starter and revision links (static pages only)
+- Added /classroom/ with Micro, Macro and untimed Class mode links, a five-minute plan and a worked example. Linked from How to play, Topics, the sitemap and llms.txt. Game files unchanged.
 ## V5.36: Google search numbers on the stats page (gameplay, scoring, matching, saves, schedule, bank and skyline unchanged)
 - stats.html: new Google tab, between Players and Prompts. It shows what people searched on Google before finding Giffen (top 25 searches), the top 10 pages, clicks, times shown in results, the share that got a click and the average position, with a daily chart and the change on the previous period. Follows the Period picker. Loaded only when the tab opens, so a problem with it leaves the other tabs alone. Says how to set it up when the Google key isn't there yet, and passes on Google's own words (and the account to add) when Google refuses.
 - Answer checker Worker: new admin route `/search?days=7|30|90` (same admin key, CORS and wrong-key lockout as `/stats`). It signs in to Google Search Console as a read-only service account from the new secret `GSC_KEY` (optional `GSC_SITE`, default https://giffen-game.github.io/). Needs a redeploy of the checker Worker and the setup steps in SETUP-AI-CHECKER.md, "Google search (V5.36)".

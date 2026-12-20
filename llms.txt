@@ -17,6 +17,7 @@
 
 - [Play Giffen](https://giffen-game.github.io/): today's daily round
 - [How to play](https://giffen-game.github.io/how-to-play/): rules, tiers, events, Practice and the leaderboard
+- [Five-minute classroom starter](https://giffen-game.github.io/classroom/): three one-minute prompts on one screen, teacher instructions and a worked example. No student devices needed.
 - [Past answers](https://giffen-game.github.io/answers/): every finished Daily's prompts and accepted answers, by tier (today's appear once the day is over)
 - [A-level Economics quiz by topic](https://giffen-game.github.io/topics/): what each Practice topic covers, with recent Daily prompts
 - [Types of goods](https://giffen-game.github.io/types-of-goods/): free, normal, luxury, Veblen and Giffen goods explained (the five tiers are named after them)
