@@ -367,10 +367,12 @@ async function renderSearch(){
   if(!r){if(D.searchLoading)return;D.searchLoading=true;msg.textContent='Loading Google search data…';box.hidden=true;
     S[R]=await get('/search?days='+R,getKey()).catch(()=>({status:0,j:null}));D.searchLoading=false;if(D.ready&&current()==='search')renderSearch();return}
   const j=r.j||{};
-  if(r.status!==200){box.hidden=true;msg.textContent=r.status===503?'Not set up yet. Follow “Google search (V5.36)” in SETUP-AI-CHECKER.md: it adds a Google key (GSC_KEY) to the checker Worker.'
+  // V5.37: the Worker signs in as the owner's own Google account (refresh token), so the hints point at that, not at adding a user.
+  if(r.status!==200){box.hidden=true;msg.textContent=r.status===503?'Not set up yet. Follow “Google search (V5.37)” in SETUP-AI-CHECKER.md: it adds your Google sign-in (GSC_CLIENT_ID, GSC_CLIENT_SECRET and GSC_REFRESH_TOKEN) to the checker Worker.'
     :r.status===429?'Too many wrong keys from this connection. Try again in 15 minutes.'
-    :j.error==='google'?`Google said “${j.detail}”.${j.status===403&&j.email?` Add ${j.email} as a user (Restricted is enough) of the Search Console property ${j.site}.`:''}${j.status===403&&/has not been used|disabled/i.test(j.detail||'')?' Switch on the Google Search Console API in that Google Cloud project.':''}`
-    :`Couldn’t load Google search data (${r.status||'no connection'}). Update the checker Worker to V5.36 to allow it.`;return}
+    :j.error==='google'&&j.stage==='sign-in'?`Google refused the saved sign-in: “${j.detail}”. ${/invalid_grant/.test(j.detail||'')?'The refresh token has expired or was revoked. Make a new one (steps 5 to 7 in the setup guide) and replace GSC_REFRESH_TOKEN. If this keeps happening after about a week, the app is still in Testing: publish it (step 2).':'Check that GSC_CLIENT_ID and GSC_CLIENT_SECRET match the OAuth client in Google Cloud.'}`
+    :j.error==='google'?`Google said “${j.detail}”.${/has not been used|disabled/i.test(j.detail||'')?' Switch on the Google Search Console API in that Google Cloud project.':j.status===403?` Make the refresh token again while signed in to the Google account that owns ${j.site} in Search Console.`:''}`
+    :`Couldn’t load Google search data (${r.status||'no connection'}). Update the checker Worker to V5.37 to allow it.`;return}
   msg.textContent='';box.hidden=false;
   const days=lastDays(R),prev=lastDays(R,R),by=new Map((j.days||[]).map(x=>[x.day,x])),tot=(ds,k)=>ds.reduce((a,d)=>a+((by.get(d)||{})[k]||0),0);
   const c=tot(days,'clicks'),im=tot(days,'impressions'),wp=days.reduce((a,d)=>{const x=by.get(d);return a+(x?x.position*x.impressions:0)},0);

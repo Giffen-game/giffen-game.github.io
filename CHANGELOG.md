@@ -1,4 +1,11 @@
 # Changelog
+## V5.37: the stats page's Google tab signs in as the owner (gameplay, scoring, matching, saves, schedule, bank and skyline unchanged)
+- Cause: V5.36 read Search Console as a Google service account, but Search Console wouldn't add it as a user ("email not found"), so the tab only showed "User does not have sufficient permission for site".
+- Answer checker Worker: `/search` now signs in with the property owner's own Google account: an OAuth refresh token with the read-only Search Console scope, stored as the secrets `GSC_CLIENT_ID`, `GSC_CLIENT_SECRET` and `GSC_REFRESH_TOKEN`. No Search Console user needs adding. `GSC_KEY` and the service-account signing code are removed. A refused sign-in is reported separately from a refused site. Needs a redeploy of the checker Worker.
+- stats.html: the Google tab's messages match: "Not set up yet" names the three secrets; an expired or revoked sign-in says how to make a new refresh token (and that apps left in Testing lose it after 7 days); a refused site says to make the token as the property's owner.
+- SETUP-AI-CHECKER.md: "Google search (V5.37)" replaces the V5.36 steps: an OAuth client in the existing Google Cloud project, the refresh token from Google's OAuth Playground, the three Cloudflare secrets, and removing the old service account and `GSC_KEY`.
+- Tests: the two Worker tests now check the refresh-token sign-in (form fields, token kept between requests, no secret sent back to the page, a refused sign-in, a refused site); the Google-tab regression group checks the new messages and a new expired-sign-in case.
+- GAME_VERSION 5.37, `?v=5.37`, service-worker cache `giffen-static-v5-37-20261220`.
 ## Classroom starter and revision links (static pages only)
 - Added /classroom/ with Micro, Macro and untimed Class mode links, a five-minute plan and a worked example. Linked from How to play, Topics, the sitemap and llms.txt. Game files unchanged.
 ## V5.36: Google search numbers on the stats page (gameplay, scoring, matching, saves, schedule, bank and skyline unchanged)

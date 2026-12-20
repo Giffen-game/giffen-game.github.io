@@ -1411,8 +1411,9 @@ async function statsSearchTests() {
       if (u.pathname === '/stats') return send(200, { days: [{ day: '2026-12-19', completed: 10 }] });
       if (u.pathname === '/traffic') return send(200, { days: [] });
       if (u.pathname !== '/search') return send(200, {});
-      if (mode === 'setup') return send(503, { error: 'setup', detail: 'set the GSC_KEY secret' });
-      if (mode === 'denied') return send(502, { error: 'google', status: 403, detail: 'User does not have sufficient permission for site.', email: 'giffen-stats@proj.iam.gserviceaccount.com', site: 'https://giffen-game.github.io/' });
+      if (mode === 'setup') return send(503, { error: 'setup', detail: 'set the GSC_CLIENT_ID, GSC_CLIENT_SECRET and GSC_REFRESH_TOKEN secrets' });
+      if (mode === 'denied') return send(502, { error: 'google', status: 403, detail: 'User does not have sufficient permission for site.', site: 'https://giffen-game.github.io/' });
+      if (mode === 'expired') return send(502, { error: 'google', stage: 'sign-in', detail: 'invalid_grant: Token has been expired or revoked.', site: 'https://giffen-game.github.io/' });
       const n = +u.searchParams.get('days');
       return send(200, { site: 'https://giffen-game.github.io/', days: [{ day: '2026-12-19', clicks: 4, impressions: 100, position: 6 }, { day: '2026-12-18', clicks: 1, impressions: 100, position: 10 }, { day: '2026-11-10', clicks: 1, impressions: 50, position: 20 }],
         queries: n === 7 ? [{ name: 'seven day search', clicks: 1, impressions: 9, position: 3 }] : [{ name: 'giffen <b>game</b>', clicks: 3, impressions: 40, position: 1.2 }, { name: 'a level economics game', clicks: 2, impressions: 60, position: 7.5 }],
@@ -1440,12 +1441,15 @@ async function statsSearchTests() {
   check(G, 'no console errors on the Google tab', !g.errors.length, g.errors); await g.close();
   const s = await open('setup'); await s.page.click('#t-search'); await s.page.waitForTimeout(300);
   const sm = await s.page.evaluate(() => [document.getElementById('gscMsg').textContent, document.getElementById('gscData').hidden, document.getElementById('gscMsg').getAttribute('role')]);
-  check(G, 'before the Google key is added, the tab says how to set it up (and hides the empty numbers)', /Not set up yet/.test(sm[0]) && /SETUP-AI-CHECKER/.test(sm[0]) && /GSC_KEY/.test(sm[0]) && sm[1] && sm[2] === 'status', sm);
+  check(G, 'before the Google key is added, the tab says how to set it up (and hides the empty numbers)', /Not set up yet/.test(sm[0]) && /SETUP-AI-CHECKER/.test(sm[0]) && /V5\.37/.test(sm[0]) && /GSC_REFRESH_TOKEN/.test(sm[0]) && !/GSC_KEY/.test(sm[0]) && sm[1] && sm[2] === 'status', sm);
   await s.page.click('#t-overview'); await s.page.waitForTimeout(100);
   check(G, 'the other tabs still work when Google is not set up', (await s.page.$$('#table tbody tr')).length === 30, null); await s.close();
   const d = await open('denied'); await d.page.click('#t-search'); await d.page.waitForTimeout(300);
   const dm = await d.page.textContent('#gscMsg');
-  check(G, 'if Google refuses, the tab shows Google\'s words and the service account to add as a user', /sufficient permission/.test(dm) && /giffen-stats@proj\.iam\.gserviceaccount\.com/.test(dm) && /Restricted/.test(dm), dm); await d.close();
+  check(G, 'if Google refuses the site (V5.37), the tab shows Google\'s words and says to make the token as the property\'s owner (no user to add)', /sufficient permission/.test(dm) && /owns https:\/\/giffen-game\.github\.io\//.test(dm) && !/Restricted|service account|as a user/i.test(dm), dm); await d.close();
+  const x = await open('expired'); await x.page.click('#t-search'); await x.page.waitForTimeout(300);
+  const xm = await x.page.textContent('#gscMsg');
+  check(G, 'if Google refuses the saved sign-in (V5.37), the tab says the refresh token expired, how to replace it, and about Testing apps', /refused the saved sign-in/.test(xm) && /expired or was revoked/.test(xm) && /GSC_REFRESH_TOKEN/.test(xm) && /Testing/.test(xm), xm); await x.close();
 }
 
 (async () => {
