@@ -1171,6 +1171,37 @@ async function p1UiTests() {
   await g.close();
 }
 
+// ---------- V5.38 hand-made pass: one pixel grid ----------
+async function handMadeTests() {
+  const G = 'One pixel grid (V5.38)';
+  for (const w of [390, 1280]) {
+    const g = await H.openGame({ time: '2026-12-21T12:00:00Z', viewport: { width: w, height: 900 } });
+    const { page } = g;
+    await page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); });
+    await page.waitForTimeout(300);
+    const px = await page.evaluate(() => { const c = document.getElementById('sky'), h = document.querySelector('#homeGlove svg');
+      return { sky: parseFloat(c.style.width) / c.width, hand: h && h.width.baseVal.value / h.viewBox.baseVal.width }; });
+    check(G, `the home hand uses the skyline's pixel size (${w} px)`, px.hand === px.sky, px);
+    await page.evaluate(() => __G.start('daily'));
+    const n = await page.evaluate(() => __G.S.list.length);
+    for (let i = 0; i < n; i++) {
+      if (i === 0) { // a top-tier answer shows the stamp
+        await answer(page, await page.evaluate(() => __G.S.list[0].ans.slice().sort((x, y) => y.tier - x.tier)[0].name), { next: false });
+        await page.waitForTimeout(600);
+        const st = await page.evaluate(() => { const e = document.querySelector('.stamp'); if (!e) return null; const m = new DOMMatrix(getComputedStyle(e).transform); return { b: m.b, c: m.c }; });
+        check(G, `the tier stamp sits straight on the grid (${w} px)`, st && Math.abs(st.b) < 1e-6 && Math.abs(st.c) < 1e-6, st); await page.click('#next');
+      } else await answer(page, await validFor(page)); }
+    await page.waitForSelector('#end:not([hidden])', { timeout: 5000 });
+    await page.waitForSelector('.toast', { timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(500);
+    const t = await page.evaluate(() => { const e = document.querySelector('.toast'); if (!e) return null; const cs = getComputedStyle(e), m = new DOMMatrix(cs.transform);
+      return { cls: e.className, header: e.classList.contains('top') || e.classList.contains('bot'), areas: cs.gridTemplateAreas, rotated: Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6 }; });
+    check(G, `a trophy banner on the results screen is straight and keeps its own layout, not the header bar's (${w} px)`, t && !t.rotated && t.areas === 'none' && !t.header, t);
+    check('Console', `no page errors during the one-pixel-grid checks (${w} px)`, !g.errors.length, g.errors);
+    await g.close();
+  }
+}
+
 // ---------- V5.8 Your Giffen Wrapped ----------
 async function wrappedTests() {
   const G = 'Giffen Wrapped (V5.8)';
@@ -1458,6 +1489,7 @@ async function statsSearchTests() {
     if (process.env.ONLY === 'p1') { const g = await H.openGame({ time: NOON('2026-12-03') }); await g.page.evaluate(PAGE_HELPERS); await matcherTests(g.page); await dailyTests(g.page); await p1BankTests(g.page); await p1RotationTests(g.page); await p1ShareSweep(g.page); await p1SearchPagesTests(g.page); await g.close(); await p1FrozenRevs(); await p1ScheduleFrozen(); await p1SiteTests(); await p1UiTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'class') { await classModeTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'wrapped') { await wrappedTests(); throw 'ONLY'; }
+    if (process.env.ONLY === 'handmade') { await handMadeTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'chart') { await liftTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'audit') { await auditFixes(); await auditFixes2(); throw 'ONLY'; }
     if (process.env.ONLY === 'ai') { await aiTests(); await statsTests(); await statsPageTests(); await statsTabsTests(); await statsSearchTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
@@ -1534,6 +1566,7 @@ async function statsSearchTests() {
     await p1SiteTests();
     await p1UiTests();
     await resultLayoutTests();
+    await handMadeTests();
     await homeCardTests();
     await classModeTests();
     await wrappedTests();

@@ -4362,7 +4362,7 @@
  },
  {
   "group": "Search pages (V5.30)",
-  "name": "all 37 static pages carry a BreadcrumbList ending at their own URL",
+  "name": "all 38 static pages carry a BreadcrumbList ending at their own URL",
   "ok": true
  },
  {
@@ -4588,6 +4588,46 @@
  {
   "group": "Console",
   "name": "no page errors on the result screen at 390 px",
+  "ok": true
+ },
+ {
+  "group": "One pixel grid (V5.38)",
+  "name": "the home hand uses the skyline's pixel size (390 px)",
+  "ok": true
+ },
+ {
+  "group": "One pixel grid (V5.38)",
+  "name": "the tier stamp sits straight on the grid (390 px)",
+  "ok": true
+ },
+ {
+  "group": "One pixel grid (V5.38)",
+  "name": "a trophy banner on the results screen is straight and keeps its own layout, not the header bar's (390 px)",
+  "ok": true
+ },
+ {
+  "group": "Console",
+  "name": "no page errors during the one-pixel-grid checks (390 px)",
+  "ok": true
+ },
+ {
+  "group": "One pixel grid (V5.38)",
+  "name": "the home hand uses the skyline's pixel size (1280 px)",
+  "ok": true
+ },
+ {
+  "group": "One pixel grid (V5.38)",
+  "name": "the tier stamp sits straight on the grid (1280 px)",
+  "ok": true
+ },
+ {
+  "group": "One pixel grid (V5.38)",
+  "name": "a trophy banner on the results screen is straight and keeps its own layout, not the header bar's (1280 px)",
+  "ok": true
+ },
+ {
+  "group": "Console",
+  "name": "no page errors during the one-pixel-grid checks (1280 px)",
   "ok": true
  },
  {
@@ -7452,7 +7492,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 38aca27 5.35 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 105c118 5.36 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]
