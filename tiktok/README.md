@@ -23,3 +23,4 @@ Card slideshows: `node tools/tiktok-cards.js <folder>` renders `<folder>/slides.
 Guess the tier made weeks ahead: `--days N` widens the spoiler guard (default 7) and `--mix` draws from every already-played prompt that passes it, for when no single Daily can.
 Short loop videos: `scenes/_beats.js` (`BEATS`): hook and prompt from frame 0, answers landing with real scores, an optional stamp, a note line and a CTA, 6-9 s.
 Week of 2-8 Jan 2027: `tiktok/week-2027-01-02/` (schedule.txt lists the posts).
+Week of 28 Dec 2026 - 3 Jan 2027 gap fillers: `tiktok/week-2026-12-28/` (schedule.txt lists the posts; scenes goods-group-chat, last-one-standing, january-gym; slideshows from slides.json via `tools/tiktok-cards.js`).

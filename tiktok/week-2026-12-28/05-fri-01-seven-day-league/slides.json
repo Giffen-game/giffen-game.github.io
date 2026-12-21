@@ -1,0 +1,31 @@
+{
+ "look": "daily",
+ "css": ".lg{width:100%;border-collapse:collapse;margin-top:22px;table-layout:fixed}.lg td,.lg th{border:3px solid #46566a;height:70px;background:#10141a;font-size:30px;font-weight:400;text-align:center}.lg th{height:78px;background:#1c2530}",
+ "slides": [
+  {
+   "head": "GIFFEN ▶ 7-DAY LEAGUE",
+   "alt": "7-DAY LEAGUE",
+   "body": "<p class=\"kick px\">NEW YEAR, NEW LEAGUE</p><h1 class=\"px fit\" data-max=\"96\" data-lines=\"5\">Start an econ league in your group chat</h1><p class=\"desc\" style=\"margin-top:26px;font-size:46px\">7 days. About 3 minutes a day. Free.</p>"
+  },
+  {
+   "head": "GIFFEN ▶ THE RULES",
+   "alt": "THE RULES",
+   "body": "<p class=\"kick px\">THE RULES</p><div class=\"list\" data-max=\"46\"><div class=\"row\"><div class=\"tl px gold\">1</div><div class=\"it\">Everyone plays the Daily on Giffen. Same 7 prompts for all of you.</div></div><div class=\"row\"><div class=\"tl px gold\">2</div><div class=\"it\">Tap Share and paste your score in the chat before midnight.</div></div><div class=\"row\"><div class=\"tl px gold\">3</div><div class=\"it\">No spoilers. The share text hides your answers.</div></div><div class=\"row\"><div class=\"tl px gold\">4</div><div class=\"it\">Miss a day? That day is a 0.</div></div><div class=\"row\"><div class=\"tl px gold\">5</div><div class=\"it\">Highest total after 7 days wins.</div></div></div>"
+  },
+  {
+   "head": "GIFFEN ▶ SCOREBOARD",
+   "alt": "SCOREBOARD",
+   "body": "<p class=\"kick px\">SCREENSHOT THIS</p><table class=\"lg\"><tr><th></th><th></th><th></th><th></th><th></th></tr><tr><td class=\"px gold\">DAY 1</td><td></td><td></td><td></td><td></td></tr><tr><td class=\"px gold\">DAY 2</td><td></td><td></td><td></td><td></td></tr><tr><td class=\"px gold\">DAY 3</td><td></td><td></td><td></td><td></td></tr><tr><td class=\"px gold\">DAY 4</td><td></td><td></td><td></td><td></td></tr><tr><td class=\"px gold\">DAY 5</td><td></td><td></td><td></td><td></td></tr><tr><td class=\"px gold\">DAY 6</td><td></td><td></td><td></td><td></td></tr><tr><td class=\"px gold\">DAY 7</td><td></td><td></td><td></td><td></td></tr><tr><td class=\"px gold\">TOTAL</td><td></td><td></td><td></td><td></td></tr></table><p class=\"desc\" style=\"margin-top:26px;font-size:34px\">Names along the top. Add scores with the text tool.</p>"
+  },
+  {
+   "head": "GIFFEN ▶ THE STAKES",
+   "alt": "THE STAKES",
+   "body": "<p class=\"kick px\">LAST PLACE HAS TO</p><div class=\"list\" data-max=\"46\"><div class=\"row\"><div class=\"tl px gold\">A</div><div class=\"it\">Explain the kinked demand curve to the chat in a voice note</div></div><div class=\"row\"><div class=\"tl px gold\">B</div><div class=\"it\">Make the winner a cup of tea</div></div><div class=\"row\"><div class=\"tl px gold\">C</div><div class=\"it\">Change their profile pic to a supply and demand graph</div></div></div><p class=\"desc\" style=\"margin-top:26px;font-size:38px\">Comment a better forfeit. Keep it kind.</p>"
+  },
+  {
+   "head": "GIFFEN ▶ DAY 1",
+   "alt": "DAY 1",
+   "body": "<p class=\"kick px\">DAY 1 IS TODAY</p><h1 class=\"px fit\" data-max=\"100\" data-lines=\"4\">Send this to the group chat</h1><div class=\"panel\" style=\"margin-top:34px;padding:26px 28px\"><p class=\"px gold\" style=\"font-size:36px;line-height:1.2;white-space:nowrap\">giffen-game.github.io</p><p class=\"desc\" style=\"margin-top:12px;font-size:36px\">Free. 7 econ prompts a day. Rarer right answers score more.</p></div>"
+  }
+ ]
+}

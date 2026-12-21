@@ -1,0 +1,36 @@
+{
+ "look": "prompt",
+ "css": ".lg{width:100%;border-collapse:collapse;margin-top:22px;table-layout:fixed}.lg td,.lg th{border:3px solid #46566a;height:80px;background:#10141a;font-size:30px;font-weight:400;text-align:center}.lg th{height:92px;background:#1c2530}",
+ "slides": [
+  {
+   "head": "GIFFEN ▶ THE TEST",
+   "alt": "THE TEST",
+   "body": "<p class=\"kick px\">SCORE YOURSELF OUT OF 6</p><h1 class=\"px fit\" data-max=\"104\" data-lines=\"4\">How bad is your sunk cost fallacy?</h1><p class=\"desc\" style=\"margin-top:26px;font-size:46px\">One point for each thing you have actually done. Be honest.</p>"
+  },
+  {
+   "head": "GIFFEN ▶ 1 TO 3",
+   "alt": "1 TO 3",
+   "body": "<p class=\"kick px\">HAVE YOU EVER</p><div class=\"list\" data-max=\"46\"><div class=\"row\"><div class=\"tl px gold\">1</div><div class=\"it\">Sat through a terrible film because you paid for the ticket</div></div><div class=\"row\"><div class=\"tl px gold\">2</div><div class=\"it\">Kept eating when you were full because it was a buffet</div></div><div class=\"row\"><div class=\"tl px gold\">3</div><div class=\"it\">Stayed in a slow queue because you had already waited 20 minutes</div></div></div>"
+  },
+  {
+   "head": "GIFFEN ▶ 4 TO 6",
+   "alt": "4 TO 6",
+   "body": "<p class=\"kick px\">HAVE YOU EVER</p><div class=\"list\" data-max=\"46\"><div class=\"row\"><div class=\"tl px gold\">4</div><div class=\"it\">Worn shoes that hurt because they cost £90</div></div><div class=\"row\"><div class=\"tl px gold\">5</div><div class=\"it\">Finished an essay plan you knew was wrong because you had done a page</div></div><div class=\"row\"><div class=\"tl px gold\">6</div><div class=\"it\">Kept a game on your phone because of the hours you put in</div></div></div>"
+  },
+  {
+   "head": "GIFFEN ▶ RESULTS",
+   "alt": "RESULTS",
+   "body": "<p class=\"kick px\">YOUR SCORE</p><div class=\"list\" data-max=\"46\"><div class=\"row\"><div class=\"tl px gold\">0–1</div><div class=\"it\">Rational economic agent. Slightly suspicious.</div></div><div class=\"row\"><div class=\"tl px gold\">2–4</div><div class=\"it\">Normal human being.</div></div><div class=\"row\"><div class=\"tl px gold\">5–6</div><div class=\"it\">You would finish this slideshow just because you started it.</div></div></div>"
+  },
+  {
+   "head": "GIFFEN ▶ THE ECONOMICS",
+   "alt": "THE ECONOMICS",
+   "body": "<p class=\"kick px\">WHY IT IS A FALLACY</p><h1 class=\"px fit\" data-max=\"96\" data-lines=\"4\">The money is gone either way</h1><p class=\"desc\" style=\"margin-top:26px;font-size:46px\">A sunk cost can’t be recovered. So only compare what happens next: the extra benefit against the extra cost.</p>"
+  },
+  {
+   "head": "GIFFEN ▶ YOUR SCORE",
+   "alt": "YOUR SCORE",
+   "body": "<p class=\"kick px\">COMMENT YOUR NUMBER</p><h1 class=\"px fit\" data-max=\"96\" data-lines=\"5\">Now send it to a mate</h1><div class=\"panel\" style=\"margin-top:34px;padding:26px 28px\"><p class=\"px gold\" style=\"font-size:36px;line-height:1.2;white-space:nowrap\">giffen-game.github.io</p><p class=\"desc\" style=\"margin-top:12px;font-size:36px\">Free. 7 econ prompts a day. Rarer right answers score more.</p></div>"
+  }
+ ]
+}
