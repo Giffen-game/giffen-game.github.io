@@ -1,4 +1,14 @@
 # Changelog
+## V5.38: hand-made pass (design only; gameplay, scoring, matching, saves, schedule, bank and skyline unchanged)
+- One pixel grid: the GIFFEN! stamp and the trophy and promotion banners no longer tilt (a tilted pixel image gets jagged, uneven edges). They drop in a few steps instead, with a hard pixel shadow. The coin-flip hand bobs up and down instead of tilting.
+- The home screen's invisible hand is now drawn at the skyline's own pixel size (it was about 1.7 times bigger, so the two pixel sizes clashed). Same art, smaller.
+- Trophy and promotion banners now sit at the top of the screen instead of the middle, so they no longer cover the prompt result. Fixed a bug where a banner at the top of the results screen picked up the header bar's layout and its text overlapped (class `top`/`bot` renamed `at-top`/`at-bot`).
+- How to play pop-up: the three boxed tips are one list with dashed rules, like the Price List under it. Its note now reads "Here the names only rank how rare an answer is. For what they mean in economics, see the full Price List."
+- Results screen: the six stat boxes are one list (label left, figure right), two columns from 600 px. The same list style is used in Portfolio and the weekly report. Your trades are separated by dashed rules instead of a box each, so there are no boxes inside boxes. The end buttons are all the same size: Share across the top, the rest in one column on phones and two from 600 px.
+- Home wording: "Free, no sign-up. New prompts every midnight, London time." replaces a line that repeated the one above it. Class mode: "A five-minute lesson starter: put it on the board and play as a class." (home and Class mode screen).
+- Tried and not used: the pixel font for body text too. Small text got hard to read (25 looked like 2S), so body text keeps its plain font.
+- Tests: new group "One pixel grid (V5.38)" at 390 and 1280 px: the home hand matches the skyline's pixel size, the stamp isn't rotated, and a results-screen banner isn't rotated and doesn't take the header bar's layout.
+- GAME_VERSION 5.38, `?v=5.38`, service-worker cache `giffen-static-v5-38-20261221`.
 ## V5.37: the stats page's Google tab signs in as the owner (gameplay, scoring, matching, saves, schedule, bank and skyline unchanged)
 - Cause: V5.36 read Search Console as a Google service account, but Search Console wouldn't add it as a user ("email not found"), so the tab only showed "User does not have sufficient permission for site".
 - Answer checker Worker: `/search` now signs in with the property owner's own Google account: an OAuth refresh token with the read-only Search Console scope, stored as the secrets `GSC_CLIENT_ID`, `GSC_CLIENT_SECRET` and `GSC_REFRESH_TOKEN`. No Search Console user needs adding. `GSC_KEY` and the service-account signing code are removed. A refused sign-in is reported separately from a refused site. Needs a redeploy of the checker Worker.
