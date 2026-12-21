@@ -581,7 +581,7 @@
  },
  {
   "group": "Answer recognition: full-bank self-match sweep",
-  "name": "all 29924 active keys accepted",
+  "name": "all 30142 active keys accepted",
   "ok": true
  },
  {
@@ -4211,6 +4211,1111 @@
   "ok": true
  },
  {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q84 \"lack of education\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q84 \"trade war\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q84 \"factory fire\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q84 \"low animal spirits\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q240 \"wallet\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q240 \"plastic\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q240 \"umbrellas\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q240 \"quartz\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q289 \"Free sample\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q289 \"live testing\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q289 \"live testing\" → {\"sameAs\":\"product demonstrations\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q289 \"key opinion leaders\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q289 \"key opinion leaders\" → {\"sameAs\":\"advertising\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q289 \"list ingredients\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q289 \"free returns policy\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q289 \"free returns policy\" → {\"sameAs\":\"money-back guarantee\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q302 \"Members possess information on local needs that outside investors lack\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q302 \"cost efficiency\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q302 \"low prices\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q302 \"lower prices\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q302 \"less liability\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q162 \"Warehouse receipt finance\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q425 \"Broader access to training opportunities for adult migrants\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q425 \"Broader access to training opportunities for adult migrants\" → {\"sameAs\":\"education access\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q110 \"A single operator can coordinate network investment\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q110 \"A single operator can coordinate network investment\" → {\"sameAs\":\"natural monopoly efficiency\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q298 \"qualify for new safety standards before rivals\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q298 \"qualify for new safety standards before rivals\" → {\"sameAs\":\"regulatory compliance\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q298 \"technology race\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q298 \"technology race\" → {\"sameAs\":\"competitive advantage\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q313 \"growth of short worker tenure makes recruitment expensive\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q126 \"A rise in freight insurance costs\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q126 \"climate change\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q126 \"business confidence\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q153 \"Easier to compare prices across borders over time\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q331 \"Central bank signals it may sell existing bond holdings faster\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q331 \"Central bank signals it may sell existing bond holdings faster\" → {\"sameAs\":\"lower central bank purchases\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q31 \"Cost of mandatory professional indemnity insurance\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q31 \"Cost of mandatory professional indemnity insurance\" → {\"sameAs\":\"barriers to entry\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q330 \"Stability of a borrower's customer contracts\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q330 \"Stability of a borrower's customer contracts\" → {\"sameAs\":\"borrower income\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q416 \"more reliable supply encourages local food processors to invest\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q416 \"more reliable supply encourages local food processors to invest\" → {\"sameAs\":\"agricultural value-chain development\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q159 \"fewer tariff concessions available in bilateral negotiations\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q159 \"fewer tariff concessions available in bilateral negotiations\" → {\"sameAs\":\"loss of control over trade policy\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q437 \"National infrastructure projects gravitate to regions with existing networks\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q437 \"National infrastructure projects gravitate to regions with existing networks\" → {\"sameAs\":\"regional investment gaps\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q360 \"Offer a short comparison sorted by repairability\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q360 \"Offer a short comparison sorted by repairability\" → {\"sameAs\":\"comparison table\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q87 \"identify idle industrial capacity and repurpose it\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q87 \"identify idle industrial capacity and repurpose it\" → {\"sameAs\":\"spotting opportunities\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q431 \"Procurement conditions can favour firms in donor countries\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q431 \"Procurement conditions can favour firms in donor countries\" → {\"sameAs\":\"tied aid\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q122 \"Employment Relations Flexible Working Act 2023\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q122 \"Employment Relations Flexible Working Act 2023\" → {\"sameAs\":\"right to request flexible working\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q135 \"Occupational licences prevent otherwise qualified workers taking jobs\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q135 \"low education\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q135 \"low education\" → {\"sameAs\":\"skills mismatch\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q48 \"Domestic data-hosting requirements for foreign suppliers\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q348 \"taking a reusable container when coworkers do so\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q184 \"Reform customs so small exporters can clear shipments at predictable times\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q184 \"Reform customs so small exporters can clear shipments at predictable times\" → {\"sameAs\":\"trade liberalisation\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q66 \"Require interoperability with rival messaging services\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q66 \"Require interoperability with rival messaging services\" → {\"sameAs\":\"remedies\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q358 \"Reviews written before enough time has passed for faults to emerge\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q278 \"Payment for a non-transferable launch event already held\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q278 \"Payment for a non-transferable launch event already held\" → {\"sameAs\":\"advertising campaign already paid\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q116 \"Entrants can rent the equipment incumbents already use\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q116 \"Entrants can rent the equipment incumbents already use\" → {\"sameAs\":\"low sunk costs\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q422 \"Small employers cannot navigate complex payroll filing\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q422 \"Small employers cannot navigate complex payroll filing\" → {\"sameAs\":\"regulatory burdens\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q418 \"Less money spent buying emergency bottled water\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q308 \"exposure to prolonged vibration\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q308 \"exposure to prolonged vibration\" → {\"sameAs\":\"unpleasant conditions\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q428 \"Public bodies hire around resource projects rather than building general tax capacity\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q428 \"Public bodies hire around resource projects rather than building general tax capacity\" → {\"sameAs\":\"weak institutions\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q174 \"Return an accidental excess refund\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q334 \"Use duration matching for near-term spending liabilities\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q429 \"Require budget forecasts to use multi-year average commodity prices\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q429 \"Require budget forecasts to use multi-year average commodity prices\" → {\"sameAs\":\"conservative revenue forecasts\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q171 \"Botond Kőszegi\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q378 \"Producers reformulate products to fall outside the taxable category\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q264 \"Create a low-cost small claims process\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q264 \"Create a low-cost small claims process\" → {\"sameAs\":\"courts\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q218 \"Owner-occupiers' housing costs under the rental equivalence method\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q218 \"Owner-occupiers' housing costs under the rental equivalence method\" → {\"sameAs\":\"cpi including owner occupiers' housing costs\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q91 \"Used solar panel market\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q91 \"Used solar panel market\" → {\"sameAs\":\"second-hand goods\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q113 \"British Technology Group\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q45 \"GDP can rise when households pay to replace previously free services\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q45 \"GDP can rise when households pay to replace previously free services\" → {\"sameAs\":\"unpaid work\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q19 \"A gardener's flowers feed neighbouring beekeepers' bees\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q19 \"A gardener's flowers feed neighbouring beekeepers' bees\" → {\"sameAs\":\"well-kept gardens\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q391 \"Building material orders\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q391 \"Building material orders\" → {\"sameAs\":\"new orders\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q338 \"discount premiums for monitored smoke alarms\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q338 \"discount premiums for monitored smoke alarms\" → {\"sameAs\":\"premium adjustment\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q49 \"A large foreign purchase of domestic government bonds\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q49 \"A large foreign purchase of domestic government bonds\" → {\"sameAs\":\"inward investment\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q28 \"Rail discounts restricted to holders of a disabled persons railcard\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q28 \"Rail discounts restricted to holders of a disabled persons railcard\" → {\"sameAs\":\"peak and off-peak train fares\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q317 \"Current practitioners are near maximum permitted working hours\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q53 \"Mutual guarantee society\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q127 \"A more reliable electricity grid\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q127 \"A more reliable electricity grid\" → {\"sameAs\":\"infrastructure\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q109 \"Offer trade-in rebates on an old model\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q109 \"Offer trade-in rebates on an old model\" → {\"sameAs\":\"promotional pricing\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q267 \"switching would lose a long history of customer reviews\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q88 \"Cassava flour and sorghum flour\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q226 \"Movable collateral registries for small borrowers\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q131 \"pandemic\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q131 \"hot money outflow\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q131 \"loss of trade union\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q131 \"loss of trade union\" → {\"sameAs\":\"falling wages\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q131 \"quantitative tightening\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q131 \"import dumping\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q131 \"import dumping\" → {\"sameAs\":\"cheap imports\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q131 \"fall in GDP\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q131 \"fall in GDP\" → {\"sameAs\":\"recession\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q314 \"fast food screen\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q17 \"less motivation for innovation\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q17 \"less motivation for innovation\" → {\"sameAs\":\"underinvestment\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q7 \"labour costs\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q423 \"higher competitiveness\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q312 \"lower confidence\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q312 \"lower confidence\" → {\"sameAs\":\"low morale\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q30 \"entry cost\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q235 \"trade school\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q235 \"trade school\" → {\"sameAs\":\"alternative course\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q96 \"methane\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q377 \"rawlsian social welfare\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q377 \"wealth inequality\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q377 \"wealth inequality\" → {\"sameAs\":\"reduce inequality\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q325 \"evaluate risk\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q325 \"evaluate risk\" → {\"sameAs\":\"default risk\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q102 \"productively inefficient\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q102 \"productively inefficient\" → {\"sameAs\":\"excess capacity\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q5 \"pandemic\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q5 \"disease\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q5 \"climate change\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q5 \"war\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q12 \"library\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q56 \"contestable\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q56 \"contestable\" → {\"sameAs\":\"competition\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q187 \"increases deficit\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q187 \"could be spent domestically\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q187 \"could be spent domestically\" → {\"sameAs\":\"opportunity cost for donor taxpayers\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q197 \"crowdfunding\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q239 \"pear\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q239 \"pear\" → {\"sameAs\":\"wheat\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q386 \"education improvement\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q386 \"education improvement\" → {\"sameAs\":\"better training\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q386 \"increased entrepreneurship\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q146 \"immigration\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q441 \"less productivity\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q16 \"alcohol\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q251 \"labor strike\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q251 \"labor strike\" → {\"sameAs\":\"production disruption\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q251 \"migration\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q251 \"migration\" → {\"sameAs\":\"sudden population influx\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q388 \"cost of living\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q388 \"high inflation\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q388 \"medical bills\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q388 \"due to the poverty trap\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q388 \"due to the poverty trap\" → {\"sameAs\":\"low incomes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q172 \"price discrimination\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q161 \"roth ira\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q161 \"roth ira\" → {\"sameAs\":\"pension\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q60 \"Loss of territory\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q58 \"increasing returns to input\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q58 \"increasing returns to input\" → {\"sameAs\":\"economies of scale\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q58 \"lower total input hours\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q58 \"lower total input hours\" → {\"sameAs\":\"time saved\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q326 \"expensive watch\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q326 \"expensive watch\" → {\"sameAs\":\"jewellery\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q23 \"acquisition of customers\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q345 \"roth ira\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q345 \"roth ira\" → {\"sameAs\":\"locked account\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q14 \"vaccine\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q14 \"vaccine\" → {\"sameAs\":\"prescription medicine\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q14 \"emergency services\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q37 \"higher transaction costs\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q37 \"higher transaction costs\" → {\"sameAs\":\"shoe leather costs\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q37 \"bankruptcy\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q37 \"lower consumption\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q311 \"dental care\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q311 \"dental care\" → {\"sameAs\":\"health insurance\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q154 \"water aid\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q275 \"water\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q275 \"water\" → {\"sameAs\":\"raw materials\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q270 \"difficulty entering markets\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q270 \"low elasticity\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q387 \"liquidation of assets\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q85 \"deadweight loss\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q85 \"price gouging\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q85 \"price gouging\" → {\"sameAs\":\"monopolies\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q403 \"basis risk\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q239 \"peat\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q239 \"fruit\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q131 \"cheap imports\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q131 \"recession\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q5 \"health scare\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q5 \"seasons\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q403 \"currency risk\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q30 \"sunk costs\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q116 \"low sunk costs\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q171 \"daniel kahneman\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q91 \"used cars\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q14 \"water\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q240 \"clothing\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q96 \"carbon emissions\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q441 \"lower potential growth\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q60 \"war\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q37 \"menu costs\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q126 \"natural disasters\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q302 \"higher prices\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q441 \"higher productivity\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q313 \"low staff turnover\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q37 \"higher consumption\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q84 \"war\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "q131 \"hot money\" → no",
+  "ok": true
+ },
+ {
   "group": "V5.10 prompt wording audit",
   "name": "rev 6 shows the new wording on all 26 reworded prompts",
   "ok": true
@@ -4288,6 +5393,11 @@
  {
   "group": "V5.35 answers (bank revision 6)",
   "name": "revision 5 (December Dailies) is unchanged: the V5.35 answers and spellings are not listed there",
+  "ok": true
+ },
+ {
+  "group": "V5.39 answers (bank revision 6)",
+  "name": "revision 5 (December Dailies) is unchanged: the V5.39 answers and spellings are not listed there",
   "ok": true
  },
  {
@@ -5977,6 +7087,156 @@
  },
  {
   "group": "AI checker: game side",
+  "name": "V5.3+: \"lack of education\" on 84 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"lack of education\" as ruled out on 84 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"factory fire\" on 84 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"factory fire\" as ruled out on 84 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"quartz\" on 240 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"quartz\" as ruled out on 240 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"cost efficiency\" on 302 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"cost efficiency\" as ruled out on 302 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"business confidence\" on 126 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"business confidence\" as ruled out on 126 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"switching would lose a long history of customer reviews\" on 267 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"switching would lose a long history of customer reviews\" as ruled out on 267 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"hot money outflow\" on 131 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"hot money outflow\" as ruled out on 131 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"labour costs\" on 7 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"labour costs\" as ruled out on 7 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"higher competitiveness\" on 423 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"higher competitiveness\" as ruled out on 423 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"library\" on 12 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"library\" as ruled out on 12 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"increased entrepreneurship\" on 386 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"increased entrepreneurship\" as ruled out on 386 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"immigration\" on 146 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"immigration\" as ruled out on 146 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"alcohol\" on 16 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"alcohol\" as ruled out on 16 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"price discrimination\" on 172 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"price discrimination\" as ruled out on 172 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: \"water aid\" on 154 is ruled out: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.3+: bank.json lists \"water aid\" as ruled out on 154 in every revision",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
   "name": "bank.json lists \"playgrounds\" as ruled out on 224 (every revision) and 98, for the Worker",
   "ok": true
  },
@@ -6257,7 +7517,7 @@
  },
  {
   "group": "Stats page tabs (V5.17)",
-  "name": "Answers (V5.18, V5.35): answers logged before the last review, and that review's 17 Dec answers, are hidden, and the note says how many",
+  "name": "Answers (V5.18, V5.39): answers logged before the last review, and that review's 21 Dec answers, are hidden, and the note says how many",
   "ok": true
  },
  {
@@ -6892,7 +8152,7 @@
  },
  {
   "group": "AI checker: Worker (mocked API)",
-  "name": "review batch 6 (V5.35): ruled-out answers override stored \"new\" verdicts in every revision, with the real bank.json",
+  "name": "review batches 6 and 7 (V5.35, V5.39): ruled-out answers override stored \"new\" verdicts in every revision, with the real bank.json",
   "ok": true
  },
  {
@@ -7492,7 +8752,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 105c118 5.36 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 066e9a6 5.37 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

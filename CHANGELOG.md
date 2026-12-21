@@ -1,4 +1,14 @@
 # Changelog
+## V5.39: AI checker review batch 7 (verdicts from 17 to 21 Dec)
+- Bank revision 6 (Practice now, Daily from 1 Jan 2027; frozen Daily schedule and saved results unchanged). All 134 answers on the stats page's list were ruled on: 53 rows became 50 new answers, 63 now count as an existing answer, 15 ruled out, 3 were already listed. Economics judged from general knowledge, not looked up one by one. By tier: 5 Normal, 18 Luxury, 16 Veblen, 11 Giffen good.
+- New Giffen goods: Warehouse receipt finance (q162), Data localisation rules (q48), Duration matching (q334), Botond Kőszegi (q171), British Technology Group (q113), Mutual guarantee society (q53), Cassava flour and sorghum flour (q88), Movable collateral registries (q226), Rawlsian social welfare (q377), Loss of territory (q60), Basis risk (q403). The rest are in B7_NEW.
+- Counted as an existing answer, e.g. "contestable" → Competition (q56), "import dumping" → Cheap imports (q131), "labor strike" → Production disruption (q251), "customs reform" → Trade liberalisation (q184). Kept in B7_ALIAS.
+- Fixed: "pear" on q239 was read as a typo of "Peat" (Veblen, 70) in revision 6; it now counts with "fruit" (Free good, 10).
+- Ruled out in every revision (never sent; the Worker says "wrong" over stored verdicts via bank.json): lack of education and factory fire (q84), quartz (q240), cost efficiency (q302), business confidence (q126), a long history of customer reviews (q267), hot money outflow (q131), labour costs (q7), higher competitiveness (q423), library (q12), increased entrepreneurship (q386), immigration (q146), alcohol (q16), price discrimination (q172), water aid (q154). No Worker redeploy needed.
+- Stats page: the accepted-answer list now hides answers up to 21 Dec (REVIEWED_TO), plus 21 Dec's reviewed answers by prompt and text, so later ones still show.
+- New regression group "V5.39 answers (bank revision 6)": every reviewed answer, near neighbours that must keep their own match or miss, and a revision-5-unchanged check. 15 more ruled-out checks; the stats-page check expects the 21 Dec cut-off.
+- Known, not changed: the spelling fix still turns some correct words into other known words before the checker sees them ("vibration" → "migration", "qualify" → "quality"). The checker also gets the original text.
+- GAME_VERSION 5.39, `?v=5.39`, service-worker cache `giffen-static-v5-39-20261221`.
 ## V5.38: hand-made pass (design only; gameplay, scoring, matching, saves, schedule, bank and skyline unchanged)
 - One pixel grid: the GIFFEN! stamp and the trophy and promotion banners no longer tilt (a tilted pixel image gets jagged, uneven edges). They drop in a few steps instead, with a hard pixel shadow. The coin-flip hand bobs up and down instead of tilting.
 - The home screen's invisible hand is now drawn at the skyline's own pixel size (it was about 1.7 times bigger, so the two pixel sizes clashed). Same art, smaller.

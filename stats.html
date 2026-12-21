@@ -329,10 +329,28 @@ function renderAnswers(){
   tb.innerHTML=items.slice(0,shown).map(x=>{const q=D.bank&&D.bank.revs&&D.bank.revs[x.rev]&&D.bank.revs[x.rev][x.prompt];return`<tr><td>${esc(short(x.at.slice(0,10)))}</td><td class="q">${esc(q?q.q:'Prompt '+x.prompt)}</td><td class="q">${esc(x.answer||'')}</td></tr>`}).join('');
   $('logNote').className='note';$('logNote').textContent=(items.length?`Showing ${shown} of ${items.length}, newest first.`:'No new answers since the last review.')+(D.log.reviewed?` ${fmt(D.log.reviewed)} older answer${D.log.reviewed===1?'':'s'}, already reviewed (up to ${short(REVIEWED_TO.slice(0,10))}), ${D.log.reviewed===1?'is':'are'} hidden.`:'')+(D.log.partial?' Only the first few thousand stored checks were searched.':'');
   $('more').hidden=shown>=items.length}
-// Answers logged up to this time were reviewed and folded into the bank (V5.35, review batch 6). Move it on after each review.
-// The batch was pulled on 17 Dec, so that day's reviewed answers are listed by prompt and text (REVIEWED_ALSO); anything newer still shows.
-const REVIEWED_TO='2026-12-17T00:00:00.000Z',REVIEWED_ALSO=new Set(['254|imminent war','439|contracts information failure','387|discouraged worker','387|sucidal thoughts','387|homeless','387|divorce','387|homelessness',
-  '85|no trade unions','85|government failure','85|difficulty entering markets','256|concert','13|max prices','106|ebitda','59|unknown price limit']);
+// Answers logged up to this time were reviewed and folded into the bank (V5.39, review batch 7). Move it on after each review.
+// The batch was pulled on 21 Dec, so that day's reviewed answers are listed by prompt and text (REVIEWED_ALSO); anything newer still shows.
+const REVIEWED_TO='2026-12-21T00:00:00.000Z',REVIEWED_ALSO=new Set(["7|labour costs","17|less motivation for innovation","19|a gardener's flowers feed neighbouring beekeepers' bees","28|rail discounts restricted to holders of a disabled persons railcard",
+  "30|entry cost","31|cost of mandatory professional indemnity insurance","45|gdp can rise when households pay to replace previously free services","48|domestic data-hosting requirements for foreign suppliers",
+  "49|a large foreign purchase of domestic government bonds","53|mutual guarantee society","66|require interoperability with rival messaging services","84|factory fire",
+  "84|lack of education","84|low animal spirits","84|trade war","87|identity idle industrial capacity and repurpose it",
+  "88|cassava flour and sorghum flour","91|used solar panel market","96|methane","109|offer trade-in rebates on an old model",
+  "110|a single operator can coordinate network investment","113|british technology group","116|entrants can rent the equipment incumbents already use","122|employment relations flexible working act 2023",
+  "126|a rise in freight insurance costs","127|a more reliable electricity grid","131|fall in gdp","131|hot money outflow",
+  "131|import dumping","131|loss of trade union","131|pandemic","131|quantitative tightening",
+  "135|occupational licences prevent otherwise qualified workers taking jobs","153|easier to compare prices across borders over time","159|fewer tariff concessional available in bilateral negotiations","162|warehouse receipt finance",
+  "171|botond kőszegi","174|return an accidental excess refund","184|reform customs so small exporters can clear shipments at predictable times","218|owner-occupiers' housing costs under the rental equivalence method",
+  "226|movable collateral registries for small borrowers","235|trade school","240|plastic","240|quartz",
+  "240|umbrellas","240|wallet","264|create a low-cost small claims process","267|switching would lose a long history of customer reviews",
+  "278|payment for a non-transferable launch event already held","289|free returns policy","289|free sample","289|key opinion leaders",
+  "289|list ingredients","289|live testing","298|quality for new safety standards before rivals","302|members possess information on local needs that outside investors lack",
+  "308|exposure to prolonged migration","312|lower confidence","313|growth of short worker tenure makes recruitment expensive","314|fast food screen",
+  "317|current practitioners are near maximum permitted working hours","330|stability of a borrower's customer contracts","331|central bank signals it may sell existing bond holdings faster","334|use duration matching for near-term spending liabilities",
+  "338|discount premiums for monitor smoke alarms","348|taking a reusable container when workers do so","358|reviews written before enough time has passed for faults to emerge","360|offer a short comparison sorted by repairability",
+  "378|producers reformulate products to fall outside the taxable category","391|building material orders","416|more reliable supply encourages local food processes to invest","418|less money spent buying emergency bottled water",
+  "422|small employers cannot navigate complex payroll filing","423|higher competitiveness","425|broader access to training opportunities for adult migrants","428|public bodies hire around resource projects rather than building general tax capacity",
+  "429|require budget forecasts to use multi-year average commodity prices","431|procurement conditions can favour firms in donor countries","437|national infrastructure projects gravitate to regions with existing networks"]);
 async function loadLog(){
   if(D.logLoading)return;D.logLoading=true;$('logNote').textContent='Loading…';
   try{let items=[],cursor=null,pages=0;
