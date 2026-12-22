@@ -46,6 +46,8 @@ async function sweepTests(page) {
     for (const q of G.ACTIVE) {
       const seen = new Map();
       for (const a of q.ans) for (const k of a.keys) {
+        // V5.40: norm() stores "state of the economy" as "government of the economy", which is itself ruled out as typed. Both are pinned in AIV540.
+        if (q.id === 165 && k.n === 'government of the economy') continue;
         keys++;
         const prev = seen.get(k.nc); if (prev && prev.idx !== a.idx) dupKeys.push({ q: q.id, key: k.n, a: prev.name, b: a.name, ta: prev.tier, tb: a.tier }); else seen.set(k.nc, a);
         const v = T.verdict(k.n, q);
@@ -768,6 +770,12 @@ async function aiTests() {
       await typeIn(g.page, a); await g.page.waitForFunction(() => document.getElementById('fb').textContent === 'Not on the list');
       const s2 = await st(g.page); check(G, `V5.3+: "${a}" on ${id} is ruled out: no AI call, no score`, g.hits.length === n0 && !s2.res.length, { hits: g.hits.slice(n0), s2 });
       check(G, `V5.3+: bank.json lists "${a}" as ruled out on ${id} in every revision`, ['35', '4', '5', '6'].every(r => ((bank.revs[r].find(e => e.id === id) || {}).no || []).includes(a)), null); }
+    // V5.40: held and wrong-way wordings, plus variants only the pattern catches. The stub checker would accept them, so a call would score.
+    for (const [id, a, listed = true] of [...CASES.AI_BLOCKED540, [116, 'substantial exit costs', false], [198, 'gaining investor confidence', false], [215, 'contraction of the service sector', false], [378, 'more incentive to work', false], [161, 'investing in gold', false], [395, 'streamlined customs procedures', false]]) { const n0 = g.hits.length;
+      await g.page.evaluate(id => { __G.start('practice'); __G.S.list[__G.S.i] = __G.Q[id]; __G.S.tries = []; }, id);
+      await typeIn(g.page, a); await g.page.waitForFunction(() => document.getElementById('fb').textContent === 'Not on the list');
+      const s2 = await st(g.page), no = r => (bank.revs[r].find(e => e.id === id) || {}).no || [];
+      check(G, `V5.40: "${a}" on ${id}: no AI call, no score${listed ? ', and ruled out in bank.json for revision 6 only' : ''}`, g.hits.length === n0 && !s2.res.length && (!listed || (no('6').includes(a) && !no('5').includes(a))), { hits: g.hits.slice(n0), s2 }); }
     check(G, 'bank.json lists "playgrounds" as ruled out on 224 (every revision) and 98, for the Worker', ['35', '4', '5', '6'].every(r => (bank.revs[r].find(e => e.id === 224) || {}).no) && (bank.revs['6'].find(e => e.id === 98) || {}).no, null);
     await g.close(); }
   // 6e (V5.0). Text left in the box at 0 is a final guess: local list, autocorrect, then the checker with the clock stopped.
@@ -1520,6 +1528,7 @@ async function statsSearchTests() {
     await matcherTests(g.page, 'V5.18 answers (bank revision 6)', false, CASES.AIV518);
     await matcherTests(g.page, 'V5.35 answers (bank revision 6)', false, CASES.AIV535);
     await matcherTests(g.page, 'V5.39 answers (bank revision 6)', false, CASES.AIV539);
+    await matcherTests(g.page, 'V5.40 score review (bank revision 6)', false, CASES.AIV540);
     { const r = await g.page.evaluate(() => { const G = __G, W = G.V6_WORDING, ids = Object.keys(W).map(Number), B5 = G.bankFor(5), gone = [355, 285, 286];
         const wrong6 = ids.filter(id => G.Q[id].q !== W[id]), same5 = ids.filter(id => B5[id].q === W[id]), act = G.ACTIVE.filter(q => gone.includes(q.id)).map(q => q.id);
         const bad = []; for (const id of ids) for (const a of G.Q[id].ans) { const m = G.match(a.name, G.Q[id]); if (!m || m.want || m.a !== a) bad.push(id + ' ' + a.name); }
@@ -1559,6 +1568,14 @@ async function statsSearchTests() {
       check('V5.35 answers (bank revision 6)', 'revision 5 (December Dailies) is unchanged: the V5.35 answers and spellings are not listed there', r5.every(k => k !== 'hit'), r5); }
     { const r5 = await g.page.evaluate(() => [['basis risk', 403], ['wallet', 240], ['botond koszegi', 171], ['crowdfunding', 197], ['pear', 239], ['interoperability', 66], ['cost of living', 388], ['methane', 96]].map(([a, id]) => __T.verdict(a, __G.bankFor(5)[id]).kind));
       check('V5.39 answers (bank revision 6)', 'revision 5 (December Dailies) is unchanged: the V5.39 answers and spellings are not listed there', r5.every(k => k !== 'hit'), r5); }
+    { const r = await g.page.evaluate(() => { const G = __G, t = (r, id, n) => G.bankFor(r)[id].ans.find(a => a.name === n)?.tier;
+        // Practice results saved before the review, two of them under names that changed.
+        const saved = [[187, 'Opportunity cost for donor taxpayers', 5, 100], [70, 'Remote working', 5, 100], [172, 'Fear of missing out', 5, 100], [259, 'Inelastic supply', 1, 10], [161, 'Gold', 4, 70]].map(([id, n, tier, p]) => {
+          const a = G.bankFor(5)[id].ans.find(a => a.name === n), old = { id, i: n, a: a.idx, n, t: tier, p }, now = G.pack(G.unpack(old, null, 0, 7, 6)); return Object.keys(old).every(k => now[k] === old[k]); });
+        return { r5: [t(5, 187, 'Opportunity cost for donor taxpayers'), t(5, 131, 'Falling money supply'), t(5, 259, 'Inelastic supply'), t(5, 70, 'Remote working')], saved, blocked5: G.aiBlocked(G.bankFor(5)[172], 'fomo'), blocked6: G.aiBlocked(G.Q[172], 'fomo'), way5: G.aiBlocked(G.bankFor(5)[221], 'gain of confidence') }; });
+      const S = 'V5.40 score review (bank revision 6)';
+      check(S, 'revision 5 (December Dailies) keeps its scores and wordings', r.r5.join() === '5,5,1,5' && !r.blocked5 && r.blocked6 && !r.way5, r);
+      check(S, 'results saved before the review keep their name, tier and points, including the three renamed answers', r.saved.every(Boolean), r.saved); }
     check('V4.9 answers (bank revision 6)', 'every revision-6 addition, alias and split found its answer (V6_MISS empty)', !(await g.page.evaluate(() => __G.V6_MISS.length)), await g.page.evaluate(() => __G.V6_MISS));
     await p1RotationTests(g.page);
     await p1ShareSweep(g.page);

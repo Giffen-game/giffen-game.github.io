@@ -581,7 +581,7 @@
  },
  {
   "group": "Answer recognition: full-bank self-match sweep",
-  "name": "all 30142 active keys accepted",
+  "name": "all 30233 active keys accepted",
   "ok": true
  },
  {
@@ -4152,7 +4152,7 @@
  },
  {
   "group": "V5.35 answers (bank revision 6)",
-  "name": "q131 \"falling money supply\" → {\"tier\":5}",
+  "name": "q131 \"falling money supply\" → {\"tier\":3}",
   "ok": true
  },
  {
@@ -4937,7 +4937,7 @@
  },
  {
   "group": "V5.39 answers (bank revision 6)",
-  "name": "q187 \"could be spent domestically\" → {\"tier\":5}",
+  "name": "q187 \"could be spent domestically\" → {\"tier\":2}",
   "ok": true
  },
  {
@@ -5316,6 +5316,1976 @@
   "ok": true
  },
  {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q5 \"Wealth\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q5 \"Consumer confidence\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q13 \"Corruption\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q15 \"Budget airlines\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q16 \"Gadgets\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q18 \"Single-use plastic\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q20 \"Construction costs\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q20 \"Immigration\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q23 \"Breaking even\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q24 \"Lack of finance\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q24 \"Tariffs and quotas\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q26 \"UK online search advertising\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q27 \"Supernormal profit in the long run\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q28 \"Bulk discounts\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q30 \"Long-run average cost\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q31 \"Working hours\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q31 \"Job security\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q31 \"Childcare availability\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q33 \"Lack of childcare\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q34 \"Falling unemployment\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q35 \"Cost of capital goods\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q37 \"Less investment\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q38 \"Long-term unemployment\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q39 \"Higher productivity\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q42 \"Stamp duty\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q42 \"Capital gains tax\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q43 \"Prisons and courts\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q43 \"Housing\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q47 \"Innovation\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q53 \"Neobanks\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q56 \"Higher quality\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q56 \"Encourages entrepreneurship\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q56 \"Economic freedom\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q58 \"Higher wages\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q60 \"Climate change\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q65 \"Job losses\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q70 \"Encouraging remote working\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q72 \"Brain drain\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q72 \"Spread of disease\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q78 \"Rising interest rates\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q82 \"Oven\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q82 \"Air conditioner\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q83 \"Better teachers\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q84 \"Pandemic lockdown\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q85 \"Exploitation of workers\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q85 \"Unemployment\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q86 \"Economic stability\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q93 \"Car sharing\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q93 \"Bus lanes\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q95 \"Treatment programmes\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q99 \"Lower consumer surplus\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q100 \"Changes in global demand\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q100 \"Pandemic\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q102 \"Supernormal profit in the short run\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q102 \"Many close substitutes\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q104 \"Location\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q104 \"Social media marketing\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q106 \"Output\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q109 \"Subscription pricing\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q110 \"Higher quality from investment\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q111 \"Less innovation\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"Efficiency\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q119 \"Colleagues\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q119 \"Working from home\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q121 \"Loyalty\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q123 \"Apprenticeship\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q125 \"Savings ratio\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q125 \"Unemployment\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q125 \"Imports\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q126 \"War\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q127 \"Climate change\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q130 \"Low confidence\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q131 \"Falling money supply\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q132 \"Lower tax revenue\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q135 \"Trade union power\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q136 \"Health problems\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q136 \"Lower consumer spending\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"War\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q138 \"Slower growth\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q142 \"Holders of cash\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q151 \"Research and development\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q155 \"Natural resources\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q155 \"Investment\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q157 \"Retaliation\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q157 \"Inflation\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q163 \"Leverage ratio\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q164 \"Financial Policy Committee\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q165 \"Economic conditions\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q172 \"Introductory offers\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q172 \"Sales events\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q174 \"Food banks\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q176 \"Pet insurance\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q176 \"Software subscriptions\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q176 \"Pay TV\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q178 \"Emotions\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q183 \"Climate\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q183 \"Inequality\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q187 \"Opportunity cost for donor taxpayers\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q189 \"Lower prices\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q194 \"Weak institutions\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q194 \"Lack of clean water\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q221 \"Weak property rights\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q244 \"Strategic resilience\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q249 \"Clearing derelict sites\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q259 \"Producer capture\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q259 \"Inelastic supply\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q280 \"Maintenance flexibility\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q290 \"Declining demand\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q352 \"Concentrated portfolio\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q356 \"Implied recommendation\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q379 \"Long debt maturity\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q421 \"Reduced fiscal capacity\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q5 \"house prices\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q5 \"saving\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q16 \"iphone\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q16 \"latest smartphone\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q24 \"access to finance\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q27 \"abnormal profits\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q28 \"quantity discounts\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q28 \"buying in bulk is cheaper\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q35 \"price of machinery\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q35 \"price\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q56 \"freedom of choice\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q56 \"freedom\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q56 \"political freedom\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q65 \"job losses\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q65 \"lower output\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q165 \"state of the economy\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q165 \"government of the economy\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q85 \"job insecurity\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q85 \"job losses\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q104 \"instagram advertising\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q104 \"social media advertising\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q104 \"social media marketing\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q104 \"influencer marketing\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q104 \"influencer advertising\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q104 \"app\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q104 \"click and collect\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q70 \"remote working\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q70 \"broadband\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q70 \"encourage remote working\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q70 \"better broadband\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q72 \"pandemic\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q72 \"financial contagion\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q72 \"financial crisis spreads\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q136 \"poor health\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q136 \"higher nhs costs\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q136 \"mental health problems\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q136 \"homelessness\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q167 \"banking app\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q167 \"mobile banking\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q172 \"fomo\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q172 \"fear of missing out\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q172 \"exploiting fomo\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q172 \"black friday\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q172 \"fake sale\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q111 \"high profit\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q111 \"supernormal profits\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"bullion\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q417 \"skills\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q417 \"human capital\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q417 \"intergenerational human capital gains\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q416 \"industrialisation\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q416 \"release resources for structural transformation\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q416 \"release labour\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q187 \"spend it at home\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q187 \"cost to taxpayers\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q187 \"money could be spent at home\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q222 \"bid rigging\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q323 \"liquidity buffer\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q413 \"futures\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q413 \"options\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"tax cuts\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q274 \"non-price responsive behaviour\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q323 \"high-quality liquid assets\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q429 \"stabilisation fund\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"no legal barriers\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"lack of legal barriers\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"low legal barriers\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"deregulation\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q262 \"reduce asymmetric information\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q262 \"reducing adverse selection\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q131 \"lower spending\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q131 \"austerity\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q177 \"sticking with the default contribution\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q177 \"anchoring on low contribution rates\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q294 \"flavour preference\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q294 \"different consumer taste profiles\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q33 \"regional house price differences\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q33 \"north-south divide\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"investment trust\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"unit trust\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"rising government pension costs\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"triple lock\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q290 \"falling demand\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q290 \"declining demand\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q290 \"recession\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q183 \"low investment\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q183 \"lack of investment\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q183 \"low savings\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q183 \"lack of access to credit\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q44 \"mean income\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q44 \"median income\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q44 \"poverty rate\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q44 \"mpi\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q44 \"access to healthcare\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q44 \"doctors per head\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q44 \"hospital beds per capita\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q109 \"anchoring\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q109 \"anchor pricing\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q109 \"reference pricing\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q109 \"decoy pricing\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q170 \"stress\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q170 \"tiredness\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q178 \"withdrawal symptoms\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q178 \"loss aversion\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q335 \"greed\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q335 \"greater fool theory\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q108 \"buying undervalued firms\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q108 \"asset stripping\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q142 \"shops\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q142 \"landlords\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q142 \"taxpayers\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q142 \"firms with menu costs\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q142 \"landlords with fixed rents\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q142 \"taxpayers through fiscal drag\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q68 \"low wages\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q68 \"inequality\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q95 \"rehabilitation\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q95 \"rehab\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q31 \"childcare\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q33 \"childcare\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q53 \"digital bank\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q53 \"neobank\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q82 \"air conditioner\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q100 \"pandemic\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q109 \"subscription pricing\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q176 \"pet insurance\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q176 \"software subscriptions\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q176 \"pay tv\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q249 \"clearing derelict sites\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q280 \"maintenance flexibility\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"low exit costs\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"low exit barriers\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"low barriers to leave\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"low cost of entry\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"low entry costs\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"low switching costs\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"no switching costs\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"weak brand loyalty\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"high threat of entry\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"low sunk costs\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"high cost of entry\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"high costs of entry\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"high entry costs\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"high barriers to leave\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"significant barriers to entry\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"expensive to enter\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"no threat of entry\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q20 \"fewer buyers\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q20 \"fewer consumers\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q20 \"fewer houses\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q20 \"population growth\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q20 \"smaller households\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q72 \"gain of skilled workers\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q72 \"loss of skilled workers\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q72 \"gain of manufacturing\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q72 \"loss of manufacturing\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q140 \"gain of market confidence\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q140 \"loss of market confidence\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q141 \"gain of credibility\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q141 \"loss of credibility\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q190 \"gain of culture\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q190 \"loss of culture\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q198 \"gain of investor confidence\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q198 \"loss of investor confidence\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q215 \"decline of the service sector\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q215 \"decline of the tertiary sector\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q215 \"shrinking service sector\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q215 \"growth of the service sector\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q215 \"growth of the tertiary sector\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q221 \"gain of investor confidence\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q221 \"gain of confidence\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q221 \"loss of confidence\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q221 \"loss of investor confidence\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q378 \"incentives to work\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q378 \"work incentives\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q378 \"higher incentives to work\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q378 \"reduced incentives to work\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q378 \"less incentive to work\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q378 \"disincentive to work\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q378 \"weaker incentives to work\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q131 \"higher saving\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q131 \"higher interest rates\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q131 \"productivity gains\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q131 \"cuts in government spending\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"falling tax revenue\" → {\"tier\":1}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q183 \"high debt\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q183 \"high population growth\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q183 \"high inequality\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"high legal barriers\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"high barriers to entry\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"high barriers to exit\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"high exit barriers\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"high exit costs\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"large exit costs\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"high sunk costs\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"high switching costs\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"low threat of entry\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"strong brand loyalty\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q131 \"rising aggregate demand\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q131 \"increased spending\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q131 \"increased government spending\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"falling pension costs\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q183 \"high savings\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q183 \"high investment\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q172 \"exploiting fomo\" → {\"sameAs\":\"exploiting fear of missing out\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q183 \"lack of investment\" → {\"sameAs\":\"low investment\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q95 \"rehab\" → {\"sameAs\":\"rehabilitation\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q290 \"falling demand\" → {\"sameAs\":\"declining demand\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q116 \"no legal barriers\" → {\"sameAs\":\"low barriers to entry\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"rising government pension costs\" → {\"notSameAs\":\"ageing population\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q44 \"mean income\" → {\"notSameAs\":\"median income\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q44 \"hospital beds per capita\" → {\"notSameAs\":\"doctors per head\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q44 \"access to healthcare\" → {\"notSameAs\":\"doctors per head\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q136 \"higher nhs costs\" → {\"notSameAs\":\"poor health\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q72 \"financial contagion\" → {\"notSameAs\":\"pandemic\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q183 \"low investment\" → {\"notSameAs\":\"low savings\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q416 \"industrialisation\" → {\"notSameAs\":\"release labour\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q16 \"premium smartphones\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q16 \"high-end gadgets\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q16 \"premium smartphone\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q16 \"gadgets\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q16 \"cheap smartphones\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q16 \"low-end gadgets\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q44 \"absolute poverty\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q44 \"relative poverty\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q44 \"poverty\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q44 \"absolute poverty rate\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q44 \"percentage of people in absolute poverty\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q44 \"multidimensional poverty index\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"pension spending\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"pensions\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"higher pension spending\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"higher government pension costs\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"higher state pension costs\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"rising state pension costs\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"increased spending on pensions\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"state pension triple lock\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"ageing population\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"more pensioners\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"gold\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"gold bar\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"gold bars\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"silver\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"precious metals\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"gold coins\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"buying gold\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"platinum\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"gold etf\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"gold-backed etf\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"gold exchange traded fund\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"etfs\" → {\"tier\":4}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"commodities\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q294 \"taste\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q294 \"different taste\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q294 \"better taste\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q294 \"flavour\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q395 \"red tape\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q395 \"paperwork\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q395 \"bureaucracy\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q395 \"administrative barriers\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q395 \"customs procedures\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q395 \"obstructive customs checks\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q395 \"customs delays\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q395 \"customs valuation delays\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q395 \"administrative customs valuation delays\" → {\"tier\":5}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q395 \"customs checks\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q395 \"less red tape\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q395 \"cutting red tape\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q395 \"fewer customs checks\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"lower pension spending\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"falling pension costs\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"fewer pensioners\" → way",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"higher state pension costs\" → {\"sameAs\":\"pension spending\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q294 \"taste\" → {\"sameAs\":\"flavour\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q395 \"red tape\" → {\"sameAs\":\"administrative barriers\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q395 \"obstructive customs checks\" → {\"sameAs\":\"customs delays\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"gold-backed etf\" → {\"sameAs\":\"gold etf\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"pension spending\" → {\"notSameAs\":\"ageing population\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q137 \"higher government pension costs\" → {\"notSameAs\":\"triple lock\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q161 \"gold etf\" → {\"notSameAs\":\"etfs\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q294 \"taste\" → {\"notSameAs\":\"different consumer taste profiles\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "q395 \"red tape\" → {\"notSameAs\":\"customs valuation delays\"}",
+  "ok": true
+ },
+ {
   "group": "V5.10 prompt wording audit",
   "name": "rev 6 shows the new wording on all 26 reworded prompts",
   "ok": true
@@ -5398,6 +7368,16 @@
  {
   "group": "V5.39 answers (bank revision 6)",
   "name": "revision 5 (December Dailies) is unchanged: the V5.39 answers and spellings are not listed there",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "revision 5 (December Dailies) keeps its scores and wordings",
+  "ok": true
+ },
+ {
+  "group": "V5.40 score review (bank revision 6)",
+  "name": "results saved before the review keep their name, tier and points, including the three renamed answers",
   "ok": true
  },
  {
@@ -7237,6 +9217,511 @@
  },
  {
   "group": "AI checker: game side",
+  "name": "V5.40: \"saving\" on 5: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"savings\" on 5: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"fewer buyers\" on 20: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"fewer consumers\" on 20: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"buying in bulk is cheaper\" on 28: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"price\" on 35: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"prices\" on 35: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"absolute poverty\" on 44: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"relative poverty\" on 44: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"poverty\" on 44: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"political freedom\" on 56: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"lower output\" on 65: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"less output\" on 65: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"reduced output\" on 65: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"fall in output\" on 65: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"low wage\" on 68: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"low wages\" on 68: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"low pay\" on 68: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"remote working\" on 70: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"remote work\" on 70: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"working from home\" on 70: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"work from home\" on 70: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"home working\" on 70: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"flexible working\" on 70: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"broadband\" on 70: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"gain of skilled workers\" on 72: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"gain of manufacturing\" on 72: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"job insecurity\" on 85: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"app\" on 104: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"apps\" on 104: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"mobile app\" on 104: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"mobile apps\" on 104: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"anchoring\" on 109: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"high profit\" on 111: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"high profits\" on 111: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"higher profits\" on 111: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"big profits\" on 111: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"large profits\" on 111: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"more profit\" on 111: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"no threat of entry\" on 116: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"high start up costs\" on 116: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"high set up costs\" on 116: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"high cost of entry\" on 116: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"high costs of entry\" on 116: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"high entry costs\" on 116: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"high barriers to leave\" on 116: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"rise in ad\" on 131: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"rising ad\" on 131: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"increase in ad\" on 131: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"higher ad\" on 131: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"gain of market confidence\" on 140: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"gain of credibility\" on 141: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"shop\" on 142: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"shops\" on 142: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"landlord\" on 142: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"landlords\" on 142: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"taxpayer\" on 142: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"taxpayers\" on 142: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"tax payer\" on 142: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"tax payers\" on 142: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"gold\" on 161: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"gold bar\" on 161: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"gold bars\" on 161: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"silver\" on 161: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"precious metals\" on 161: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"bullion\" on 161: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"physical gold\" on 161: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"gold bullion\" on 161: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"gold coins\" on 161: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"silver bars\" on 161: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"silver bullion\" on 161: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"government of the economy\" on 165: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"banking app\" on 167: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"banking apps\" on 167: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"bank app\" on 167: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"black friday\" on 172: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"fomo\" on 172: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"fear of missing out\" on 172: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"missing out\" on 172: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"gain of culture\" on 190: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"gain of investor confidence\" on 198: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"decline of the service sector\" on 215: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"decline of the tertiary sector\" on 215: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"gain of investor confidence\" on 221: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"gain of confidence\" on 221: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"greed\" on 335: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"incentive to work\" on 378: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"incentives to work\" on 378: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"work incentives\" on 378: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"customs checks\" on 395: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"customs inspections\" on 395: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"less red tape\" on 395: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"less paperwork\" on 395: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"less bureaucracy\" on 395: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"cutting red tape\" on 395: no AI call, no score, and ruled out in bank.json for revision 6 only",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"substantial exit costs\" on 116: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"gaining investor confidence\" on 198: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"contraction of the service sector\" on 215: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"more incentive to work\" on 378: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"investing in gold\" on 161: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.40: \"streamlined customs procedures\" on 395: no AI call, no score",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
   "name": "bank.json lists \"playgrounds\" as ruled out on 224 (every revision) and 98, for the Worker",
   "ok": true
  },
@@ -8157,6 +10642,11 @@
  },
  {
   "group": "AI checker: Worker (mocked API)",
+  "name": "score review (V5.40): held and wrong-way wordings override a stored \"new\" in revision 6 and leave revision 5 alone, with the real bank.json",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
   "name": "search (V5.37): needs ADMIN_KEY; swaps the owner's refresh token for an access token; returns days, top searches and top pages",
   "ok": true
  },
@@ -8752,7 +11242,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 066e9a6 5.37 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 99640b7 5.38 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]

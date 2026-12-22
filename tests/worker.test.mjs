@@ -600,6 +600,17 @@ test('review batches 6 and 7 (V5.35, V5.39): ruled-out answers override stored "
   finally { globalThis.fetch = f0; }
   eq(s.calls.length, 0, 'model calls'); if (n < 62) throw new Error('only ' + n + ' checked');
 });
+test('score review (V5.40): held and wrong-way wordings override a stored "new" in revision 6 and leave revision 5 alone, with the real bank.json', async () => {
+  const real = JSON.parse(readFileSync(new URL('../bank.json', import.meta.url), 'utf8')), CASES = (await import('./cases.js')).default;
+  const store = kv(), s = setup({ kvStore: store, env: { RATE_PER_MIN: 100000 }, model: () => ({ verdict: 'new', id: null }) }), f0 = globalThis.fetch;
+  globalThis.fetch = async (url, init) => String(url) === BANK_URL ? new Response(JSON.stringify(real)) : f0(url, init);
+  try { for (const [id, a] of CASES.AI_BLOCKED540) for (const rev of ['5', '6']) { const e = real.revs[rev].find(x => x.id === id);
+    await store.put(`v:${rev}:${id}:${e.h}:${M.norm(a)}`, JSON.stringify({ verdict: 'new', id: null }));
+    const r = await s.send({ rev: +rev, id, h: e.h, a }), want = rev === '6' ? 'wrong' : 'new';
+    if (r.j.verdict !== want) throw new Error(`${rev}/${id} "${a}" -> ${JSON.stringify(r.j)}`); } }
+  finally { globalThis.fetch = f0; }
+  eq(s.calls.length, 0, 'model calls');
+});
 // V5.36, V5.37: the stats page's Google tab reads /search, which signs in as the owner's Google account (refresh token) and asks Search Console.
 const GENV = { GSC_CLIENT_ID: 'cid.apps.googleusercontent.com', GSC_CLIENT_SECRET: 'csecret', GSC_REFRESH_TOKEN: '1//refresh' };
 function gsc(handler, token = () => ({ access_token: 'gtok', expires_in: 3600 })) { const f0 = globalThis.fetch, calls = []; globalThis.fetch = async (url, init = {}) => { url = String(url);
