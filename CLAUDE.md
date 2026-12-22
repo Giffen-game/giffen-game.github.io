@@ -11,6 +11,10 @@ Read this first in every session. It covers any kind of job on Giffen: design, g
 
 ## How every job runs
 
+Steps 1 and 3 to 7 are for jobs that change the repository. For anything else (a question, a caption, a script, ideas), just give Noah the answer or the draft: no tests, screenshots or preview. Step 2 always applies. For a change players can't see (these instructions, `docs/`), skip the screenshots and preview, and run only the tests that cover what changed.
+
+Finish the whole job before replying. If a small detail is unclear, choose the sensible option, carry on, and say what you chose at the end. Stop and ask first only for a big or unclear idea (step 8), a protected area, or anything risky or hard to undo.
+
 1. **Start from the latest main.** Another session may have pushed since the last one. Work on a new branch, or the branch your session names.
 2. **Never merge to main, deploy, or post anything until Noah replies "merge".** This also applies to Cloudflare Workers, the leaderboard and any social-media account.
 3. Build the change. Mobile first (390 px), then desktop (1280 px).
@@ -47,11 +51,11 @@ Read this first in every session. It covers any kind of job on Giffen: design, g
 - A `CHANGELOG.md` entry at the top, in the same style as the others.
 - Keep `docs/BRIEF.md` in step when gameplay or the bank changes.
 
-## Tests (run them all, every time)
+## Tests (run them all for every change to the game, its Workers or its public pages)
 
 - `node tests/regression.js`: the full game suite, about 90 s. **Expected: only the 2 known frozen-schedule items open** (`tests/known-failures.json`), 0 FAIL. History checks need full git history (`git fetch --depth=200 origin main`).
 - `node tests/worker.test.mjs`: AI answer checker Worker, mocked.
-- `node tests/leaderboard-unit.mjs`, `node tests/first-player.cjs`, `node tests/score-invite.cjs`.
+- `node tests/leaderboard-unit.mjs`, `node tests/first-player.cjs`, `node tests/score-invite.cjs`, `node tests/classroom-page.cjs`, `node tests/leaderboard-checker.mjs`.
 - **Wrangler leaderboard tests.** Start a local server from `worker/leaderboard` with fresh storage, for example:
 
   ```
