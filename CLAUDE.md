@@ -141,6 +141,13 @@ Finish the whole job before replying. If a small detail is unclear, choose the s
   Don't post today's prompts or answers before the Daily closes; that spoils it.
 - The link is `https://giffen-game.github.io/`. `og.png` is the link-preview image.
 - Never impersonate a real person, brand or exam board, and don't use others' logos or copyrighted clips.
+- **Keep TikToks uncluttered** (videos and slideshows). A full game screen is too much for someone scrolling past:
+  - show one thing at a time: the prompt, then the answer, then the score;
+  - zoom in on that part of the game instead of showing the whole screen, and save the full skyline for a quick shot or the last slide;
+  - one short line of big, plain text on a calm background;
+  - keep the pixel-art look, but don't fill the frame with it;
+  - keep important text away from the bottom and right edge, where TikTok puts its caption and buttons.
+- **Keep TikTok captions short:** one or two short lines plus a few hashtags, especially on slideshows, where a long caption crowds the images. Put the detail on the slides.
 - **Before suggesting a trend,** check that it's current rather than relying on memory; trends move fast.
 
 ## Writing for Noah
