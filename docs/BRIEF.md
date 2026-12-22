@@ -182,7 +182,7 @@ The main file identifies itself as GAME_VERSION='4.5', BANK_REV=5. Its date-to-r
 - Revision 35 (the preserved V3.5 baseline): Daily dates before 4 December 2026.
 - Revision 4: Daily date 4 December 2026.
 - Revision 5: Daily dates 5–31 December 2026.
-- Revision 6 (V4.8): Daily dates from 1 January 2027 onward. Current Practice uses revision 6 immediately. Its changes live in V6_SPLIT, V6_ALIAS and V6_DROP (and swap1 in qaTypo), then the V5.19 manifest (AUDIT519) and the V5.40 score review (V540: re-scores, moved wordings, held wordings and wrong-way patterns, applied last); every check is revision===6, never >=, because 35 is numerically larger. Tests prove revisions 35, 4 and 5 are identical to V4.7.
+- Revision 6 (V4.8): Daily dates from 1 January 2027 onward. Current Practice uses revision 6 immediately. Its changes live in V6_SPLIT, V6_ALIAS and V6_DROP (and swap1 in qaTypo), then the V5.19 manifest (AUDIT519) and the V5.40 score review (V540: re-scores, moved wordings, held wordings and wrong-way patterns, applied last; V541, the V5.41 everyday answers, is merged into it); every check is revision===6, never >=, because 35 is numerically larger. Tests prove revisions 35, 4 and 5 are identical to V4.7.
 
 The saved session's explicit revision takes precedence when present. The current system retains older matcher/bank behaviour where implemented, but exact earlier historical versions predating the available V3.5 baseline cannot be reconstructed merely from this registry. Historical reproducibility is a design requirement, not a reason to claim every past release is perfectly versioned.
 

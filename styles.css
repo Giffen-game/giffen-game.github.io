@@ -709,3 +709,16 @@ body[data-screen=class] .wrap{max-width:1600px}
 .endBtns .btn{line-height:1.3;padding-block:10px 8px}
 .kpis p:last-child,.kpis p:nth-last-child(2):nth-child(odd){border-bottom:0}
 @media(max-width:599px){.kpis p:nth-last-child(2):nth-child(odd){border-bottom:1px dashed #29333f}}
+/* V5.41: Play sits above the fold on phones and short laptops: the event box moves under it, and the skyline gives up height first. */
+.hact>.hday{order:1;flex:0 0 100%;box-sizing:border-box;margin:10px 0 6px}
+#privNote{white-space:pre-line}
+.board-report{display:inline-flex;align-items:center;min-height:44px}
+/* How to play: Got it stays in view at the bottom of the pop-up while the rules scroll. */
+.intro{padding-bottom:0;scroll-padding-bottom:100px}
+.intro-go{position:sticky;bottom:0;z-index:1;margin:0 -18px;padding:12px 18px 18px;background:#0b0f15;border-top:2px solid #6b4b22}
+@media(max-width:699px){
+  body[data-screen=home] .scene{--sh:clamp(88px,calc(100vh - 575px),204px);--sh:clamp(88px,calc(100svh - 575px),204px)}
+  body[data-screen=home] .wrap{padding-top:8px}
+}
+/* The shortest phones (iPhone SE with Safari's bars showing): the pop-up and How to play already give this line. */
+@media(max-width:699px) and (max-height:600px){.ticketP .kline{display:none}body[data-screen=home] .scene{--sh:64px}}

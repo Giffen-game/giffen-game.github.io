@@ -692,13 +692,13 @@ async function aiTests() {
   { const g = await aiGame(null); await g.page.evaluate(() => __G.start('daily'));
     await typeIn(g.page, 'zzqx made up answer'); await g.page.waitForFunction(() => !__G.S.checking); await g.page.clock.runFor(100); const s = await st(g.page);
     check(G, 'Worker unreachable: neutral feedback, no rejection or score', /checker unavailable/i.test(s.fb) && !s.tries.length && !s.res.length, s); await g.close(); }
-  // 4. Timeout: "Checking…", clock paused, then a retryable timeout after 3 s
+  // 4. Timeout: "AI is checking…", clock paused, then a retryable timeout after 3 s
   { const g = await aiGame(() => 'hang'); await g.page.evaluate(() => __G.start('daily'));
     const before = (await st(g.page)).secs;
     await typeIn(g.page, 'zzqx slow answer'); await g.page.clock.runFor(50); const mid = await st(g.page);
     await g.page.clock.runFor(2500); const mid2 = await st(g.page);
     await g.page.clock.runFor(700); await g.page.waitForFunction(() => !__G.S.checking); await g.page.clock.runFor(100); const after = await st(g.page);
-    check(G, 'timeout: shows "Checking…" and holds the clock while waiting', mid.fb === 'Checking…' && mid.checking && mid2.secs === mid.secs, { before, mid, mid2 });
+    check(G, 'timeout: shows "AI is checking…" and holds the clock while waiting', mid.fb === 'AI is checking…' && mid.checking && mid2.secs === mid.secs, { before, mid, mid2 });
     check(G, 'timeout: no rejected guess, round stays open', /checker timed out/i.test(after.fb) && !after.res.length && !after.tries.length, after);
     await g.close(); }
   // 5. match: scored at the listed answer's tier; HFT for a fast checker match (V5.26); check time excluded from ms
@@ -1041,6 +1041,22 @@ async function p1SiteTests() {
   check(G, 'title, description, canonical, Open Graph and Twitter tags kept', /<title>[^<]+<\/title>/.test(html) && /<meta name="description" content="[^"]{50,}"/.test(html) && /<link rel="canonical" href="https:\/\/giffen-game\.github\.io\/"/.test(html) && /property="og:image"/.test(html) && /name="twitter:card"/.test(html), null);
 }
 async function homeCardTests() {
+  // V5.41: Play is on screen without scrolling, and the How to play pop-up opens at its heading with Got it in view.
+  for (const [width, height] of [[390, 664], [360, 640], [375, 553], [1366, 650]]) {
+    const g = await H.openGame({ time: '2026-12-22T10:00:00Z', viewport: { width, height }, reducedMotion: 'reduce' });
+    const r = await g.page.evaluate(() => { const d = document.getElementById('intro'), box = id => document.getElementById(id).getBoundingClientRect(), seen = id => box(id).top >= 0 && box(id).bottom <= innerHeight;
+      const pop = { open: d.open, top: d.scrollTop, head: seen('introH'), ok: seen('introOk'), focus: document.activeElement.id }; d.close();
+      return { pop, play: seen('hGo'), choice: seen('boardOptLabel'), scroll: scrollY, bottom: box('hGo').bottom }; });
+    check('First screen (V5.41)', `${width}×${height}: Play and the leaderboard choice show without scrolling`, r.play && r.choice && !r.scroll, r);
+    check('First screen (V5.41)', `${width}×${height}: How to play opens at its heading, with Got it in view`, r.pop.open && r.pop.top === 0 && r.pop.head && r.pop.ok && r.pop.focus === 'introOk', r.pop);
+    if (width === 390) { await g.page.evaluate(() => { __G.store.intro = 0; __G.intro(); });
+      const hid = []; for (let i = 0; i < 7; i++) { await g.page.keyboard.press('Shift+Tab'); hid.push(await g.page.evaluate(() => { const e = document.activeElement, b = document.querySelector('.intro-go').getBoundingClientRect(); return !!e.closest('.intro-go') || !e.closest('#intro') || (e.getBoundingClientRect().bottom <= b.top && e.getBoundingClientRect().top >= 0); })); }
+      check('First screen (V5.41)', 'tabbing through How to play never leaves the focused item behind the Got it bar', hid.every(Boolean), hid);
+      await g.page.evaluate(() => document.getElementById('intro').close());
+      const priv = await g.page.evaluate(() => document.getElementById('privNote').textContent);
+      check('First screen (V5.41)', 'the privacy note says the checker is AI, who runs it, how long answers are kept, and that the leaderboard comes back on each day', /this is AI, not a person/.test(priv) && /Anthropic/.test(priv) && /180 days/.test(priv) && /personal details/.test(priv) && /on again each day/.test(priv), priv); }
+    await g.close();
+  }
   // V5.28: the Daily card groups the event with the daily target, and its secondary links fit a 360 px phone.
   for (const done of [false, true]) {
     const g = await H.openGame({ time: '2026-12-03T10:00:00Z', viewport: { width: 360, height: 800 } });
@@ -1529,6 +1545,7 @@ async function statsSearchTests() {
     await matcherTests(g.page, 'V5.35 answers (bank revision 6)', false, CASES.AIV535);
     await matcherTests(g.page, 'V5.39 answers (bank revision 6)', false, CASES.AIV539);
     await matcherTests(g.page, 'V5.40 score review (bank revision 6)', false, CASES.AIV540);
+    await matcherTests(g.page, 'V5.41 everyday answers (bank revision 6)', false, CASES.AIV541);
     { const r = await g.page.evaluate(() => { const G = __G, W = G.V6_WORDING, ids = Object.keys(W).map(Number), B5 = G.bankFor(5), gone = [355, 285, 286];
         const wrong6 = ids.filter(id => G.Q[id].q !== W[id]), same5 = ids.filter(id => B5[id].q === W[id]), act = G.ACTIVE.filter(q => gone.includes(q.id)).map(q => q.id);
         const bad = []; for (const id of ids) for (const a of G.Q[id].ans) { const m = G.match(a.name, G.Q[id]); if (!m || m.want || m.a !== a) bad.push(id + ' ' + a.name); }
@@ -1568,6 +1585,8 @@ async function statsSearchTests() {
       check('V5.35 answers (bank revision 6)', 'revision 5 (December Dailies) is unchanged: the V5.35 answers and spellings are not listed there', r5.every(k => k !== 'hit'), r5); }
     { const r5 = await g.page.evaluate(() => [['basis risk', 403], ['wallet', 240], ['botond koszegi', 171], ['crowdfunding', 197], ['pear', 239], ['interoperability', 66], ['cost of living', 388], ['methane', 96]].map(([a, id]) => __T.verdict(a, __G.bankFor(5)[id]).kind));
       check('V5.39 answers (bank revision 6)', 'revision 5 (December Dailies) is unchanged: the V5.39 answers and spellings are not listed there', r5.every(k => k !== 'hit'), r5); }
+    { const r5 = await g.page.evaluate(() => [['brexit', 36], ['gin and tonic', 61], ['primark', 15], ['climate change', 8], ['vat', 145], ['making money', 87], ['museum', 256], ['reviews', 360]].map(([a, id]) => __T.verdict(a, __G.bankFor(5)[id]).kind));
+      check('V5.41 everyday answers (bank revision 6)', 'revision 5 (December Dailies) is unchanged: the V5.41 answers and spellings are not listed there', r5.every(k => k !== 'hit'), r5); }
     { const r = await g.page.evaluate(() => { const G = __G, t = (r, id, n) => G.bankFor(r)[id].ans.find(a => a.name === n)?.tier;
         // Practice results saved before the review, two of them under names that changed.
         const saved = [[187, 'Opportunity cost for donor taxpayers', 5, 100], [70, 'Remote working', 5, 100], [172, 'Fear of missing out', 5, 100], [259, 'Inelastic supply', 1, 10], [161, 'Gold', 4, 70]].map(([id, n, tier, p]) => {

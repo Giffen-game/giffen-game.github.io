@@ -13,7 +13,7 @@ async function call(action, data={}, status=200){
 }
 const entrants=[];
 for(const target of [5,5,3,1]){
-  const secret=randomUUID(),salt=randomUUID(),name=entrants.length===3?undefined:'Econ '+randomUUID().slice(0,8);
+  const secret=randomUUID(),salt=randomUUID(),name=entrants.length===3?undefined:'Econ '+randomUUID().slice(0,8).replace(/\d/g,d=>'ghijklmnop'[d]);
   const record=ids.map(id=>{const answers=bank.revs[bankVersionFor(date)][id].ans;const [answer,tier]=(entrants.length===1 ? answers.findLast(x=>x[1]===target) : answers.find(x=>x[1]===target))||answers[0];return {id,answer,tier,newAnswer:false}});
   const score=record.reduce((n,x,i)=>n+evPts(eventFor(date),x.tier,i,7),0), data={secret,salt,name,record,score};
   await call('compare',{...data,player:1},403);

@@ -581,7 +581,7 @@
  },
  {
   "group": "Answer recognition: full-bank self-match sweep",
-  "name": "all 30233 active keys accepted",
+  "name": "all 30547 active keys accepted",
   "ok": true
  },
  {
@@ -7286,6 +7286,2311 @@
   "ok": true
  },
  {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q7 \"skills of workers\" → {\"sameAs\":\"Availability of labour\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q7 \"skilled workers\" → {\"sameAs\":\"Availability of labour\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q7 \"availability of skilled workers\" → {\"sameAs\":\"Availability of labour\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q8 \"climate change\" → {\"sameAs\":\"Negative externalities\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q8 \"global warming\" → {\"sameAs\":\"Negative externalities\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q8 \"traffic congestion\" → {\"sameAs\":\"Negative externalities\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q8 \"congestion\" → {\"sameAs\":\"Negative externalities\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q8 \"traffic\" → {\"sameAs\":\"Negative externalities\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q10 \"mcdonalds\" → {\"sameAs\":\"Junk food\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q10 \"kfc\" → {\"sameAs\":\"Junk food\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q10 \"burger king\" → {\"sameAs\":\"Junk food\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q12 \"bbc\" → {\"sameAs\":\"Public broadcasting\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q12 \"the bbc\" → {\"sameAs\":\"Public broadcasting\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q14 \"food\" → {\"sameAs\":\"Staple foods\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q14 \"groceries\" → {\"sameAs\":\"Staple foods\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q15 \"primark\" → {\"sameAs\":\"Budget clothing\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q15 \"primark clothes\" → {\"sameAs\":\"Budget clothing\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q15 \"shein\" → {\"sameAs\":\"Budget clothing\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q15 \"greggs\" → {\"sameAs\":\"Fast food\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q15 \"tesco value\" → {\"sameAs\":\"Supermarket own-brand food\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q15 \"tesco value beans\" → {\"sameAs\":\"Supermarket own-brand food\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q15 \"value beans\" → {\"sameAs\":\"Supermarket own-brand food\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q15 \"beans on toast\" → {\"sameAs\":\"Tinned food\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q16 \"New cars\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q16 \"cars\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q16 \"car\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q16 \"new car\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q18 \"air pollution\" → {\"sameAs\":\"Car exhaust fumes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q18 \"pollution\" → {\"sameAs\":\"Car exhaust fumes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q18 \"drunk behaviour\" → {\"sameAs\":\"Antisocial behaviour\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q18 \"drunk people\" → {\"sameAs\":\"Antisocial behaviour\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q21 \"Internal economies of scale\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q21 \"internal\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q21 \"internal economies\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q21 \"advertising\" → {\"sameAs\":\"Marketing economies\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q21 \"better technology\" → {\"sameAs\":\"Technical economies\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q22 \"too many managers\" → {\"sameAs\":\"Bureaucracy\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q22 \"bad management\" → {\"sameAs\":\"Control problems\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q22 \"poor management\" → {\"sameAs\":\"Control problems\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q22 \"mismanagement\" → {\"sameAs\":\"Control problems\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q34 \"Seasonal events\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q34 \"christmas\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q34 \"christmas shopping\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q34 \"festive season\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q35 \"gdp\" → {\"sameAs\":\"Accelerator effect\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q35 \"higher gdp\" → {\"sameAs\":\"Accelerator effect\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q36 \"Brexit\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q36 \"leaving the eu\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q36 \"Import tariffs\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q36 \"tariffs\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q36 \"tariff\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q36 \"higher tariffs\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q36 \"covid\" → {\"sameAs\":\"Supply shocks\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q36 \"covid 19\" → {\"sameAs\":\"Supply shocks\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q36 \"coronavirus\" → {\"sameAs\":\"Supply shocks\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q37 \"less spending power\" → {\"sameAs\":\"Lower real incomes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q37 \"lower spending power\" → {\"sameAs\":\"Lower real incomes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q37 \"reduced spending power\" → {\"sameAs\":\"Lower real incomes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q42 \"property tax\" → {\"sameAs\":\"Council tax\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q46 \"cheap foreign goods\" → {\"sameAs\":\"High demand for imports\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q46 \"cheaper foreign goods\" → {\"sameAs\":\"High demand for imports\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q58 \"workers get better\" → {\"sameAs\":\"Workers become more skilled\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q58 \"faster\" → {\"sameAs\":\"Faster production\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q58 \"cheaper\" → {\"sameAs\":\"Lower costs\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q60 \"people leaving\" → {\"sameAs\":\"Emigration\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"Bacon and eggs\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"eggs and bacon\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"bacon and egg\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"Knife and fork\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"knives and forks\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"Lock and key\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"locks and keys\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"Gin and tonic\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"Cheese and crackers\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"Games console and controller\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"xbox and controller\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"playstation and controller\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"ps5 and controller\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"Phone and headphones\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"iphone and airpods\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"phone and earphones\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"phone and airpods\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q64 \"education\" → {\"sameAs\":\"Information campaigns\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q64 \"educate people\" → {\"sameAs\":\"Information campaigns\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q64 \"free vaccines\" → {\"sameAs\":\"Free provision\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q64 \"nhs\" → {\"sameAs\":\"Government provision\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q65 \"people still buy it\" → {\"sameAs\":\"Inelastic demand\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q65 \"people will still buy it\" → {\"sameAs\":\"Inelastic demand\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q65 \"illegal markets\" → {\"sameAs\":\"Black markets\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q65 \"inflation\" → {\"sameAs\":\"Higher prices for consumers\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q69 \"more expensive for firms\" → {\"sameAs\":\"Higher costs for firms\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q69 \"more expensive for businesses\" → {\"sameAs\":\"Higher costs for firms\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q76 \"investing\" → {\"sameAs\":\"Raising finance for firms\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q76 \"investment\" → {\"sameAs\":\"Raising finance for firms\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q81 \"russia\" → {\"sameAs\":\"Soviet Union\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q82 \"Headphones\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q82 \"airpods\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q82 \"earphones\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q82 \"ps5\" → {\"sameAs\":\"Games console\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q82 \"nintendo switch\" → {\"sameAs\":\"Games console\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q83 \"nhs\" → {\"sameAs\":\"Better healthcare\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q85 \"no nhs\" → {\"sameAs\":\"Merit goods underprovided\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q85 \"no free healthcare\" → {\"sameAs\":\"Merit goods underprovided\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q87 \"making money\" → {\"sameAs\":\"Earning profit\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q87 \"make money\" → {\"sameAs\":\"Earning profit\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q87 \"employ people\" → {\"sameAs\":\"Creating jobs\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q87 \"employing people\" → {\"sameAs\":\"Creating jobs\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q88 \"Apples and oranges\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q88 \"oranges and apples\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q88 \"Pen and pencil\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q88 \"pens and pencils\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q88 \"gas and electric\" → {\"sameAs\":\"Gas and electricity for heating\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q90 \"porsche\" → {\"sameAs\":\"Ferrari\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q90 \"aston martin\" → {\"sameAs\":\"Ferrari\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q91 \"estate agents\" → {\"sameAs\":\"Housing market\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q91 \"estate agent\" → {\"sameAs\":\"Housing market\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q91 \"housing\" → {\"sameAs\":\"Housing market\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q91 \"dentist\" → {\"sameAs\":\"Healthcare\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q91 \"dentists\" → {\"sameAs\":\"Healthcare\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q91 \"dating\" → {\"sameAs\":\"Online dating\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q94 \"energy cap\" → {\"sameAs\":\"Energy price cap\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q94 \"energy bill cap\" → {\"sameAs\":\"Energy price cap\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q94 \"living wage\" → {\"sameAs\":\"National minimum wage\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q94 \"bus fares\" → {\"sameAs\":\"Bus fare cap\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q94 \"£2 bus fare\" → {\"sameAs\":\"Bus fare cap\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q94 \"£3 bus fare\" → {\"sameAs\":\"Bus fare cap\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q95 \"raise price\" → {\"sameAs\":\"Higher taxes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q95 \"higher prices\" → {\"sameAs\":\"Higher taxes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q95 \"raise the price\" → {\"sameAs\":\"Higher taxes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q95 \"make it more expensive\" → {\"sameAs\":\"Higher taxes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q104 \"better service\" → {\"sameAs\":\"After-sales service\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q104 \"good service\" → {\"sameAs\":\"After-sales service\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q104 \"delivery\" → {\"sameAs\":\"Free delivery\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q111 \"exploitation of consumers\" → {\"sameAs\":\"Reduced consumer welfare\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q111 \"consumers exploited\" → {\"sameAs\":\"Reduced consumer welfare\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q111 \"consumer exploitation\" → {\"sameAs\":\"Reduced consumer welfare\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q117 \"protect workers\" → {\"sameAs\":\"Represent members\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q117 \"protecting workers\" → {\"sameAs\":\"Represent members\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q117 \"protect workers rights\" → {\"sameAs\":\"Represent members\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q117 \"negotiating\" → {\"sameAs\":\"Collective bargaining\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q117 \"negotiate\" → {\"sameAs\":\"Collective bargaining\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q117 \"negotiation\" → {\"sameAs\":\"Collective bargaining\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q127 \"more workers\" → {\"sameAs\":\"Size of the labour force\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q127 \"more people working\" → {\"sameAs\":\"Size of the labour force\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q127 \"birth rate\" → {\"sameAs\":\"Size of the labour force\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q127 \"higher birth rate\" → {\"sameAs\":\"Size of the labour force\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q128 \"people are richer\" → {\"sameAs\":\"Higher incomes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q128 \"people get richer\" → {\"sameAs\":\"Higher incomes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q128 \"better quality of life\" → {\"sameAs\":\"Higher living standards\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q128 \"improved quality of life\" → {\"sameAs\":\"Higher living standards\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q132 \"people wait to buy\" → {\"sameAs\":\"Consumers delay spending\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q132 \"people delay buying\" → {\"sameAs\":\"Consumers delay spending\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q132 \"people wait to buy things\" → {\"sameAs\":\"Consumers delay spending\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q136 \"more benefits\" → {\"sameAs\":\"Higher benefit spending\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q138 \"mortgages go up\" → {\"sameAs\":\"Higher mortgage payments\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q139 \"taxes\" → {\"sameAs\":\"High taxes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q139 \"tax\" → {\"sameAs\":\"High taxes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q145 \"VAT\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q145 \"value added tax\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q145 \"Corporation tax\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q145 \"sugar tax\" → {\"sameAs\":\"Specific tax\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q169 \"traffic light labels\" → {\"sameAs\":\"Traffic-light nutrition labelling\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q169 \"traffic light labelling\" → {\"sameAs\":\"Traffic-light nutrition labelling\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q169 \"fruit at the checkout\" → {\"sameAs\":\"Healthy food at eye level\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q169 \"fruit at checkout\" → {\"sameAs\":\"Healthy food at eye level\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q169 \"fruit by the till\" → {\"sameAs\":\"Healthy food at eye level\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q169 \"opt out pensions\" → {\"sameAs\":\"Pension auto-enrolment\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q169 \"pension opt out\" → {\"sameAs\":\"Pension auto-enrolment\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q169 \"opt out pension\" → {\"sameAs\":\"Pension auto-enrolment\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q174 \"giving money to homeless\" → {\"sameAs\":\"Giving to charity\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q174 \"giving to the homeless\" → {\"sameAs\":\"Giving to charity\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q174 \"giving money to the homeless\" → {\"sameAs\":\"Giving to charity\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q174 \"helping the homeless\" → {\"sameAs\":\"Giving to charity\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q202 \"no government\" → {\"sameAs\":\"Limited state intervention\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q221 \"Higher returns abroad\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q221 \"better returns abroad\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q221 \"higher interest rates abroad\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q221 \"better interest rates abroad\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q221 \"higher returns overseas\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q221 \"higher interest rates overseas\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q221 \"higher interest rates in other countries\" → {\"tier\":2}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q221 \"inflation\" → {\"sameAs\":\"High inflation\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q226 \"online banking\" → {\"sameAs\":\"Mobile banking\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q226 \"education\" → {\"sameAs\":\"Financial literacy programmes\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q226 \"more banks\" → {\"sameAs\":\"Rural bank branches\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q228 \"lower mortgages\" → {\"sameAs\":\"Mortgage-payment channel\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q228 \"mortgages\" → {\"sameAs\":\"Mortgage-payment channel\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q228 \"cheaper mortgages\" → {\"sameAs\":\"Mortgage-payment channel\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q232 \"salary\" → {\"sameAs\":\"Disposable income\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q240 \"Processed food\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q240 \"cheese\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q240 \"pasta\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q240 \"crisps\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q240 \"ready meals\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q240 \"Books\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q240 \"book\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q240 \"tables\" → {\"sameAs\":\"Furniture\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q240 \"table\" → {\"sameAs\":\"Furniture\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q240 \"wine\" → {\"sameAs\":\"Beer\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q240 \"iphone\" → {\"sameAs\":\"Electronics\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q240 \"iphones\" → {\"sameAs\":\"Electronics\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q244 \"over reliance\" → {\"sameAs\":\"Supply-chain security\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q244 \"over reliance on other countries\" → {\"sameAs\":\"Supply-chain security\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q244 \"to avoid dependence\" → {\"sameAs\":\"Supply-chain security\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q244 \"avoid dependence on other countries\" → {\"sameAs\":\"Supply-chain security\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q247 \"private firms\" → {\"sameAs\":\"Private enterprise\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q247 \"private businesses\" → {\"sameAs\":\"Private enterprise\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q254 \"supply shortages\" → {\"sameAs\":\"Supply disruption risk\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q254 \"risk of shortages\" → {\"sameAs\":\"Supply disruption risk\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q254 \"prices going up\" → {\"sameAs\":\"Expected higher prices\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q254 \"black friday\" → {\"sameAs\":\"Seasonal demand\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q256 \"Theme park\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q256 \"theme parks\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q256 \"alton towers\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q256 \"Museum with paid entry\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q256 \"museum\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q256 \"museums\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q256 \"Football match\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q256 \"football stadium\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q256 \"football game\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q258 \"people stop buying\" → {\"sameAs\":\"Elastic demand\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q258 \"people stop buying it\" → {\"sameAs\":\"Elastic demand\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q261 \"car crashes\" → {\"sameAs\":\"Higher accident risk\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q261 \"car crash\" → {\"sameAs\":\"Higher accident risk\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q261 \"co2\" → {\"sameAs\":\"Air pollution\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q261 \"ambulances delayed\" → {\"sameAs\":\"Unreliable emergency response\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q261 \"ambulance delays\" → {\"sameAs\":\"Unreliable emergency response\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q262 \"cheaper prices\" → {\"sameAs\":\"Comparing prices\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q262 \"finding cheaper prices\" → {\"sameAs\":\"Comparing prices\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q265 \"melting ice caps\" → {\"sameAs\":\"Climate change\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q265 \"ice caps melting\" → {\"sameAs\":\"Climate change\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q265 \"oil spills\" → {\"sameAs\":\"Ocean pollution\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q265 \"oil spill\" → {\"sameAs\":\"Ocean pollution\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q265 \"ozone layer\" → {\"sameAs\":\"Ozone depletion\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q266 \"discord\" → {\"sameAs\":\"Messaging apps\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q266 \"xbox\" → {\"sameAs\":\"Gaming networks\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q266 \"playstation\" → {\"sameAs\":\"Gaming networks\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q266 \"ps5\" → {\"sameAs\":\"Gaming networks\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q266 \"iphone\" → {\"sameAs\":\"Operating systems\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q266 \"iphones\" → {\"sameAs\":\"Operating systems\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q270 \"long contracts\" → {\"sameAs\":\"Contracts\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q273 \"prices change\" → {\"sameAs\":\"Price volatility\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q273 \"price changes\" → {\"sameAs\":\"Price volatility\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q273 \"changing prices\" → {\"sameAs\":\"Price volatility\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q273 \"companies can still pollute\" → {\"sameAs\":\"Firms can pay to pollute\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q273 \"firms can still pollute\" → {\"sameAs\":\"Firms can pay to pollute\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q273 \"expensive to run\" → {\"sameAs\":\"Administrative costs\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q273 \"big firms can buy more\" → {\"sameAs\":\"Market power in permits\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q273 \"big firms buy them all\" → {\"sameAs\":\"Market power in permits\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q274 \"protect consumers\" → {\"sameAs\":\"Safety\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q274 \"to protect people\" → {\"sameAs\":\"Safety\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q274 \"protect people\" → {\"sameAs\":\"Safety\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q274 \"tax doesnt work\" → {\"sameAs\":\"Non-price responsive behaviour\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q290 \"same products\" → {\"sameAs\":\"Homogeneous goods\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q290 \"products are the same\" → {\"sameAs\":\"Homogeneous goods\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q290 \"no brand loyalty\" → {\"sameAs\":\"Low differentiation\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q290 \"low brand loyalty\" → {\"sameAs\":\"Low differentiation\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q290 \"no loyalty\" → {\"sameAs\":\"Low differentiation\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q290 \"lots of substitutes\" → {\"sameAs\":\"Low differentiation\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q290 \"many substitutes\" → {\"sameAs\":\"Low differentiation\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q304 \"unique skills\" → {\"sameAs\":\"Scarce skills\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q317 \"need a degree\" → {\"sameAs\":\"Qualifications\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q317 \"degree needed\" → {\"sameAs\":\"Qualifications\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q317 \"takes a long time to train\" → {\"sameAs\":\"Training time\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q323 \"hold more cash\" → {\"sameAs\":\"Cash reserves\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q323 \"keep more cash\" → {\"sameAs\":\"Cash reserves\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q323 \"higher reserves\" → {\"sameAs\":\"Cash reserves\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q323 \"more reserves\" → {\"sameAs\":\"Cash reserves\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q325 \"to see if they can pay back\" → {\"sameAs\":\"Repayment ability\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q325 \"to see if they can pay it back\" → {\"sameAs\":\"Repayment ability\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q325 \"to make sure they can pay it back\" → {\"sameAs\":\"Repayment ability\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q325 \"can they pay it back\" → {\"sameAs\":\"Repayment ability\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q325 \"bad debt\" → {\"sameAs\":\"Default risk\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q325 \"bad debts\" → {\"sameAs\":\"Default risk\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q326 \"Boat\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q326 \"boats\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q326 \"yacht\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q326 \"house deeds\" → {\"sameAs\":\"House\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q326 \"deeds to a house\" → {\"sameAs\":\"House\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q326 \"watch\" → {\"sameAs\":\"Jewellery\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q326 \"watches\" → {\"sameAs\":\"Jewellery\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q352 \"not diversifying\" → {\"sameAs\":\"Concentrated portfolio\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q352 \"lack of diversification\" → {\"sameAs\":\"Concentrated portfolio\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q352 \"putting all their money in one stock\" → {\"sameAs\":\"Concentrated portfolio\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q352 \"all eggs in one basket\" → {\"sameAs\":\"Concentrated portfolio\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q352 \"thinking they can beat the market\" → {\"sameAs\":\"Overestimating returns\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q360 \"Customer reviews\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q360 \"reviews\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q360 \"online reviews\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q360 \"star ratings\" → {\"tier\":3}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q360 \"fewer choices\" → {\"sameAs\":\"Fewer options\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q360 \"less choices\" → {\"sameAs\":\"Fewer options\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q360 \"reduce choice\" → {\"sameAs\":\"Fewer options\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q360 \"less options\" → {\"sameAs\":\"Fewer options\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q360 \"reduce options\" → {\"sameAs\":\"Fewer options\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q360 \"limit choice\" → {\"sameAs\":\"Fewer options\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q360 \"less choice\" → {\"sameAs\":\"Fewer options\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q368 \"high inflation\" → {\"sameAs\":\"Rising inflation\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q368 \"rising prices\" → {\"sameAs\":\"Rising inflation\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q373 \"politicians cant manipulate it\" → {\"sameAs\":\"Avoid political interference\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q373 \"less political pressure\" → {\"sameAs\":\"Avoid political interference\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q373 \"no political pressure\" → {\"sameAs\":\"Avoid political interference\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q373 \"experts\" → {\"sameAs\":\"Operational expertise\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q373 \"experts make decisions\" → {\"sameAs\":\"Operational expertise\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q374 \"poor people spend more on food\" → {\"sameAs\":\"Different spending patterns\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q374 \"poor people spend more on energy\" → {\"sameAs\":\"Different spending patterns\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q374 \"what they buy\" → {\"sameAs\":\"Different spending patterns\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q374 \"buy different things\" → {\"sameAs\":\"Different spending patterns\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q374 \"energy bills\" → {\"sameAs\":\"Energy use\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q379 \"can print its own money\" → {\"sameAs\":\"Own-currency borrowing\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q379 \"can print money\" → {\"sameAs\":\"Own-currency borrowing\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q379 \"prints its own money\" → {\"sameAs\":\"Own-currency borrowing\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q382 \"government borrows more\" → {\"sameAs\":\"Government borrowing\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q382 \"less money for private sector\" → {\"sameAs\":\"Competition for funds\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q402 \"buy imports\" → {\"sameAs\":\"Pay for imports\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q402 \"buying imports\" → {\"sameAs\":\"Pay for imports\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q402 \"keep currency low\" → {\"sameAs\":\"Currency intervention\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q402 \"influence exchange rate\" → {\"sameAs\":\"Currency intervention\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q402 \"control exchange rate\" → {\"sameAs\":\"Currency intervention\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q437 \"bad roads\" → {\"sameAs\":\"Poor transport\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q437 \"poor roads\" → {\"sameAs\":\"Poor transport\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q437 \"rural areas\" → {\"sameAs\":\"Geographical isolation\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q437 \"lack of jobs\" → {\"sameAs\":\"Uneven industrial structure\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q437 \"fewer jobs\" → {\"sameAs\":\"Uneven industrial structure\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q438 \"crops fail\" → {\"sameAs\":\"Crop failure\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q438 \"crops failing\" → {\"sameAs\":\"Crop failure\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q438 \"famine\" → {\"sameAs\":\"Food insecurity\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q438 \"natural disasters\" → {\"sameAs\":\"Extreme weather\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q438 \"less tourism\" → {\"sameAs\":\"Loss of livelihoods\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q438 \"lower tourism\" → {\"sameAs\":\"Loss of livelihoods\"}",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q36 \"lower tariffs\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q36 \"removing tariffs\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q36 \"cutting tariffs\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q36 \"no tariffs\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q138 \"mortgages go down\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q138 \"cheaper mortgages\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q138 \"mortgages get cheaper\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q37 \"more spending power\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q37 \"higher spending power\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q132 \"people buy now\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q132 \"people buy sooner\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q128 \"people are poorer\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q128 \"worse quality of life\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q128 \"lower quality of life\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q136 \"fewer benefits\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q136 \"less people on benefits\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q136 \"lower benefits\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q139 \"low taxes\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q139 \"lower taxes\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q139 \"low tax\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q139 \"tax cuts\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q22 \"good management\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q22 \"fewer managers\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q22 \"too few managers\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q22 \"better management\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q46 \"expensive foreign goods\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q46 \"expensive imports\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q58 \"slower\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q58 \"slower production\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q58 \"more expensive\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q58 \"workers get worse\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q60 \"people arriving\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q60 \"people moving in\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q65 \"people stop buying it\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q65 \"deflation\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q69 \"cheaper for firms\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q69 \"less expensive for firms\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q87 \"losing money\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q87 \"firing people\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q87 \"sacking people\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q95 \"lower price\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q95 \"cheaper\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q95 \"lower the price\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q95 \"make it cheaper\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q221 \"lower interest rates abroad\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q221 \"worse returns abroad\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q221 \"low inflation\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q221 \"higher interest rates\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q221 \"better returns at home\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q221 \"higher returns at home\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q221 \"lower returns abroad\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q221 \"higher interest rates at home\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q254 \"prices going down\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q254 \"falling prices\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q258 \"people keep buying\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q258 \"people still buy it\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q273 \"prices stay the same\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q273 \"cheap to run\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q273 \"firms cannot pollute\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q273 \"companies cant pollute\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q290 \"brand loyalty\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q290 \"different products\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q290 \"high brand loyalty\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q290 \"few substitutes\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q290 \"strong brand loyalty\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q290 \"no substitutes\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q304 \"common skills\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q304 \"no skills\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q317 \"no degree needed\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q317 \"short training\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q317 \"quick to train\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q323 \"hold less cash\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q323 \"less cash\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q323 \"lower reserves\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q323 \"fewer reserves\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q325 \"good debt\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q352 \"diversifying\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q352 \"diversification\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q352 \"well diversified\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q360 \"more choices\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q360 \"more options\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q360 \"more choice\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q368 \"low inflation\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q368 \"falling prices\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q368 \"lower inflation\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q373 \"more political pressure\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q373 \"more political interference\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q379 \"cannot print its own money\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q379 \"cant print money\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q382 \"government borrows less\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q382 \"more money for private sector\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q437 \"good roads\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q437 \"urban areas\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q437 \"more jobs\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q438 \"crops grow better\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q438 \"more tourism\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q438 \"better harvests\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q104 \"worse service\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q104 \"slow delivery\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q104 \"bad service\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q226 \"fewer banks\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q226 \"less banks\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q16 \"used cars\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q16 \"second hand cars\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q16 \"old cars\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q16 \"buses\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q8 \"no climate change\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q18 \"clean air\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q18 \"less pollution\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q58 \"more waste\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q85 \"nhs\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q85 \"free healthcare\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q202 \"big government\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q202 \"more government\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q14 \"luxury food\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q14 \"restaurant food\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q82 \"headphone jack\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"gin and beer\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"bacon and beef\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"knife and sword\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"lock and door\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q61 \"apples and oranges\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q88 \"bacon and eggs\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q88 \"gin and tonic\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q88 \"knife and fork\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q88 \"lock and key\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q88 \"pen and paper\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q35 \"debt\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q145 \"tax\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q274 \"tax works\" → no",
+  "ok": true
+ },
+ {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "q104 \"slow delivery\" → no",
+  "ok": true
+ },
+ {
   "group": "V5.10 prompt wording audit",
   "name": "rev 6 shows the new wording on all 26 reworded prompts",
   "ok": true
@@ -7371,6 +9676,11 @@
   "ok": true
  },
  {
+  "group": "V5.41 everyday answers (bank revision 6)",
+  "name": "revision 5 (December Dailies) is unchanged: the V5.41 answers and spellings are not listed there",
+  "ok": true
+ },
+ {
   "group": "V5.40 score review (bank revision 6)",
   "name": "revision 5 (December Dailies) keeps its scores and wordings",
   "ok": true
@@ -7452,7 +9762,7 @@
  },
  {
   "group": "Search pages (V5.30)",
-  "name": "all 38 static pages carry a BreadcrumbList ending at their own URL",
+  "name": "all 39 static pages carry a BreadcrumbList ending at their own URL",
   "ok": true
  },
  {
@@ -7718,6 +10028,56 @@
  {
   "group": "Console",
   "name": "no page errors during the one-pixel-grid checks (1280 px)",
+  "ok": true
+ },
+ {
+  "group": "First screen (V5.41)",
+  "name": "390×664: Play and the leaderboard choice show without scrolling",
+  "ok": true
+ },
+ {
+  "group": "First screen (V5.41)",
+  "name": "390×664: How to play opens at its heading, with Got it in view",
+  "ok": true
+ },
+ {
+  "group": "First screen (V5.41)",
+  "name": "tabbing through How to play never leaves the focused item behind the Got it bar",
+  "ok": true
+ },
+ {
+  "group": "First screen (V5.41)",
+  "name": "the privacy note says the checker is AI, who runs it, how long answers are kept, and that the leaderboard comes back on each day",
+  "ok": true
+ },
+ {
+  "group": "First screen (V5.41)",
+  "name": "360×640: Play and the leaderboard choice show without scrolling",
+  "ok": true
+ },
+ {
+  "group": "First screen (V5.41)",
+  "name": "360×640: How to play opens at its heading, with Got it in view",
+  "ok": true
+ },
+ {
+  "group": "First screen (V5.41)",
+  "name": "375×553: Play and the leaderboard choice show without scrolling",
+  "ok": true
+ },
+ {
+  "group": "First screen (V5.41)",
+  "name": "375×553: How to play opens at its heading, with Got it in view",
+  "ok": true
+ },
+ {
+  "group": "First screen (V5.41)",
+  "name": "1366×650: Play and the leaderboard choice show without scrolling",
+  "ok": true
+ },
+ {
+  "group": "First screen (V5.41)",
+  "name": "1366×650: How to play opens at its heading, with Got it in view",
   "ok": true
  },
  {
@@ -7987,7 +10347,7 @@
  },
  {
   "group": "AI checker: game side",
-  "name": "timeout: shows \"Checking…\" and holds the clock while waiting",
+  "name": "timeout: shows \"AI is checking…\" and holds the clock while waiting",
   "ok": true
  },
  {
@@ -11242,7 +13602,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 99640b7 5.38 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 7584f39 5.39 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]
