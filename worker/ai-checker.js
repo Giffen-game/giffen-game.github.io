@@ -3,14 +3,15 @@
 // match | new | wrong | wrong_direction, or a non-judgment status: timeout, unavailable or off.
 //
 // Bindings (see SETUP-AI-CHECKER.md):
-//   VERDICTS         KV namespace: shared verdict cache, daily call counter, and the learning log
+//   VERDICTS         KV namespace: shared verdict cache, the learning log, and the backup daily call counter
+//   DB               D1 database giffen_stats: exact counts for the stats page, and the daily call counter behind DAILY_CAP
 //   ANTHROPIC_API_KEY  secret
 //   ADMIN_KEY          secret, for the owner's stats page (GET /stats, /traffic, /log, /search)
 //   GSC_CLIENT_ID, GSC_CLIENT_SECRET, GSC_REFRESH_TOKEN  optional secrets, for the stats page's Google tab (GET /search):
 //                    the owner's own Google sign-in, read-only (SETUP-AI-CHECKER.md)
 //   STATS            Analytics Engine dataset giffen_dailies: anonymous counts for the stats page (no ids, no answers)
 //   KILL             optional text variable; "1" switches the checker off at once
-//   DAILY_CAP        optional, model calls per UTC day (default 220: even at the worst-case $0.0003 a call that stays under the $2/month API limit; see docs/BRIEF.md)
+//   DAILY_CAP        optional, model calls per London day; Practice and Margin Call stop at 70% of it (default 220: even at the worst-case $0.0003 a call that stays under the $2/month API limit; see docs/BRIEF.md)
 //   BANK_URL         optional, default https://giffen-game.github.io/bank.json
 //   ALLOWED_ORIGIN   optional, default https://giffen-game.github.io
 //   SYNC_MS          optional, how long the player waits before getting "unavailable" (default 2500; the game waits 3 s).
@@ -21,6 +22,8 @@
 const MODEL = 'claude-haiku-5-5';
 const VERDICTS = ['match', 'new', 'wrong', 'wrong_direction'];
 const REVS = [35, 4, 5, 6], MAXC = 120, SHARDS = 16;
+// The mode each check came from (V5.42). LOW modes stop at 70% of DAILY_CAP; pages before V5.42 send no mode and get the full cap.
+const MODES = ['daily', 'archive', 'practice', 'weak', 'class'], LOW = ['practice', 'weak'];
 const DEFAULTS = { DAILY_CAP: 220, BANK_URL: 'https://giffen-game.github.io/bank.json', ALLOWED_ORIGIN: 'https://giffen-game.github.io', TIMEOUT_MS: 8000, SYNC_MS: 2500, BANK_TTL_S: 120, RATE_PER_MIN: 12, PING_PER_MIN: 120 };
 
 // Static instructions first, so prompt caching covers them (Haiku 5.5 caches prefixes of 512+ tokens).
@@ -125,7 +128,7 @@ function validate(out, entry) {
 // Kept parsed in module scope, and cached at the edge (Cache API, short TTL) so a cold Worker skips GitHub.
 let BANK = null, BANK_AT = 0, BANK_P = null;
 const INFLIGHT = new Map();
-function resetState() { DB_READY = null; BANK = null; BANK_AT = 0; BANK_P = null; HITS.clear(); INFLIGHT.clear(); FAILS.clear(); GTOKEN = null; }
+function resetState() { DB_READY = null; LAST = { d: '', n: 0 }; BANK = null; BANK_AT = 0; BANK_P = null; HITS.clear(); INFLIGHT.clear(); FAILS.clear(); GTOKEN = null; }
 function index(j) {
   const idx = {};
   for (const rev of REVS) { idx[rev] = new Map(); for (const e of (j.revs && j.revs[rev]) || []) idx[rev].set(e.id, e); }
@@ -166,7 +169,7 @@ function limited(ip, perMin) {
   return w.length > perMin;
 }
 
-const day = () => new Date().toISOString().slice(0, 10);
+const day = () => LONDON.format(new Date()); // the same day the D1 rows use
 const num = (v, d) => (Number.isFinite(+v) && +v > 0 ? +v : d);
 
 function json(body, status, origin) {
@@ -191,15 +194,43 @@ async function callModel(env, entry, answer, typed) {
   } catch (e) { return c.signal.aborted ? { verdict: 'timeout' } : null; } finally { clearTimeout(t); }
 }
 
-// Daily model-call counter, split over shards so busy moments don't hit KV's one-write-per-second-per-key limit.
-async function spent(env) {
-  const vs = await Promise.all(Array.from({ length: SHARDS }, (_, i) => env.VERDICTS.get(`n:${day()}:${i}`)));
+// Daily model-call counter behind DAILY_CAP. V5.42: D1's 'ai' rows (one per mode) are the counter, so a check costs one KV
+// write (its verdict), not two. TAKE checks the total and adds one in a single statement, so checks arriving together can't
+// pass the cap. If D1 fails, the call is counted in KV under f:, which later D1 checks add on.
+// n: is the KV counter before V5.42; that Worker wrote D1 too, so CATCH_UP only adds calls D1 missed on the switch-over day.
+const USED = "(SELECT COALESCE(SUM(n), 0) FROM counts WHERE kind = 'ai' AND day = ?1)";
+const CATCH_UP = `INSERT INTO counts SELECT 'ai', ?1, '', '', ?2 - ${USED}, 0, 0 WHERE ${USED} < ?2 ON CONFLICT (kind, day, a, b) DO UPDATE SET n = n + excluded.n`;
+const TAKE = `INSERT INTO counts SELECT 'ai', ?1, ?2, '', 1, 0, 0 WHERE ${USED} < ?3 ON CONFLICT (kind, day, a, b) DO UPDATE SET n = n + 1 RETURNING ${USED} AS used`;
+let LAST = { d: '', n: 0 }; // D1's last total seen by this Worker instance, so a D1 failure doesn't restart the count
+// Split over shards so busy moments don't hit KV's one-write-per-second-per-key limit.
+async function kvCount(env, prefix, d) {
+  const vs = await Promise.all(Array.from({ length: SHARDS }, (_, i) => env.VERDICTS.get(`${prefix}:${d}:${i}`)));
   return vs.reduce((a, v) => a + (parseInt(v, 10) || 0), 0);
 }
-async function count(env, ctx, cls) {
-  const k = `n:${day()}:${Math.floor(Math.random() * SHARDS)}`, v = parseInt(await env.VERDICTS.get(k), 10) || 0;
-  await env.VERDICTS.put(k, String(v + 1), { expirationTtl: 172800 });
-  note(env, ctx, { blobs: ['ai', LONDON.format(new Date()), cls ? 'class' : ''], doubles: [1], indexes: ['ai'] });
+// Reserve one model call. False: the allowance for this mode is used.
+async function take(env, mode) {
+  const d = day(), cap = num(env.DAILY_CAP, DEFAULTS.DAILY_CAP), limit = LOW.includes(mode) ? cap * 7 / 10 : cap;
+  const [old, extra] = await Promise.all([kvCount(env, 'n', d), kvCount(env, 'f', d)]);
+  if (env.DB) try {
+    await dbReady(env);
+    if (old) await env.DB.prepare(CATCH_UP).bind(d, old).run();
+    const r = await env.DB.prepare(TAKE).bind(d, mode, limit - extra).first();
+    if (r) LAST = { d, n: r.used };
+    return !!r;
+  } catch (e) { /* count in KV instead */ }
+  // shortcut: KV can't count exactly, and a new Worker instance doesn't know D1's total, so a day when D1 fails can pass
+  // DAILY_CAP; KV's 1,000 free writes a day (two per check here) still bound it. Fix it if D1 failures become common.
+  if (Math.max(old, LAST.d === d ? LAST.n : 0) + extra >= limit) return false;
+  const k = `f:${d}:${Math.floor(Math.random() * SHARDS)}`, v = parseInt(await env.VERDICTS.get(k), 10) || 0;
+  await env.VERDICTS.put(k, String(v + 1), { expirationTtl: 172800 }); // out of KV writes: throws, and the checker steps aside
+  return true;
+}
+// Today's model calls for the stats page.
+async function spent(env) {
+  const d = day(), [old, extra] = await Promise.all([kvCount(env, 'n', d), kvCount(env, 'f', d)]);
+  let n = 0;
+  if (env.DB) try { await dbReady(env); n = await env.DB.prepare(`SELECT ${USED} AS n`).bind(d).first('n'); } catch (e) {}
+  return Math.max(old, n) + extra;
 }
 
 async function check(req, env, ctx, origin) {
@@ -214,9 +245,9 @@ async function check(req, env, ctx, origin) {
   const a = b && typeof b.a === 'string' ? b.a.trim() : '', c = b && typeof b.c === 'string' ? b.c.trim() : '';
   if (!REVS.includes(b && b.rev) || !Number.isInteger(b.id) || typeof b.h !== 'string' || b.h.length > 16 || !a || a.length > MAXC || c.length > MAXC || (b.c != null && typeof b.c !== 'string')) return json({ error: 'bad request' }, 400, origin);
   const judged = c || a;
-  // V5.33: Class mode pages send m:'class'. Each such check is counted (no answer, no id) so the owner can see Class mode use;
-  // the model calls it causes are tagged too. Same rate limit and daily cap as every other check.
-  const cls = b.m === 'class';
+  // V5.33: each Class mode check is counted (no answer, no id), cached or not, so the owner can see Class mode use.
+  // V5.42: every mode is sent, and the model calls it causes are counted by mode.
+  const mode = MODES.includes(b.m) ? b.m : '', cls = mode === 'class';
   if (limited(req.headers.get('cf-connecting-ip') || 'x', num(env.RATE_PER_MIN, DEFAULTS.RATE_PER_MIN))) return json({ verdict: 'unavailable', error: 'slow down' }, 429, origin);
   const n = norm(judged), key = `v:${b.rev}:${b.id}:${b.h}:${n}`;
   if (!n || new TextEncoder().encode(key).length > 500) return off();
@@ -237,10 +268,12 @@ async function check(req, env, ctx, origin) {
     if (hit && VERDICTS.includes(hit.verdict)) return json({ verdict: hit.verdict, id: hit.id ?? null, cached: true }, 200, origin);
   } catch (e) { /* fall through to a fresh check */ }
   // If the shared check outlasts SYNC_MS, return a timeout and finish it in the background.
-  let work = INFLIGHT.get(key);
+  // LOW modes share only with each other, so a Practice refusal never reaches a Daily player.
+  const share = (LOW.includes(mode) ? 'low ' : '') + key;
+  let work = INFLIGHT.get(share);
   if (!work) {
-    work = fresh(env, ctx, b, judged, key, bankP, a).catch(() => null).finally(() => INFLIGHT.delete(key));
-    INFLIGHT.set(key, work);
+    work = fresh(env, ctx, b, judged, key, bankP, a, mode).catch(() => null).finally(() => INFLIGHT.delete(share));
+    INFLIGHT.set(share, work);
   }
   let timer;
   const late = new Promise(r => { timer = setTimeout(() => r('late'), num(env.SYNC_MS, DEFAULTS.SYNC_MS)); });
@@ -253,7 +286,7 @@ async function check(req, env, ctx, origin) {
 const blocked = (entry, n, a) => !!(entry && Array.isArray(entry.no) && entry.no.some(x => { const m = norm(x); return m === n || m === norm(a); }));
 // A stored verdict waits at most 150 ms for the bank (normally in memory or at the edge), so a slow bank load never delays it.
 async function blockedIn(bankP, b, n, a) { try { const bank = BANK || await Promise.race([bankP, new Promise(r => setTimeout(() => r(null), 150))]); if (!bank) return false; const e = bank[b.rev] && bank[b.rev].get(b.id); return !!e && e.h === b.h && blocked(e, n, a); } catch (e) { return false; } }
-async function fresh(env, ctx, b, a, key, bankP, typed) {
+async function fresh(env, ctx, b, a, key, bankP, typed, mode) {
   let bank = await bankP;
   let entry = bank[b.rev] && bank[b.rev].get(b.id);
   if ((!entry || entry.h !== b.h) && Date.now() - BANK_AT > 30000) { // maybe a new deploy: reload once, bypassing the edge copy
@@ -261,12 +294,12 @@ async function fresh(env, ctx, b, a, key, bankP, typed) {
   }
   if (!entry || entry.h !== b.h) return null; // the page and the live list disagree (stale tab, or a fake prompt)
   if (blocked(entry, norm(a), typed || a)) return { verdict: 'wrong', id: null };
-  if ((await spent(env)) >= num(env.DAILY_CAP, DEFAULTS.DAILY_CAP)) return null;
-  await count(env, ctx, b.m === 'class'); // if KV writes are used up for the day this throws, and the checker steps aside
+  if (!(await take(env, mode))) return LOW.includes(mode) ? { verdict: 'unavailable', error: 'limit' } : null;
+  try { env.STATS?.writeDataPoint({ blobs: ['ai', day(), mode], doubles: [1], indexes: ['ai'] }); } catch (e) {} // not note(): take() already counted it in D1
   let v = await callModel(env, entry, a, typed);
   if(v?.verdict==='match' && (distinctClash(typed,entry.ans[v.id][0])||distinctClash(a,entry.ans[v.id][0])))v={verdict:'wrong',id:null};
   if (!v || v.verdict === 'timeout') return v;
-  await env.VERDICTS.put(key, JSON.stringify(v), { expirationTtl: 15552000, metadata: { v: v.verdict, id: v.id, a: a.slice(0, MAXC), ...(typed && typed !== a ? { o: typed.slice(0, MAXC) } : {}), ...(b.m === 'class' ? { m: 'class' } : {}), t: Date.now() } }).catch(() => {});
+  await env.VERDICTS.put(key, JSON.stringify(v), { expirationTtl: 15552000, metadata: { v: v.verdict, id: v.id, a: a.slice(0, MAXC), ...(typed && typed !== a ? { o: typed.slice(0, MAXC) } : {}), ...(mode === 'class' ? { m: 'class' } : {}), t: Date.now() } }).catch(() => {});
   return v;
 }
 
@@ -349,8 +382,8 @@ function admin(req, env, cors) {
   return json({ error: 'unauthorised' }, 401, cors);
 }
 // V5.17: one query returns every kind of row, grouped. rows: [kind, day, blob3, blob4, count, sum of double2, max of double2].
-// Kinds: done (blob3 streak band, blob4 score band), tier (prompt 0-6, tier), start, share, left (answers), ai, join (leaderboard).
-// aiToday is today's live model-call count from the KV counter. Newest day first: if the SQL API ever caps the rows
+// Kinds: done (blob3 streak band, blob4 score band), tier (prompt 0-6, tier), start, share, left (answers), ai (mode), join (leaderboard).
+// aiToday is today's live model-call count, the one DAILY_CAP is checked against. Newest day first: if the SQL API ever caps the rows
 // returned, the oldest days are the ones left out, never today's (V5.21).
 async function stats(req, env, cors) {
   if (!env.CF_ACCOUNT_ID || !env.CF_API_TOKEN) return json({ error: 'set CF_ACCOUNT_ID and the CF_API_TOKEN secret' }, 503, cors);

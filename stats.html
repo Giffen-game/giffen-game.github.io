@@ -186,6 +186,7 @@ details summary:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
   <div role="tabpanel" id="p-answers" aria-labelledby="t-answers" tabindex="0" hidden>
     <p class="intro">The AI checker: how often it's used and the new answers it accepted.</p>
     <div class="panel"><h2>AI checks a day</h2><div id="chart3"></div><p class="note" id="aiNote"></p></div>
+    <div class="panel"><h2>AI checks by mode</h2><div id="aiModes"></div><p class="note">AI checks in this period. Practice and Margin Call stop at 70% of the daily cap, so the Daily, Archive and Class mode keep the rest. “Mode not sent” is checks from before V5.42, or from a page still open from then.</p></div>
     <div class="panel"><h2>New answers the AI accepted</h2>
       <p class="note" style="margin:0 0 10px">Correct answers players typed that aren't in the answer bank yet. Candidates to add; adding them is a separate job.</p>
       <div class="wide"><table id="newAnswers"><thead><tr><th scope="col">Date</th><th scope="col" class="q">Prompt</th><th scope="col" class="q">Answer</th></tr></thead><tbody></tbody></table></div>
@@ -323,7 +324,9 @@ const classLine=days=>{const set=new Set(days),sum=rows=>rows.filter(r=>set.has(
 function renderAnswers(){
   const R=RANGE(),days=lastDays(R),ai=perDay('ai');
   $('chart3').innerHTML=chart(days.map(k=>({k,v:ai.get(k)||0})),{name:`AI checks per London day, last ${R} days`,barName:'AI checks',barColor:'var(--s2)'});
-  $('aiNote').textContent=(D.aiToday!=null?`Today so far: ${fmt(D.aiToday)} (the checker's own counter, which resets at midnight UTC). `:'')+'The daily history is counted from V5.17 on, by London day. Answers already checked once are answered from memory and not counted. '+SAMPLED_NOTE()+classLine(days);
+  $('aiNote').textContent=(D.aiToday!=null?`Today so far: ${fmt(D.aiToday)} (the count the daily cap uses, which resets at midnight, London time). `:'')+'The daily history is counted from V5.17 on, by London day. Answers already checked once are answered from memory and not counted. '+SAMPLED_NOTE()+classLine(days);
+  const set=new Set(days),by=new Map();for(const r of rowsOf('ai'))if(set.has(r[1]))by.set(r[2],(by.get(r[2])||0)+r[4]);
+  $('aiModes').innerHTML=hbars([['daily','Daily'],['archive','Archive'],['practice','Practice'],['weak','Margin Call'],['class','Class mode'],['','Mode not sent']].map(([k,label])=>({label,n:by.get(k)||0})),'No AI checks in this period yet.');
   if(!D.log)return loadLog();
   const tb=$('newAnswers').tBodies[0],items=D.log.items,shown=Math.min(items.length,D.logShown);
   tb.innerHTML=items.slice(0,shown).map(x=>{const q=D.bank&&D.bank.revs&&D.bank.revs[x.rev]&&D.bank.revs[x.rev][x.prompt];return`<tr><td>${esc(short(x.at.slice(0,10)))}</td><td class="q">${esc(q?q.q:'Prompt '+x.prompt)}</td><td class="q">${esc(x.answer||'')}</td></tr>`}).join('');

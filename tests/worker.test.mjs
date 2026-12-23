@@ -465,6 +465,70 @@ test('class mode and ai counter (V5.34): also counted exactly in D1', async () =
   const n = (k, a) => DB.db.prepare('SELECT SUM(n) n FROM counts WHERE kind = ?' + (a != null ? ' AND a = ?' : '')).get(...(a != null ? [k, a] : [k])).n;
   eq([n('class'), n('ai'), n('ai', 'class')], [2, 2, 1]);
 });
+// V5.42: D1's 'ai' rows are the daily cap's counter; KV (f:) only when D1 fails; Practice and Margin Call stop at 70%.
+const aiRows = DB => DB.db.prepare("SELECT a, n FROM counts WHERE kind = 'ai' ORDER BY a").all().map(r => [r.a, r.n]);
+const kvN = (s, p) => [...s.env.VERDICTS.m].filter(([k]) => k.startsWith(p + ':')).reduce((n, [, e]) => n + +e.v, 0);
+const breakDb = DB => { DB.prepare = () => { throw new Error('D1 down'); }; DB.batch = async () => { throw new Error('D1 down'); }; };
+test('cap (V5.42): 12 checks arriving at once stop exactly at DAILY_CAP; each call is one D1 count and one KV write', async () => {
+  const DB = await d1(), s = setup({ env: { DB, DAILY_CAP: '5', RATE_PER_MIN: 100 } });
+  const rs = await Promise.all(Array.from({ length: 12 }, (_, i) => s.send(ask('distinct answer ' + i, { m: 'daily' }))));
+  eq([s.calls.length, rs.filter(r => r.j.verdict === 'wrong').length, rs.filter(r => r.j.verdict === 'unavailable').length], [5, 5, 7]);
+  eq([aiRows(DB), s.env.VERDICTS.puts], [[['daily', 5]], 5]);
+});
+test('cap (V5.42): the total is shared by every mode, each counted once in its own row, and Analytics Engine gets the mode', async () => {
+  const DB = await d1(), A = ae(), s = setup({ env: { DB, STATS: A, DAILY_CAP: '10' } });
+  for (const [i, m] of ['daily', 'archive', 'practice', 'weak', 'class', 'made-up'].entries()) await s.send(ask('answer ' + i, { m }));
+  eq(aiRows(DB), [['', 1], ['archive', 1], ['class', 1], ['daily', 1], ['practice', 1], ['weak', 1]]);
+  eq(A.pts.filter(p => p.blobs[0] === 'ai').map(p => p.blobs[2]), ['daily', 'archive', 'practice', 'weak', 'class', '']);
+});
+test('cap (V5.42): a check with no mode (older cached pages) works and gets the full cap', async () => {
+  const DB = await d1(), s = setup({ env: { DB, DAILY_CAP: '10', RATE_PER_MIN: 100 } });
+  for (let i = 0; i < 12; i++) eq((await s.send(ask('answer ' + i))).j, i < 10 ? { verdict: 'wrong', id: null } : { verdict: 'unavailable' });
+  eq([s.calls.length, aiRows(DB)], [10, [['', 10]]]);
+});
+test('70% rule (V5.42): Practice and Margin Call are refused from 70% of the cap, with their own reason; other modes go on to 100%; saved verdicts still work', async () => {
+  const DB = await d1(), s = setup({ env: { DB, DAILY_CAP: '10', RATE_PER_MIN: 100 } }), no = { verdict: 'unavailable', error: 'limit' };
+  for (let i = 0; i < 7; i++) eq((await s.send(ask('practice ' + i, { m: 'practice' }))).j.verdict, 'wrong');
+  for (const m of ['practice', 'weak']) eq((await s.send(ask('one more', { m }))).j, no, m);
+  eq((await s.send(ask('practice 0', { m: 'practice' }))).j, { verdict: 'wrong', id: null, cached: true });
+  for (const m of ['daily', 'archive', 'class']) eq((await s.send(ask('from ' + m, { m }))).j, { verdict: 'wrong', id: null }, m);
+  eq([(await s.send(ask('last', { m: 'daily' }))).j, (await s.send(ask('last', { m: 'weak' }))).j], [{ verdict: 'unavailable' }, no]);
+  eq((await s.send(ask('from daily', { m: 'practice' }))).j.cached, true); eq(s.calls.length, 10);
+});
+test('70% rule (V5.42): a Practice refusal is not shared with a Daily player sending the same answer at the same moment', async () => {
+  const DB = await d1(), s = setup({ env: { DB, DAILY_CAP: '10' } });
+  for (let i = 0; i < 7; i++) await s.send(ask('answer ' + i, { m: 'daily' }));
+  const [p, d] = await Promise.all([s.send(ask('same', { m: 'practice' })), s.send(ask('same', { m: 'daily' }))]);
+  eq([p.j.error, d.j], ['limit', { verdict: 'wrong', id: null }]);
+});
+test('D1 fallback (V5.42): if D1 fails part-way, KV counts on from its total, the cap and the 70% rule hold, and D1 adds those calls when it is back', async () => {
+  const DB = await d1(), s = setup({ env: { DB, DAILY_CAP: '10', RATE_PER_MIN: 100 } }), ok = { prepare: DB.prepare, batch: DB.batch };
+  for (let i = 0; i < 4; i++) await s.send(ask('answer ' + i, { m: 'daily' }));
+  breakDb(DB);
+  for (let i = 4; i < 9; i++) await s.send(ask('answer ' + i, { m: 'practice' }));
+  eq([s.calls.length, kvN(s, 'f')], [7, 3], 'Practice stops at 7');
+  Object.assign(DB, ok);
+  for (let i = 9; i < 15; i++) await s.send(ask('answer ' + i, { m: 'daily' }));
+  eq([s.calls.length, aiRows(DB), kvN(s, 'f')], [10, [['daily', 7]], 3]);
+});
+test('D1 fallback (V5.42): D1 down all day, KV alone keeps the cap; out of KV writes too -> unavailable, no model call', async () => {
+  const DB = await d1(); breakDb(DB); const s = setup({ env: { DB, DAILY_CAP: '3' } });
+  for (let i = 0; i < 5; i++) await s.send(ask('answer ' + i, { m: 'daily' }));
+  eq([s.calls.length, kvN(s, 'f')], [3, 3]);
+  const DB2 = await d1(); breakDb(DB2); const s2 = setup({ env: { DB: DB2 }, kvOpts: { failPut: true } });
+  eq([(await s2.send(ask('x', { m: 'daily' }))).j, s2.calls.length], [{ verdict: 'unavailable' }, 0]);
+});
+for (const [label, inD1, left] of [['already in D1', 6, 4], ['partly missed by D1', 4, 4], ['missing from D1', 0, 4], ['fewer than D1 has', 8, 2]])
+  test(`switch-over day (V5.42): 6 calls in the old KV counter, ${label}: the day goes on without a reset or a double count`, async () => {
+    const DB = await d1(), store = kv(), s = setup({ env: { DB, DAILY_CAP: '10', RATE_PER_MIN: 100, CF_ACCOUNT_ID: 'a', CF_API_TOKEN: 't' }, kvStore: store });
+    await done(s, { d: today(), e: 'start' }); // creates the tables
+    if (inD1) DB.db.prepare("INSERT INTO counts VALUES ('ai', ?, '', '', ?, 0, 0)").run(LDN(), inD1);
+    await store.put(`n:${LDN()}:0`, '4'); await store.put(`n:${LDN()}:9`, '2');
+    for (let i = 0; i < 8; i++) await s.send(ask('answer ' + i, { m: 'daily' }));
+    eq([s.calls.length, aiRows(DB).reduce((n, r) => n + r[1], 0)], [left, 10]);
+    const f0 = globalThis.fetch; globalThis.fetch = async () => new Response('{"data":[]}');
+    try { eq((await s.send(null, { method: 'GET', path: '/stats', headers: ADMIN })).j.aiToday, 10); } finally { globalThis.fetch = f0; }
+  });
 test('board-count (V5.34): only the leaderboard Worker (service binding, no Origin) may add a board entry; it is counted in D1', async () => {
   const DB = await d1(), s = setup({ env: { DB } }), d = today();
   const call = (body, url = 'https://checker/board-count', headers = {}) => W.fetch(new Request(url, { method: 'POST', headers, body: JSON.stringify(body) }), s.env, {});

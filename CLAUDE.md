@@ -51,6 +51,12 @@ Finish the whole job before replying. If a small detail is unclear, choose the s
 - A `CHANGELOG.md` entry at the top, in the same style as the others.
 - Keep `docs/BRIEF.md` in step when gameplay or the bank changes.
 
+## Answer-bank updates: one batch a week
+
+- **Answer-bank changes go out in one batch a week,** not in dribs and drabs. Changing a prompt's answers changes its hash, which wipes every saved AI verdict for that prompt, so players' answers have to be checked (and counted against `DAILY_CAP`) again. If Noah asks for a bank change mid-week, tell him this and offer to hold it for the batch. A wrong score or wrong economics that can't wait is the exception.
+- **Each batch also adds the rewordings the AI accepted that match an answer already listed** (the "match" verdicts in the checker's `/log`), as wordings of that answer at its existing tier. The game then recognises them itself and no AI check is spent. The stats page lists only "new" answers, so the matches have to be fetched from `/log` (SETUP-AI-CHECKER.md, step 21).
+- Rule on each one first: a wrong "match" is ruled out, not added. Noah still approves every batch.
+
 ## Tests (run them all for every change to the game, its Workers or its public pages)
 
 - `node tests/regression.js`: the full game suite, about 90 s. **Expected: only the 2 known frozen-schedule items open** (`tests/known-failures.json`), 0 FAIL. History checks need full git history (`git fetch --depth=200 origin main`).

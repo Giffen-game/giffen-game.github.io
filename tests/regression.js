@@ -710,7 +710,7 @@ async function aiTests() {
     // V5.26 (audit, Noah's request): a checker match to a listed answer counts like a local match (was: no trophy from any AI verdict).
     check(G, 'match: a fast checker match to a listed answer earns High-Frequency Trader like a local match', s.troph.includes('hft'), s.troph);
     check(G, 'match: check time is left out of the recorded response time', s.res[0].ms < 1000, s.res[0].ms);
-    check(G, 'request carries only rev, prompt id, list hash, the answer and (if it changed) its spelling correction', Object.keys(g.hits[0]).every(k => ['a', 'c', 'h', 'id', 'rev'].includes(k)) && ['a', 'h', 'id', 'rev'].every(k => k in g.hits[0]), g.hits[0]);
+    check(G, 'request carries only rev, prompt id, list hash, the mode (V5.42), the answer and (if it changed) its spelling correction', Object.keys(g.hits[0]).every(k => ['a', 'c', 'h', 'id', 'm', 'rev'].includes(k)) && ['a', 'h', 'id', 'm', 'rev'].every(k => k in g.hits[0]), g.hits[0]);
     await g.close(); }
   // 6. new: lowest tier, saved, survives a reload and save validation
   { const g = await aiGame(() => ({ verdict: 'new', id: null }));
@@ -797,6 +797,9 @@ async function aiTests() {
     check(G, 'final guess (V5.0): a wrong final guess is one check, kept as a rejected guess, then "Out of time" with 0', w.hits.length === 1 && w.r.t === 0 && w.r.to && w.r.tries.includes('zzqx nonsense'), w);
     const failed = await fin({text:'zzqx final', reply:() => ({verdict:'unavailable'})});
     // V5.26 (audit): the unchecked final answer is kept as a 0-point rejected row, so it can still be reported (was: no row).
+    const capped = await fin({ text: 'zzqx final', reply: () => ({ verdict: 'unavailable', error: 'limit' }) }), kr = JSON.parse(capped.saved).practice;
+    const re = await aiGame(null, { storage: { 'giffen-v1': capped.saved } }), kept42 = await re.page.evaluate(() => __G.store.practice?.res?.[0]?.checkFailure); await re.close();
+    check(G, 'V5.42: a refused final answer in Practice says the check limit was reached, is kept as "not checked in time", and the reason survives a reload', /check limit reached/i.test(capped.r.title) && !/incorrect/i.test(capped.r.title + capped.r.rows) && /not checked in time/.test(capped.r.rows) && kept42 === 'limit', { r: capped.r, kept42, kr });
     check(G, 'unverified final answer explains the outage and timeout, and keeps the answer as a reportable row with 0 points', failed.r.to && failed.r.t === 0 && failed.r.tries.length === 1 && failed.r.tries[0] === 'zzqx final' && /checker unavailable/i.test(failed.r.title) && /not checked in time/.test(failed.r.rows), failed.r);
     const e = await fin({});
     check(G, 'final guess (V5.0): an empty box is "Out of time" with no check', e.hits.length === 0 && e.r.t === 0 && e.r.to, e);
@@ -830,6 +833,14 @@ async function aiTests() {
     await g.page.waitForFunction(prefix => document.getElementById('fb').textContent.startsWith(prefix), expected);
     const s = await st(g.page);
     check(G, label + ': own message, no rejection, allowance kept', !s.tries.length && !s.res.length, s);
+    await g.close(); }
+  // 8c. V5.42: every check says which mode it is; a refused Practice or Margin Call check shows the check-limit message and costs nothing.
+  { const g = await aiGame(() => ({ verdict: 'unavailable', error: 'limit' }));
+    for (const m of ['daily', 'practice', 'weak']) {
+      await g.page.evaluate(m => { if (m === 'weak') { __G.start('practice'); __G.S.mode = 'weak'; } else __G.start(m); }, m);
+      const n = g.hits.length; await typeIn(g.page, 'zzqx refused ' + m);
+      await g.page.waitForFunction(() => document.getElementById('fb').textContent.startsWith('Check limit reached')); const s = await st(g.page);
+      check(G, `V5.42 ${m}: the check carries its mode; when refused, "Check limit reached", never "Incorrect", with no rejection, result or check used`, g.hits.length === n + 1 && g.hits[n].m === m && !/incorrect|not on the list/i.test(s.fb) && !s.tries.length && !s.res.length, { s, hit: g.hits[n] }); }
     await g.close(); }
   { const g = await aiGame((_, n) => n === 1 ? { verdict:'timeout' } : { verdict:'wrong' });
     await g.page.evaluate(() => __G.start('daily'));
@@ -1394,7 +1405,7 @@ async function statsTabsTests() {
   const rules = await import(path.join(H.ROOT, 'worker/leaderboard/rules.mjs')), ids = rules.dailyIds('2026-12-19'), rev = rules.bankVersionFor('2026-12-19');
   const bank = JSON.parse(require('fs').readFileSync(path.join(H.ROOT, 'bank.json'), 'utf8'));
   const rows = [['done', '2026-12-10', '', '', 5, 0, 0], ['done', '2026-12-19', '1', '200-299', 6, 1500, 290], ['done', '2026-12-19', '7-29', '300-399', 4, 1400, 380], ['start', '2026-12-19', '', '', 20, 0, 0], ['share', '2026-12-19', '', '', 3, 0, 0],
-    ['ai', '2026-12-19', '', '', 42, 0, 0], ['join', '2026-12-19', '', '', 5, 1500, 410], ['left', '2026-12-18', '2', '', 4, 0, 0],
+    ['ai', '2026-12-19', '', '', 42, 0, 0], ['ai', '2026-12-19', 'daily', '', 30, 0, 0], ['ai', '2026-12-19', 'practice', '', 28, 0, 0], ['join', '2026-12-19', '', '', 5, 1500, 410], ['left', '2026-12-18', '2', '', 4, 0, 0],
     ...[0, 1, 2, 3, 4, 5, 6].map(i => ['tier', '2026-12-19', String(i), i === 3 ? '0' : '5', 10, 0, 0]), ...[0, 1, 2, 3, 4, 5, 6].map(i => ['tier', '2026-12-18', String(i), '2', 1, 0, 0])];
   const g = await H.openGame({ time: T + 'T12:00:00Z' }); g.reqs = [];
   await g.page.route('https://giffen-checker.giffen-game.workers.dev/**', r => { const u = new URL(r.request().url()); g.reqs.push(u.pathname);
@@ -1441,6 +1452,8 @@ async function statsTabsTests() {
   const an = await g.page.evaluate(() => ({ rows: [...document.querySelectorAll('#newAnswers tbody tr')].map(tr => [...tr.cells].map(c => c.textContent)), html: document.querySelector('#newAnswers tbody').innerHTML, note: document.getElementById('aiNote').textContent, logNote: document.getElementById('logNote').textContent, bars: document.querySelectorAll('#chart3 rect.bar').length }));
   check(G, 'Answers (V5.18, V5.39): answers logged before the last review, and that review\'s 21 Dec answers, are hidden, and the note says how many', an.rows.length === 1 && /2 older answers, already reviewed \(up to 21 Dec\), are hidden/.test(an.logNote), an.logNote);
   check(G, 'Answers: AI checks chart and today\'s count; new answers listed with the prompt text, as text (no HTML injected)', an.bars === 30 && /Today so far: 7/.test(an.note) && an.rows.length === 1 && an.rows[0][1] === bank.revs[rev][ids[0]].q && an.rows[0][2] === 'A <b>brand</b> new answer' && !/<b>/.test(an.html) && g.reqs.includes('/log'), an);
+  const md = await g.page.textContent('#aiModes');
+  check(G, 'Answers (V5.42): AI checks by mode, with checks from older pages as "Mode not sent"', /Daily\s*30 · 30%/.test(md) && /Practice\s*28 · 28%/.test(md) && /Margin Call\s*0/.test(md) && /Mode not sent\s*42 · 42%/.test(md), md);
   await g.page.click('#t-board'); await g.page.waitForTimeout(200);
   const pb = await g.page.$$eval('#pastBoard tbody tr', trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
   check(G, 'Leaderboard: past boards with players, top and average score', pb.length === 1 && /19 Dec/.test(pb[0][0]) && pb[0].slice(1).join() === '5,410,300', pb);

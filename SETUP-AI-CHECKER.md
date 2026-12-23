@@ -69,7 +69,7 @@ Menu names on these sites change from time to time. If a button has a slightly d
     - **Value:** `1`.
 
     Click **Deploy**. The game goes straight back to exactly how it behaves today. To switch the checker back on, delete `KILL` and deploy.
-19. **Daily cap** (optional). The Worker stops calling the AI after 220 checks a day, which keeps even the worst case under the $2 monthly API limit. To change it, add a **Text** variable `DAILY_CAP` with a number. Lower is cheaper.
+19. **Daily cap** (optional). The Worker stops calling the AI after 220 checks a day unless you add a **Text** variable `DAILY_CAP` with another number (see “Daily cap (V5.42)” below). It resets at midnight, London time. Practice and Margin Call stop at 70% of it. Lower is cheaper.
 20. **Spend**: check **platform.claude.com → Usage** now and then. The $2 spend limit is the hard stop.
 21. **Reviewing accepted answers.** Ask Claude to "fetch the checker log". Claude will ask you to run one command yourself, so your admin key never appears in the chat:
 
@@ -83,7 +83,7 @@ Menu names on these sites change from time to time. If a button has a slightly d
 
 - **The game says “Answer checker unavailable” for unlisted answers.** Listed answers still work, and failed checks preserve the player’s allowance. Check that `KILL` isn't set, that you haven't hit the daily cap, and that your Anthropic credit hasn't run out.
 - **You think a key has leaked.** Delete it in platform.claude.com (API keys) and create a new one. Then in Cloudflare, edit the `ANTHROPIC_API_KEY` secret and deploy.
-- **Free-plan limits.** Cloudflare's free plan allows 100,000 requests and 1,000 storage writes a day. The checker uses at most 2 writes per AI call (220 calls = 440 writes). If the write limit is ever hit, the checker steps aside until midnight UTC and the game works exactly as today.
+- **Free-plan limits.** Cloudflare's free plan allows 100,000 requests and 1,000 storage writes a day. From V5.42 the checker uses 1 write per AI call, for the saved verdict (2 if the D1 database is down). If the write limit is ever hit, the checker steps aside until midnight UTC and the game works exactly as today.
 
 ## Daily completion counts (V5.1)
 
@@ -120,6 +120,18 @@ Analytics Engine keeps a sample, so small numbers on the stats page were off. V5
 Exact counts start the day after the binding is added; the stats page says from which day. Earlier days stay as Cloudflare's sample. Nothing new is stored about players.
 
 On the stats page, "Don’t count this device" stops that browser's plays and visits being counted (use it on each phone or computer you play on).
+
+## Daily cap (V5.42)
+
+The day's AI checks are now counted in the D1 database `giffen_stats` (binding `DB`), not in KV. Each check makes one KV write instead of two, so the cap can go higher on the free plan. There is nothing to run in D1: the table already exists.
+
+1. After the merge, redeploy `worker/ai-checker.js` to `giffen-checker` (same bindings, variables and secrets as now). It carries on from the checks already used that day.
+2. Leave `DAILY_CAP` at 480 for the rest of that day, because the old version has already used two KV writes for each earlier check.
+3. The next day, set `DAILY_CAP` to **900**. That leaves about 100 of the 1,000 daily KV writes spare. Don't go above 950.
+
+The $2 monthly Anthropic spend limit still applies: if it is reached, the checker stops until the next month. 900 checks every day costs about $1.40 a month at the typical price, but more if many checks miss the AI's own cache, so look at **platform.claude.com → Usage** in the first week.
+
+`DAILY_CAP` lives only in the dashboard. The checker has no `wrangler` config, so nothing in the repository overwrites it.
 
 ## Google search (V5.37)
 

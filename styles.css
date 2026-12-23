@@ -722,3 +722,6 @@ body[data-screen=class] .wrap{max-width:1600px}
 }
 /* The shortest phones (iPhone SE with Safari's bars showing): the pop-up and How to play already give this line. */
 @media(max-width:699px) and (max-height:600px){.ticketP .kline{display:none}body[data-screen=home] .scene{--sh:64px}}
+
+/* V5.42: a long message under the answer box no longer squeezes Pass out of its panel */
+.under .link{flex:none}

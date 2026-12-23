@@ -1,4 +1,14 @@
 # Changelog
+## V5.42: more AI answer checks a day, and a share kept for the Daily
+- Answer checker Worker: the day's checks are counted in the D1 database (the 'ai' rows the stats page already used) instead of KV, so each check costs one KV write, not two. The total is checked and raised in one step before the AI is called, so `DAILY_CAP` holds even when many checks arrive together. If D1 fails, the count carries on in KV. It resets at midnight London time (was UTC). Deploying part-way through a day carries on from the checks already used.
+- Every check now says which mode it's from. Practice and Margin Call stop getting new AI checks once 70% of `DAILY_CAP` is used, so the Daily, Archive and Class mode keep the rest. Saved verdicts still work. A refused check shows "Check limit reached for this prompt.", never "Incorrect answer", and isn't recorded as a rejected guess. Pages open from before this version send no mode and work as before.
+- Stats page, Answers tab: AI checks by mode.
+- Privacy note: says the game mode is sent with an answer.
+- Phones: a long message under the answer box no longer pushes Pass over the edge of its panel.
+- CLAUDE.md: answer-bank changes go out in one weekly batch, which also adds the rewordings the AI matched to a listed answer.
+- Gameplay, scoring, answer bank, saved progress and the Daily schedule are unchanged.
+- Tests: Worker tests for simultaneous checks, the D1 fallback, the 70% rule, checks with no mode and the switch-over day; game checks for the mode and the refused message; the stats-page panel.
+- **Needs the checker Worker redeployed** (SETUP-AI-CHECKER.md, "Daily cap (V5.42)"). GAME_VERSION 5.42, `?v=5.42`, service-worker cache `giffen-static-v5-42-20261223`.
 ## V5.41: Play on the first screen, everyday answers, clearer AI notice, stronger nickname filter
 - Home: Play and the leaderboard choice now show without scrolling on common phones (from 375×553) and a 1366×650 laptop. The event and daily-target box moves under Play; the scene is shorter on phones (the skyline art is unchanged); the leaderboard note is shorter; the "Like Krillion" line is hidden on phones under 600 px tall.
 - How to play pop-up: opens at its heading (it opened part-way down, because focusing the button at the bottom scrolled it). Got it stays in view while the rules scroll.

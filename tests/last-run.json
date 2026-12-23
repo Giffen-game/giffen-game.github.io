@@ -9762,7 +9762,7 @@
  },
  {
   "group": "Search pages (V5.30)",
-  "name": "all 39 static pages carry a BreadcrumbList ending at their own URL",
+  "name": "all 40 static pages carry a BreadcrumbList ending at their own URL",
   "ok": true
  },
  {
@@ -10372,7 +10372,7 @@
  },
  {
   "group": "AI checker: game side",
-  "name": "request carries only rev, prompt id, list hash, the answer and (if it changed) its spelling correction",
+  "name": "request carries only rev, prompt id, list hash, the mode (V5.42), the answer and (if it changed) its spelling correction",
   "ok": true
  },
  {
@@ -12107,6 +12107,11 @@
  },
  {
   "group": "AI checker: game side",
+  "name": "V5.42: a refused final answer in Practice says the check limit was reached, is kept as \"not checked in time\", and the reason survives a reload",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
   "name": "unverified final answer explains the outage and timeout, and keeps the answer as a reportable row with 0 points",
   "ok": true
  },
@@ -12168,6 +12173,21 @@
  {
   "group": "AI checker: game side",
   "name": "network blocked: own message, no rejection, allowance kept",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.42 daily: the check carries its mode; when refused, \"Check limit reached\", never \"Incorrect\", with no rejection, result or check used",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.42 practice: the check carries its mode; when refused, \"Check limit reached\", never \"Incorrect\", with no rejection, result or check used",
+  "ok": true
+ },
+ {
+  "group": "AI checker: game side",
+  "name": "V5.42 weak: the check carries its mode; when refused, \"Check limit reached\", never \"Incorrect\", with no rejection, result or check used",
   "ok": true
  },
  {
@@ -12368,6 +12388,11 @@
  {
   "group": "Stats page tabs (V5.17)",
   "name": "Answers: AI checks chart and today's count; new answers listed with the prompt text, as text (no HTML injected)",
+  "ok": true
+ },
+ {
+  "group": "Stats page tabs (V5.17)",
+  "name": "Answers (V5.42): AI checks by mode, with checks from older pages as \"Mode not sent\"",
   "ok": true
  },
  {
@@ -12933,6 +12958,61 @@
  {
   "group": "AI checker: Worker (mocked API)",
   "name": "class mode and ai counter (V5.34): also counted exactly in D1",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "cap (V5.42): 12 checks arriving at once stop exactly at DAILY_CAP; each call is one D1 count and one KV write",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "cap (V5.42): the total is shared by every mode, each counted once in its own row, and Analytics Engine gets the mode",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "cap (V5.42): a check with no mode (older cached pages) works and gets the full cap",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "70% rule (V5.42): Practice and Margin Call are refused from 70% of the cap, with their own reason; other modes go on to 100%; saved verdicts still work",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "70% rule (V5.42): a Practice refusal is not shared with a Daily player sending the same answer at the same moment",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "D1 fallback (V5.42): if D1 fails part-way, KV counts on from its total, the cap and the 70% rule hold, and D1 adds those calls when it is back",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "D1 fallback (V5.42): D1 down all day, KV alone keeps the cap; out of KV writes too -> unavailable, no model call",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "switch-over day (V5.42): 6 calls in the old KV counter, already in D1: the day goes on without a reset or a double count",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "switch-over day (V5.42): 6 calls in the old KV counter, partly missed by D1: the day goes on without a reset or a double count",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "switch-over day (V5.42): 6 calls in the old KV counter, missing from D1: the day goes on without a reset or a double count",
+  "ok": true
+ },
+ {
+  "group": "AI checker: Worker (mocked API)",
+  "name": "switch-over day (V5.42): 6 calls in the old KV counter, fewer than D1 has: the day goes on without a reset or a double count",
   "ok": true
  },
  {
@@ -13602,7 +13682,7 @@
  },
  {
   "group": "Daily history across commits",
-  "name": "future dailies (4–31 Dec) match the previous deployed version 7584f39 5.39 — players on a stale cached copy see the same puzzle",
+  "name": "future dailies (4–31 Dec) match the previous deployed version 623f559 5.40 — players on a stale cached copy see the same puzzle",
   "ok": true
  }
 ]
