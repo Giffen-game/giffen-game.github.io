@@ -7,8 +7,8 @@ window.SCENE = { dur: T.dur, cover: .9, music: { bpm: 88, prog: [41, 45, 38, 43]
   cues: [...[0, 1, 2, 3, 4].map(k => [k * .2, 'key', .8]), [T.r1, 'pop', 1.2], [T.s1, 'low', 1.2], [T.two, 'whoosh'], ...Array.from({ length: 12 }, (_, k) => [T.two + .35 + k * .12, 'key', .8]), [T.r2, 'riser'], [T.r2 + .7, 'giffen', 1.3], [T.s2, 'cash', 1.2], [T.free, 'pop'], [T.cta, 'stamp']],
   async draw(t) {
     const hook = () => say('I’m doing A-level economics and made my own Krillion for it', t, -1);
-    if (t >= T.r1 && t < T.s1) { await P.cam(A, P.at(t, [T.r1, 31, T.s1, 66]), 215, 480, 2.77, 1000); hook(); } // cut to the game's full-screen chart; the hook stays up to be read
-    else if (t >= T.r2 && t < T.s2) { await P.cam(B, P.at(t, [T.r2, 48, T.s2, 112]), 215, 430, 2.77, 1000); say('so I went weirder', t, T.r2, { y: 580, h: 130 }); }
+    if (t >= T.r1 && t < T.s1) { await P.cam(A, P.at(t, [T.r1, 42, T.s1, 72]), 207, 600, 2.95, 1000); hook(); } // cut to the game's full-screen chart; the hook stays up to be read
+    else if (t >= T.r2 && t < T.s2) { await P.cam(B, P.at(t, [T.r2, 58, T.s2, 116]), 207, 430, 2.95, 1000); say('so I went weirder', t, T.r2, { y: 580, h: 130 }); }
     else { await night(t);
       if (t < T.r1) { await P.panel(A, P.at(t, [0, 2, 1.15, 29]), 660, { qw: 300 }); hook(); }
       else if (t < T.two) { await P.score(A, 107, 920, E.lerp(4.7, 4.95, E.seg(t, T.s1, T.two))); say('obvious answers get 10', t, T.s1, { h: 220 }); }
