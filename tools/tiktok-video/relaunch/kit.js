@@ -33,9 +33,10 @@ const flash = (t, t0, col = '#fff', d = .22, max = .8) => { const p = E.seg(t, t
 const cache = new Map(); const load = u => { if (!cache.has(u)) { cache.set(u, new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => j(new Error('no image ' + u)); i.src = u; })); if (cache.size > 80) cache.delete(cache.keys().next().value); } return cache.get(u); };
 // pixel person, 16 wide x 22 high art px, feet not shown (sits behind a table). o: skin, hair, shirt, style, mouth, eyes, arms, look
 function guy(x, y, s, o = {}) {
-  const p = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x + a * s), Math.round(y + b * s), Math.ceil(w * s), Math.ceil(h * s)); }, { skin = '#e8b48c', hair = '#3a2a20', shirt = '#c0392b', trim = '#0003', style = 'short', mouth = 'smile', eyes = 'open', arms = 'down', look = 0, line = '#1a1420' } = o;
-  p(1, 13, 14, 10, line); p(2, 14, 12, 9, shirt); p(2, 14, 12, 1, trim); p(6, 12, 4, 3, skin);               // body, neck
-  p(2, 1, 12, 12, line); p(3, 2, 10, 10, skin); p(2, 6, 1, 3, skin); p(13, 6, 1, 3, skin);                     // head, ears
+  const p = (a, b, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x + a * s), Math.round(y + b * s), Math.ceil(w * s), Math.ceil(h * s)); }, { skin = '#e8b48c', hair = '#3a2a20', shirt = '#c0392b', style = 'short', mouth = 'smile', eyes = 'open', arms = 'down', look = 0, line = '#1a1420' } = o;
+  const shade = '#' + [1, 3, 5].map(i => Math.round(parseInt(skin.slice(i, i + 2), 16) * .74).toString(16).padStart(2, '0')).join('');
+  p(1, 15, 1, 8, line); p(14, 15, 1, 8, line); p(2, 14, 12, 9, shirt); p(6, 11, 4, 3.6, shade); p(5, 14, 6, 1, skin); p(6, 15, 4, .8, skin); // body, neck in its own shadow, open collar
+  p(2, 1, 12, 4, line); p(3, 2, 10, 9, skin); p(4, 11, 8, 1, skin); p(2, 6, 1, 3, shade); p(13, 6, 1, 3, shade);  // head with a rounded chin, ears; no dark outline below the hair, it read as a beard
   if (style === 'short') { p(3, 1, 10, 3, hair); p(3, 4, 2, 1, hair); p(12, 4, 1, 1, hair); }
   if (style === 'long') { p(2, 1, 12, 3, hair); p(1, 3, 2, 12, hair); p(13, 3, 2, 12, hair); p(3, 4, 3, 1, hair); }
   if (style === 'bun') { p(6, -2, 4, 3, hair); p(2, 1, 12, 3, hair); p(2, 4, 1, 3, hair); p(13, 4, 1, 3, hair); }
