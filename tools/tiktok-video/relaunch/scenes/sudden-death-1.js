@@ -1,0 +1,3 @@
+// Prompts 364, 210 and 255 (not in the 2027 Daily rotation); every answer shown is on the game's list.
+SUDDEN({ cols: ['#ff2f3f', '#1c0408', '#17a65b'], music: { bpm: 120, prog: [40, 40, 41, 40], per: 16, chord: [0, 3, 6, 9], seed: 11, bass: 'x.x.x.x.x.x.x.x.', arp: [0, null, 0, null, 1, null, 0, null], lead: .1 },
+  rounds: [{ secs: 4, q: 'Name a leakage from the circular flow', ok: ['Saving', 'Tax', 'Imports'] }, { secs: 3, q: 'Name a factor that moves the exchange rate', ok: ['Interest rates', 'Inflation', 'Speculation'] }, { secs: 2, q: 'Name a private good', ok: ['Food', 'Clothes', 'A car'] }] });

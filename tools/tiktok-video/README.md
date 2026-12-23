@@ -1,6 +1,6 @@
 # TikTok video maker
 
-Makes Giffen's TikTok videos from the game's own pixel art: the real skyline, street, vault and trading floor, its fonts, tier colours and sprites. Nothing is screen-recorded; every frame is drawn, so motion is smooth and renders are identical every time.
+Makes Giffen's TikTok videos from the game's own pixel art: the real skyline, street, vault and trading floor, its fonts, tier colours and sprites. Except in `relaunch/` (below), nothing is screen-recorded; every frame is drawn, so motion is smooth and renders are identical every time.
 
 ```
 OUT=preview/tiktok node tools/tiktok-video/make.cjs 10-or-100-1-loans tea-vs-potatoes
@@ -17,6 +17,17 @@ OUT=preview/tiktok node tools/tiktok-video/make.cjs 10-or-100-1-loans tea-vs-pot
 - Voiced videos get burned-in captions (2-3 words at a time, the word being said in gold) in the band above the watermark. Their timing is measured from the voice audio itself (`say.py --words`), not guessed.
 - The viewer plays: ask first (a countdown), then the answer.
 - Scores, tiers, events and quotes must match the game (`question-bank.js`, `EVENTS`, `QUOTES`). Tiers are hand-curated estimates, never player data. Don't post a prompt that is in the Daily within the next few months.
+
+## The 24 Dec 2026 relaunch videos (`relaunch/`)
+
+A second, plainer kit: big sans-serif text, one thing at a time, a different look per video, and real gameplay.
+
+1. **Film the real game:** `node tools/tiktok-video/play.cjs '{"name":"v1","ids":[72],"out":"<dir>","plays":[{"type":"job losses"}]}'` plays Practice with those prompts and saves every frame plus what was typed and scored. More than one `plays` entry clicks on to the next prompt; `finish` films the results screen.
+2. **Make a video:** `CAP=<dir> OUT=<dir> CHECK=<dir> node tools/tiktok-video/relaunch/make.cjs <scene>` writes the mp4 and cover, and a check sheet (frames at 0, 0.5 and 1 second, then every second). `SHEET=1` makes only the check sheet and cover.
+
+- Scenes are `relaunch/scenes/<name>.js`; `voice.json` lists the filmed plays and spoken lines each one uses. `_play.js` cuts up filmed frames, `_diagrams.js` draws the A-level diagrams from equations, `_sudden.js` is the 4-3-2 countdown.
+- `mix.py` writes an original music bed and mixes everything to about -14 LUFS.
+- Text needs the Inter font installed (`Inter Display Black`).
 
 ## Files
 

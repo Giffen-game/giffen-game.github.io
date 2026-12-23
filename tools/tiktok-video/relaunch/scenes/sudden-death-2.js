@@ -1,0 +1,3 @@
+// Prompts 365, 212 and 241 (not in the 2027 Daily rotation); every answer shown is on the game's list.
+SUDDEN({ cols: ['#ffb400', '#10133f', '#2f6bff'], music: { bpm: 120, prog: [43, 43, 46, 45], per: 16, chord: [0, 3, 7, 10], seed: 12, bass: 'x..x..x.x..x..x.', arp: [0, 1, null, 2, 0, 1, null, 3], lead: .1 },
+  rounds: [{ secs: 4, q: 'Name an injection into the circular flow', ok: ['Investment', 'Exports', 'Government spending'] }, { secs: 3, q: 'Name a nudge that changes what people buy', ok: ['Calorie labels', 'Reminders', 'Smaller plates'] }, { secs: 2, q: 'Name a scarce resource', ok: ['Oil', 'Land', 'Water'] }] });

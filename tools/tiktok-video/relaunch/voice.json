@@ -1,4 +1,8 @@
 {
-  "krillion-but-econ": { "caps": ["v1-10", "v1-100"] },
-  "family-monopoly": { "speed": 1.32, "lines": ["Every family Monopoly game is an economics lesson.", "Two cousins teaming up?", "Collusion.", "Mum letting the youngest off rent?", "Subsidy.", "The one who won't trade?", "Barrier to entry.", "The one who flips the board?", "Market exit."] }
+  "krillion-but-econ": {"caps": ["v1-10", "v1-100"]},
+  "family-monopoly": {"speed": 1.32, "lines": ["Every family Monopoly game is an economics lesson.", "Two cousins teaming up?", "Collusion.", "Mum letting the youngest off rent?", "Subsidy.", "The one who won't trade?", "Barrier to entry.", "The one who flips the board?", "Market exit."]},
+  "gym-trap": {"speed": 1.3, "lines": ["Over seventeen dollars a visit.", "That's what these gym members paid.", "They signed up for over seventy dollars a month,", "but went about four times.", "A ten-visit pass? Ten dollars a visit.", "We overestimate our future self-control."]},
+  "real-wrong-answers": {"speed": 1.25, "lines": ["Name an example of herd behaviour.", "Grazing.", "No.", "Name a UK welfare benefit.", "Free N U S.", "No.", "Name a renewable resource.", "Nuclear.", "No."]},
+  "made-this": {"caps": ["v9-a", "v9-b"]},
+  "beat-this-run": {"caps": ["v12"]}
 }
