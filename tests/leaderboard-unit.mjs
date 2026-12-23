@@ -8,9 +8,11 @@ import { DailyBoard, nicknameOk, currentBank, resetBank, economicsName, NAME_PAR
 import { dailyIds, eventFor, evPts, bankVersionFor } from '../worker/leaderboard/rules.mjs';
 
 // Nicknames
-for (const n of ['MarginalMaya', 'Adam S', 'econ_fan-12', 'Scunthorpe Sam', 'Essex Analyst', 'Tycoon', 'Pakistan 1', 'Dickens', 'Grapes'])
+for (const n of ['MarginalMaya', 'Adam S', 'econ_fan-12', 'Scunthorpe Sam', 'Essex Analyst', 'Tycoon', 'Pakistan 1', 'Dickens', 'Grapes',
+  'Therapist', 'Marvin Gaye', 'Gary B', 'Trader 2026', 'Class 12B', 'Hoover', 'Diesel', 'Snape', 'Discordant', 'Keynes', 'Osama K', 'Skill Issue', 'Skill Allocator', 'Killer Whale', 'a1b2c3d4e5f6', 'Gaynor', 'Mongolia', 'Diego', 'Cumbria'])
   assert.ok(nicknameOk(n), 'should allow ' + n);
-for (const n of ['F_u_u_c_k', 'sh1t lord', 'b1tch', 'n1gga', 'hitler2', 'dick', 'Big Cock', 'r3tard', 'whore', 'x', '<tag>'])
+for (const n of ['F_u_u_c_k', 'sh1t lord', 'b1tch', 'n1gga', 'hitler2', 'dick', 'Big Cock', 'r3tard', 'whore', 'x', '<tag>',
+  'KYS', 'k y s', 'kill yourself', 'K1ll urself', 'ur gay', 'slag', 'mong', 'incel', 'cnut', 'fck you', '07700900123', '07700 900123', 'jake 01022009', 'snap jake07', 'insta jake', 'kill all jews', 'send nudes', 'suck my'])
   assert.ok(!nicknameOk(n), 'should block ' + n);
 
 // Fake Durable Object storage on node:sqlite

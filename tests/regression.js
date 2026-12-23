@@ -46,6 +46,8 @@ async function sweepTests(page) {
     for (const q of G.ACTIVE) {
       const seen = new Map();
       for (const a of q.ans) for (const k of a.keys) {
+        // V5.40: norm() stores "state of the economy" as "government of the economy", which is itself ruled out as typed. Both are pinned in AIV540.
+        if (q.id === 165 && k.n === 'government of the economy') continue;
         keys++;
         const prev = seen.get(k.nc); if (prev && prev.idx !== a.idx) dupKeys.push({ q: q.id, key: k.n, a: prev.name, b: a.name, ta: prev.tier, tb: a.tier }); else seen.set(k.nc, a);
         const v = T.verdict(k.n, q);
@@ -690,13 +692,13 @@ async function aiTests() {
   { const g = await aiGame(null); await g.page.evaluate(() => __G.start('daily'));
     await typeIn(g.page, 'zzqx made up answer'); await g.page.waitForFunction(() => !__G.S.checking); await g.page.clock.runFor(100); const s = await st(g.page);
     check(G, 'Worker unreachable: neutral feedback, no rejection or score', /checker unavailable/i.test(s.fb) && !s.tries.length && !s.res.length, s); await g.close(); }
-  // 4. Timeout: "Checking…", clock paused, then a retryable timeout after 3 s
+  // 4. Timeout: "AI is checking…", clock paused, then a retryable timeout after 3 s
   { const g = await aiGame(() => 'hang'); await g.page.evaluate(() => __G.start('daily'));
     const before = (await st(g.page)).secs;
     await typeIn(g.page, 'zzqx slow answer'); await g.page.clock.runFor(50); const mid = await st(g.page);
     await g.page.clock.runFor(2500); const mid2 = await st(g.page);
     await g.page.clock.runFor(700); await g.page.waitForFunction(() => !__G.S.checking); await g.page.clock.runFor(100); const after = await st(g.page);
-    check(G, 'timeout: shows "Checking…" and holds the clock while waiting', mid.fb === 'Checking…' && mid.checking && mid2.secs === mid.secs, { before, mid, mid2 });
+    check(G, 'timeout: shows "AI is checking…" and holds the clock while waiting', mid.fb === 'AI is checking…' && mid.checking && mid2.secs === mid.secs, { before, mid, mid2 });
     check(G, 'timeout: no rejected guess, round stays open', /checker timed out/i.test(after.fb) && !after.res.length && !after.tries.length, after);
     await g.close(); }
   // 5. match: scored at the listed answer's tier; HFT for a fast checker match (V5.26); check time excluded from ms
@@ -768,6 +770,12 @@ async function aiTests() {
       await typeIn(g.page, a); await g.page.waitForFunction(() => document.getElementById('fb').textContent === 'Not on the list');
       const s2 = await st(g.page); check(G, `V5.3+: "${a}" on ${id} is ruled out: no AI call, no score`, g.hits.length === n0 && !s2.res.length, { hits: g.hits.slice(n0), s2 });
       check(G, `V5.3+: bank.json lists "${a}" as ruled out on ${id} in every revision`, ['35', '4', '5', '6'].every(r => ((bank.revs[r].find(e => e.id === id) || {}).no || []).includes(a)), null); }
+    // V5.40: held and wrong-way wordings, plus variants only the pattern catches. The stub checker would accept them, so a call would score.
+    for (const [id, a, listed = true] of [...CASES.AI_BLOCKED540, [116, 'substantial exit costs', false], [198, 'gaining investor confidence', false], [215, 'contraction of the service sector', false], [378, 'more incentive to work', false], [161, 'investing in gold', false], [395, 'streamlined customs procedures', false]]) { const n0 = g.hits.length;
+      await g.page.evaluate(id => { __G.start('practice'); __G.S.list[__G.S.i] = __G.Q[id]; __G.S.tries = []; }, id);
+      await typeIn(g.page, a); await g.page.waitForFunction(() => document.getElementById('fb').textContent === 'Not on the list');
+      const s2 = await st(g.page), no = r => (bank.revs[r].find(e => e.id === id) || {}).no || [];
+      check(G, `V5.40: "${a}" on ${id}: no AI call, no score${listed ? ', and ruled out in bank.json for revision 6 only' : ''}`, g.hits.length === n0 && !s2.res.length && (!listed || (no('6').includes(a) && !no('5').includes(a))), { hits: g.hits.slice(n0), s2 }); }
     check(G, 'bank.json lists "playgrounds" as ruled out on 224 (every revision) and 98, for the Worker', ['35', '4', '5', '6'].every(r => (bank.revs[r].find(e => e.id === 224) || {}).no) && (bank.revs['6'].find(e => e.id === 98) || {}).no, null);
     await g.close(); }
   // 6e (V5.0). Text left in the box at 0 is a final guess: local list, autocorrect, then the checker with the clock stopped.
@@ -1033,6 +1041,22 @@ async function p1SiteTests() {
   check(G, 'title, description, canonical, Open Graph and Twitter tags kept', /<title>[^<]+<\/title>/.test(html) && /<meta name="description" content="[^"]{50,}"/.test(html) && /<link rel="canonical" href="https:\/\/giffen-game\.github\.io\/"/.test(html) && /property="og:image"/.test(html) && /name="twitter:card"/.test(html), null);
 }
 async function homeCardTests() {
+  // V5.41: Play is on screen without scrolling, and the How to play pop-up opens at its heading with Got it in view.
+  for (const [width, height] of [[390, 664], [360, 640], [375, 553], [1366, 650]]) {
+    const g = await H.openGame({ time: '2026-12-22T10:00:00Z', viewport: { width, height }, reducedMotion: 'reduce' });
+    const r = await g.page.evaluate(() => { const d = document.getElementById('intro'), box = id => document.getElementById(id).getBoundingClientRect(), seen = id => box(id).top >= 0 && box(id).bottom <= innerHeight;
+      const pop = { open: d.open, top: d.scrollTop, head: seen('introH'), ok: seen('introOk'), focus: document.activeElement.id }; d.close();
+      return { pop, play: seen('hGo'), choice: seen('boardOptLabel'), scroll: scrollY, bottom: box('hGo').bottom }; });
+    check('First screen (V5.41)', `${width}×${height}: Play and the leaderboard choice show without scrolling`, r.play && r.choice && !r.scroll, r);
+    check('First screen (V5.41)', `${width}×${height}: How to play opens at its heading, with Got it in view`, r.pop.open && r.pop.top === 0 && r.pop.head && r.pop.ok && r.pop.focus === 'introOk', r.pop);
+    if (width === 390) { await g.page.evaluate(() => { __G.store.intro = 0; __G.intro(); });
+      const hid = []; for (let i = 0; i < 7; i++) { await g.page.keyboard.press('Shift+Tab'); hid.push(await g.page.evaluate(() => { const e = document.activeElement, b = document.querySelector('.intro-go').getBoundingClientRect(); return !!e.closest('.intro-go') || !e.closest('#intro') || (e.getBoundingClientRect().bottom <= b.top && e.getBoundingClientRect().top >= 0); })); }
+      check('First screen (V5.41)', 'tabbing through How to play never leaves the focused item behind the Got it bar', hid.every(Boolean), hid);
+      await g.page.evaluate(() => document.getElementById('intro').close());
+      const priv = await g.page.evaluate(() => document.getElementById('privNote').textContent);
+      check('First screen (V5.41)', 'the privacy note says the checker is AI, who runs it, how long answers are kept, and that the leaderboard comes back on each day', /this is AI, not a person/.test(priv) && /Anthropic/.test(priv) && /180 days/.test(priv) && /personal details/.test(priv) && /on again each day/.test(priv), priv); }
+    await g.close();
+  }
   // V5.28: the Daily card groups the event with the daily target, and its secondary links fit a 360 px phone.
   for (const done of [false, true]) {
     const g = await H.openGame({ time: '2026-12-03T10:00:00Z', viewport: { width: 360, height: 800 } });
@@ -1169,6 +1193,37 @@ async function p1UiTests() {
   check('P1 play-test', 'results screen has no "Bank revision / Response times" debug line', !/Bank revision|Response times recorded/i.test(endText), endText.match(/.{0,40}(Bank revision|Response times).{0,40}/i));
   check('Console', 'no page errors during the P1 UI checks', !g.errors.length, g.errors);
   await g.close();
+}
+
+// ---------- V5.38 hand-made pass: one pixel grid ----------
+async function handMadeTests() {
+  const G = 'One pixel grid (V5.38)';
+  for (const w of [390, 1280]) {
+    const g = await H.openGame({ time: '2026-12-21T12:00:00Z', viewport: { width: w, height: 900 } });
+    const { page } = g;
+    await page.evaluate(() => { const d = document.getElementById('intro'); if (d?.open) d.close(); });
+    await page.waitForTimeout(300);
+    const px = await page.evaluate(() => { const c = document.getElementById('sky'), h = document.querySelector('#homeGlove svg');
+      return { sky: parseFloat(c.style.width) / c.width, hand: h && h.width.baseVal.value / h.viewBox.baseVal.width }; });
+    check(G, `the home hand uses the skyline's pixel size (${w} px)`, px.hand === px.sky, px);
+    await page.evaluate(() => __G.start('daily'));
+    const n = await page.evaluate(() => __G.S.list.length);
+    for (let i = 0; i < n; i++) {
+      if (i === 0) { // a top-tier answer shows the stamp
+        await answer(page, await page.evaluate(() => __G.S.list[0].ans.slice().sort((x, y) => y.tier - x.tier)[0].name), { next: false });
+        await page.waitForTimeout(600);
+        const st = await page.evaluate(() => { const e = document.querySelector('.stamp'); if (!e) return null; const m = new DOMMatrix(getComputedStyle(e).transform); return { b: m.b, c: m.c }; });
+        check(G, `the tier stamp sits straight on the grid (${w} px)`, st && Math.abs(st.b) < 1e-6 && Math.abs(st.c) < 1e-6, st); await page.click('#next');
+      } else await answer(page, await validFor(page)); }
+    await page.waitForSelector('#end:not([hidden])', { timeout: 5000 });
+    await page.waitForSelector('.toast', { timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(500);
+    const t = await page.evaluate(() => { const e = document.querySelector('.toast'); if (!e) return null; const cs = getComputedStyle(e), m = new DOMMatrix(cs.transform);
+      return { cls: e.className, header: e.classList.contains('top') || e.classList.contains('bot'), areas: cs.gridTemplateAreas, rotated: Math.abs(m.b) > 1e-6 || Math.abs(m.c) > 1e-6 }; });
+    check(G, `a trophy banner on the results screen is straight and keeps its own layout, not the header bar's (${w} px)`, t && !t.rotated && t.areas === 'none' && !t.header, t);
+    check('Console', `no page errors during the one-pixel-grid checks (${w} px)`, !g.errors.length, g.errors);
+    await g.close();
+  }
 }
 
 // ---------- V5.8 Your Giffen Wrapped ----------
@@ -1347,7 +1402,7 @@ async function statsTabsTests() {
     if (u.pathname === '/stats') return send({ days: [{ day: '2026-12-19', completed: 10 }], rows, aiToday: 7, exactFrom: '2026-12-19' });
     if (u.pathname === '/traffic') return send({ days: [{ day: '2026-12-19', visits: 40, views: 90 }], sources: [{ name: 'www.tiktok.com', visits: 30, views: 60 }, { name: '', visits: 10, views: 30 }], devices: [{ name: 'mobile', visits: 35, views: 80 }], countries: [{ name: 'GB', visits: 40, views: 90 }],
       total: { visits: 50, views: 120 }, w7: { total: { visits: 8, views: 9 }, sources: [{ name: 'www.instagram.com', visits: 8, views: 9 }], devices: [{ name: 'desktop', visits: 8, views: 9 }], countries: [{ name: 'FR', visits: 8, views: 9 }] } });
-    if (u.pathname === '/log') return send({ items: [{ rev, prompt: ids[0], h: 'x', answer: 'A <b>brand</b> new answer', verdict: 'new', listed: null, at: '2026-12-19T10:00:00.000Z' }, { rev, prompt: ids[0], h: 'x', answer: 'already reviewed', verdict: 'new', listed: null, at: '2026-12-09T10:00:00.000Z' }, { rev, prompt: 256, h: 'x', answer: 'Concert', verdict: 'new', listed: null, at: '2026-12-17T10:00:00.000Z' }], cursor: null });
+    if (u.pathname === '/log') return send({ items: [{ rev, prompt: ids[0], h: 'x', answer: 'A <b>brand</b> new answer', verdict: 'new', listed: null, at: '2026-12-21T10:00:00.000Z' }, { rev, prompt: ids[0], h: 'x', answer: 'already reviewed', verdict: 'new', listed: null, at: '2026-12-09T10:00:00.000Z' }, { rev, prompt: 240, h: 'x', answer: 'Wallet', verdict: 'new', listed: null, at: '2026-12-21T10:00:00.000Z' }], cursor: null });
     return send({}); });
   await g.page.route('https://giffen-leaderboard.giffen-game.workers.dev/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"entries":[]}' }));
   await g.page.goto('http://giffen.test/stats.html'); await g.page.fill('#key', KEY); await g.page.press('#key', 'Enter'); await g.page.waitForTimeout(500);
@@ -1384,7 +1439,7 @@ async function statsTabsTests() {
   check(G, 'Prompts: score spread for that Daily, and where that Daily\'s unfinished games stopped (V5.34: per Daily, and "reported from" for the last two days)', /200 to 299 points\s*6/.test(pp[0]) && /Stopped after 2 of 7\s*4/.test(left18) && /reported from 21 Dec/.test(pp[1]) && !/Stopped after 2 of 7\s*4/.test(pp[1]), { pp, left18 });
   await g.page.click('#t-answers'); await g.page.waitForTimeout(300);
   const an = await g.page.evaluate(() => ({ rows: [...document.querySelectorAll('#newAnswers tbody tr')].map(tr => [...tr.cells].map(c => c.textContent)), html: document.querySelector('#newAnswers tbody').innerHTML, note: document.getElementById('aiNote').textContent, logNote: document.getElementById('logNote').textContent, bars: document.querySelectorAll('#chart3 rect.bar').length }));
-  check(G, 'Answers (V5.18, V5.35): answers logged before the last review, and that review\'s 17 Dec answers, are hidden, and the note says how many', an.rows.length === 1 && /2 older answers, already reviewed \(up to 17 Dec\), are hidden/.test(an.logNote), an.logNote);
+  check(G, 'Answers (V5.18, V5.39): answers logged before the last review, and that review\'s 21 Dec answers, are hidden, and the note says how many', an.rows.length === 1 && /2 older answers, already reviewed \(up to 21 Dec\), are hidden/.test(an.logNote), an.logNote);
   check(G, 'Answers: AI checks chart and today\'s count; new answers listed with the prompt text, as text (no HTML injected)', an.bars === 30 && /Today so far: 7/.test(an.note) && an.rows.length === 1 && an.rows[0][1] === bank.revs[rev][ids[0]].q && an.rows[0][2] === 'A <b>brand</b> new answer' && !/<b>/.test(an.html) && g.reqs.includes('/log'), an);
   await g.page.click('#t-board'); await g.page.waitForTimeout(200);
   const pb = await g.page.$$eval('#pastBoard tbody tr', trs => trs.map(tr => [...tr.cells].map(c => c.textContent.trim())));
@@ -1458,6 +1513,7 @@ async function statsSearchTests() {
     if (process.env.ONLY === 'p1') { const g = await H.openGame({ time: NOON('2026-12-03') }); await g.page.evaluate(PAGE_HELPERS); await matcherTests(g.page); await dailyTests(g.page); await p1BankTests(g.page); await p1RotationTests(g.page); await p1ShareSweep(g.page); await p1SearchPagesTests(g.page); await g.close(); await p1FrozenRevs(); await p1ScheduleFrozen(); await p1SiteTests(); await p1UiTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'class') { await classModeTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'wrapped') { await wrappedTests(); throw 'ONLY'; }
+    if (process.env.ONLY === 'handmade') { await handMadeTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'chart') { await liftTests(); throw 'ONLY'; }
     if (process.env.ONLY === 'audit') { await auditFixes(); await auditFixes2(); throw 'ONLY'; }
     if (process.env.ONLY === 'ai') { await aiTests(); await statsTests(); await statsPageTests(); await statsTabsTests(); await statsSearchTests(); const W = await import('./worker.test.mjs'); for (const r of await W.run()) check('AI checker: Worker (mocked API)', r.name, r.ok, r.detail); throw 'ONLY'; }
@@ -1487,6 +1543,9 @@ async function statsSearchTests() {
     await matcherTests(g.page, 'V5.19 audit', false, CASES.AIV519);
     await matcherTests(g.page, 'V5.18 answers (bank revision 6)', false, CASES.AIV518);
     await matcherTests(g.page, 'V5.35 answers (bank revision 6)', false, CASES.AIV535);
+    await matcherTests(g.page, 'V5.39 answers (bank revision 6)', false, CASES.AIV539);
+    await matcherTests(g.page, 'V5.40 score review (bank revision 6)', false, CASES.AIV540);
+    await matcherTests(g.page, 'V5.41 everyday answers (bank revision 6)', false, CASES.AIV541);
     { const r = await g.page.evaluate(() => { const G = __G, W = G.V6_WORDING, ids = Object.keys(W).map(Number), B5 = G.bankFor(5), gone = [355, 285, 286];
         const wrong6 = ids.filter(id => G.Q[id].q !== W[id]), same5 = ids.filter(id => B5[id].q === W[id]), act = G.ACTIVE.filter(q => gone.includes(q.id)).map(q => q.id);
         const bad = []; for (const id of ids) for (const a of G.Q[id].ans) { const m = G.match(a.name, G.Q[id]); if (!m || m.want || m.a !== a) bad.push(id + ' ' + a.name); }
@@ -1524,6 +1583,18 @@ async function statsSearchTests() {
       check('V5.18 answers (bank revision 6)', 'revision 5 (December Dailies) is unchanged: the V5.18 answers and spellings are not listed there', r5.every(k => k !== 'hit'), r5); }
     { const r5 = await g.page.evaluate(() => [['monetary overhang', 36], ['bale wrapper', 246], ['fortnite', 256], ['mortgage', 161], ['bread', 15], ['insider trading', 204], ['ebitda', 106], ['strava', 266]].map(([a, id]) => __T.verdict(a, __G.bankFor(5)[id]).kind));
       check('V5.35 answers (bank revision 6)', 'revision 5 (December Dailies) is unchanged: the V5.35 answers and spellings are not listed there', r5.every(k => k !== 'hit'), r5); }
+    { const r5 = await g.page.evaluate(() => [['basis risk', 403], ['wallet', 240], ['botond koszegi', 171], ['crowdfunding', 197], ['pear', 239], ['interoperability', 66], ['cost of living', 388], ['methane', 96]].map(([a, id]) => __T.verdict(a, __G.bankFor(5)[id]).kind));
+      check('V5.39 answers (bank revision 6)', 'revision 5 (December Dailies) is unchanged: the V5.39 answers and spellings are not listed there', r5.every(k => k !== 'hit'), r5); }
+    { const r5 = await g.page.evaluate(() => [['brexit', 36], ['gin and tonic', 61], ['primark', 15], ['climate change', 8], ['vat', 145], ['making money', 87], ['museum', 256], ['reviews', 360]].map(([a, id]) => __T.verdict(a, __G.bankFor(5)[id]).kind));
+      check('V5.41 everyday answers (bank revision 6)', 'revision 5 (December Dailies) is unchanged: the V5.41 answers and spellings are not listed there', r5.every(k => k !== 'hit'), r5); }
+    { const r = await g.page.evaluate(() => { const G = __G, t = (r, id, n) => G.bankFor(r)[id].ans.find(a => a.name === n)?.tier;
+        // Practice results saved before the review, two of them under names that changed.
+        const saved = [[187, 'Opportunity cost for donor taxpayers', 5, 100], [70, 'Remote working', 5, 100], [172, 'Fear of missing out', 5, 100], [259, 'Inelastic supply', 1, 10], [161, 'Gold', 4, 70]].map(([id, n, tier, p]) => {
+          const a = G.bankFor(5)[id].ans.find(a => a.name === n), old = { id, i: n, a: a.idx, n, t: tier, p }, now = G.pack(G.unpack(old, null, 0, 7, 6)); return Object.keys(old).every(k => now[k] === old[k]); });
+        return { r5: [t(5, 187, 'Opportunity cost for donor taxpayers'), t(5, 131, 'Falling money supply'), t(5, 259, 'Inelastic supply'), t(5, 70, 'Remote working')], saved, blocked5: G.aiBlocked(G.bankFor(5)[172], 'fomo'), blocked6: G.aiBlocked(G.Q[172], 'fomo'), way5: G.aiBlocked(G.bankFor(5)[221], 'gain of confidence') }; });
+      const S = 'V5.40 score review (bank revision 6)';
+      check(S, 'revision 5 (December Dailies) keeps its scores and wordings', r.r5.join() === '5,5,1,5' && !r.blocked5 && r.blocked6 && !r.way5, r);
+      check(S, 'results saved before the review keep their name, tier and points, including the three renamed answers', r.saved.every(Boolean), r.saved); }
     check('V4.9 answers (bank revision 6)', 'every revision-6 addition, alias and split found its answer (V6_MISS empty)', !(await g.page.evaluate(() => __G.V6_MISS.length)), await g.page.evaluate(() => __G.V6_MISS));
     await p1RotationTests(g.page);
     await p1ShareSweep(g.page);
@@ -1534,6 +1605,7 @@ async function statsSearchTests() {
     await p1SiteTests();
     await p1UiTests();
     await resultLayoutTests();
+    await handMadeTests();
     await homeCardTests();
     await classModeTests();
     await wrappedTests();

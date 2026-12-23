@@ -29,9 +29,10 @@ const local='http://127.0.0.1:'+Number(process.env.GIFFEN_BOARD_PORT||18787);
     assert.equal(await page.locator('button.board-player').count(),0);
     await page.locator('#boardClose').click();
     await page.locator('#hGo').click();
-    const {dailyIds,bankVersionFor}=await import('../worker/leaderboard/rules.mjs');
+    const {dailyIds,bankVersionFor,eventFor}=await import('../worker/leaderboard/rules.mjs');
     const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-    const personal=require('../bank.json').revs[bankVersionFor(date)][dailyIds(date)[0]].ans.find(a=>a[1]===3)[0];
+    const personal=require('../bank.json').revs[bankVersionFor(date)][dailyIds(date)[0]].ans.find(a=>a[1]===1)[0];
+    const rank=eventFor(date)?.id==='recession'?4:5; // this player is always last, but common answers pay 0 in a Recession, so the last two tie
     for(let i=0;i<7;i++){
       if(i===3){await page.reload();await page.locator('#hGo').click();}
       if(i===0){
@@ -44,14 +45,15 @@ const local='http://127.0.0.1:'+Number(process.env.GIFFEN_BOARD_PORT||18787);
     await page.getByRole('heading',{name:'You’re on today’s leaderboard'}).waitFor();
     const keep=page.getByRole('button',{name:/^Keep [A-Z][a-z]+ [A-Z][a-z]+$/});await keep.waitFor();
     const generated=(await keep.innerText()).replace('Keep ','');
-    assert.ok(await page.getByText('#5 of 5 · listed as '+generated).isVisible());
+    assert.ok(await page.getByText('#'+rank+' of 5 · listed as '+generated).isVisible());
     await keep.click();
     assert.equal(calls.filter(c=>c==='/join').length,1);
     await page.locator('#endBoard').click();
     const leaders=page.locator('button.board-player');await leaders.first().waitFor();
     assert.equal(await leaders.count(),5,'top 3 on the podium, places 4 and 5 in the list');
     assert.equal(await page.locator('.board-rest li').count(),2);
-    assert.ok(await page.getByText('You · '+generated+' · #5 of 5',{exact:false}).isVisible());
+    assert.match(await page.getByRole('link',{name:'Report a name'}).getAttribute('href'),/^mailto:giffen\.game@gmail\.com\?subject=Leaderboard%20name/);
+    assert.ok(await page.getByText('You · '+generated+' · #'+rank+' of 5',{exact:false}).isVisible());
     for(let i=0;i<3;i++){
       await leaders.nth(i).click();
       await page.locator('.board-prompt').last().waitFor();
@@ -66,7 +68,7 @@ const local='http://127.0.0.1:'+Number(process.env.GIFFEN_BOARD_PORT||18787);
     await page.locator('#boardNickname').fill('Browser Tester');
     await page.getByRole('button',{name:'Use this name'}).click();
     await page.getByText('Your name is on the board.').waitFor();
-    assert.ok(await page.getByText(/You · Browser Tester · #5 of 5/).isVisible());
+    assert.ok(await page.getByText('You · Browser Tester · #'+rank+' of 5',{exact:false}).isVisible());
     assert.equal(await page.locator('#boardNickname').count(),0,'one rename only');
     assert.equal(await page.locator('.board-rest strong').last().innerText(),'Browser Tester');
     await page.setViewportSize({width:1280,height:900});

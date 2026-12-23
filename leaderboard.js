@@ -144,6 +144,11 @@ function setupDailyBoard(getDaily) {
     });
     if(value.leaders.length)content.append(podium);
     if(value.leaders.length>3)content.append(rest);
+    if(value.leaders.length){
+      const report=element('a','Report a name','mlink board-report');
+      report.href='mailto:giffen.game@gmail.com?subject='+encodeURIComponent('Leaderboard name to check, '+view.date)+'&body='+encodeURIComponent('The name to check is: ');
+      content.append(report);
+    }
     if(view.record && !eligible){content.append(element('p','This Daily was played without leaderboard verification. You can enter with your next Daily.','dim'));return;}
     if(!view.record){content.append(element('p','Finish today’s Daily to compare answers.','dim'));return;}
     if(value.leaders.length)content.append(element('p','Select a player to compare answers for all seven prompts. Your Daily result is sent for verification.','dim'));
