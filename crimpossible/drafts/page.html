@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Crimpossible: three draft looks</title>
+<style>
+@font-face { font-family: Bagel; src: url(BAGEL) format("woff2"); }
+@font-face { font-family: Figtree; src: url(FIGTREE) format("woff2"); font-weight: 300 900; }
+:root { --ink: #1b1440; --mono: #5b2be0; }
+* { box-sizing: border-box; margin: 0; } html, body { height: 100%; } body { font: 500 16px/1.4 Figtree, sans-serif; color: var(--ink); background: #aed8eb; overflow: hidden; }
+button { font: 400 17px/1.1 Bagel, sans-serif; color: inherit; border: 0; cursor: pointer; touch-action: manipulation; min-height: 44px; } :focus-visible { outline: 3px solid var(--mono); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+main { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; max-width: 520px; margin: auto; padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); pointer-events: none; } main button { pointer-events: auto; }
+.tabs { display: flex; background: var(--ink); border-radius: 16px 19px 15px 20px; padding: 4px; } .tabs button { flex: 1; background: none; color: #fff; border-radius: 13px 15px 12px 16px; } .tabs button[aria-pressed=true] { background: #fff; color: var(--ink); }
+.card { background: #fff; border-radius: 4px 7px 5px 8px; padding: 11px 15px 12px; margin-top: 10px; box-shadow: 0 4px 0 #1b144033; rotate: -.6deg; min-height: 74px; display: flex; flex-direction: column; justify-content: center; }
+.card b { display: block; font: 400 27px/1.05 Bagel, sans-serif; } .card.in { animation: in .34s cubic-bezier(.2, 1.7, .4, 1); } @keyframes in { from { transform: scale(.86) rotate(-3deg); } } .card span { font-weight: 700; }
+.pick { background: #fff; border-radius: 20px 24px 19px 26px; padding: 11px 13px 13px; box-shadow: 0 5px 0 #1b144033; } .pick p { margin-bottom: 8px; font-weight: 600; font-size: 15px; } .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; } .grid button { border-radius: 13px 16px 12px 17px; padding: 6px 4px; background: var(--c); font-size: 16px; } .grid small { display: block; font: 700 13px/1.2 Figtree, sans-serif; } .grid button[aria-disabled=true] { opacity: .55; }
+@media (max-height: 620px) { .card { min-height: 60px; padding: 7px 13px; } .pick { padding: 8px 10px 10px; } .pick p { display: none; } }
+@media (min-width: 900px) { main { margin: 0 0 0 40px; width: 400px; padding: 28px 0; } }
+@media (prefers-reduced-motion: reduce) { .card.in { animation: none; } }
+</style></head><body>
+<canvas id="c" role="img" aria-label="A climber on an indoor wall, with people and a dog watching from a balcony"></canvas>
+<main><div><div class="tabs" role="group" aria-label="Choose a look"><button data-l="clay">Clay</button><button data-l="print">Print</button><button data-l="night">Night</button></div><div class="card" id="card" role="status"></div></div>
+<div class="pick"><p id="note"></p><div class="grid" id="grid"></div></div></main>
+<script>SCENE</script>
+<script>
+const $ = s => document.querySelector(s), RM = matchMedia('(prefers-reduced-motion: reduce)');
+const A = [['Miss', 0, '#d5e2e9', 'No hold', '#46545e'], ['Rope', 10, '#f7c51e', 'Jug', '#7a4d00'], ['Crash pad', 25, '#ff8f4d', 'Pinch', '#9c3600'], ['Hangboard', 45, '#3fcfb3', 'Sloper', '#04604f'], ['Stick clip', 70, '#ff8cbc', 'Crimp', '#8a0c49'], ['Skyhook', 100, '#bba3ff', 'Mono', '#2a0a86']];
+const NOTE = { clay: 'Soft clay, thumbprints and stop-motion.', print: 'A comic come to life: ink lines, printed dots.', night: 'An evening session: lamps, dust, glowing hits.' };
+let S = null, last = 0, C = null;
+const ask = () => { $('#card').className = 'card'; $('#card').innerHTML = '<div style="font-size:20px;font-weight:700;line-height:1.25">Name a piece of climbing equipment.</div>'; };
+$('#grid').innerHTML = [1, 2, 3, 4, 5, 0].map(i => `<button data-a="${i}" style="--c:${A[i][2]}">${i ? A[i][0] : 'Wrong'}<small>${i ? A[i][3] + ', ' + A[i][1] : 'Slip'}</small></button>`).join('');
+function look(l) {
+  document.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l)); $('#note').textContent = NOTE[l]; ask();
+  if (S) S.stop(); const o = $('#c'); C = o.cloneNode(); o.replaceWith(C); S = null;
+  try { S = SC.makeScene(C, l); if (RM.matches) S.settle(); } catch (e) { $('#card').innerHTML = 'This browser can’t show 3D, so the draft won’t run here. Please try another browser or your phone.'; }
+}
+function answer(i) {
+  if (!S) return; const say = () => { const a = A[i], c = $('#card'); c.className = 'card'; void c.offsetWidth; c.className = 'card in'; c.innerHTML = i ? `<b>${a[0]}</b><span style="color:${a[4]}">${a[3]}, ${a[1]} points</span>` : '<b>Slipped!</b><span>No hold this time</span>'; };
+  if (S.sim.answer(i, say)) { ask(); if (RM.matches) S.settle(); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.l) look(b.dataset.l); else answer(+b.dataset.a); });
+let busy = null; const loop = now => { requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; if (!S || document.hidden) return; if (RM.matches) S.draw(0); else S.tick(dt); if (busy !== S.sim.busy) { busy = S.sim.busy; document.querySelectorAll('[data-a]').forEach(b => b.setAttribute('aria-disabled', busy)); } };
+look(['clay', 'print', 'night'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'clay'); requestAnimationFrame(loop);
+</script></body></html>
