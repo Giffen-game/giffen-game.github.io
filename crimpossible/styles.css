@@ -117,6 +117,7 @@ dialog { border: 0; padding: 22px 20px; border-radius: var(--r); color: var(--in
 @media (min-width: 900px) {
   #app { max-width: 1080px; padding: 0 28px 40px; } body { font-size: 18px; }
   body[data-screen=result] #gym { position: fixed; border: 0; } body[data-screen=result].g3 .wallroute .gap { height: calc(100vh - 100px); min-height: 0; } .stage .gap { inset: 0 0 0 0; }
+  .g3 .stage .head { background: #fff; border: var(--line); border-radius: 3px; padding: 8px 20px 14px; text-shadow: none; font-size: clamp(32px, 4.1vw, 54px); width: max-content; max-width: 8.2em; }
   body[data-screen=play].g3 #app, body[data-screen=play].g3 .play, .g3 .play { max-width: none; } .g3 .play { width: min(46%, 520px); margin: 0; } .g3 .play > .gap, .g3 .first .gap { position: absolute; left: 50%; right: 0; top: 20px; height: calc(100vh - 60px); margin: 0; }
   .top { display: grid; grid-template: auto 1fr / 1.15fr 1fr; column-gap: 44px; min-height: min(100vh, 860px); } .brand { grid-column: 1 / 3; } .mark { font-size: 34px; } .stage { min-height: 560px; } .stage .hero { left: 0; width: 100%; max-height: 640px; } .head { font-size: 74px; position: absolute; left: calc(100% + 44px); top: 7%; width: 430px; max-width: none; } .cta { align-self: end; margin-bottom: 9%; padding: 26px; }
   .tiles { grid-template-columns: repeat(3, 1fr); } .more > .card { max-width: none; } .floor { margin: 20px 0 0; border-radius: 0 0 20px 26px; overflow: hidden; }
