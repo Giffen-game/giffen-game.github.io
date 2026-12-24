@@ -2,7 +2,7 @@
 
 A free daily climbing game, the sister of Giffen. Noah owns it and can't code: the way of working in Giffen's `CLAUDE.md` (branch, tests, screenshots at 390 and 1280 px, preview file, wait for "merge", plain English, never handle keys, draft-only marketing) applies here too.
 
-It's a game, not a lesson: no Class mode, no study material. Look: a bright climbing gym. No pixel art (that's Giffen and Krillion). Scores are hold types: Jug 10, Pinch 25, Sloper 45, Crimp 70, Mono 100. No daily twists: Noah had them removed, so every Daily scores the same way.
+It's a game, not a lesson: no Class mode, no study material. Look: a bright climbing gym drawn like a printed comic. Noah chose this "Print" style: use it for all new art. That means ink outlines, flat colour, printed dots for shadow, a starburst on each hit, and people with real proportions, drawn faces and textured clothes (folds, seams, stitching), never blobs and never photo-real. No pixel art (that's Giffen and Krillion). Scores are hold types: Jug 10, Pinch 25, Sloper 45, Crimp 70, Mono 100. No daily twists: Noah had them removed, so every Daily scores the same way.
 
 ## Files
 
@@ -12,6 +12,7 @@ It's a game, not a lesson: no Class mode, no study material. Look: a bright clim
 - `art.js` (holds, wall, the jointed climber), `glossary.js`, `game.js` (screens, rounds, saves), `styles.css`, `config.js` (the Worker's address).
 - `worker/src.mjs` + `worker/names.js` → `worker/worker.js` (the file Noah pastes into Cloudflare). One Worker, one D1 database.
 - `stats.html`: Noah's page. `stats.html#demo` shows it with made-up numbers.
+- `drafts/`: the 3D Print look and the customisable climber, being agreed with Noah. Not part of the game yet, so remove or build it in before any release. `sh build.sh <folder with three and esbuild installed>` makes the preview.
 - `preview/`: git-ignored single-file previews.
 
 ## After a change
