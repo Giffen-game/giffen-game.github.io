@@ -102,7 +102,8 @@ function land(t, name, typed, ai, why) {
   S.c.moves++; S.c.tiers[t]++; if (ai) S.c.ai++;
   const b = S.best[p.id] || [0, 0, '']; S.best[p.id] = [b[0] + 1, Math.max(b[1], t), today()];
   const tp = S.tp[p.t] || [0, 0]; S.tp[p.t] = [tp[0] + 1, tp[1] + TIERS[t].p];
-  save(); landing = () => { t ? sfx.clack(t) : sfx.miss(); if (t === 5) buzz(); const g = $('.got.wait'); if (g) g.classList.remove('wait'); }; go('play', null, true);
+  save(); landing = () => { t ? sfx.clack(t) : sfx.miss(); if (t === 5) buzz(); const g = $('.got.wait'); if (g) setTimeout(() => g.classList.remove('wait'), 350); }; // a beat to see the hit before the score covers it
+  go('play', null, true);
   say(t ? `${name}. ${TIERS[t].n}, ${plural(pts, 'point')}.` : `No hold. ${why || 'You came off that move.'} No points.`);
 }
 const buzz = () => { try { if (!calm()) navigator.vibrate && navigator.vibrate(30); } catch (e) {} };
@@ -174,7 +175,7 @@ let gym = S.set.flat || !can3d() ? false : undefined, cv = null, raf = 0, was = 
 const VIEW = { home: 'home', play: 'climb', result: 'route', locker: 'dress' }, flat = () => gym === false, inMove = () => cur.s === 'play' && !!run() && asking(run()); // the clock is running
 const moving = () => !!gym && !!VIEW[cur.s] && !calm() && !document.hidden && !inMove();
 function loadGym() {
-  if (!can3d()) { gym = false; toast('This browser can’t show the 3D gym.'); return; } gym = undefined;
+  if (gym) return; if (!can3d()) { gym = false; toast('This browser can’t show the 3D gym.'); return; } gym = undefined;
   if (window.GYM) return showGym(); const s = document.createElement('script'); s.src = 'gym.js'; s.onload = showGym; s.onerror = () => { gym = false; render(); }; document.head.append(s);
 }
 function dropGym() { const g = gym, c = cv; gym = false; cv = null; worn = ''; if (c) { c.remove(); try { g && g.dispose(); } catch (e) {} } }
