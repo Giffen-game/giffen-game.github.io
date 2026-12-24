@@ -1,0 +1,133 @@
+# holds | Holds & walls
+@101* Name a type of climbing hold.
+1: Jug|bucket|big jug; Crimp|crimper|small edge; Sloper|slopey hold; Pinch|pinch grip; Pocket|finger pocket
+2: Undercling|undercut|under cling; Foothold|foot chip|foot hold|footer; Edge|ledge; Mono|monodoigt|one finger pocket|single finger pocket
+3: Volume; Side pull|sidepull; Two-finger pocket|two finger; Gaston; Horn|spike; Jib|screw on; Flake; Crack
+4: Tufa; Three-finger pocket|three finger; Macro|feature hold; Dual texture hold|dual tex|no tex|dual texture; Rail; Knob|chickenhead|chicken head; Smear; Lip
+5: Hueco|huevo; Stalactite; Rugosity; Chockstone; Crystal; Incut; Thumb catch; Fin; Dish; Micro crimp|microcrimp|razor|razor blade; Bidoigt; Sloping rail; Guppy
+@102* Name something you'd see on an indoor climbing wall.
+1: Holds|climbing holds|handholds|hand holds; Ropes; Climbers|people climbing|climber|people; Chalk marks|chalk; Mats|crash mats|padding
+2: Volumes; Grade tags|tags|grades|labels|route card|grade card; Auto belay|autobelay; Bolts|bolt; Quickdraws|draws|clips; Coloured tape|tape; Top jug|finish hold|top hold
+3: T-nuts|bolt holes|tee nuts|holes; Anchors|top anchor|lower off; Overhang; Slab; Footholds|foot chips; Shoe rubber marks|rubber marks|shoe marks|black marks; Carabiners|karabiners; Start tag|start tape; Plywood|wood panels|panels
+4: Arête|arete; Roof; Screws|wood screws; Belay warning sign|safety sign|sign|rules; Buzzer|bell; Timer|clock; Logo|sponsor logo|gym logo|poster; Corner|dihedral; Mural|paint; Hold brand|brand name; Route setter|setter
+5: Spinning hold|spinner; Fall zone line|fall zone; Forgotten hold brush|brush on a stick|brush; Skin|blood; Washer|washers; Ladder|setter's ladder; Cherry picker|scissor lift; Camera|tripod; QR code; Zone hold|zone tag|zone
+@103 Name a wall angle or feature you can climb on.
+1: Slab; Overhang|overhanging wall|steep wall; Vertical wall|vertical|vert|face; Roof|ceiling|horizontal roof
+2: Arête|arete|corner edge; Corner|dihedral|open book|inside corner; Crack; Cave; Chimney
+3: Prow; Bulge; Mantel|mantle|topout|top out; Flake; Ledge; Barrel; 45 degree wall|45 degrees|forty five
+4: Tufa; Groove; Headwall; Scoop|bowl; Lip; Pillar|column; Offwidth|off width; Flute
+5: Buttress; Rib; Rail; Archway|arch; Ramp; Nose; Seam; Runnel; Pinnacle; Wave wall|wave; Bombay chimney|flared chimney; Shield
+@104* Name a colour of hold you'd expect to find in a climbing gym.
+1: Red; Blue; Green; Yellow; Black
+2: Pink; Purple|violet; Orange; White; Grey|gray
+3: Brown; Turquoise|teal; Lime|lime green|neon green; Neon yellow|fluorescent yellow|fluoro; Light blue|baby blue|sky blue; Dark blue|navy
+4: Mint|mint green; Neon pink|hot pink|fluorescent pink|magenta; Neon orange|fluorescent orange; Beige|cream|sand|tan; Wood|wooden|natural wood; Dark green; Peach|coral|salmon; Maroon|burgundy
+5: Lilac|lavender; Marbled|swirl|mixed colour|multicoloured|tie dye|rainbow; Gold; Glow in the dark|luminous; Silver; Mustard; Black and white|two tone; Cyan; Granite effect|speckled; Transparent|clear
+@105 Name something climbing holds have been made from.
+1: Plastic; Wood|wooden; Rock|stone|real rock
+2: Resin|polyester resin; Polyurethane|pu; Fibreglass|fiberglass|grp; Rubber; Concrete|cement
+3: Epoxy|epoxy resin; Polyester|pe; Ice; Metal|steel|iron; Plywood; Clay; Granite
+4: Foam; Sand|sand and resin; Limestone; Brick|bricks; Oak; Beech; Recycled plastic; Polyethylene; Pine; Ash; Aluminium|aluminum; Ceramic|pottery
+5: Glass; Bamboo; Birch; Sandstone; Bioresin|bio resin|plant based resin; Acrylic; Marble; Tulipwood|poplar; Rope|old rope|knotted rope; Skateboards|old skateboards; 3D printed filament|3d printed plastic|pla; Slate; Driftwood
+@106 Name a way to describe a bad hold.
+1: Slippery|slippy; Small|tiny; Greasy; Sharp; Polished|smooth|glassy|shiny
+2: Slopey|sloping; Crimpy|crimpy; Sweaty|wet|damp; Loose; Spinning|spinner|it spins; Painful; Rubbish|terrible|awful|trash|garbage
+3: Shallow; Crumbly|chossy|choss|flaky; Dirty|muddy|mossy|chalky|caked in chalk; Non-existent|not a hold|nothing|invisible; Credit card|credit card edge|credit card crimp; Tweaky|injury waiting to happen; Thin; Blunt
+4: Manky|minging|grim|nasty|gross; Seeping; Razor blade|razor; Useless|pointless; Desperate; Insecure; Droppable; Round|rounded; Heinous; Slimy
+5: Baggy; Soapy; Slick; Licheny|lichen covered; Heartbreaking|soul destroying; Marginal; Friction dependent|conditions dependent; Frictionless; Psychological|psychological hold; Glued on|glued; Fingertip destroying|skin shredding; Snappy; Hollow
+@107 Name something that makes a hold harder to use.
+1: Sweat|sweaty hands|sweaty; Water|wet|rain|damp; Small size|being small|size; Too much chalk|chalk build up|chalk
+2: Grease|oil|greasy hands; Polish|wear|smoothness; Bad angle|angle|direction; Being far away|distance|reach; Heat|hot weather|warm; Steep wall|overhang|steepness; Tired arms|pump|being pumped|fatigue
+3: Humidity; Spinning|loose bolt; Dirt|mud|dust; Moss; Shoe rubber|rubber|foot marks; No texture|dual texture|lack of texture|low friction; Long nails|nails|fingernails; Sharp edges|sharpness; Tape on fingers|tape
+4: Bad feet|poor footholds|no footholds; Sun|sunlight|direct sun; Cold fingers|numb fingers|cold; Being a sloper|sloping|slopey; Short fingers|big fingers|finger size|fat fingers; Moisturiser|hand cream; Skin condition|split tip|no skin; Ice; Wearing gloves|gloves
+5: Lichen; Seepage; Blocker|a blocker; Bird poo|guano|bird droppings; Being hidden|blind hold; Condensation; Suncream|sunscreen|sun cream; Another climber|someone else on it; Glassy skin|dry skin; Barndoor|swinging; Spider|insects|wasps
+@108 Name something in your house you could hang from like a climbing hold. (Please don't.)
+1: Door frame|doorframe|top of the door frame; Pull-up bar|pull up bar; Stairs|staircase|step; Door|top of a door; Shelf|bookshelf
+2: Banister|bannister|handrail|stair rail; Window sill|windowsill|window ledge; Kitchen counter|worktop|countertop|counter; Curtain rail|curtain rod|curtain pole; Beam|ceiling beam|rafters|rafter|joist; Table|table edge; Bunk bed|bed frame|bed; Wardrobe
+3: Fireplace|mantelpiece|mantel; Shower rail|shower curtain rail|shower curtain pole; Cupboard|kitchen cupboard|cabinet; Loft hatch|attic hatch|attic; Hangboard|fingerboard|beastmaker; Brick wall|bricks|exposed brick; Light fitting|chandelier|ceiling light|light; Fridge|refrigerator|top of the fridge; Radiator
+4: Balcony|balcony railing; Bookcase; Picture rail; Towel rail|towel rack; Skirting board|baseboard; Pipe|pipes; Chimney breast; Desk; Gutter|guttering; Garage door
+5: Dado rail; Washing line; Architrave; Lintel; Boiler; Toilet cistern|toilet|cistern; Extractor hood|cooker hood; Bath|bathtub; Curtains; Coat hook|coat hooks|coat rack; Door handle; Piano; Ladder|loft ladder; Mirror; Sofa; Window frame
+@109 Name a food shaped a bit like a climbing hold.
+1: Potato; Bread|loaf|bread roll|loaf of bread; Doughnut|donut; Cheese|cheese wedge|wedge of cheese; Banana
+2: Croissant; Burger|hamburger; Egg|eggs; Pizza|pizza slice; Bagel; Apple; Orange; Melon|watermelon; Cookie|biscuit
+3: Bean|baked bean|kidney bean; Avocado; Mushroom; Steak; Lemon; Pear; Peach; Crisp|crisps|pringle|potato chip|pringles; Taco; Strawberry; Pepper; Cake|slice of cake; Mango; Hash brown
+4: Chicken nugget|nugget; Aubergine|eggplant; Sausage; Pasty|cornish pasty; Dumpling|gyoza; Ginger|root ginger; Muffin; Chocolate bar|chocolate; Butter|stick of butter; Shell pasta|pasta|pasta shell; Scone; Meringue; Samosa; Peanut|nut|walnut; Pretzel
+5: Yorkshire pudding; Fortune cookie; Madeleine; Cashew|cashew nut; Oyster; Toblerone; Ravioli; Brie; Gnocchi; Falafel; Onion bhaji|bhaji; Pumpkin|squash|butternut squash; Baguette; Cauliflower; Jelly bean; Tooth of garlic|garlic|garlic clove; Pierogi; Lychee; Mozzarella|ball of mozzarella; Naan|naan bread
+@110 Name a climbing training board or board brand.
+1: MoonBoard|moon board|moon; Kilter Board|kilter; Hangboard|fingerboard; Tension Board|tension
+2: Spray wall|sprayboard|woody|home wall; Beastmaker|beast maker; Campus board
+3: Tension Board 2|tb2; Lattice|lattice rung|lattice edge; System board|system wall; Metolius|metolius simulator; Grasshopper|grasshopper board; Decoy|decoy board
+4: Trango|rock prodigy|trango rock prodigy; Treadwall|climbing treadmill|tread wall; Kilter Homewall|homewall; So iLL|so ill board|soill; Portable hangboard|flashboard|tension flash board; Aurora|aurora board
+5: Lemur; Zlagboard|zlag; Crusher|crusher holds|crusher board; Awesome Woodys|awesome woodies; Transgression|eva lopez transgression; Frictitious|frictitious climbing; Touchstone Board|touchstone; Core Climbing|core; Progression|eva lopez progression|progression board; Antworks; Linebreaker|target10a; Pegboard|peg board
+@111 Name something a route setter uses.
+1: Drill|impact driver|power drill; Holds|climbing holds; Ladder; Bolts; Screws
+2: Allen key|hex key|t-wrench|t wrench; Volumes; Rope|ropes; Harness; Tape; Tags|grade tags; Chalk; Climbing shoes|shoes
+3: Bucket|hold bucket|haul bucket; Brush|brushes; Hammer; Imagination|creativity; Ear protection|ear defenders|earplugs|ear plugs; Gloves; Safety glasses|goggles; Scissor lift|cherry picker|lift; T-nuts|t nuts; Impact wrench
+4: Helmet; Drill bits|bits|drill bit; Ascender|jumar; Spanner|wrench; Pressure washer|hold washer|dishwasher; Coffee; Washers; Knee pads; Tool belt|tool bag; Music|speaker|headphones; Grigri
+5: Hold cart|trolley|cart; Tap|thread tap|t-nut tap; Bolt extractor|easy out|screw extractor; Plans|map|sketch|drawing|notebook; Haul line|pulley; Forerunner|forerunners|testers; Scaffolding|scaffold tower; Broom|vacuum|hoover|dustpan and brush; Spirit level; Batteries|spare batteries|battery; Rigger's seat|bosun's chair|work seat
+@112* Name something you can use to clean a hold.
+1: Brush|boulder brush|climbing brush; Toothbrush|tooth brush; Water; Towel|cloth|rag
+2: Soap|washing up liquid|dish soap; Pressure washer|jet wash|power washer; Dishwasher|dish washer; T-shirt|shirt|sleeve|clothes; Chalk; Boar's hair brush|boar hair brush|horsehair brush
+3: Brush on a stick|telescopic brush|long brush|extendable brush; Your hand|hand|hands|fingers; Wire brush|steel brush; Vinegar; Sponge|scouring pad|scrubber; Nylon brush|plastic brush; Nail brush; Washing machine
+4: Your breath|blowing on it|blow|breath|blowing; Acid|hydrochloric acid|muriatic acid; Leaf blower|air blower|blower|fan; Citric acid|descaler|limescale remover; Hose|garden hose; Degreaser|detergent; Vacuum|hoover; Alcohol|isopropyl|rubbing alcohol|sanitiser; Shoe|foot|climbing shoe
+5: Ultrasonic cleaner|ultrasonic bath; Baking soda|bicarbonate of soda; Sandpaper; Dry ice; Hat|beanie|cap; Cement mixer; Bleach; Bamboo brush; Steam cleaner|steam; Dustpan brush; Rain; Paintbrush; Compressed air; Tongue|lick it
+@113 Name something you might find on top of a boulder outdoors.
+1: Moss; A climber|climber|people|person; Chalk; A view|view; Leaves|dead leaves
+2: Pine needles; Bird|birds; Dirt|soil|mud; Grass; Snow|ice; Water|puddle|rainwater|pool of water; Tree|trees|roots; Bird poo|bird droppings|guano|bird poop; Loose rock|stones|pebbles|rocks
+3: Lichen; Brush|forgotten brush; Spider|spiders|insect|ants|bugs|insects; Twigs|sticks|branches|stick|branch; Jug|topout jug|top hold|finishing jug; Ferns|heather|plants|bush; Cairn|pile of stones; Photographer|camera|friend with a camera
+4: Lizard; Relief|joy|happiness|triumph|glory; Snake; Fear|regret|panic; Goat|mountain goat; Acorn|pine cone|pinecone|acorns; Flowers|wildflower; Sheep; Cat; Litter|rubbish|crisp packet|trash; Descent route|down climb|way down; Squirrel
+5: Sunbather|someone sunbathing|picnic|picnickers; Mushrooms|fungi|mushroom; Bird's nest|nest; Sloper|slopers|bad topout; Carved initials|graffiti|carving; Phone; Feather; Snail; Wasps|wasp nest; Bolt|abseil bolt|anchor; Tick mark|tick marks; Slug; Flag; Marmot; Cup and ring marks|rock art|petroglyph
+@114 Name a word for the last hold or the end of a climb.
+1: Top|the top; Finish|finishing hold|finish hold; Jug|finishing jug; Anchor|anchors|the chains|chains
+2: Topout|top out; Summit|peak; Lower-off|lower off; Final hold|last hold; Send; Match; End|the end
+3: Belay|belay station; Chain; Zone; Buzzer; Last move|final move; Ledge; Mantel|mantle; Tick
+4: Victory jug|glory jug|thank god hold|thank god jug; Bolts; Bell; Belay ledge; Clip the chains|clipping the chains|clip chains; Last draw; Maillon; Lip
+5: Tat; Station; Tree|belay tree; Plateau; Relais; Stance; Top rope anchor; Mussy hooks|mussy; Ring|rap ring|abseil ring; Cairn; Pad|button|timing pad; Crag top|clifftop|cliff top; Release
+@115 Name something that makes rock good for climbing.
+1: Friction|grip|grippy; Cracks|crack; Pockets; Solid|strong|not loose|solid rock|strength; Dry|dryness
+2: Texture|rough|roughness|rough texture; Holds|good holds|lots of holds; Height|tall|size; Edges|crimps; Easy access|access|short walk in|close to the road; Overhangs|steepness; Clean|no moss|cleanliness
+3: Shade|shady; Features|featured; Flat landing|good landing|landing; Bolts|bolted|protection|good protection; Sun|sunny|south facing; Hard|hardness; Jugs; Tufas; Compact
+4: Quick drying|fast drying|dries quickly; Ledges; Variety|variety of angles; Legal access|permission|allowed to climb|public land; Crystals; Beautiful|beauty|scenery|good views; Flakes; Safety|safe; Not polished|unpolished; Good weather|good climate
+5: Breeze|wind|breezy; Cool temperatures|cold|cool; Porosity|porous; Weathering|weathered|erosion; Quartz|quartz pebbles; Patina|desert varnish|varnish; Volume of routes|lots of routes|many routes; Huecos; Guidebook|good guidebook; Aspect; Case hardening|case hardened; Topouts|good topouts; Uniqueness; Iron oxide|ironstone bands
+@116 Name something you might mistake for a hold.
+1: Shadow|a shadow; Chalk mark|chalk|chalk patch; Bolt|bolt hole|t-nut; Tag|grade tag|label|tape; Quickdraw|draw|carabiner|clip
+2: Volume; Bird poo|bird droppings|guano; Moss|lichen; Stain|water stain|rock stain; Loose rock|loose flake|loose block; Tree root|root|branch|tree|plant; Another route's hold|wrong colour hold|wrong hold|hold from another route
+3: Tick mark; Rubber mark|shoe mark|smudge; Foothold; Rope; Sign|sticker; Light switch|plug socket|door handle; Wall edge|edge of the wall|arete|edge; Wrinkle|ripple; Someone's head|belayer's head|a head; Hand|someone's hand
+4: Screw|screw head; Snail; Spider|insect|beetle|bug; Bird's nest|nest; Lizard; Snake; Smoke alarm|smoke detector|fire alarm|sprinkler; Camera|cctv camera; Chewing gum|gum; Shoe|climbing shoe|lost shoe; Fossil; Bat; Mushroom|bracket fungus|fungus
+5: Limpet|barnacle; Optical illusion|illusion|mirage; Pipe|drainpipe; Frog|toad; Speaker; Piton|old peg; Hope|wishful thinking|desperation; Ice|icicle; Graffiti|paint; Puddle; Light|light fitting; Wasp nest; Knot|knot in the wood; Hold on the next problem|the problem next to it; Dirt
+@117 Name a climbing hold or volume company.
+1: Kilter|kilter grips; Moon|moon climbing; Metolius; Entre-Prises|entre prises|ep
+2: Atomik; So iLL|so ill; Cheeta; Flathold; Beastmaker; Tension|tension climbing; Trango
+3: Teknik; Squadra; Euroholds; Expression|expression holds; Core|core climbing; Volx; Walltopia; Escape Climbing|escape; Rockwerx; Blue Pill|bluepill
+4: Holdz; Bleaustone|bleau stone; Artline; 360 Holds|360; Element|element climbing; eGrips|e grips; Nicros; Morpho; Decoy|decoy holds; Xcult; Agripp|agripp holds; Working Class|working class holds; Dimension Volumes|dimension
+5: Kumiki|kumiki climbing; Simpl|simpl macros; Pusher; Franklin; Composite-X|composite x|compositex; Thrive|thrive climbing; Rock Candy|rock candy holds; Lapis; Proxy|proxy climbing; Aix|aix climbing; Virgin Grip|virgin; Three Ball|3 ball|3ball; Makak; Bacon|bacon holds; Voodoo; Megagrip
+@118 Name something that wears out or gets damaged at a climbing wall.
+1: Shoes|climbing shoes|rental shoes|hire shoes; Ropes|rope; Holds; Skin|fingertips|hands|fingers; Mats|matting|crash mats
+2: Chalk bag|chalk; Shoe rubber|rubber|toe rubber|soles; Quickdraws|draws; Harness|harnesses; Carabiners|karabiners; Clothes|trousers|leggings; Brushes|brush
+3: Auto belay|autobelay|auto belay webbing; T-nuts|t nuts; Bolts; Tags|route tags; Belay device|belay devices; Tendons|pulleys; Paint|wall paint|wall texture; Slings|webbing; Campus rungs|campus board; Volumes
+4: Ego|pride; Screws|screw holes; Pull-up bar; Anchors|lower off|lower-offs; Rental harness; Door|doors; Toilets|toilet; Hangboard; Plywood|panels; Toe patch|toe rand|rand; Nails|fingernails; Friendships|friendship|patience|staff patience|staff
+5: Mat zips|zip|velcro; Mat covers|vinyl; Coffee machine; Belay loop; Resistance bands|bands; Air filters|filters|filter|air filter; Gate springs|carabiner gate; Knee pads; Kilter board lights|leds|lights; Drill bits; Lockers|locker|locker key; Belay glasses; Sofa|sofas; Water fountain
+@119 Name something round you'd find in climbing.
+1: Rope coil|coil of rope|coiled rope; Chalk ball; Tape|roll of tape|finger tape; Hold|round hold|holds; Bolt|bolt head
+2: Pocket; Carabiner|karabiner; Volume|sphere volume|ball volume|dome; Chalk bag; Mono; Washer; Belay device; Jug; Boulder
+3: Ring|abseil ring|rap ring|descent ring; Sloper; T-nut|bolt hole; Massage ball|lacrosse ball|tennis ball; Belay loop; Pulley; Rope bag|rope mat; Finger ring|massage ring|finger roller; Sling|loop of sling; Eye|figure of eight loop; Clock|timer; Helmet
+4: Medal; Grip trainer|grip ring|hand gripper; Buzzer|button; Drum|auto belay drum; Doughnut|donut hold|donut; Hueco; Rappel ring; Weight plate|weight|weights; Yoga ball|gym ball|swiss ball; Coffee cup|mug|cup; Cam|cam lobe; Bun|man bun; Ball nut; Kneecap; Tree trunk|tree
+5: Olympic rings|gymnastic rings|gym rings; Prusik loop|prusik; Pinto|pinto hold; Quick link|maillon; Head torch|headlamp|headtorch; Tag|route tag|swing tag; Orange|satsuma|apple; Water bottle|bottle lid; Wrist roller; Foam roller; Magnet; Hold bucket|bucket; Kilter board light|led; Cairn; Sun|moon; Pizza|pizza box
+@120* Name something you'd do before touching the first hold.
+1: Chalk up|chalk your hands|put chalk on; Put shoes on|put on your shoes|climbing shoes on; Warm up|stretch|stretching; Read the route|plan|plan the route|route read|look at the route; Tie in|tie your knot
+2: Check your knot|buddy check|partner check|safety check; Put on a harness|harness up; Brush the holds|brush|clean the holds; Take a deep breath|breathe|breath; Watch someone else|watch others|get beta|ask for beta; Clean your shoes|wipe your shoes|dry your shoes; Rest
+3: Check the grade|look at the grade; Find the start|find the start tags|find the start holds; Place the crash pad|move the mat|position the pads; Tape your fingers|tape up; Visualise|visualise the moves|mime the moves|air climb|visualisation; Check the landing|check nobody is underneath|check the fall zone; Put a helmet on|helmet; Blow on your hands|blow off chalk; Tie your hair up|tie hair back|tie back hair; Say climbing|climbing when ready|tell your belayer
+4: Take off rings|remove jewellery|take your rings off|take rings off; Take your top off|take shirt off|take t-shirt off|shirt off; Set up the camera|start filming|record|press record; Pay|sign the waiver|check in|sign in|scan in; Rack up|rack your gear; Clip the auto belay|clip in; Drink water|have a drink|hydrate|drink; Complain|make an excuse|make excuses|sandbag yourself; Clip your nails|cut nails|cut your nails|file your skin; Put on music|headphones|play music; Panic|worry|get nervous|be scared; Empty your pockets; Wait your turn|queue
+5: Stick clip|stick clip the first bolt|clip stick; Spit on your shoes|lick your shoes|spit; Slap yourself|slap your legs|slap thighs; Yell|shout|scream; Say something to the rock|pray|say a prayer; Dry your hands on your trousers|wipe your hands; Check the weather; Flake the rope|uncoil the rope; Apply liquid chalk|liquid chalk; Count the clips|count the quickdraws|count draws; Go to the toilet|toilet|wee; Hug your belayer|fist bump; Set the timer; Read the guidebook; Put knee pads on|knee pad
+@121 Name a shape a volume could be.
+1: Triangle|triangular; Pyramid; Cube|box|square; Sphere|ball|dome|half sphere|hemisphere; Rectangle|rectangular
+2: Circle|round; Cylinder|tube|half pipe; Wedge|ramp; Cone; Hexagon; Star; Diamond
+3: Crescent|moon|crescent moon; Prism|triangular prism; Pentagon; Pill|capsule; Teardrop|tear drop|water drop; Doughnut|donut|torus|ring; Cuboid; Octagon; Oval|ellipse|egg
+4: Tetrahedron; Heart; Trapezium|trapezoid; Wave; Half moon|semicircle|semi circle; Blob|cloud; Fin|shark fin; Disc|saucer|frisbee; Kite; Parallelogram|rhombus; L shape; Boomerang|banana; Arch; Spiral
+5: Pebble; Bowl; Truncated pyramid|frustum; Octahedron|dodecahedron|icosahedron|polyhedron; Hourglass; Mushroom; Lens; Saddle; Letter|letters|number; Arrow; Lightning bolt; Cheese|cheese wedge; Tufa|tufa shape; Wing; Flower; Pizza slice; Bean|kidney bean|jelly bean; Heptagon; Cross|plus sign
+@122 Name something you'd see on a climbing gym's floor.
+1: Mats|crash mats|padding; Chalk|chalk dust; Shoes|climbing shoes; Ropes|rope; Water bottle|water bottles|bottle|bottles; Chalk bag|chalk bucket
+2: People|climbers|people sitting|someone lying down; Bags|rucksack|rucksacks|backpack; Tape|used tape|finger tape|old tape; Harness|harnesses; Phone|phones; Brush|brushes; Hair|hair bands|hairband|hair tie|hair ball
+3: Rope bag|rope mat; Belayer|belayers; Sand bag|sandbag|ground anchor|belay anchor; Tripod|camera; Dust|dirt; Jacket|hoodie|clothes|jumper; Foam roller; Holds|holds from setting; Kids|child|children|toddler; Socks|sock|lost sock; Yoga mat; Stool|bench|benches|seat
+4: Drill|setter's drill|tools; Dog; Bolts|screws; Skin|bits of skin|dead skin; Safety line|yellow line|line|fall zone line; Weights|dumbbell|kettlebell|weight; Blood; Crumbs|food|snack wrapper|wrapper; Kneepad|knee pads; Wet floor sign|sign|cone|barrier; Plaster|plasters|band aid; Resistance band; Ladder
+5: Quickdraw|dropped quickdraw|carabiner; Laptop|book; Crutches|crutch; Tears|dreams|dignity|shattered dreams|broken dreams|pride; Fan; Mop|hoover|vacuum|broom; Lost earring|earring|ring|jewellery; Banana skin|banana peel|orange peel; Scooter|skateboard; Belay glasses; Skipping rope|jump rope; Speaker; Baby|pram|buggy|pushchair; Coffee cup|coffee; Finger skin file|nail clippers; Swing tags|fallen tag

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Crimpossible: the daily climbing game</title>
+<meta name="description" content="A free daily climbing game. Seven prompts, 25 seconds each. Name the right answer nobody else thinks of: the rarer it is, the smaller the hold and the bigger the score.">
+<meta name="theme-color" content="#aed8eb">
+<meta property="og:title" content="Crimpossible: the daily climbing game">
+<meta property="og:description" content="Seven climbing prompts a day. Find the hold nobody else grabs.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/bagel-fat-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-screen="home">
+<main id="app">
+<noscript><div class="card"><h1>Crimpossible</h1><p>The game needs JavaScript. Turn it on in your browser settings, or read <a href="how-to-play.html">how to play</a>.</p></div></noscript>
+</main>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="toast" role="status"></div>
+<dialog id="dlg" aria-labelledby="dlg-h"></dialog>
+<script src="bank.js"></script>
+<script src="engine.js"></script>
+<script src="glossary.js"></script>
+<script src="art.js"></script>
+<script src="config.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
