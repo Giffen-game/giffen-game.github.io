@@ -24,7 +24,6 @@ const draftGet = () => { try { return (store && store.getItem(KEY + '.draft')) |
 
 const today = () => dayKey(Date.now()), daily = d => dailyFor(B, d || today()), routeNo = d => dayNo(B.start, d);
 const sysRM = matchMedia('(prefers-reduced-motion: reduce)'), calm = () => sysRM.matches || !!S.set.rm;
-const eventOf = id => EVENTS.find(e => e.id === id) || null;
 
 // ---------------- sound (off until switched on) ----------------
 let ac; function tone(f, at = 0, len = .12, type = 'triangle', vol = .12, to) {
@@ -42,15 +41,15 @@ async function call(path, body, ms = 6000) {
 const ping = b => { if (!S.set.mute) return call('/ping', b); return Promise.resolve(null); };
 
 // ---------------- rounds ----------------
-// run = {m: 'daily' | 'archive' | 'boulder' | 'project', day, n, ids, ev, secs, i, res, dl, left, rej}. S.open.daily and S.open.other survive a reload.
+// run = {m: 'daily' | 'archive' | 'boulder' | 'project', day, n, ids, secs, i, res, dl, left, rej}. S.open.daily and S.open.other survive a reload.
 let slot = 'other', timer = 0, busy = false;
 const run = () => S.open[slot];
 const prompt = r => promptOf(B, r.ids[r.i]);
 const asking = r => r.res.length === r.i;
 function start(m, o) {
   slot = m === 'daily' ? 'daily' : 'other';
-  const secs = o.secs != null ? o.secs : o.ev === 'speed' ? 20 : 25;
-  S.open[slot] = { m, day: o.day || '', n: o.n || 0, ids: o.ids, ev: o.ev || '', secs, i: 0, res: [], dl: 0, rej: [] };
+  const secs = o.secs != null ? o.secs : 25;
+  S.open[slot] = { m, day: o.day || '', n: o.n || 0, ids: o.ids, secs, i: 0, res: [], dl: 0, rej: [] };
   if (!S.first) S.first = today();
   ask(); if (m === 'daily') ping({ d: o.day, e: 'start' });
 }
@@ -58,7 +57,7 @@ function ask() { const r = run(); r.dl = r.secs ? Date.now() + r.secs * 1000 : 0
 function startDaily() {
   const d = today(), D = daily(d); if (!D || S.days[d]) return go('home');
   if (S.open.daily && S.open.daily.day === d) return resume('daily');
-  const begin = () => start('daily', { day: d, n: D.n, ids: D.ids, ev: D.ev });
+  const begin = () => start('daily', { day: d, n: D.n, ids: D.ids });
   if (S.seen.how) return begin();
   S.seen.how = 1; save(); howDialog(begin);
 }
@@ -97,7 +96,7 @@ async function submit(text, final) {
 }
 const retry = msg => { tell(msg); const i = $('#guess'); if (i) { i.value = ''; draftSet(''); i.focus(); } };
 function land(t, name, typed, ai, why) {
-  const r = run(), p = prompt(r), pts = points(r.ev, t, r.i, r.ids.length), x = { id: p.id, q: p.q, g: typed || '', n: name, t, p: pts };
+  const r = run(), p = prompt(r), pts = TIERS[t].p, x = { id: p.id, q: p.q, g: typed || '', n: name, t, p: pts };
   if (ai) x.ai = 1; if (why) x.u = why; x.s = Math.round((Date.now() - r.at) / 1000);
   r.res.push(x); clearInterval(timer); draftSet('');
   S.c.moves++; S.c.tiers[t]++; if (ai) S.c.ai++;
@@ -109,7 +108,7 @@ function land(t, name, typed, ai, why) {
 const buzz = () => { try { if (!calm()) navigator.vibrate && navigator.vibrate(30); } catch (e) {} };
 function next() { const r = run(); if (!r || asking(r)) return; if (r.i + 1 < r.ids.length) { r.i++; ask(); } else finish(); }
 function finish() {
-  const r = run(), score = scoreOf(r), max = maxFor(B, r.ids, r.ev), rec = { m: r.m, day: r.day, n: r.n, ev: r.ev, res: r.res, score, max, at: Date.now() };
+  const r = run(), score = scoreOf(r), max = maxFor(B, r.ids), rec = { m: r.m, day: r.day, n: r.n, res: r.res, score, max, at: Date.now() };
   const daily = r.m === 'daily', wasStreak = streak().now, bestBefore = Math.max(0, ...dayRecs().map(d => 100 * d.score / d.max));
   delete S.open[slot];
   if (daily) S.days[r.day] = rec; else if (r.m === 'archive' && !S.days[r.day]) { rec.late = 1; S.days[r.day] = rec; } else { S.runs.unshift(rec); S.runs.length = Math.min(S.runs.length, 60); }
@@ -155,7 +154,7 @@ const TROPHIES = [ // [id, name, how, test]
   ['crimp25', 'Crimp my style', 'Catch 25 crimps', () => S.c.tiers[4] >= 25], ['slop50', 'Slippery customer', 'Catch 50 slopers', () => S.c.tiers[3] >= 50], ['jug50', 'Jug life', 'Catch 50 jugs', () => S.c.tiers[1] >= 50], ['all', 'Full set', 'Use all five hold types in one climb', () => all().some(r => new Set(r.res.filter(x => x.t).map(x => x.t)).size === 5)],
   ['g6', 'Sixth sense', 'Climb a Daily at 6b or harder', () => dayRecs().some(r => r.score / r.max >= .33)], ['g7', 'Lucky sevens', 'Climb a Daily at 7a or harder', () => dayRecs().some(r => r.score / r.max >= .45)], ['g8', 'Eight-a day', 'Climb a Daily at 8a or harder', () => dayRecs().some(r => r.score / r.max >= .63)], ['g9', 'Off the scale', 'Climb a Daily at 9a or harder', () => dayRecs().some(r => r.score / r.max >= .87)],
   ['s3', 'Warmed up', 'A 3-day streak', () => streak().best >= 3], ['s7', 'Week on the wall', 'A 7-day streak', () => streak().best >= 7], ['s30', 'Season pass', 'A 30-day streak', () => streak().best >= 30], ['s100', 'Part of the wall', 'A 100-day streak', () => streak().best >= 100],
-  ['ev', 'All conditions', 'Finish a Daily in all seven conditions', () => new Set(dayRecs().map(r => r.ev)).size === EVENTS.length], ['b10', 'Mat rat', 'Finish 10 bouldering sessions', () => S.c.boulders >= 10], ['pr', 'Unfinished business', 'Turn a fall into a crimp or mono on a later try', () => !!S.seen.redeem], ['seen', 'Read the guidebook', 'Try every prompt in the game', () => Object.keys(S.best).length >= B.prompts.length],
+  ['b10', 'Mat rat', 'Finish 10 bouldering sessions', () => S.c.boulders >= 10], ['pr', 'Unfinished business', 'Turn a fall into a crimp or mono on a later try', () => !!S.seen.redeem], ['seen', 'Read the guidebook', 'Try every prompt in the game', () => Object.keys(S.best).length >= B.prompts.length],
   ['ai', 'New hold bolted on', 'Find a right answer that isn’t on our list', () => S.c.ai > 0], ['fast', 'Speed climber', 'Catch seven holds in under 10 seconds each', () => all().some(r => r.res.length >= N && r.res.every(x => x.t && x.s < 10))], ['egg', 'Off route', 'Find all five secrets on the home wall', () => S.eggs.length >= EGGS],
 ];
 const all = () => [...Object.values(S.days), ...S.runs];
@@ -184,7 +183,7 @@ function render() {
 }
 addEventListener('popstate', e => { if ($('#dlg').open) $('#dlg').close(); const st = e.state || { s: 'home' }; cur = { s: st.s === 'play' && !run() ? 'home' : st.s, a: st.a || null }; cancelAnimationFrame(anim); clearInterval(timer); render(); scrollTo(0, 0); });
 const countdown = () => { const m = Math.ceil(toMidnight(Date.now()) / 6e4); return m > 59 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
-const tierLine = (x, ev) => x.t ? `${TIERS[x.t].n}, ${plural(x.p, 'point')}${ev && x.p !== TIERS[x.t].p ? ` <small>(${eventOf(ev).n})</small>` : ''}` : 'No hold, 0 points';
+const tierLine = x => x.t ? `${TIERS[x.t].n}, ${plural(x.p, 'point')}` : 'No hold, 0 points';
 const dots = res => res.map(x => holdIcon(x.t, 26)).join('');
 const recGrade = r => gradeOf(r.score, r.max, !r.day);
 const beat = (() => { const m = /[?&]beat=(\d{1,5})-(\d{1,4})\b/.exec(location.search); return m ? { n: +m[1], s: +m[2] } : null; })();
@@ -193,13 +192,13 @@ const HERO = [[1, 78, 372, 1.15, -8, 3], [1, 318, 392, 1, 12, 9], [3, 196, 318, 
 const HERO_POSE = { c: [222, 238], hip: [226, 274], h: [[196, 180], [300, 246]], f: [[192, 306], [266, 316]] };
 const screens = {
   home() {
-    tidy(); const d = today(), D = daily(d), rec = S.days[d], open = S.open.daily, st = streak(), ev = D && eventOf(D.ev), oth = S.open.other;
+    tidy(); const d = today(), D = daily(d), rec = S.days[d], open = S.open.daily, st = streak(), oth = S.open.other;
     let hero, cta;
     if (rec) hero = routeSvg({ w: 390, h: 430, tiers: rec.res.map(x => x.t), seed: rec.n, s: .95, climberAt: rec.res.length - 1, look: S.look, bg: false, top: 40, bottom: 40, cls: 'hero' }).svg;
     else hero = `<svg class="hero" viewBox="0 0 390 430" preserveAspectRatio="xMidYMax meet">${HERO.map((h, i) => `<g class="h" ${i ? '' : 'role="button" tabindex="0" data-act="egg:spin" aria-label="A yellow jug"'}>${hold(...h)}</g>`).join('')}<g class="climber" role="button" tabindex="0" data-act="egg:chalk" aria-label="The climber">${climber(HERO_POSE, S.look)}</g></svg>`;
     if (!D) cta = `<h2>The wall opens on ${niceDay(B.start, { weekday: 'long', day: 'numeric', month: 'long' })}</h2><p>Warm up with some bouldering until then.</p>${btn('Go bouldering', 'go:practice', 'big')}`;
     else if (rec) cta = `<div class="done"><b class="grade">${recGrade(rec)}</b><div><h2>Route ${rec.n} climbed</h2><p>${plural(rec.score, 'point')}. Next route in <span class="cd">${countdown()}</span>.</p></div></div>${btn('See your route', 'day:' + d, 'big')}`;
-    else cta = `${beat && beat.n === D.n ? `<p class="beat"><b>Someone scored ${beat.s} on this route.</b> Your turn.</p>` : ''}${st.now || S.first ? `<h2>Route ${D.n}: ${ev.n}</h2><p>${ev.d}</p>` : `<p>Seven climbing prompts, 25 seconds each. The rarer your right answer, the smaller the hold and the bigger the score.</p>`}${btn(open ? `Carry on from move ${Math.min(N, open.i + 1)}` : 'Climb today’s route', 'daily', 'big')}`;
+    else cta = `${beat && beat.n === D.n ? `<p class="beat"><b>Someone scored ${beat.s} on this route.</b> Your turn.</p>` : ''}${st.now || S.first ? `<h2>Route ${D.n}</h2><p>Seven new prompts, 25 seconds each.</p>` : `<p>Seven climbing prompts, 25 seconds each. The rarer your right answer, the smaller the hold and the bigger the score.</p>`}${btn(open ? `Carry on from move ${Math.min(N, open.i + 1)}` : 'Climb today’s route', 'daily', 'big')}`;
     app.innerHTML = `<section class="top"><header class="brand"><h1 tabindex="-1" class="mark">Crimpossible</h1>${st.now ? `<span class="chip" title="One rest day a week won’t break it">${st.now}-day streak</span>` : ''}${btn(icon.gear, 'go:settings', 'ico', 'aria-label="Settings"')}</header>
       <div class="stage">${rec ? '' : '<p class="head">Find the hold nobody else grabs.</p>'}${hero}${eggButtons()}</div>
       <div class="card cta">${cta}<div class="links">${btn('Bouldering practice', 'go:practice', 'link')}${btn('How to play', 'go:guide', 'link')}</div></div></section>
@@ -211,14 +210,13 @@ const screens = {
     idle(!rec);
   },
   play() {
-    const r = run(); if (!r) return go('home', null, true); const p = prompt(r), A = asking(r), n = r.ids.length, x = r.res[r.i], ev = eventOf(r.ev);
+    const r = run(); if (!r) return go('home', null, true); const p = prompt(r), A = asking(r), n = r.ids.length, x = r.res[r.i];
     const what = r.m === 'boulder' || r.m === 'project' ? 'Problem' : 'Move', tiers = r.ids.map((_, i) => (r.res[i] ? r.res[i].t : null));
     const R = routeSvg({ w: 390, h: 300, tiers, seed: r.n || 3, s: .8, hs: .85, climberAt: r.res.length - 1, look: S.look, bg: false, top: 34, bottom: 34, cls: 'mini' });
     if (A) {
-      const note = ev && (ev.id === 'crux' ? r.i === n - 1 : ev.id === 'warm' ? r.i === 0 : true) ? `<p class="cond"><b>${ev.n}.</b> ${ev.id === 'crux' || ev.id === 'warm' ? 'This move scores double.' : ev.d}</p>` : '';
       app.innerHTML = `<div class="play"><header class="bar">${btn('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12l8 8"/></svg>', 'go:home', 'ico', 'aria-label="Leave this climb. Your place is saved, but the clock keeps going."')}<h1 tabindex="-1">${what} ${r.i + 1} of ${n}</h1><b class="secs" id="secs" aria-hidden="true">${r.secs ? '' : '∞'}</b></header>
         ${r.secs ? '<div class="grip" aria-hidden="true"><i id="grip"></i></div>' : ''}
-        <p class="tape" id="q">${esc(p.q)}</p>${note}
+        <p class="tape" id="q">${esc(p.q)}</p>
         <form id="f" autocomplete="off"><label class="sr" for="guess">Your answer</label><input id="guess" maxlength="120" enterkeyhint="go" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="q" placeholder="Your answer"><button class="big">Grab</button></form>
         <p id="msg" role="status"></p>${btn(`Skip this ${what.toLowerCase()}`, 'skip', 'link')}<div class="wallbit">${R.svg}</div></div>`;
       const g = $('#guess'); g.value = draftGet(); g.focus({ preventScroll: true }); if (r.i === 0 || !r.spoke || r.spoke !== r.i + 1) { r.spoke = r.i + 1; say(p.q); }
@@ -227,7 +225,7 @@ const screens = {
       const nm = x.t ? esc(x.n) : 'No hold', mean = meaning(x.n), same = x.n && keyExact(words(x.g)) === keyExact(words(x.n)), best = p.a.filter(a => a[1] > 3 && a[0] !== x.n && meaning(a[0]))[(r.i + p.id) % 5];
       app.innerHTML = `<div class="play reveal"><header class="bar"><h1 tabindex="-1">${what} ${r.i + 1} of ${n}</h1><b class="secs">${scoreOf(r)} pts</b></header>
         <p class="tape small">${esc(p.q)}</p>
-        <div class="got t${x.t}"><svg class="bighold" viewBox="-75 -58 150 116" aria-hidden="true">${hold(x.t, 0, 0, x.t === 5 ? 2.6 : x.t === 2 ? 1.6 : x.t === 4 ? 2.6 : 1.9, x.t === 2 ? 60 : -7, 6)}</svg><h2>${nm}</h2><p class="tl" style="color:${TIERS[x.t].dark}">${tierLine(x, r.ev)}</p>
+        <div class="got t${x.t}"><svg class="bighold" viewBox="-75 -58 150 116" aria-hidden="true">${hold(x.t, 0, 0, x.t === 5 ? 2.6 : x.t === 2 ? 1.6 : x.t === 4 ? 2.6 : 1.9, x.t === 2 ? 60 : -7, 6)}</svg><h2>${nm}</h2><p class="tl" style="color:${TIERS[x.t].dark}">${tierLine(x)}</p>
         ${x.t ? (x.ai ? '<p>That wasn’t on our list, so the AI checker tested it. It holds.</p>' : same ? '' : `<p>You said “${esc(x.g)}”.</p>`) : `<p>${x.u ? esc(x.u) : x.g ? `You ended on “${esc(x.g)}”.` : 'You let go of that one.'}</p>`}${mean ? `<p class="mean">${mean}</p>` : ''}</div>
         <div class="wallbit">${R.svg}</div>
         <div class="card others"><h3>What else was up there</h3>${othersHtml(p, x.n)}${best ? `<p class="mean"><b>${esc(best[0])}:</b> ${meaning(best[0])}</p>` : ''}
@@ -242,12 +240,12 @@ const screens = {
     const title = rec.m === 'boulder' ? 'Bouldering session' : rec.m === 'project' ? 'Project session' : `Route ${rec.n}`, misses = rec.res.filter(x => x.t < 2).length, vs = beat && beat.n === rec.n && rec.m === 'daily' ? rec.score - beat.s : null;
     const R = routeSvg({ w: 390, h, tiers, seed: rec.n || 3, s: 1.05, climberAt: calm() || !last.fresh ? n - 1 : -1, look: S.look, bg: false, top: 70, bottom: 60, cls: 'route', label: `Your route, bottom to top: ${rec.res.map(x => TIERS[x.t].n.toLowerCase()).join(', ')}.` });
     app.innerHTML = `${bar(title)}<div class="cols"><div class="col"><div class="wallroute">${R.svg}</div></div><div class="col">
-      <div class="card sum"><b class="grade">${recGrade(rec)}</b><p class="pts">${plural(rec.score, 'point')}</p><p>${rec.m === 'daily' || rec.m === 'archive' ? `${eventOf(rec.ev) ? eventOf(rec.ev).n + '. ' : ''}${rec.late || rec.m === 'archive' ? 'Climbed from the Archive.' : ''}` : ''} ${got && got.pb ? '<b>Your hardest route yet.</b>' : ''} ${rec.m === 'daily' && st.now > 1 ? `${st.now}-day streak.` : ''}</p>
+      <div class="card sum"><b class="grade">${recGrade(rec)}</b><p class="pts">${plural(rec.score, 'point')}</p><p>${rec.m === 'daily' || rec.m === 'archive' ? `${rec.late || rec.m === 'archive' ? 'Climbed from the Archive.' : ''}` : ''} ${got && got.pb ? '<b>Your hardest route yet.</b>' : ''} ${rec.m === 'daily' && st.now > 1 ? `${st.now}-day streak.` : ''}</p>
       ${vs === null ? '' : `<p><b>${vs > 0 ? `You beat their ${beat.s} by ${vs}.` : vs ? `Their ${beat.s} still stands, by ${-vs}.` : 'A dead heat.'}</b></p>`}<p id="cmp">${cmpText(rec)}</p>
       <div class="btns">${btn('Share result', 'share', 'big')}${btn('Save picture', 'picture', 'big alt')}</div></div>
       ${got && last.fresh ? rewards(got) : ''}
       ${rec.m === 'daily' && API ? boardJoin(day) : ''}
-      <div class="card"><h2>Move by move</h2><ol class="moves">${rec.res.map((x, i) => `<li>${holdIcon(x.t, 40)}<div><p>${esc(x.q)}</p><b>${x.t ? esc(x.n) : x.g ? `“${esc(x.g)}” didn’t hold` : 'No answer'}</b> <span style="color:${TIERS[x.t].dark}">${tierLine(x, rec.ev)}</span>${promptOf(B, x.id) ? `<details><summary>What else was up there</summary>${othersHtml(promptOf(B, x.id), x.n)}</details>` : ''}</div></li>`).join('')}</ol></div>
+      <div class="card"><h2>Move by move</h2><ol class="moves">${rec.res.map((x, i) => `<li>${holdIcon(x.t, 40)}<div><p>${esc(x.q)}</p><b>${x.t ? esc(x.n) : x.g ? `“${esc(x.g)}” didn’t hold` : 'No answer'}</b> <span style="color:${TIERS[x.t].dark}">${tierLine(x)}</span>${promptOf(B, x.id) ? `<details><summary>What else was up there</summary>${othersHtml(promptOf(B, x.id), x.n)}</details>` : ''}</div></li>`).join('')}</ol></div>
       <div class="card"><h2>${rec.m === 'daily' ? `Next route in <span class="cd">${countdown()}</span>` : 'Keep climbing'}</h2><div class="btns">${misses ? btn(`Work the ${plural(misses, 'move')} that beat you`, 'work', 'small') : ''}${rec.m === 'boulder' ? btn('Another session', 'go:practice', 'small') : btn('Go bouldering', 'go:practice', 'small')}${btn('Home', 'go:home', 'small alt')}</div></div></div></div>`;
     if (last.fresh && !calm()) animate($('.route'), R, tiers, 1.05, 390, h, -1, n - 1);
     if (last.fresh) say(`${title} finished. Grade ${recGrade(rec)}, ${plural(rec.score, 'point')}.`); last.fresh = false;
@@ -264,7 +262,7 @@ const screens = {
   projects() { app.innerHTML = `${bar('Projects')}${projectCard(true)}`; },
   archive(a) {
     const d0 = today(), n = Math.max(0, routeNo(d0) - 1), show = a || 30; let rows = '';
-    for (let i = 1; i <= Math.min(n, show); i++) { const d = addDays(d0, -i), r = S.days[d], D = daily(d); rows += `<li>${btn(`<b>Route ${D.n}</b><span>${niceDay(d)}<br>${eventOf(D.ev).n}</span>${r ? `<i class="grade">${recGrade(r)}</i>` : '<i class="go">Climb</i>'}`, (r ? 'day:' : 'arch:') + d, 'arow' + (r ? ' done' : ''))}</li>`; }
+    for (let i = 1; i <= Math.min(n, show); i++) { const d = addDays(d0, -i), r = S.days[d], D = daily(d); rows += `<li>${btn(`<b>Route ${D.n}</b><span>${niceDay(d)}</span>${r ? `<i class="grade">${recGrade(r)}</i>` : '<i class="go">Climb</i>'}`, (r ? 'day:' : 'arch:') + d, 'arow' + (r ? ' done' : ''))}</li>`; }
     app.innerHTML = `${bar('Archive')}<div class="card"><p>Climb any past route. It earns a little chalk and goes in your logbook, but only today’s route counts for your streak.</p>${n ? `<ul class="arch">${rows}</ul>${n > show ? btn('Show older routes', 'older:' + (show + 60), 'small') : ''}` : '<p><b>No past routes yet.</b> Today’s is the first. It will be here tomorrow.</p>'}</div>`;
   },
   log() {
@@ -275,7 +273,7 @@ const screens = {
       <div class="card"><h2>Daily routes</h2>${D.length ? `<dl class="nums"><div><dt>Climbed</dt><dd>${D.length}</dd></div><div><dt>Streak</dt><dd>${st.now}</dd></div><div><dt>Best streak</dt><dd>${st.best}</dd></div><div><dt>Average</dt><dd>${gradeOf(avg, 100)}</dd></div><div><dt>Hardest</dt><dd>${recGrade(best)}</dd></div><div><dt>Top score</dt><dd>${Math.max(...D.map(r => r.score))}</dd></div></dl>${st.rest ? `<p class="hint">Rest day used on ${niceDay(st.rest)}. You get one in any seven days.</p>` : '<p class="hint">One missed day in any seven is a rest day. It won’t break your streak.</p>'}
         <h3>Recent routes</h3><div class="cols14" role="img" aria-label="${rec.map(r => `Route ${r.n}: ${r.score} points, ${recGrade(r)}`).join('. ')}">${rec.map(r => `<div><span>${recGrade(r)}</span><i style="height:${Math.max(4, Math.round(110 * r.score / r.max))}px"></i><small>${r.n}</small></div>`).join('')}</div>` : `<p>Nothing here yet. Climb today’s route and it will be the first line in your logbook.</p>${btn('Climb today’s route', 'daily', 'small')}`}</div>
       <div class="card"><h2>Holds you’ve caught</h2><ul class="hb">${[1, 2, 3, 4, 5, 0].map(t => `<li>${holdIcon(t, 34)}<b>${TIERS[t].n}</b><span class="track"><i style="width:${Math.round(100 * c.tiers[t] / mx)}%;background:${TIERS[t].hex}"></i></span><em>${c.tiers[t]}</em></li>`).join('')}</ul>${c.moves ? `<p class="hint">${plural(c.moves, 'move')} tried, ${Math.round(100 * (tot - c.tiers[0]) / tot)}% caught${c.ai ? `, ${c.ai} with an answer that wasn’t on our list` : ''}.</p>` : ''}</div>
-      <div class="card"><h2>By topic</h2><ul class="hb topics">${B.topics.map(([k, n]) => { const v = S.tp[k], a = v ? Math.round(v[1] / v[0]) : 0; return `<li><b>${n}</b><span class="track"><i style="width:${a}%"></i></span><em>${v ? a : '–'}</em></li>`; }).join('')}</ul><p class="hint">Average points a move, before any bonuses.</p></div>
+      <div class="card"><h2>By topic</h2><ul class="hb topics">${B.topics.map(([k, n]) => { const v = S.tp[k], a = v ? Math.round(v[1] / v[0]) : 0; return `<li><b>${n}</b><span class="track"><i style="width:${a}%"></i></span><em>${v ? a : '–'}</em></li>`; }).join('')}</ul><p class="hint">Average points a move.</p></div>
       <div class="card"><h2>Trophies</h2><p>${Object.keys(S.tr).length} of ${TROPHIES.length}</p><ul class="troph">${TROPHIES.map(t => `<li class="${S.tr[t[0]] ? 'on' : ''}">${holdIcon(S.tr[t[0]] ? 1 + t[0].length % 5 : 0, 36)}<div><b>${t[1]}</b><small>${t[2]}${S.tr[t[0]] ? `. Won ${niceDay(S.tr[t[0]], { day: 'numeric', month: 'short' })}` : ''}</small></div></li>`).join('')}</ul></div>
       ${all().length ? `<div class="card"><h2>Recent climbs</h2><ul class="arch">${all().sort((a, b) => b.at - a.at).slice(0, 12).map(r => `<li>${btn(`<b>${r.day ? 'Route ' + r.n : r.m === 'project' ? 'Projects' : 'Boulders'}</b><span class="dots">${dots(r.res)}</span><i class="grade">${recGrade(r)}</i>`, 'rec:' + r.at, 'arow done')}</li>`).join('')}</ul></div>` : ''}`;
   },
@@ -292,7 +290,6 @@ const screens = {
   },
   guide() {
     app.innerHTML = `${bar('How to play')}<div class="card"><h2>Find the hold nobody else grabs</h2><p>Each day brings a new route: seven climbing prompts, 25 seconds each. Any right answer gets you a hold. The one everyone says is a big easy jug. The one hardly anyone thinks of is a one-finger mono, and it’s worth ten times as much.</p>${tierTable()}<p>Wrong answers cost nothing but time, so keep trying until the clock runs out. Miss a move and you score nothing for it.</p></div>
-      <div class="card"><h2>Conditions</h2><p>Every route has its own conditions, and they change how it scores.</p><dl class="evs">${EVENTS.map(e => `<div><dt>${e.n}</dt><dd>${e.d}</dd></div>`).join('')}</dl></div>
       <div class="card"><h2>Grades</h2><p>Your score, as a share of the most you could have scored, becomes a climbing grade. Routes run from 3 to 9c, like real sport climbs. Bouldering sessions run from VB to V17.</p><p class="hint">Hold sizes are our own estimate of how rare an answer is. They aren’t live player data.</p></div>
       <div class="card"><h2>Answers that aren’t on our list</h2><p>${plural(Math.floor(B.prompts.reduce((n, p) => n + p.a.length, 0) / 100) * 100, 'answer')} are built in, and spelling slips are fine. If yours isn’t there, an AI checker tests it while the clock is stopped. A right answer that’s new to us counts as a sloper.${API ? '' : ' The checker isn’t switched on yet.'}</p><p>Only the prompt and what you typed are sent. Don’t type anything personal. <a href="privacy.html">Privacy</a></p></div>
       <div class="card"><h2>Streaks and rest days</h2><p>Climb the Daily every day to build a streak. Climbers need rest, so one missed day in any seven won’t break it. A new route goes up at midnight, London time.</p></div>${btn('Back to the wall', 'go:home', 'big')}`;
@@ -447,7 +444,7 @@ let installEvt = null; addEventListener('beforeinstallprompt', e => { e.preventD
 const acts = {
   go: s => go(s), daily: startDaily, resume: () => resume('other'), next, skip: () => { if (!busy) land(0, null, ''); },
   day: d => { last = { rec: { ...S.days[d] }, got: null }; go('result'); }, rec: at => { last = { rec: all().find(r => r.at === +at), got: null }; go('result'); },
-  arch: d => { const D = daily(d); start('archive', { day: d, n: D.n, ids: D.ids, ev: D.ev }); }, older: n => { go('archive', +n, true); },
+  arch: d => { const D = daily(d); start('archive', { day: d, n: D.n, ids: D.ids }); }, older: n => { go('archive', +n, true); },
   proj: k => { const ids = (+k ? projIds(1).filter(id => S.best[id][1] === 1) : projIds(0)).slice(0, N); if (ids.length) start('project', { ids, secs: 0 }); },
   work: () => { const ids = last.rec.res.filter(x => x.t < 2 && promptOf(B, x.id)).map(x => x.id); if (ids.length) start('project', { ids, secs: 0 }); },
   board: d => go('board', d), cmp: (d, id) => compare(d, id), badname: async id => { await call('/badname', { id: +id }); $('#dlg').close(); toast('Thanks. We’ll look at that name.'); },

@@ -1,4 +1,4 @@
-// Crimpossible rules: tiers, daily conditions, London dates, the schedule and the answer matcher.
+// Crimpossible rules: tiers, London dates, the schedule and the answer matcher.
 // Pure functions only (no page, no storage). The game loads it as a script; the tests and tools require() it.
 'use strict';
 const TIERS = [ // hex, dark (text on white), light
@@ -9,27 +9,6 @@ const TIERS = [ // hex, dark (text on white), light
   { k: 'crimp', n: 'Crimp', p: 70, hex: '#f0438f', dark: '#8a0c49', light: '#ffb0d2', e: '🔴', d: 'A fingertip edge. Very few people find it.' },
   { k: 'mono', n: 'Mono', p: 100, hex: '#5b2be0', dark: '#2a0a86', light: '#bba3ff', e: '🟣', d: 'A one-finger pocket. Hardly anybody else is holding on.' },
 ];
-const EVENTS = [
-  { id: 'temps', n: 'Send temps', d: 'Cold, dry and sticky. Every right answer scores 10 extra.' },
-  { id: 'crux', n: 'Crux at the top', d: 'The last move scores double.' },
-  { id: 'warm', n: 'Flash start', d: 'The first move scores double.' },
-  { id: 'tiny', n: 'Tiny holds day', d: 'Jugs score 0. Monos score 150.' },
-  { id: 'greasy', n: 'Greasy holds', d: 'Too humid to pull hard. No answer scores more than 70.' },
-  { id: 'auto', n: 'Auto belay', d: 'You’re well looked after. Every right answer scores at least 25.' },
-  { id: 'speed', n: 'Speed wall', d: '20 seconds a move instead of 25.' },
-];
-const points = (ev, t, i, n) => {
-  const p = TIERS[t].p; if (!t) return 0;
-  switch (ev) {
-    case 'temps': return p + 10;
-    case 'crux': return i === n - 1 ? p * 2 : p;
-    case 'warm': return i === 0 ? p * 2 : p;
-    case 'tiny': return t === 1 ? 0 : t === 5 ? 150 : p;
-    case 'greasy': return Math.min(p, 70);
-    case 'auto': return Math.max(p, 25);
-    default: return p;
-  }
-};
 // The grade of a finished climb: share of the points that were there to be had. Routes get a French grade, boulders a V grade.
 const GRADES = [[0, '3', 'VB'], [4, '4', 'V0'], [9, '5a', 'V1'], [15, '5c', 'V2'], [21, '6a', 'V3'], [27, '6a+', 'V4'], [33, '6b', 'V5'], [39, '6c', 'V6'], [45, '7a', 'V7'], [51, '7b', 'V8'], [57, '7c', 'V9'], [63, '8a', 'V10'], [69, '8a+', 'V11'], [75, '8b', 'V12'], [81, '8c', 'V13'], [87, '9a', 'V14'], [92, '9a+', 'V15'], [96, '9b', 'V16'], [99.5, '9c', 'V17']];
 const gradeOf = (score, max, v) => { const pc = max ? 100 * score / max : 0; let g = GRADES[0]; for (const x of GRADES) if (pc >= x[0]) g = x; return g[v ? 2 : 1]; };
@@ -41,8 +20,8 @@ const dayNo = (start, day) => Math.round((Date.parse(day + 'T12:00:00Z') - Date.
 const addDays = (day, n) => new Date(Date.parse(day + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 // Milliseconds until the next London midnight (steps by the minute, so clock changes are right).
 const toMidnight = ms => { const d = dayKey(ms); let lo = ms, hi = ms + 26 * 36e5; while (hi - lo > 500) { const m = (lo + hi) / 2; if (dayKey(m) === d) lo = m; else hi = m; } return hi - ms; };
-// days[i] = [conditions id, seven prompt ids]. Past the end of the list it starts again, so the Daily can never break.
-const dailyFor = (B, day) => { const n = dayNo(B.start, day); if (n < 1) return null; const [ev, ids] = B.days[(n - 1) % B.days.length]; return { n, ev, ids }; };
+// days[i] = seven prompt ids. Past the end of the list it starts again, so the Daily can never break.
+const dailyFor = (B, day) => { const n = dayNo(B.start, day); if (n < 1) return null; return { n, ids: B.days[(n - 1) % B.days.length] }; };
 
 // ---- matcher ----
 const NUM = { one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', fifteen: '15', twenty: '20' };
@@ -142,6 +121,6 @@ function judge(B, p, text) {
   }
   return whole === null ? {} : { hit: whole };
 }
-const maxFor = (B, ids, ev) => ids.reduce((s, id, i) => s + Math.max(...[1, 2, 3, 4, 5].filter(t => promptOf(B, id).a.some(a => a[1] === t)).map(t => points(ev, t, i, ids.length))), 0);
+const maxFor = (B, ids) => ids.reduce((s, id) => s + TIERS[Math.max(...promptOf(B, id).a.map(a => a[1]))].p, 0);
 const promptOf = (B, id) => (B.byId || (B.byId = new Map(B.prompts.map(p => [p.id, p])))).get(id);
-if (typeof module !== 'undefined') module.exports = { TIERS, EVENTS, GRADES, points, gradeOf, dayKey, dayNo, addDays, toMidnight, dailyFor, words, stem, keyExact, keyStem, bag, edits, compile, find, judge, maxFor, promptOf };
+if (typeof module !== 'undefined') module.exports = { TIERS, GRADES, gradeOf, dayKey, dayNo, addDays, toMidnight, dailyFor, words, stem, keyExact, keyStem, bag, edits, compile, find, judge, maxFor, promptOf };

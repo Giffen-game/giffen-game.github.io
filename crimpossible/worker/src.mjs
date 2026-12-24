@@ -133,7 +133,7 @@ async function tally(env, d, a) {
     const v = a[i]; if (v === null) { out.push(null); continue; } const p = B.byId.get(day.ids[i]); if (!p || !Array.isArray(v) || typeof v[0] !== 'string' || v[0].length > 120) return null; let t = 0, shown = v[0];
     if (v[1]) { shown = String(v[2] || v[0]).slice(0, 120); const q = await x.prepare('SELECT v, a FROM verdicts WHERE k = ?').bind(vkey(p, shown)).first(); if (q && q.v === 'new') { t = 3; shown = q.a; } } // only text the AI has checked is ever shown to other players
     else { const q = p.a.find(q => q[0] === v[0]); if (q) t = q[1]; }
-    if (!t) return null; score += points(day.ev, t, i, a.length); out.push([shown, t]);
+    if (!t) return null; score += TIERS[t].p; out.push([shown, t]);
   }
   return { score, a: out };
 }

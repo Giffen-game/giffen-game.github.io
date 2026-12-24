@@ -6,9 +6,12 @@ The game works without steps 2 to 5; they switch on the AI checker, leaderboard 
 
 It shouldn't sit inside giffen-game.github.io, because two games on one address share offline storage and could get in each other's way.
 
-1. **Claude** offers you a new GitHub repository for it and moves the files there.
-2. In that repository: Settings, then Pages. Under "Branch" choose `main` and `/ (root)`, then Save.
-3. After a few minutes the page shows the game's address. Copy it.
+1. While signed in to your usual GitHub account, make a free **organisation** (the + menu, then New organization). Its name becomes the web address, so `crimpossible` gives crimpossible.github.io. GitHub allows one free personal account each, so use an organisation, not a second account.
+2. In it, make a public repository named exactly `<organisation name>.github.io`, with a README so it isn't empty.
+3. Give Claude access to it: install the Claude GitHub App on the organisation from https://github.com/apps/claude/installations/select_target
+4. Start a new Claude session with that repository selected (or tell **Claude** its name) and **Claude** moves the files there.
+5. In that repository: Settings, then Pages. Under "Branch" choose `main` and `/ (root)`, then Save.
+6. After a few minutes the page shows the game's address. Copy it.
 
 ## 2. Make the database
 

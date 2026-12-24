@@ -38,7 +38,7 @@ if (!sch) sch = { start: startArg || E.dayKey(Date.now()), pool: '', days: [] };
 if (sch.pool !== pool || sch.days.length < DAYS) {
   const keep = startArg ? 0 : Math.max(0, Math.min(sch.days.length, E.dayNo(sch.start, E.dayKey(Date.now())) + 1)); // today and tomorrow are fixed
   const days = sch.days.slice(0, keep), last = new Map();
-  days.forEach((d, i) => d[1].forEach(id => last.set(id, i)));
+  days.forEach((d, i) => d.forEach(id => last.set(id, i)));
   for (let i = days.length; i < DAYS; i++) {
     const r = rng(`crimp|${sch.start}|${i}`), age = id => (last.has(id) ? i - last.get(id) : 1000 + r());
     // One prompt from each topic but one; the topic left out is the one whose prompts have rested least. An opener comes first.
@@ -49,13 +49,12 @@ if (sch.pool !== pool || sch.days.length < DAYS) {
     if (j >= 0) ids.splice(j, 1); else ids.pop();
     for (let k = ids.length - 1; k > 0; k--) { const m = Math.floor(r() * (k + 1)); [ids[k], ids[m]] = [ids[m], ids[k]]; }
     ids = [op, ...ids]; ids.forEach(id => last.set(id, i));
-    const prev = days.slice(-3).map(d => d[0]), evs = E.EVENTS.map(e => e.id).filter(e => !prev.includes(e));
-    days.push([evs[Math.floor(r() * evs.length)], ids]);
+    days.push(ids);
   }
   sch = { start: sch.start, pool, days };
-  fs.writeFileSync(at('schedule.json'), JSON.stringify(sch).replace(/\],\["/g, '],\n["') + '\n');
+  fs.writeFileSync(at('schedule.json'), JSON.stringify(sch).replace(/\],\[/g, '],\n[') + '\n');
 }
-for (const [, d] of sch.days) for (const id of d) if (!byId.has(id)) throw Error(`the schedule uses prompt ${id}, which is gone: put it back (a played day must keep its prompts)`);
+for (const d of sch.days) for (const id of d) if (!byId.has(id)) throw Error(`the schedule uses prompt ${id}, which is gone: put it back (a played day must keep its prompts)`);
 const out = { v: VERSION, start: sch.start, topics, days: sch.days, prompts: prompts.map(p => (p.x.length ? p : (({ x, ...r }) => r)(p))) };
 fs.writeFileSync(at('bank.js'), '// Made by tools/build.cjs from bank/*.txt. Don\'t edit by hand.\nconst BANK = ' + JSON.stringify(out) + ';\nif (typeof module !== \'undefined\') module.exports = BANK;\n');
 fs.writeFileSync(at('bank.json'), JSON.stringify({ v: VERSION, start: sch.start, days: sch.days, p: prompts.map(p => ({ id: p.id, q: p.q, f: p.f, a: p.a.map(a => [a[0], a[1]]), x: p.x })) }));

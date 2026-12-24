@@ -1,14 +1,13 @@
 // Makes the pictures (icons, og.png) and the plain pages (how-to-play, privacy, 404), and preview/*.html: single files that open straight from a download.
 const fs = require('fs'), path = require('path'), vm = require('vm'), { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..'), at = f => path.join(ROOT, f), read = f => fs.readFileSync(at(f), 'utf8');
-const ctx = vm.createContext({ Intl, console }); vm.runInContext([read('engine.js'), read('art.js')].map(s => s.replace(/'use strict';/, '')).join('\n') + '\nthis.X={TIERS,EVENTS,hold,holdIcon,climber,wallBg,LOOK0};', ctx); const X = ctx.X;
+const ctx = vm.createContext({ Intl, console }); vm.runInContext([read('engine.js'), read('art.js')].map(s => s.replace(/'use strict';/, '')).join('\n') + '\nthis.X={TIERS,hold,holdIcon,climber,wallBg,LOOK0};', ctx); const X = ctx.X;
 const page = (title, desc, body, robots = '') => `<!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><meta name="description" content="${desc}">${robots}<meta name="theme-color" content="#aed8eb"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="styles.css"></head>
 <body data-screen="doc"><main id="app"><div class="doc">${body}<p style="margin-top:20px"><a class="btn" href="./">Play today’s route</a></p></div></main></body></html>
 `;
-fs.writeFileSync(at('how-to-play.html'), page('How to play Crimpossible', 'How the daily climbing game works: seven prompts, five kinds of hold, daily conditions and climbing grades.', `<h1>How to play Crimpossible</h1><p>A free daily game about climbing. Name the right answer nobody else thinks of.</p>
+fs.writeFileSync(at('how-to-play.html'), page('How to play Crimpossible', 'How the daily climbing game works: seven prompts, five kinds of hold and climbing grades.', `<h1>How to play Crimpossible</h1><p>A free daily game about climbing. Name the right answer nobody else thinks of.</p>
 <div class="card"><h2>One route a day</h2><p>Each route is seven climbing prompts, like “Name a climbing knot or hitch.” You get 25 seconds for each. Any right answer gets you a hold, and the rarer the answer, the smaller the hold and the bigger the score.</p><table class="tiers"><tbody>${[1, 2, 3, 4, 5].map(t => `<tr><td>${X.holdIcon(t, 46)}</td><th scope="row">${X.TIERS[t].n}<small>${X.TIERS[t].d}</small></th><td class="pt">${X.TIERS[t].p}</td></tr>`).join('')}</tbody></table><p>Wrong answers cost nothing but time, so keep trying until the clock runs out.</p></div>
-<div class="card"><h2>Conditions</h2><p>Every route has one of seven conditions.</p><dl class="evs">${X.EVENTS.map(e => `<div><dt>${e.n}</dt><dd>${e.d}</dd></div>`).join('')}</dl></div>
 <div class="card"><h2>Your grade</h2><p>Your score becomes a climbing grade, from 3 up to 9c. Finish a route every day to build a streak. One missed day in any seven is a rest day and won’t break it.</p></div>
 <div class="card"><h2>More climbing</h2><p>Bouldering sessions let you pick topics and climb without a clock. Projects bring back the prompts that beat you. The Archive has every past route.</p><p class="hint">Hold sizes are our own estimate of how rare an answer is. They aren’t live player data.</p></div>`));
 fs.writeFileSync(at('privacy.html'), page('Privacy: Crimpossible', 'What Crimpossible saves, what it sends and what it never asks for.', `<h1>Privacy</h1><p>Crimpossible has no sign-up, no adverts and no tracking cookies.</p>
@@ -27,7 +26,7 @@ const css = read('styles.css').replace(/url\((fonts\/[\w-]+\.woff2)\)/g, (_, f) 
 const shim = `<script>
 // Preview only. No network: the answer checker says it isn't connected, and the leaderboard has made-up sample players.
 (()=>{let mine=null;const S=[['Sample Gecko',.62],['Sample Marmot',.5],['Sample Ibex',.41],['Sample Pebble',.3]];const ids=d=>dailyFor(BANK,d);
-const ans=(d,k)=>{const D=ids(d);return D.ids.map((id,i)=>{const t=[[4,3,5,2,4,3,3],[3,4,2,4,1,3,2],[2,3,1,3,5,0,2],[1,2,3,1,2,2,0]][k][i],a=promptOf(BANK,id).a.find(a=>a[1]===t);return a?[a[0],t]:null})},sc=(d,a)=>{const D=ids(d);return a.reduce((s,v,i)=>s+(v?points(D.ev,v[1],i,7):0),0)};
+const ans=(d,k)=>{const D=ids(d);return D.ids.map((id,i)=>{const t=[[4,3,5,2,4,3,3],[3,4,2,4,1,3,2],[2,3,1,3,5,0,2],[1,2,3,1,2,2,0]][k][i],a=promptOf(BANK,id).a.find(a=>a[1]===t);return a?[a[0],t]:null})},sc=(d,a)=>{const D=ids(d);return a.reduce((s,v,i)=>s+(v?TIERS[v[1]].p:0),0)};
 window.fetch=async(u,o)=>{const p=String(u).split('/').pop(),b=JSON.parse((o&&o.body)||'{}');let r={ok:1};
 if(p==='check')r={v:'off'};if(p==='ping'&&b.e==='done')r={n:24,below:Math.min(23,Math.round(b.s/28))};
 if(p==='join'){mine={name:b.name||'Chalky Otter',d:b.d,a:b.a.map((v,i)=>v&&[v[0],v[1]?3:promptOf(BANK,ids(b.d).ids[i]).a.find(a=>a[0]===v[0])[1]])};r={name:mine.name}}
