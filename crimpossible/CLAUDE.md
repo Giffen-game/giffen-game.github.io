@@ -12,13 +12,14 @@ It's a game, not a lesson: no Class mode, no study material. Look: a bright clim
 - `art.js` (holds, wall, the jointed climber), `glossary.js`, `game.js` (screens, rounds, saves), `styles.css`, `config.js` (the Worker's address).
 - `worker/src.mjs` + `worker/names.js` → `worker/worker.js` (the file Noah pastes into Cloudflare). One Worker, one D1 database.
 - `stats.html`: Noah's page. `stats.html#demo` shows it with made-up numbers.
-- `drafts/`: the 3D Print look and the customisable climber, being agreed with Noah. Not part of the game yet, so remove or build it in before any release. `sh build.sh <folder with three and esbuild installed>` makes the preview.
+- `gym/`: the 3D gym in the Print look. `sim.mjs` is how the climber moves (no drawing), `figure.js` builds a person from `LOOK`, `scene.js` is the wall, room, camera and printing. `tools/build-gym.cjs` packs it with three.js into `gym.js`, which the game loads after the page has appeared. Never edit `gym.js`.
+- The gym is one canvas behind the page. Each screen that shows it leaves a `#gap`, and `place()` in `game.js` points the camera there. The flat drawings in `art.js` are the backup (no 3D, a slow phone, or "Simple pictures" in Settings), so every screen must work both ways.
 - `preview/`: git-ignored single-file previews.
 
 ## After a change
 
-1. `node tools/build.cjs` if the bank changed; `node tools/build-worker.cjs` if `engine.js` or `worker/` changed; always `node tools/build-pages.cjs` (pages, icons, previews).
-2. `node tests/engine.test.cjs`, `node --no-warnings tests/worker.test.mjs`, `node tests/game.test.cjs` (needs the previews built).
+1. `node tools/build-gym.cjs` if `gym/` changed; `node tools/build.cjs` if the bank changed; `node tools/build-worker.cjs` if `engine.js` or `worker/` changed; always `node tools/build-pages.cjs` (pages, icons, previews).
+2. `node tests/engine.test.cjs`, `node --no-warnings tests/worker.test.mjs`, `node tests/game.test.cjs` (flat drawings) and `node tests/gym.test.cjs` (3D gym) (both need the previews built).
 3. For a release: the same new version in `VERSION` (`game.js`) and `CACHE` (`sw.js`), and a `CHANGELOG.md` entry.
 
 ## Rules that must hold
@@ -28,6 +29,8 @@ It's a game, not a lesson: no Class mode, no study material. Look: a bright clim
 - A check that couldn't happen (limit reached, no connection) is never shown as a wrong answer.
 - AI verdicts are kept by prompt and answer, not by list, so changing answers doesn't wipe them. Changing a prompt's wording does.
 - Animation stops with reduced motion, in hidden tabs and while a move's clock is running.
+- The climber's head never turns further than a real neck can, about 70 degrees from the chest. Noah asked for this.
+- The locker is one screen with no scrolling: the climber in the middle, arrows level with each part. Noah asked for this too.
 - No answer rewards being thin or losing weight. Many players are under 18.
 - Kit and trophies come from playing only. Nothing is for sale.
 - Launch day: `node tools/build.cjs --start YYYY-MM-DD` sets Daily #1. Never use `--start` after launch.

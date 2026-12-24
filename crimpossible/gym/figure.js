@@ -1,12 +1,8 @@
-// Draft only. A dressed person, drawn in the print style. The climber and everyone in the gym are built here.
+// A dressed person, drawn in the print style. The climber and everyone in the gym are built here, from LOOK in ../art.js.
 // Figures face -z (the wall), feet at y = 0, about 2.8 tall. Every shape is a loft: rings of points along a line.
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import art from '../art.js';
-import { add, sub, mix, norm, clamp, lerp, ease, reach } from './sim.js';
-// The game's locker, plus what this draft adds. New parts go on the end, so saved climbers keep their look.
-export const LOOK = { ...art.LOOK, build: ['Shape 1', 'Shape 2', 'Shape 3', 'Shape 4'], cut: ['T-shirt', 'Vest', 'Long sleeve', 'Hoodie'], print: ['Plain', 'Stripes', 'Block', 'Peak'], fit: ['Trousers', 'Shorts', 'Leggings', 'Joggers'], face: ['Plain', 'Freckles', 'Beard', 'Glasses'] };
-export const LOOK0 = { ...art.LOOK0, legs: 1, build: 0, cut: 0, print: 3, fit: 0, face: 0 };
+import { add, sub, mix, norm, clamp, lerp, ease, reach } from './sim.mjs';
 export const anyLook = (r = Math.random) => Object.fromEntries(Object.keys(LOOK).map(k => [k, Math.floor(r() * LOOK[k].length)]));
 const BUILD = [{ s: 1, c: 1, w: 1, h: 1, l: 1 }, { s: 1.13, c: 1.1, w: 1.09, h: 1, l: 1.13 }, { s: .93, c: .94, w: .92, h: 1.07, l: .94 }, { s: 1.07, c: 1.2, w: 1.32, h: 1.18, l: 1.17 }];
 const INK = '#1c1340', PI2 = Math.PI * 2, X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -25,8 +21,8 @@ const headY = y => (y > 0 ? y * .215 : y * .225);
 const bend = (a, m, b, w = .16) => u => { const s = Math.abs(u - .5) < w ? (u - .5 + w) / (2 * w) : -1; if (s < 0) return u < .5 ? mix(a, m, u * 2) : mix(m, b, u * 2 - 1); const p = mix(a, m, 1 - 2 * w), q = mix(m, b, 2 * w); return mix(mix(p, m, s), mix(m, q, s), s); };
 
 export function makeFigure(kit, look, lo = false) {
-  const { mat, line } = kit, B = BUILD[look.build], root = new T.Group(), own = [], q = n => (lo ? Math.max(5, Math.round(n * .5)) : n);
-  const L = k => LOOK[k][look[k]], skinC = L('skin'), hairC = L('hairc'), topC = cloth(L('top')[1]), legC = cloth(L('legs')[1]), shoeC = L('shoes')[1], hatC = L('hat')[1] || '#ffffff', cut = look.cut, fit = look.fit, hijab = look.hair === 6;
+  const { mat, line } = kit, B = BUILD[look.build] || BUILD[0], root = new T.Group(), own = [], q = n => (lo ? Math.max(5, Math.round(n * .5)) : n);
+  const L = k => LOOK[k][look[k]] || LOOK[k][0], skinC = L('skin'), hairC = L('hairc'), topC = cloth(L('top')[1]), legC = cloth(L('legs')[1]), shoeC = L('shoes')[1], hatC = L('hat')[1] || '#ffffff', cut = look.cut, fit = look.fit, hijab = look.hair === 6;
   const keep = x => { own.push(x); return x; };
   // ---------- drawn textures: colour, seams, folds and fabric, all in ink
   function tex(w, h, base, f) { if (lo) return null; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (base) { g.fillStyle = base; g.fillRect(0, 0, w, h); } g.lineCap = g.lineJoin = 'round'; f(g, w, h); const t = keep(new T.CanvasTexture(c)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; }

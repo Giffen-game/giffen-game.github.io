@@ -1,6 +1,6 @@
 // Works offline: fresh files when there's a connection, saved ones when there isn't.
 const PREFIX = 'crimpossible-', CACHE = PREFIX + '1.0.0';
-const ASSETS = ['./', 'index.html', 'styles.css', 'bank.js', 'engine.js', 'glossary.js', 'art.js', 'config.js', 'game.js', 'how-to-play.html', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'fonts/bagel-fat-one-latin-400-normal.woff2', 'fonts/figtree-latin-wght-normal.woff2'];
+const ASSETS = ['./', 'index.html', 'styles.css', 'bank.js', 'engine.js', 'glossary.js', 'art.js', 'gym.js', 'config.js', 'game.js', 'how-to-play.html', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'fonts/bagel-fat-one-latin-400-normal.woff2', 'fonts/figtree-latin-wght-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith(PREFIX) && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

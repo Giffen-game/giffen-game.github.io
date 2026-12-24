@@ -9,13 +9,13 @@ const say = t => { const l = $('#live'); l.textContent = ''; setTimeout(() => { 
 let toastT; const toast = t => { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(toastT); toastT = setTimeout(() => { e.className = ''; }, 3800); };
 
 // ---------------- saved progress ----------------
-const blank = () => ({ v: 1, days: {}, open: {}, runs: [], best: {}, c: { moves: 0, tiers: [0, 0, 0, 0, 0, 0], ai: 0, boulders: 0, projects: 0, clean: 0, shares: 0 }, tp: {}, chalk: 0, tg: { d: '', done: [] }, tr: {}, eggs: [], look: { ...LOOK0 }, set: { snd: 0, rm: 0, mute: 0 }, lb: null, seen: {}, first: '' });
+const blank = () => ({ v: 1, days: {}, open: {}, runs: [], best: {}, c: { moves: 0, tiers: [0, 0, 0, 0, 0, 0], ai: 0, boulders: 0, projects: 0, clean: 0, shares: 0 }, tp: {}, chalk: 0, tg: { d: '', done: [] }, tr: {}, eggs: [], look: { ...LOOK0 }, set: { snd: 0, rm: 0, mute: 0, flat: 0 }, lb: null, seen: {}, first: '' });
 let store = null; try { store = window.localStorage; store.getItem(KEY); } catch (e) { store = null; }
 let warned = false;
 const isSave = o => o && typeof o === 'object' && o.v === 1 && o.days && typeof o.days === 'object' && !Array.isArray(o.days);
 function read() {
   const base = blank(); let raw = null;
-  try { raw = store && store.getItem(KEY); if (!raw) return base; const o = JSON.parse(raw); if (!isSave(o)) throw 0; for (const k in base) if (o[k] == null) o[k] = base[k]; else if (base[k] && base[k].constructor === Object) o[k] = { ...base[k], ...o[k] }; return o; }
+  try { raw = store && store.getItem(KEY); if (!raw) return base; const o = JSON.parse(raw); if (!isSave(o)) throw 0; for (const k in base) if (o[k] == null) o[k] = base[k]; else if (base[k] && base[k].constructor === Object) o[k] = { ...base[k], ...o[k] }; for (const k in LOOK0) if (!Number.isInteger(o.look[k]) || !LOOK[k][o.look[k]]) o.look[k] = LOOK0[k]; return o; }
   catch (e) { try { if (raw) store.setItem(KEY + '.broken', raw); } catch (_) {} return base; }
 }
 let S = read();
@@ -102,7 +102,7 @@ function land(t, name, typed, ai, why) {
   S.c.moves++; S.c.tiers[t]++; if (ai) S.c.ai++;
   const b = S.best[p.id] || [0, 0, '']; S.best[p.id] = [b[0] + 1, Math.max(b[1], t), today()];
   const tp = S.tp[p.t] || [0, 0]; S.tp[p.t] = [tp[0] + 1, tp[1] + TIERS[t].p];
-  save(); t ? sfx.clack(t) : sfx.miss(); if (t === 5) buzz(); go('play', null, true);
+  save(); landing = () => { t ? sfx.clack(t) : sfx.miss(); if (t === 5) buzz(); const g = $('.got.wait'); if (g) g.classList.remove('wait'); }; go('play', null, true);
   say(t ? `${name}. ${TIERS[t].n}, ${plural(pts, 'point')}.` : `No hold. ${why || 'You came off that move.'} No points.`);
 }
 const buzz = () => { try { if (!calm()) navigator.vibrate && navigator.vibrate(30); } catch (e) {} };
@@ -166,6 +166,55 @@ function checkTrophies() {
 // Moves of the climb just finished, marked if the prompt had thrown the player off before.
 const last0 = () => { const r = all().sort((a, b) => b.at - a.at)[0]; return r ? r.res.map(x => ({ ...x, again: all().some(o => o !== r && o.res.some(y => y.id === x.id && y.t === 0)) })) : []; };
 
+// ---------------- the 3D gym ----------------
+// gym.js draws it on one canvas behind the screens that have a #gap to look through. gym is undefined while it loads, and false where it can't run or the player chose simple pictures: then the flat drawings in art.js are used.
+// A computer with no graphics chip would crawl, so it counts as can't. (Tests set CRIMP_ANY.)
+const can3d = () => { try { const c = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !window.CRIMP_ANY }), x = c && c.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return !!c; } catch (e) { return false; } };
+let gym = S.set.flat || !can3d() ? false : undefined, cv = null, raf = 0, was = 0, worn = '', landing = null, topped = false, lost = 0, pace = [];
+const VIEW = { home: 'home', play: 'climb', result: 'route', locker: 'dress' }, flat = () => gym === false, inMove = () => cur.s === 'play' && !!run() && asking(run()); // the clock is running
+const moving = () => !!gym && !!VIEW[cur.s] && !calm() && !document.hidden && !inMove();
+function loadGym() {
+  if (!can3d()) { gym = false; toast('This browser can’t show the 3D gym.'); return; } gym = undefined;
+  if (window.GYM) return showGym(); const s = document.createElement('script'); s.src = 'gym.js'; s.onload = showGym; s.onerror = () => { gym = false; render(); }; document.head.append(s);
+}
+function dropGym() { const g = gym, c = cv; gym = false; cv = null; worn = ''; if (c) { c.remove(); try { g && g.dispose(); } catch (e) {} } }
+function makeGym() {
+  cv = document.createElement('canvas'); cv.id = 'gym'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv); const mine = cv;
+  try { gym = GYM.makeScene(cv, S.look, { chalk: () => sfx.chalk() }); worn = JSON.stringify(S.look); if (calm()) while (gym.more()); } catch (e) { dropGym(); render(); return; }
+  // a phone can take the picture away while the game is in the background: draw it again, but don't fight over it
+  mine.addEventListener('webglcontextlost', () => { if (cv !== mine) return; dropGym(); if (++lost < 4) { gym = undefined; setTimeout(showGym, 300); } else render(); });
+}
+const dressGym = () => { const l = cur.s === 'locker' && trying ? trying : S.look, k = JSON.stringify(l); if (k !== worn) { gym.wear(l); worn = k; } if (!moving()) gym.still(); };
+// the part of the picture this screen leaves clear, then whatever sits on top of it
+function place() {
+  const g = $('#gap'); if (!g) return; const a = g.getBoundingClientRect();
+  const c = gym && VIEW[cur.s] && cv.getBoundingClientRect(); if (c) { gym.look(VIEW[cur.s], { x: a.left - c.left, y: a.top - c.top, w: Math.max(110, a.width), h: Math.max(110, a.height) }); if (cur.s !== 'result' || !moving()) gym.still(); }
+  if (cur.s === 'locker') { // each pair of arrows sits level with its part of the climber, but never on top of the next pair
+    const l = $$('.pair'), h = l[0].offsetHeight + 4, n = l.length, y = rackRows().map(x => (c ? gym.where([0, 2.9 * (1 - x[2]), 1.75])[1] + c.top - a.top : a.height / 2 + (155 * x[2] - 75) * Math.min(a.width / 76, a.height / 184)));
+    for (let i = 0; i < n; i++) y[i] = Math.max(y[i], i ? y[i - 1] + h : h / 2); for (let i = n - 1; i >= 0; i--) y[i] = Math.min(y[i], i < n - 1 ? y[i + 1] - h : a.height - h / 2); l.forEach((e, i) => { e.style.top = Math.round(y[i]) + 'px'; });
+  }
+  if (c && cur.s === 'home') { const s = $('.stage').getBoundingClientRect(); for (const [id, p] of [['#at-jug', 0], ['#at-climber', 'climber']]) { const e = $(id), q = e && gym.where(p); if (q) { e.style.left = q[0] + c.left - s.left + 'px'; e.style.top = q[1] + c.top - s.top + 'px'; } } }
+}
+function showGym() {
+  const v = VIEW[cur.s], hit = landing; landing = null; if (gym === undefined && window.GYM && v && !inMove()) makeGym();
+  document.body.classList.toggle('g3', !!gym && !!v); const D = daily(), rec = S.days[today()];
+  if (gym && v) {
+    if (cur.s === 'home') rec ? gym.load(rec.res.length, rec.res.map(x => x.t), rec.n) : gym.load(N, [1, 3, 2], D ? D.n : 3);
+    if (cur.s === 'result') { const r = last.rec; gym.load(r.res.length, r.res.map(x => x.t), r.n || 3); if (topped && !calm()) gym.sim.top(); topped = false; }
+    if (cur.s === 'play') { const r = run(), t = r.res.map(x => x.t), go = hit && !calm(); gym.load(r.ids.length, go ? t.slice(0, -1) : t, r.n || 3); if (go) { let done = 0; const now = () => { if (!done++) hit(); }; gym.sim.answer(t[t.length - 1], now); setTimeout(now, 1500); place(); dressGym(); return wake(); } }
+    dressGym(); place(); wake();
+  } else place();
+  if (hit) hit();
+}
+function wake() { if (!raf && moving()) { was = performance.now(); raf = requestAnimationFrame(frame); } }
+function frame(now) {
+  raf = 0; if (!moving()) return; raf = requestAnimationFrame(frame); const ms = now - was, act = gym.sim.busy; if (ms < (act ? 4 : 30)) return; was = now; // calm moments run at half speed, to save the battery
+  if (cv.getBoundingClientRect().bottom < 40) return; if (!act) gym.more(); gym.tick(Math.min(.05, ms / 1000));
+  if (act && ms < 400) { pace.push(ms); if (pace.length > 26) { const m = pace.sort((a, b) => a - b)[13]; pace = []; if (m > 27 && !gym.softer() && m > 75) { S.set.flat = 1; save(); dropGym(); render(); toast('Switched to simple pictures, because the 3D gym was running slowly here. You can change it back in Settings.'); } } }
+}
+let sizeT; addEventListener('resize', () => { clearTimeout(sizeT); sizeT = setTimeout(place, 120); });
+{ let px = null; addEventListener('pointerdown', e => { px = e.target.closest('#mirror') && !e.target.closest('button') ? e.clientX : null; }); addEventListener('pointermove', e => { if (px === null || !gym || cur.s !== 'locker') return; gym.turn((e.clientX - px) * .012); px = e.clientX; if (!moving()) gym.still(); }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { px = null; }); }
+
 // ---------------- screens ----------------
 let cur = { s: 'home', a: null }, last = null, anim = 0;
 const btn = (t, act, c = '', extra = '') => `<button type="button" class="${c}" data-act="${act}" ${extra}>${t}</button>`;
@@ -178,8 +227,8 @@ function go(s, a = null, stay) {
   render(); if (!stay || s === 'play') { scrollTo(0, 0); const h = $('h1', app); if (s !== 'play' && h) h.focus({ preventScroll: true }); }
 }
 function render() {
-  document.body.dataset.screen = cur.s === 'play' && run() && asking(run()) ? 'play' : cur.s; document.body.classList.toggle('rm', calm()); document.title = 'Crimpossible: the daily climbing game';
-  (screens[cur.s] || screens.home)(cur.a);
+  document.body.dataset.screen = cur.s; document.body.classList.toggle('rm', calm()); document.title = 'Crimpossible: the daily climbing game';
+  (screens[cur.s] || screens.home)(cur.a); showGym();
 }
 addEventListener('popstate', e => { if ($('#dlg').open) $('#dlg').close(); const st = e.state || { s: 'home' }; cur = { s: st.s === 'play' && !run() ? 'home' : st.s, a: st.a || null }; cancelAnimationFrame(anim); clearInterval(timer); render(); scrollTo(0, 0); });
 const countdown = () => { const m = Math.ceil(toMidnight(Date.now()) / 6e4); return m > 59 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
@@ -194,7 +243,8 @@ const screens = {
   home() {
     tidy(); const d = today(), D = daily(d), rec = S.days[d], open = S.open.daily, st = streak(), oth = S.open.other;
     let hero, cta;
-    if (rec) hero = routeSvg({ w: 390, h: 430, tiers: rec.res.map(x => x.t), seed: rec.n, s: .95, climberAt: rec.res.length - 1, look: S.look, bg: false, top: 40, bottom: 40, cls: 'hero' }).svg;
+    if (!flat()) hero = `<div class="gap" id="gap"></div>${rec ? '' : '<button type="button" class="spot" id="at-jug" data-act="egg:spin" aria-label="A yellow jug"></button>'}<button type="button" class="spot tall" id="at-climber" data-act="egg:chalk" aria-label="The climber"></button>`;
+    else if (rec) hero = routeSvg({ w: 390, h: 430, tiers: rec.res.map(x => x.t), seed: rec.n, s: .95, climberAt: rec.res.length - 1, look: S.look, bg: false, top: 40, bottom: 40, cls: 'hero' }).svg;
     else hero = `<svg class="hero" viewBox="0 0 390 430" preserveAspectRatio="xMidYMax meet">${HERO.map((h, i) => `<g class="h" ${i ? '' : 'role="button" tabindex="0" data-act="egg:spin" aria-label="A yellow jug"'}>${hold(...h)}</g>`).join('')}<g class="climber" role="button" tabindex="0" data-act="egg:chalk" aria-label="The climber">${climber(HERO_POSE, S.look)}</g></svg>`;
     if (!D) cta = `<h2>The wall opens on ${niceDay(B.start, { weekday: 'long', day: 'numeric', month: 'long' })}</h2><p>Warm up with some bouldering until then.</p>${btn('Go bouldering', 'go:practice', 'big')}`;
     else if (rec) cta = `<div class="done"><b class="grade">${recGrade(rec)}</b><div><h2>Route ${rec.n} climbed</h2><p>${plural(rec.score, 'point')}. Next route in <span class="cd">${countdown()}</span>.</p></div></div>${btn('See your route', 'day:' + d, 'big')}`;
@@ -207,38 +257,38 @@ const screens = {
       <nav class="tiles" aria-label="More climbing">${[['practice', 'Bouldering', 'Pick topics, climb with or without a clock', 1], ['projects', 'Projects', 'Go back to the moves that beat you', 4], ['archive', 'Archive', 'Climb any route you missed', 3], ...(API ? [['board', 'Leaderboard', 'Today’s highest scores', 5]] : []), ['log', 'Logbook', 'Your grades, stats and trophies', 2], ['locker', 'Locker', 'Dress your climber', 1]].map(([s, n, t, k], i) => btn(`${holdIcon(k, 44)}<span><b>${n}</b><small>${t}</small></span>`, 'go:' + s, 'tile t' + i)).join('')}</nav>
       ${floorArt()}
       <footer><p>Crimpossible is free, with no sign-up. Hold sizes are our own estimate of how rare an answer is, not live player data.</p><p><a href="how-to-play.html">How to play</a> <a href="privacy.html">Privacy</a></p></footer></section>`;
-    idle(!rec);
+    idle(!rec || !flat());
   },
   play() {
     const r = run(); if (!r) return go('home', null, true); const p = prompt(r), A = asking(r), n = r.ids.length, x = r.res[r.i];
     const what = r.m === 'boulder' || r.m === 'project' ? 'Problem' : 'Move', tiers = r.ids.map((_, i) => (r.res[i] ? r.res[i].t : null));
-    const R = routeSvg({ w: 390, h: 300, tiers, seed: r.n || 3, s: .8, hs: .85, climberAt: r.res.length - 1, look: S.look, bg: false, top: 34, bottom: 34, cls: 'mini' });
+    const R = !flat() ? { svg: '' } : routeSvg({ w: 390, h: 300, tiers, seed: r.n || 3, s: .8, hs: .85, climberAt: r.res.length - 1, look: S.look, bg: false, top: 34, bottom: 34, cls: 'mini' });
     if (A) {
       app.innerHTML = `<div class="play"><header class="bar">${btn('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12l8 8"/></svg>', 'go:home', 'ico', 'aria-label="Leave this climb. Your place is saved, but the clock keeps going."')}<h1 tabindex="-1">${what} ${r.i + 1} of ${n}</h1><b class="secs" id="secs" aria-hidden="true">${r.secs ? '' : '∞'}</b></header>
         ${r.secs ? '<div class="grip" aria-hidden="true"><i id="grip"></i></div>' : ''}
         <p class="tape" id="q">${esc(p.q)}</p>
         <form id="f" autocomplete="off"><label class="sr" for="guess">Your answer</label><input id="guess" maxlength="120" enterkeyhint="go" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="q" placeholder="Your answer"><button class="big">Grab</button></form>
-        <p id="msg" role="status"></p>${btn(`Skip this ${what.toLowerCase()}`, 'skip', 'link')}<div class="wallbit">${R.svg}</div></div>`;
+        <p id="msg" role="status"></p>${btn(`Skip this ${what.toLowerCase()}`, 'skip', 'small alt skip')}${flat() ? `<div class="wallbit">${R.svg}</div>` : '<div class="gap" id="gap"></div>'}</div>`;
       const g = $('#guess'); g.value = draftGet(); g.focus({ preventScroll: true }); if (r.i === 0 || !r.spoke || r.spoke !== r.i + 1) { r.spoke = r.i + 1; say(p.q); }
       if (r.secs) { lastSec = -1; tick(); timer = setInterval(tick, 200); }
     } else {
-      const nm = x.t ? esc(x.n) : 'No hold', mean = meaning(x.n), same = x.n && keyExact(words(x.g)) === keyExact(words(x.n)), best = p.a.filter(a => a[1] > 3 && a[0] !== x.n && meaning(a[0]))[(r.i + p.id) % 5];
-      app.innerHTML = `<div class="play reveal"><header class="bar"><h1 tabindex="-1">${what} ${r.i + 1} of ${n}</h1><b class="secs">${scoreOf(r)} pts</b></header>
+      const nm = x.t ? esc(x.n) : 'Slipped!', mean = meaning(x.n), same = x.n && keyExact(words(x.g)) === keyExact(words(x.n)), best = p.a.filter(a => a[1] > 3 && a[0] !== x.n && meaning(a[0]))[(r.i + p.id) % 5];
+      const said = x.t ? (x.ai ? '<p>That wasn’t on our list, so the AI checker tested it. It holds.</p>' : same ? '' : `<p>You said “${esc(x.g)}”.</p>`) : `<p>${x.u ? esc(x.u) : x.g ? `You ended on “${esc(x.g)}”.` : 'You let go of that one.'}</p>`, about = mean ? `<p class="mean">${mean}</p>` : '', head = `<header class="bar"><h1 tabindex="-1">${what} ${r.i + 1} of ${n}</h1><b class="secs">${scoreOf(r)} pts</b></header>`, name = `<h2>${nm}</h2><p class="tl" style="color:${TIERS[x.t].dark}">${tierLine(x)}</p>${said}`;
+      app.innerHTML = `<div class="play reveal">${!flat() ? `<div class="first">${head}<div class="card got t${x.t}${landing && gym && !calm() ? ' wait' : ''}">${name}</div><div class="gap" id="gap"></div></div>` : `${head}
         <p class="tape small">${esc(p.q)}</p>
-        <div class="got t${x.t}"><svg class="bighold" viewBox="-75 -58 150 116" aria-hidden="true">${hold(x.t, 0, 0, x.t === 5 ? 2.6 : x.t === 2 ? 1.6 : x.t === 4 ? 2.6 : 1.9, x.t === 2 ? 60 : -7, 6)}</svg><h2>${nm}</h2><p class="tl" style="color:${TIERS[x.t].dark}">${tierLine(x)}</p>
-        ${x.t ? (x.ai ? '<p>That wasn’t on our list, so the AI checker tested it. It holds.</p>' : same ? '' : `<p>You said “${esc(x.g)}”.</p>`) : `<p>${x.u ? esc(x.u) : x.g ? `You ended on “${esc(x.g)}”.` : 'You let go of that one.'}</p>`}${mean ? `<p class="mean">${mean}</p>` : ''}</div>
-        <div class="wallbit">${R.svg}</div>
-        <div class="card others"><h3>What else was up there</h3>${othersHtml(p, x.n)}${best ? `<p class="mean"><b>${esc(best[0])}:</b> ${meaning(best[0])}</p>` : ''}
+        <div class="got t${x.t}"><svg class="bighold" viewBox="-75 -58 150 116" aria-hidden="true">${hold(x.t, 0, 0, x.t === 5 ? 2.6 : x.t === 2 ? 1.6 : x.t === 4 ? 2.6 : 1.9, x.t === 2 ? 60 : -7, 6)}</svg>${name}${about}</div>
+        <div class="wallbit">${R.svg}</div>`}
+        <div class="card others">${flat() ? '' : `<p><b>${esc(p.q)}</b></p>${about}`}<h3>What else was up there</h3>${othersHtml(p, x.n)}${best ? `<p class="mean"><b>${esc(best[0])}:</b> ${meaning(best[0])}</p>` : ''}
         <details><summary>Every answer on our list</summary>${fullList(p)}</details>${API && r.rej.length + (x.t ? 0 : x.g ? 1 : 0) ? btn('We got an answer wrong? Tell us', 'report', 'link') : ''}</div>
         <div class="stick">${btn(r.i + 1 < n ? `Next ${what.toLowerCase()}` : 'Top out', 'next', 'big', 'id="next"')}</div></div>`;
       $('#next').focus({ preventScroll: true });
-      if (!calm()) animate($('.wallbit svg'), R, tiers.map(t => t || 0), .8, 390, 300, r.i - 1, r.i);
+      if (flat() && !calm()) animate($('.wallbit svg'), R, tiers.map(t => t || 0), .8, 390, 300, r.i - 1, r.i);
     }
   },
   result() {
     if (!last) return go('home', null, true); const { rec, got } = last, day = rec.day, tiers = rec.res.map(x => x.t), n = tiers.length, st = streak(), h = Math.max(360, n * 74 + 40);
     const title = rec.m === 'boulder' ? 'Bouldering session' : rec.m === 'project' ? 'Project session' : `Route ${rec.n}`, misses = rec.res.filter(x => x.t < 2).length, vs = beat && beat.n === rec.n && rec.m === 'daily' ? rec.score - beat.s : null;
-    const R = routeSvg({ w: 390, h, tiers, seed: rec.n || 3, s: 1.05, climberAt: calm() || !last.fresh ? n - 1 : -1, look: S.look, bg: false, top: 70, bottom: 60, cls: 'route', label: `Your route, bottom to top: ${rec.res.map(x => TIERS[x.t].n.toLowerCase()).join(', ')}.` });
+    const label = `Your route, bottom to top: ${rec.res.map(x => TIERS[x.t].n.toLowerCase()).join(', ')}.`, R = !flat() ? { svg: `<div class="gap" id="gap" role="img" aria-label="${label}"></div>` } : routeSvg({ w: 390, h, tiers, seed: rec.n || 3, s: 1.05, climberAt: calm() || !last.fresh ? n - 1 : -1, look: S.look, bg: false, top: 70, bottom: 60, cls: 'route', label });
     app.innerHTML = `${bar(title)}<div class="cols"><div class="col"><div class="wallroute">${R.svg}</div></div><div class="col">
       <div class="card sum"><b class="grade">${recGrade(rec)}</b><p class="pts">${plural(rec.score, 'point')}</p><p>${rec.m === 'daily' || rec.m === 'archive' ? `${rec.late || rec.m === 'archive' ? 'Climbed from the Archive.' : ''}` : ''} ${got && got.pb ? '<b>Your hardest route yet.</b>' : ''} ${rec.m === 'daily' && st.now > 1 ? `${st.now}-day streak.` : ''}</p>
       ${vs === null ? '' : `<p><b>${vs > 0 ? `You beat their ${beat.s} by ${vs}.` : vs ? `Their ${beat.s} still stands, by ${-vs}.` : 'A dead heat.'}</b></p>`}<p id="cmp">${cmpText(rec)}</p>
@@ -247,7 +297,7 @@ const screens = {
       ${rec.m === 'daily' && API ? boardJoin(day) : ''}
       <div class="card"><h2>Move by move</h2><ol class="moves">${rec.res.map((x, i) => `<li>${holdIcon(x.t, 40)}<div><p>${esc(x.q)}</p><b>${x.t ? esc(x.n) : x.g ? `“${esc(x.g)}” didn’t hold` : 'No answer'}</b> <span style="color:${TIERS[x.t].dark}">${tierLine(x)}</span>${promptOf(B, x.id) ? `<details><summary>What else was up there</summary>${othersHtml(promptOf(B, x.id), x.n)}</details>` : ''}</div></li>`).join('')}</ol></div>
       <div class="card"><h2>${rec.m === 'daily' ? `Next route in <span class="cd">${countdown()}</span>` : 'Keep climbing'}</h2><div class="btns">${misses ? btn(`Work the ${plural(misses, 'move')} that beat you`, 'work', 'small') : ''}${rec.m === 'boulder' ? btn('Another session', 'go:practice', 'small') : btn('Go bouldering', 'go:practice', 'small')}${btn('Home', 'go:home', 'small alt')}</div></div></div></div>`;
-    if (last.fresh && !calm()) animate($('.route'), R, tiers, 1.05, 390, h, -1, n - 1);
+    topped = last.fresh; if (flat() && last.fresh && !calm()) animate($('.route'), R, tiers, 1.05, 390, h, -1, n - 1);
     if (last.fresh) say(`${title} finished. Grade ${recGrade(rec)}, ${plural(rec.score, 'point')}.`); last.fresh = false;
     if (rec.m === 'daily' && API) loadBoard(day);
   },
@@ -278,10 +328,11 @@ const screens = {
       ${all().length ? `<div class="card"><h2>Recent climbs</h2><ul class="arch">${all().sort((a, b) => b.at - a.at).slice(0, 12).map(r => `<li>${btn(`<b>${r.day ? 'Route ' + r.n : r.m === 'project' ? 'Projects' : 'Boulders'}</b><span class="dots">${dots(r.res)}</span><i class="grade">${recGrade(r)}</i>`, 'rec:' + r.at, 'arow done')}</li>`).join('')}</ul></div>` : ''}`;
   },
   locker() {
-    const grp = (k, t, list) => `<fieldset><legend>${t}</legend><div class="sw">${list}</div></fieldset>`, sw = (k, i, name, col, need) => { const lock = need > S.chalk; return `<label class="${lock ? 'lock' : ''}"><input type="radio" name="${k}" value="${i}" ${S.look[k] === i ? 'checked' : ''} ${lock ? 'disabled' : ''}><span class="${col ? 'c' : 'w'}" ${col ? `style="background:${col}"` : ''}>${col ? '' : name}</span>${col ? `<small>${lock ? need.toLocaleString('en-GB') : name}</small>` : lock ? `<small>${need.toLocaleString('en-GB')}</small>` : ''}<b class="sr">${name}${lock ? `, unlocks at ${need} chalk` : ''}</b></label>`; };
-    app.innerHTML = `${bar('Locker')}<div class="cols"><div class="col"><div class="mirror"><svg viewBox="0 0 240 230" role="img" aria-label="Your climber">${lockerArt()}</svg></div></div><div class="col"><form class="card" id="lk"><p>You have <b>${S.chalk.toLocaleString('en-GB')} chalk</b>. Every climb earns more, and chalk unlocks kit. You never spend it.</p>
-      ${grp('skin', 'Skin', LOOK.skin.map((c, i) => sw('skin', i, `Tone ${i + 1}`, c, 0)).join(''))}${grp('hair', 'Hair', LOOK.hair.map((c, i) => sw('hair', i, c, '', 0)).join(''))}${grp('hairc', 'Hair or hijab colour', LOOK.hairc.map((c, i) => sw('hairc', i, ['Ink', 'Brown', 'Copper', 'Blonde', 'Silver', 'Pink', 'Green'][i], c, 0)).join(''))}
-      ${[['top', 'Top'], ['legs', 'Trousers'], ['shoes', 'Shoes']].map(([k, t]) => grp(k, t, LOOK[k].map((o, i) => sw(k, i, o[0], o[1], o[2])).join(''))).join('')}${grp('hat', 'Headwear', LOOK.hat.map((o, i) => sw('hat', i, o[0], '', o[2])).join(''))}</form></div></div>`;
+    trying = { ...S.look }; const seg = (k, t) => `<button type="button" data-act="rack:${k}" class="${rack === k ? 'on' : ''}" aria-pressed="${rack === k}">${t}</button>`;
+    app.innerHTML = `<div class="fit">${bar('Locker')}<div class="mirror" id="mirror"><div class="gap" id="gap">${flat() ? '<svg viewBox="22 4 76 184" aria-hidden="true"></svg>' : ''}</div>
+      ${rackRows().map(([k, t]) => `<div class="pair" data-k="${k}"><button type="button" data-act="wear:${k}:-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12l7 7"/></svg><small></small></button><button type="button" data-act="wear:${k}:1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><small></small></button></div>`).join('')}</div>
+      <p class="fitnote" id="fitnote"></p><div class="fitbar"><div class="seg" role="group" aria-label="What the arrows change">${seg('style', 'Style')}${seg('colour', 'Colour')}</div>${btn('Surprise me', 'surprise', 'small')}${flat() ? '' : btn('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 6M20 3v6h-6"/></svg>', 'turn', 'ico', 'aria-label="Turn round"')}</div></div>`;
+    showFit();
   },
   board(d) {
     if (!API) return go('home', null, true); d = d || today(); const t = today();
@@ -296,7 +347,7 @@ const screens = {
   },
   settings() {
     const tog = (k, t, h) => `<label class="tog"><span><b>${t}</b><small>${h}</small></span><input type="checkbox" role="switch" data-set="${k}" ${S.set[k] ? 'checked' : ''}><i aria-hidden="true"></i></label>`;
-    app.innerHTML = `${bar('Settings')}<div class="card">${tog('snd', 'Sound', 'Clacks, falls and a tune at the top')}${tog('rm', 'Less movement', 'Turns off every animation')}${API ? tog('mute', 'Don’t count this device', 'Leaves your climbs out of the player totals') : ''}</div>
+    app.innerHTML = `${bar('Settings')}<div class="card">${tog('snd', 'Sound', 'Clacks, falls and a tune at the top')}${tog('rm', 'Less movement', 'Turns off every animation')}${tog('flat', 'Simple pictures', 'Swaps the 3D gym for flat drawings. Try it if the game stutters or your phone gets hot')}${API ? tog('mute', 'Don’t count this device', 'Leaves your climbs out of the player totals') : ''}</div>
       ${S.lb ? `<div class="card"><h2>Leaderboard name</h2><p>You’re climbing as <b>${esc(S.lb.name)}</b>.</p>${btn('Change name', 'rename', 'small')}${btn('Leave the leaderboard', 'unjoin', 'small alt')}</div>` : ''}
       <div class="card"><h2>Your progress</h2><p>Everything is saved in this browser only. Save a copy if you’re changing phone or clearing your browser.</p><div class="btns">${btn('Save a copy', 'backup', 'small')}<label class="btn small alt">Load a copy<input type="file" id="restore" accept="application/json,.json" class="sr"></label></div></div>
       <div class="card"><h2>Keep it handy</h2><p>${installEvt ? 'Put Crimpossible on your home screen. It works without a signal too.' : 'Use your browser’s “Add to Home Screen” to keep Crimpossible as an app. It works without a signal too.'}</p>${installEvt ? btn('Install', 'install', 'small') : ''}</div>
@@ -320,8 +371,23 @@ function rewards(g) {
   const l = [`<li><b>+${g.chalk} chalk</b></li>`, ...(g.tg.length ? [`<li>${plural(g.tg.length, 'target')} hit</li>`] : []), ...(g.tr.length ? [`<li>${g.tr.length > 1 ? 'Trophies' : 'Trophy'}: <b>${g.tr.map(t => t[1]).join(', ')}</b></li>`] : []), ...(g.lvl ? [`<li>You’re now a <b>${g.lvl.toLowerCase()}</b></li>`] : []), ...(g.unl.length ? [`<li>New kit: <b>${g.unl.join(', ')}</b></li>`] : [])];
   return `<div class="card rew"><h2>In the bag</h2><ul>${l.join('')}</ul>${g.unl.length ? btn('Open your locker', 'go:locker', 'small') : ''}</div>`;
 }
-const lockerArt = () => hold(2, 58, 62, 1.1, 16, 4) + hold(4, 186, 48, 1.2, -5, 6) + hold(1, 70, 196, .8, -6, 3) + hold(3, 178, 200, .8, 5, 5) + climber({ c: [122, 104], h: [[66, 66], [176, 50]], f: [[86, 184], [160, 188]] }, S.look);
-const floorArt = () => `<div class="floor">${btn(`<svg viewBox="0 0 390 110" aria-hidden="true"><g id="dog"><path d="M150,66q-4,-26 30,-26h34q26,0 26,26Z" fill="#c07a4d"/><path d="M226,50q0,-20 20,-20t20,16q0,16 -20,18t-20,-14Z" fill="#c07a4d"/><path d="M232,34q-9,2 -9,18q8,4 13,-8Z" fill="#5a301d"/><path d="M243,46q3,3 6,0" stroke="#1b1440" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="264" cy="45" r="3.4" fill="#1b1440"/><path d="M152,62q-16,2 -18,-12" stroke="#c07a4d" stroke-width="7" fill="none" stroke-linecap="round" class="tail"/></g></svg>`, 'egg:dog', 'dog', 'aria-label="A dog asleep on the crash mat"')}</div>`;
+// ---- the locker: arrows level with each part of the climber. Body, hair and styles are free; colours, shoes and hats unlock with chalk.
+let rack = 'style', trying = null; // trying: what the climber in the mirror has on, which can include kit that's still locked
+const RACK = { // [part, label, how far down the body: 0 is the top of the head, 1 the feet, does the flat drawing show it]
+  style: [['hat', 'Headwear', -.03, 1], ['hair', 'Hair', .08, 1], ['face', 'Face', .19], ['cut', 'Top', .33], ['print', 'Pattern', .47], ['fit', 'Legs', .68], ['build', 'Shape', .93]],
+  colour: [['hairc', 'Hair', .06, 1], ['skin', 'Skin', .19, 1], ['top', 'Top', .37, 1], ['legs', 'Legs', .66, 1], ['shoes', 'Shoes', .95, 1]] };
+const rackRows = () => RACK[rack].filter(x => !flat() || x[3]), HAIRC = ['Ink', 'Brown', 'Copper', 'Blonde', 'Silver', 'Pink', 'Green'];
+const kit = (k, i = trying[k]) => { const o = LOOK[k][i] || LOOK[k][0], col = k === 'skin' || k === 'hairc' ? o : Array.isArray(o) && k !== 'hat' ? o[1] : ''; return { n: k === 'skin' ? 'Tone ' + (i + 1) : k === 'hairc' ? HAIRC[i] : Array.isArray(o) ? o[0] : o, col, need: Array.isArray(o) ? o[2] : 0 }; };
+function showFit(k) {
+  const shut = [];
+  for (const [id, t] of rackRows()) { const o = kit(id), lock = o.need > S.chalk, w = id === 'hairc' && trying.hair === 6 ? 'Hijab' : t, [a, b] = $$(`.pair[data-k=${id}] button`); a.setAttribute('aria-label', `Previous ${w.toLowerCase()}`); $('small', a).textContent = w; b.setAttribute('aria-label', `Next ${w.toLowerCase()}, now ${o.n}${lock ? ', locked' : ''}`); $('small', b).innerHTML = (o.col ? `<i style="background:${o.col}"></i>` : '') + o.n; b.className = lock ? 'lock' : ''; if (id === k) say(`${w}: ${o.n}${lock ? `. Locked until ${o.need.toLocaleString('en-GB')} chalk` : ''}`); }
+  for (const id of ['hat', 'top', 'legs', 'shoes']) if (kit(id).need > S.chalk) shut.push([id, kit(id)]);
+  const s = shut.find(x => x[0] === k) || shut[0], what = { hat: '', top: ' top', legs: ' legs', shoes: ' shoes' };
+  $('#fitnote').innerHTML = s ? `Just trying on. <b>${s[1].n}${what[s[0]]}</b> unlocks at ${s[1].need.toLocaleString('en-GB')} chalk. You have ${S.chalk.toLocaleString('en-GB')}.` : `You have <b>${S.chalk.toLocaleString('en-GB')} chalk</b>. Climb to earn more. It unlocks kit and is never spent.`;
+  if (flat()) $('#gap svg').innerHTML = climber({ c: [60, 62], h: [[34, 118], [86, 118]], f: [[50, 176], [70, 176]] }, trying); else if (gym) dressGym();
+}
+const keepFit = () => { for (const k in LOOK) if (kit(k).need <= S.chalk) S.look[k] = trying[k]; save(); };
+const floorArt = () => `<div class="floor">${btn(`<svg viewBox="0 0 390 110" aria-hidden="true"><pattern id="dogp" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2" cy="2" r="1.3" fill="#8a4f1f"/></pattern><g id="dog" stroke="#1b1440" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M158,62q-20,3 -26,-9q-2,-6 5,-5q8,7 22,2Z" fill="#e8a85c" class="tail"/><path d="M150,68q-5,-29 28,-31q24,-2 40,4q16,8 14,27Z" fill="#e8a85c"/><path d="M152,67q0,-9 5,-15q30,18 72,4q3,5 3,11Z" fill="url(#dogp)" stroke="none"/><path d="M160,68q2,-15 18,-15q15,1 16,15Z" fill="#e8a85c"/><path d="M206,68q0,-7 8,-7h22q7,0 7,7Z" fill="#fff3e0"/><path d="M222,55q-3,-25 20,-26q20,0 24,15q12,1 12,11q-1,11 -14,11h-26q-14,0 -16,-11Z" fill="#e8a85c"/><path d="M262,45q16,-1 16,10q-1,11 -14,11h-12q-3,-17 10,-21Z" fill="#fff3e0"/><path d="M230,32q-13,3 -11,24q9,5 15,-6q4,-10 2,-17Z" fill="#b8743a"/><path d="M244,48q4,4 9,0M262,59q5,2 9,-1" fill="none"/><ellipse cx="274" cy="49" rx="4.4" ry="3.6" fill="#1b1440"/></g><path d="M284,30h9l-9,10h9M298,14h12l-12,13h12" fill="none" stroke="#1b1440" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`, 'egg:dog', 'dog', 'aria-label="A dog asleep on the crash mat"')}</div>`;
 
 // ---- week summary: the last full Monday to Sunday ----
 function week() {
@@ -380,7 +446,7 @@ function animate(svg, R, tiers, s, w, h, a, b) {
   if (b - a > 1) holds.forEach(x => x.classList.add('wait')); else if (tiers[b]) holds[b].classList.add('bolt');
   let shown = 0;
   const f = now => {
-    if (!g.isConnected || document.hidden && b - a === 1) return; const q = Math.min(b - a, (now - t0) / each), k = Math.min(b - a - 1, Math.floor(q));
+    if (!g.isConnected || document.hidden && b - a === 1) return; const q = Math.max(0, Math.min(b - a, (now - t0) / each)), k = Math.min(b - a - 1, Math.floor(q));
     if (b - a > 1) while (shown <= k && shown < holds.length) { holds[shown].classList.remove('wait'); holds[shown].classList.add('bolt'); shown++; }
     g.innerHTML = climber(between(P[k], P[k + 1], q - k), S.look); if (q < b - a) anim = requestAnimationFrame(f);
   };
@@ -393,18 +459,19 @@ function idle(on) {
   idleT = setTimeout(() => { if (cur.s !== 'home' || document.hidden || calm() || scrollY > 300) return idle(on); chalkUp(() => idle(on)); }, 6500);
 }
 function chalkUp(done) {
+  if (gym) { if (!calm()) gym.chalk(); return done && done(); }
   const g = $('.hero .climber'); if (!g || calm() || S.days[today()]) return done && done(); const t0 = performance.now(), bag = [HERO_POSE.hip[0] + 8, HERO_POSE.hip[1] + 6], H = HERO_POSE.h[1];
   const f = now => { if (!g.isConnected) return; const t = (now - t0) / 1900, k = t < .3 ? ease(t / .3) : t < .65 ? 1 : 1 - ease((t - .65) / .35), j = t > .3 && t < .65 ? Math.sin(t * 60) * 3 : 0;
     g.innerHTML = climber({ ...HERO_POSE, h: [HERO_POSE.h[0], [H[0] + (bag[0] - H[0]) * k + j, H[1] + (bag[1] - H[1]) * k]] }, S.look) + (t > .35 && t < 1 ? `<g fill="#fff" opacity="${f1((1 - t) * 1.2)}">${[0, 1, 2, 3, 4].map(i => `<circle cx="${f1(bag[0] - 8 + i * 6)}" cy="${f1(bag[1] - (t - .35) * (30 + i * 9))}" r="${4 + (i * 3) % 5}"/>`).join('')}</g>` : '');
     if (t < 1) anim = requestAnimationFrame(f); else { g.innerHTML = climber(HERO_POSE, S.look); done && done(); } };
   anim = requestAnimationFrame(f);
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(anim); clearTimeout(idleT); } else if (cur.s === 'home') render(); else if (cur.s === 'play' && run() && asking(run())) tick(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(anim); clearTimeout(idleT); } else { if (cur.s === 'home') render(); else if (cur.s === 'play' && run() && asking(run())) tick(); wake(); } });
 
 // ---- secrets on the home wall ----
 const FACTS = ['Climbing made its Olympic debut at Tokyo 2020, which was held in 2021.', 'Lynn Hill was the first person to free climb the Nose on El Capitan, in 1993.', 'John Gill, a mathematician and gymnast, brought gymnasts’ chalk to climbing in the 1950s.', 'Adam Ondra’s 2017 route Silence was the first ever graded 9c.', 'Beth Rodden made the first ascent of the Yosemite crack Meltdown in 2008.', 'Wolfgang Güllich trained for Action Directe on the first campus board.'];
 const EGG = {
-  spin: ['A yellow jug', () => { const h = $('.hero .h'); if (h) { h.classList.remove('spin'); void h.getBoundingClientRect(); h.classList.add('spin'); } return 'Spinner! Somebody tell the setter.'; }], chalk: ['The climber', () => { sfx.chalk(); chalkUp(); return 'Chalk: 1% friction, 99% stalling.'; }],
+  spin: ['A yellow jug', () => { if (gym && !calm()) gym.jug(); const h = $('.hero .h'); if (h) { h.classList.remove('spin'); void h.getBoundingClientRect(); h.classList.add('spin'); } return 'Spinner! Somebody tell the setter.'; }], chalk: ['The climber', () => { if (!gym) sfx.chalk(); chalkUp(); return 'Chalk: 1% friction, 99% stalling.'; }],
   nut: ['A shiny T-nut', () => 'You found the cross-threaded T-nut. Every wall has one. Nobody ever fixes it.'], note: ['A note taped to the wall', () => FACTS[(S.seen.fact = ((S.seen.fact || 0) + 1) % FACTS.length)]], dog: ['', () => { const d = $('.floor .dog'); d.classList.remove('wag'); void d.offsetWidth; d.classList.add('wag'); tone(420, 0, .12, 'square', .06, 200); return 'Good dog. Terrible spotter.'; }],
 };
 const eggButtons = () => ['nut', 'note'].map(k => `<button type="button" class="egg e-${k}" data-act="egg:${k}" aria-label="${EGG[k][0]}">${k === 'nut' ? '<i></i>' : k === 'note' ? '<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M4,8L34,4L38,38L7,42Z" fill="#fff"/><path d="M11,17l19,-3M12,24l19,-3M13,31l11,-2" stroke="#7fb4cc" stroke-width="2.6"/><path d="M13,3l13,-2l1,8l-13,2Z" fill="#f0438f"/></svg>' : ''}</button>`).join('');
@@ -419,21 +486,22 @@ async function share(text) {
   try { await navigator.clipboard.writeText(text); toast('Copied. Paste it anywhere.'); } catch (e) { dialog('Copy your result', `<textarea readonly rows="4" aria-label="Your result">${esc(text)}</textarea>`); $('#dlg textarea').select(); }
 }
 const pic = (svg, w, h) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg', `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"`)); });
-async function picture(big, small, lines, svg, name) {
+async function picture(big, small, lines, res, seed, name) {
   try {
     await Promise.all([document.fonts.load('80px Bagel'), document.fonts.load('600 40px Figtree')]);
-    const c = document.createElement('canvas'), W = 1080, H = 1350, x = c.getContext('2d'); c.width = W; c.height = H;
-    x.drawImage(await pic(`<svg viewBox="0 0 ${W} ${H}"><defs><pattern id="t" width="90" height="90" patternUnits="userSpaceOnUse"><circle cx="45" cy="45" r="6" fill="#7fb4cc"/></pattern></defs>${wallBg(W, H)}<rect width="${W}" height="${H}" fill="url(#t)"/></svg>`, W, H), 0, 0);
-    x.drawImage(await pic(svg, 640, 1020), 450, 150, 640, 1020);
-    x.fillStyle = '#1b1440'; x.font = '64px Bagel'; x.fillText('Crimpossible', 70, 120); x.font = '190px Bagel'; x.fillText(big, 62, 350); x.font = '58px Bagel'; x.fillText(small, 70, 440); x.font = '600 38px Figtree'; lines.forEach((l, i) => x.fillText(l, 70, 530 + i * 58));
-    x.fillStyle = '#fff'; x.fillRect(0, H - 130, W, 130); x.fillStyle = '#1b1440'; x.font = '44px Bagel'; x.fillText('Find the hold nobody else grabs.', 70, H - 48);
+    const c = document.createElement('canvas'), W = 1080, H = 1350, x = c.getContext('2d'), tiers = res.map(r => r.t); c.width = W; c.height = H;
+    if (gym) { gym.wear(S.look); gym.load(tiers.length, tiers, seed); gym.snap(x, W, H, 'route', { x: 430, y: 50, w: 560, h: 1130 }); worn = ''; showGym(); }
+    else { x.drawImage(await pic(`<svg viewBox="0 0 ${W} ${H}"><defs><pattern id="t" width="90" height="90" patternUnits="userSpaceOnUse"><circle cx="45" cy="45" r="6" fill="#7fb4cc"/></pattern></defs>${wallBg(W, H)}<rect width="${W}" height="${H}" fill="url(#t)"/></svg>`, W, H), 0, 0); x.drawImage(await pic(routeSvg({ w: 390, h: 620, tiers, seed, s: 1.12, hs: 1.1, climberAt: tiers.length - 1, look: S.look, bg: false, top: 90, bottom: 60 }).svg, 640, 1020), 450, 150, 640, 1020); }
+    // each line of words sits in its own caption box, like a comic
+    let y = 56; const say = (t, font, size, px = 26) => { x.font = font; const w = x.measureText(t).width, h = size * (size < 40 ? 1.52 : 1.34); x.fillStyle = '#fff'; x.fillRect(50, y, w + px * 2, h); x.strokeStyle = x.fillStyle = '#1b1440'; x.lineWidth = 7; x.strokeRect(50, y, w + px * 2, h); x.fillText(t, 50 + px, y + size * (size < 40 ? 1.1 : .97)); y += h - 7; };
+    say('Crimpossible', '58px Bagel', 58); say(big, '180px Bagel', 180, 34); say(small, '54px Bagel', 54); y += 26; lines.forEach(l => say(l, '700 36px Figtree', 36, 20));
+    x.fillStyle = '#fff'; x.fillRect(0, H - 124, W, 124); x.fillStyle = '#1b1440'; x.fillRect(0, H - 124, W, 7); x.font = '44px Bagel'; x.fillText('Find the hold nobody else grabs.', 56, H - 44);
     const blobf = await new Promise(r => c.toBlob(r, 'image/png')), file = new File([blobf], name, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer:coarse)').matches) try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; }
     download(blobf, name); toast('Picture saved.');
   } catch (e) { toast('This browser couldn’t make the picture.'); }
 }
 const download = (b, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
-const recSvg = r => routeSvg({ w: 390, h: 620, tiers: r.res.map(x => x.t), seed: r.n || 3, s: 1.12, hs: 1.1, climberAt: r.res.length - 1, look: S.look, bg: false, top: 90, bottom: 60 }).svg;
 
 // ---------------- what buttons do ----------------
 const boulderIds = (topics, n) => { // unseen first, then the longest rested
@@ -448,8 +516,11 @@ const acts = {
   proj: k => { const ids = (+k ? projIds(1).filter(id => S.best[id][1] === 1) : projIds(0)).slice(0, N); if (ids.length) start('project', { ids, secs: 0 }); },
   work: () => { const ids = last.rec.res.filter(x => x.t < 2 && promptOf(B, x.id)).map(x => x.id); if (ids.length) start('project', { ids, secs: 0 }); },
   board: d => go('board', d), cmp: (d, id) => compare(d, id), badname: async id => { await call('/badname', { id: +id }); $('#dlg').close(); toast('Thanks. We’ll look at that name.'); },
-  share: () => share(shareText(last.rec)), picture: () => { const r = last.rec; picture(recGrade(r), plural(r.score, 'point'), [r.day ? `Route ${r.n}` : 'Bouldering', ...[5, 4, 3, 2, 1].map(t => [t, r.res.filter(x => x.t === t).length]).filter(x => x[1]).map(([t, n]) => plural(n, TIERS[t].n.toLowerCase()))], recSvg(r), `crimpossible-${r.n || 'boulders'}.png`); },
-  weekpic: () => { const W = week(); picture(W.best, `${W.pts.toLocaleString('en-GB')} points`, ['My week on the wall', `${W.n} of 7 routes`, plural(W.tiers[5], 'mono'), plural(W.tiers[4], 'crimp'), plural(W.tiers[3], 'sloper')], recSvg({ res: [1, 2, 3, 4, 5].map(t => ({ t })), n: 7 }), 'crimpossible-week.png'); },
+  share: () => share(shareText(last.rec)), picture: () => { const r = last.rec; picture(recGrade(r), plural(r.score, 'point'), [r.day ? `Route ${r.n}` : 'Bouldering', ...[5, 4, 3, 2, 1].map(t => [t, r.res.filter(x => x.t === t).length]).filter(x => x[1]).map(([t, n]) => plural(n, TIERS[t].n.toLowerCase()))], r.res, r.n || 3, `crimpossible-${r.n || 'boulders'}.png`); },
+  weekpic: () => { const W = week(); picture(W.best, `${W.pts.toLocaleString('en-GB')} points`, ['My week on the wall', `${W.n} of 7 routes`, plural(W.tiers[5], 'mono'), plural(W.tiers[4], 'crimp'), plural(W.tiers[3], 'sloper')], [1, 2, 3, 4, 5].map(t => ({ t })), 7, 'crimpossible-week.png'); },
+  rack: k => { rack = k; const on = trying; screens.locker(); trying = on; showFit(); place(); $(`[data-act="rack:${k}"]`).focus({ preventScroll: true }); }, turn: () => { if (gym) { gym.turn(Math.PI); if (!moving()) gym.still(); } },
+  wear: (k, d) => { const n = LOOK[k].length; trying[k] = (trying[k] + +d + n) % n; keepFit(); showFit(k); },
+  surprise: () => { for (const k in LOOK) { const l = LOOK[k].map((_, i) => i).filter(i => kit(k, i).need <= S.chalk); trying[k] = l[Math.floor(Math.random() * l.length)]; } keepFit(); showFit(); say(`New climber: ${['hair', 'cut', 'fit'].map(k => kit(k).n.toLowerCase()).join(', ')}.`); },
   report: () => { const r = run(), p = prompt(r), l = [...new Set([...r.rej.map(x => x[0]), r.res[r.i].t ? '' : r.res[r.i].g].filter(Boolean))]; dialog('Which one should have counted?', `<p>${esc(p.q)}</p><div class="chips col">${l.map((a, i) => `<label><input type="radio" name="rep" value="${i}" ${i ? '' : 'checked'}><span>${esc(a)}</span></label>`).join('')}</div>`, async () => { const a = l[+$('#dlg [name=rep]:checked').value]; const v = await call('/report', { id: p.id, a }); toast(v && v.ok ? 'Thanks. We’ll take a look.' : 'Couldn’t send that. Try again later.'); }, 'Send', 'Cancel'); },
   rename: () => dialog('Change your name', '<p>Up to 18 letters or numbers. Leave it blank for a random one. Please don’t use your real name.</p><label class="sr" for="nn">New name</label><input id="nn" maxlength="18" autocomplete="off"><p id="nnm" role="status"></p>', async () => { const v = await call('/rename', { key: S.lb.key, name: $('#nn').value.trim() }); if (v && v.name) { S.lb.name = v.name; save(); render(); toast(`You’re now ${v.name}.`); } else { $('#nnm').textContent = v && v.e ? v.e : 'The leaderboard isn’t answering.'; return false; } }, 'Change', 'Cancel'),
   unjoin: () => dialog('Leave the leaderboard?', '<p>Your name and scores come off the board now. You can join again any time.</p>', async () => { const v = await call('/leave', { key: S.lb.key }); if (!v || !v.ok) { toast('Couldn’t reach the leaderboard. Try again later.'); return; } S.lb = null; save(); render(); }, 'Leave', 'Stay'),
@@ -467,8 +538,7 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('input', e => { if (e.target.id === 'guess') draftSet(e.target.value); });
 document.addEventListener('change', e => {
-  const t = e.target; if (t.dataset.set) { S.set[t.dataset.set] = t.checked ? 1 : 0; save(); document.body.classList.toggle('rm', calm()); if (t.dataset.set === 'snd') sfx.clack(4); }
-  if (t.form && t.form.id === 'lk') { S.look[t.name] = +t.value; save(); $('.mirror svg').innerHTML = lockerArt(); }
+  const t = e.target; if (t.dataset.set) { S.set[t.dataset.set] = t.checked ? 1 : 0; save(); document.body.classList.toggle('rm', calm()); if (t.dataset.set === 'snd') sfx.clack(4); if (t.dataset.set === 'flat') { dropGym(); if (!t.checked) loadGym(); } }
   if (t.id === 'restore' && t.files[0]) t.files[0].text().then(x => { let o; try { o = JSON.parse(x); } catch (_) {} if (!isSave(o)) return dialog('That isn’t a Crimpossible copy', '<p>Choose the file you saved from this page. It’s called crimpossible, then a date.</p>'); dialog('Load this copy?', `<p>It has ${plural(Object.keys(o.days).length, 'route')} in it. It replaces everything saved in this browser.</p>`, () => { for (const k in o.days) if (!/^\d{4}-\d\d-\d\d$/.test(k)) delete o.days[k]; try { store.setItem(KEY, JSON.stringify(o).replace(/[<>]/g, '')); } catch (_) {} S = read(); last = null; go('home'); toast('Progress loaded.'); }, 'Load it', 'Cancel'); t.value = ''; });
 });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button]')) { e.preventDefault(); const [k, a] = e.target.dataset.act.split(':'); acts[k](a); } if (e.key === 'Escape' && !$('#dlg').open && !['home', 'play'].includes(cur.s)) go('home'); });
@@ -477,5 +547,5 @@ addEventListener('storage', e => { if (e.key !== KEY || !e.newValue) return; if 
 setInterval(() => { $$('.cd').forEach(e => { e.textContent = countdown(); }); if (cur.s === 'home' && render.day && render.day !== today()) render(); render.day = today(); }, 15000);
 
 tidy(); try { history.replaceState({ s: 'home', a: null }, ''); } catch (e) {}
-render();
+render(); if (!flat()) setTimeout(loadGym, 30); document.fonts.ready.then(place);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

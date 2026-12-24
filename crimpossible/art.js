@@ -14,8 +14,8 @@ const HOLD = [null, [34, 24], [15, 31], [33, 19], [23, 8], [13, 13]];
 function hold(t, x, y, s = 1, rot = 0, seed = 7) {
   if (!t) return `<g transform="translate(${f1(x)} ${f1(y)})"><circle r="${13 * s}" fill="none" stroke="#3d7f9c" stroke-width="${2.4 * s}" stroke-dasharray="${5 * s} ${5 * s}"/><circle r="${3 * s}" fill="#3d7f9c"/></g>`;
   const { hex, dark, light } = TIERS[t], w = HOLD[t][0] * s, h = HOLD[t][1] * s, b = blob(w, h, seed, t === 4 ? 8 : 9, .2), id = 'c' + clip++, by = t === 1 ? h * .42 : 0;
-  return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${rot})"><clipPath id="${id}"><path d="${b}"/></clipPath><path d="${b}" transform="translate(${3 * s} ${5 * s})" fill="#1b1440" opacity=".22"/><path d="${b}" fill="${hex}"/>` +
-    `<g clip-path="url(#${id})"><path d="${b}" transform="translate(${f1(-w * .12)} ${f1(-h * .16)})" fill="none" stroke="${light}" stroke-width="${2.6 * s}" opacity=".75"/><path d="M${f1(-w * 1.2)},${f1(h * .62)}Q0,${f1(h * .95)} ${f1(w * 1.2)},${f1(h * .35)}V${h * 2}H${f1(-w * 1.2)}Z" fill="${dark}" opacity=".35"/></g>` +
+  return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${rot})"><clipPath id="${id}"><path d="${b}"/></clipPath><pattern id="${id}p" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2" cy="2" r="1.35" fill="${dark}"/></pattern><path d="${b}" fill="${hex}"/>` +
+    `<g clip-path="url(#${id})"><path d="${b}" transform="translate(${f1(-w * .12)} ${f1(-h * .16)})" fill="none" stroke="${light}" stroke-width="${2.6 * s}" opacity=".75"/><path d="M${f1(-w * 1.2)},${f1(h * .62)}Q0,${f1(h * .95)} ${f1(w * 1.2)},${f1(h * .35)}V${h * 2}H${f1(-w * 1.2)}Z" transform="translate(0 ${f1(-h * .5)})" fill="url(#${id}p)"/></g><path d="${b}" fill="none" stroke="#1b1440" stroke-width="${f1(1.4 + 1.1 * s)}" stroke-linejoin="round"/>` +
     (t === 1 ? `<path d="M${f1(-w * .62)},${f1(-h * .12)}Q0,${f1(-h * .75)} ${f1(w * .62)},${f1(-h * .12)}Q0,${f1(h * .22)} ${f1(-w * .62)},${f1(-h * .12)}Z" fill="${dark}"/>` : '') +
     (t === 5 ? `<circle r="${f1(w * .42)}" fill="${dark}"/>` : `<circle cy="${f1(by)}" r="${f1(Math.min(3.4 * s, h * .36))}" fill="${dark}"/><circle cy="${f1(by)}" r="${f1(Math.min(1.5 * s, h * .16))}" fill="${light}"/>`) + '</g>';
 }
@@ -31,13 +31,15 @@ const wallBg = (w, h) => `<rect width="${w}" height="${h}" fill="#bfe3f2"/><path
 const LOOK = {
   skin: ['#f6d2b5', '#e3a77c', '#c07a4d', '#8a4b2c', '#5a301d'], hairc: ['#1b1440', '#5a2e16', '#b4552a', '#e9b949', '#c9cdd6', '#f0438f', '#19b89a'],
   hair: ['Short', 'Ponytail', 'Bun', 'Curls', 'Long', 'Buzz cut', 'Hijab'],
+  // only the 3D climber shows these five. New choices go on the end of a list, so saved climbers keep their look
+  build: ['Shape 1', 'Shape 2', 'Shape 3', 'Shape 4'], face: ['Plain', 'Freckles', 'Beard', 'Glasses'], cut: ['T-shirt', 'Vest', 'Long sleeve', 'Hoodie'], print: ['Plain', 'Stripes', 'Block', 'Peak'], fit: ['Trousers', 'Shorts', 'Leggings', 'Joggers'],
   // unlockable: [name, colour, chalk needed]
   top: [['Tomato', '#ff4b3a', 0], ['Navy', '#2c3f8f', 0], ['Chalk', '#f5f3ec', 300], ['Moss', '#4d7a35', 700], ['Lilac', '#b69cff', 1200], ['Marigold', '#f7a61e', 2000], ['Hot pink', '#f0438f', 3500], ['Teal', '#0f8f83', 6000], ['Midnight', '#1b1440', 9000], ['Gold', '#d9a400', 20000]],
   legs: [['Ink', '#1b1440', 0], ['Denim', '#3f6db3', 0], ['Khaki', '#a08555', 500], ['Berry', '#8a0c49', 1600], ['Forest', '#04604f', 3000], ['Sherbet', '#ff9a5c', 7500]],
   shoes: [['Yellow', '#f7c51e', 0], ['Red', '#e2372a', 400], ['Mint', '#6fe0c5', 1500], ['White', '#ffffff', 4500], ['Violet', '#7f55ff', 12000]],
   hat: [['Nothing', '', 0], ['Beanie', '#f7c51e', 250], ['Cap', '#e2372a', 1000], ['Bandana', '#19b89a', 2500], ['Helmet', '#ffffff', 5000], ['Party hat', '#f0438f', 15000]],
 };
-const LOOK0 = { skin: 3, hairc: 0, hair: 1, top: 0, legs: 0, shoes: 0, hat: 0 };
+const LOOK0 = { skin: 3, hairc: 0, hair: 1, top: 0, legs: 1, shoes: 0, hat: 0, build: 0, face: 0, cut: 0, print: 3, fit: 0 };
 const ARM = [30, 34], LEG = [33, 36];
 function limb(a, t, [l1, l2], bend) { // two-bone reach: a = shoulder or hip, t = hold
   let dx = t[0] - a[0], dy = t[1] - a[1], d = Math.hypot(dx, dy) || 1; const m = Math.min(d, l1 + l2 - .5), k = m / d; dx *= k; dy *= k; d = m;
