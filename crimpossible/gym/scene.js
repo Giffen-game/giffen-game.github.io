@@ -1,9 +1,10 @@
 // The climbing gym in 3D, drawn like a printed comic: ink outlines, flat colour, dots for shadow. tools/build-gym.cjs packs this folder into ../gym.js, which game.js loads as GYM.
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { makeSim, add, sub, norm, mix, lerp, clamp, ease } from './sim.mjs';
+import { makeSim } from './sim.mjs';
+import { add, norm, mix, lerp, clamp, take, stand as onHold, smear } from './grip.mjs';
 import { makeFigure, stand, anyLook } from './figure.js';
-const COL = [0, 0xf6c21c, 0xff7a2b, 0x1fb898, 0xf0428f, 0x5c2bdf], INK = 0x1c1340, EDGE = 1.32, WALL = '#a9dcf0', HALL = 0xffe9c9, POW = [.5, .55, .65, .75, .95, 1.4], OFF = [[0, 0, 0], [0, -.08, .15], [0, -.05, .15], [0, .03, .05], [0, -.03, .06], [0, -.04, .06]], GRIPS = ['relax', 'jug', 'pinch', 'sloper', 'crimp', 'mono'];
+const COL = [0, 0xf6c21c, 0xff7a2b, 0x1fb898, 0xf0428f, 0x5c2bdf], INK = 0x1c1340, EDGE = 1.32, WALL = '#a9dcf0', HALL = 0xffe9c9, POW = [.5, .55, .65, .75, .95, 1.4];
 const wallZ = (x, y) => { const k = y - 3.3; return k < -.4 ? 0 : k > .4 ? k * .17 : .17 * (k + .4) * (k + .4) / 1.6; };
 let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, R = (a, b) => a + rnd() * (b - a);
 const canvas = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; return t; };
@@ -43,7 +44,7 @@ export function makeScene(cv, look, on = {}) {
   const ply = mat(0xf0c88f); const edge = new T.Group(); sc.add(edge); for (let j = 0; j < 32; j++) { const y = Y0 + j * .5 + .25, e = mesh(box(.09, .52, .3), ply, [EDGE + .03, y, wallZ(0, y) - .12], edge, { line: false }); e.rotation.x = y > 3.5 ? Math.atan(.17) : 0; } { const pts = []; for (let y = Y0; y < Y1; y += .3) pts.push(new T.Vector3(EDGE + .08, y, wallZ(0, y) + .04)); mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 40, .025, 5), new T.MeshBasicMaterial({ color: INK }), null, sc, { line: false }); }
   const shapes = {
     1: q => [[new T.SphereGeometry(.34, q + 4, q / 2 | 0, 0, 6.3, 1.5, 1.65), [1.16, 1.2, .86], [0, .06, .14], [.42, 0, 0]], [new T.TorusGeometry(.33, .062, q / 2.3 | 0, q + 8), [1.16, .86, 1], [0, .06, .14], [-1.15, 0, 0]]],
-    2: q => { const g = ball(.3, q), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / .3; p.setXYZ(i, p.getX(i) * (.52 + .3 * y * y), p.getY(i) * 1.45, p.getZ(i) * (.95 + .1 * y)); } g.computeVertexNormals(); return [[g, [1, 1, 1], [0, 0, .12]]]; },
+    2: q => { const g = ball(.3, q), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / .3; p.setXYZ(i, p.getX(i) * (.36 + .38 * y * y), p.getY(i) * 1.45, p.getZ(i) * (.95 + .1 * y)); } g.computeVertexNormals(); return [[g, [1, 1, 1], [0, 0, .12]]]; },
     3: q => [[ball(.4, q), [1.12, .8, .62], [0, 0, .06]]],
     4: q => { const g = ball(.34, q), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setXYZ(i, p.getX(i) * 1.3, y > 0 ? y * .28 : y * .55, p.getZ(i) * (y > 0 ? .85 : .6)); } g.computeVertexNormals(); return [[g, [1, 1, 1], [0, 0, .05]]]; },
     5: q => [[ball(.31, q), [1, 1, .7], [0, 0, .04]], [new T.TorusGeometry(.115, .055, 12, 24), [1, 1, 1], [0, 0, .24]]],
@@ -74,7 +75,7 @@ export function makeScene(cv, look, on = {}) {
   for (let i = 0; i < 3; i++) { const x = 1.95 + i * 2.6; mesh(new T.CylinderGeometry(.012, .012, 4, 5), frame, [x, 14.1, -2.4], hall, far()); mesh(new T.ConeGeometry(.42, .34, 20, 1, true), mat(COL[1 + i * 2], { side: T.DoubleSide }), [x, 12.1, -2.4], hall, far()); mesh(ball(.14), new T.MeshBasicMaterial({ color: 0xfff6d8 }), [x, 11.95, -2.4], hall, far()); }
   { const st = new T.Group(); for (const o of [...hall.children]) if (o !== fw) st.add(o); hall.add(st); join(st); join(fwb); }
   // everyone in the gym is dressed from the same wardrobe. Each has a few poses, drawn once and swapped like comic frames.
-  const folk = [], M = { ink: mat(INK) }, climbJ = a => ({ H: [0, 1.5, .46], C: [a * .04, 2.24, .5], hs: [1, a * .12, 0], ss: [1, -a * .16, 0], hands: [-1, 1].map(s => ({ p: [s * .42, 2.95 + s * a * .3, .16], held: 1, grip: 'jug' })), feet: [-1, 1].map(s => ({ p: [s * .42, .62 - s * a * .22, .1], dir: [s * .5, -.1, -1] })), look: norm([.2, .6, -.6]), face: {} });
+  const folk = [], M = { ink: mat(INK) }, climbJ = a => ({ H: [0, 1.5, .46], C: [a * .04, 2.24, .5], hs: [1, a * .12, 0], ss: [1, -a * .16, 0], hands: [-1, 1].map(s => take({ p: [s * .42, 2.95 + s * a * .3, -.2], a: 0, b: 0, t: 1 }, s)), feet: [-1, 1].map(s => (s === a ? smear(s * .42, .62 - s * a * .22, 0, 0, s) : onHold({ p: [s * .42, .5 - s * a * .22, -.1], a: 0, b: 0, t: 4 }, s))), look: norm([.2, .6, -.6]), face: {} });
   function person(x, y, z, kind, par = hall, seed = folk.length + 3) {
     let r = 0; const rr = () => { const x = Math.sin(++r * 127.1 + seed * 311.7) * 43758.5; return x - Math.floor(x); }, lk = anyLook(rr); lk.hat = rr() < .55 ? 0 : 1 + Math.floor(rr() * 3); if (lk.cut === 1) lk.cut = 0; const f = makeFigure(kit, lk, true), g = new T.Group(); g.position.set(x, y, z); g.scale.setScalar(.74); par.add(g);
     const js = kind === 'climb' ? [climbJ(1), climbJ(-1)] : kind === 'walk' ? [stand('down', 0), stand('down', 2)] : [stand(kind, seed), stand('up', seed, { a: .07 }), stand('up', seed + 1, { a: -.07 })]; if (kind === 'walk') js.forEach((j, i) => { const w = i ? 1 : -1; j.feet[0].p[2] += w * .24; j.feet[1].p[2] -= w * .24; j.hands[0].p = [-.4, 1.2, w * -.3]; j.hands[1].p = [.4, 1.2, w * .3]; });
@@ -89,11 +90,9 @@ export function makeScene(cv, look, on = {}) {
   });
   let me = null, dress = false, spin = 0, spun = 0, clock = 0; const seats = [.0, .0];
   function climbing() {
-    const s = sim, t = s.t, H = s.hip.p, C = s.chest.p, d = sub(s.hand[1].p, s.hand[0].p), fy = s.foot[1].p[1] - s.foot[0].p[1], tilt = clamp((C[0] - H[0]) * .5, -.4, .4), { yaw, pit } = s, c = Math.sqrt(1 - pit * pit);
+    const s = sim, t = s.t, { yaw, pit } = s, c = Math.sqrt(1 - pit * pit);
     const mouth = s.dangle > .4 ? 'oh' : s.tremble > .3 ? 'grit' : s.pump || s.smile > .6 ? 'grin' : s.fly && s.fly.t >= 4 ? 'oh' : 'calm';
-    return { H, C, hs: norm([1, clamp(fy * .16, -.22, .22), 0]), ss: norm([1, clamp(d[1] * .2, -.3, .3) - tilt * .4, clamp(d[1] * .16, -.26, .26) + Math.tan(s.twist)]), arch: .035 + s.dangle * .03, bag: s.bag.p[0], look: [Math.sin(yaw) * c, pit, -Math.cos(yaw) * c], hair: s.hair.map(o => o.p), face: { blink: s.blink, mouth, brow: s.flash + s.dangle - s.tremble * .6, gx: s.lookTo === 'cam' ? 1 : clamp(Math.sin(t * .8) * .5, -1, 1), gy: 0 },
-      hands: s.hand.map((h, k) => { const held = h.k !== null && !h.tw, sg = k ? 1 : -1; return { p: held ? add(h.p, OFF[s.tiers[h.k]] || OFF[0]) : h.p, held, grip: held ? GRIPS[s.tiers[h.k]] || 'jug' : s.pump && h.k === null ? 'fist' : h.tw ? 'sloper' : s.dangle > .3 ? 'relax' : 'crimp', dir: !held && !h.tw && s.dangle < .3 ? [sg * .1, 1, -.1] : null }; }),
-      feet: s.foot.map((f, k) => { const sg = k ? 1 : -1, h = clamp(s.dangle * 1.5); return { p: add(f.p, [0, -.02, h > .5 ? 0 : -.07]), dir: mix([sg * .55, -.08, -1], [sg * .1, -.95, -.45], h), pole: [sg * 1.1, .4, .3] }; }) };
+    return { ...s.body(), arch: .035 + s.dangle * .03, bag: s.bag.p[0], look: [Math.sin(yaw) * c, pit, -Math.cos(yaw) * c], hair: s.hair.map(o => o.p), face: { blink: s.blink, mouth, brow: s.flash + s.dangle - s.tremble * .6, gx: s.lookTo === 'cam' ? 1 : clamp(Math.sin(t * .8) * .5, -1, 1), gy: 0 } };
   }
   let cheerF = 0;
   function figure() {
@@ -111,9 +110,9 @@ export function makeScene(cv, look, on = {}) {
   function size(w = cv.clientWidth, h = cv.clientHeight) { if ((w === W && h === Hh) || !w || !h) return; W = w; Hh = h; gl.setSize(w, h, false); cam.aspect = w / h; uH.value = h * dpr; }
   // Each view says what to look at and how much of it must fit. gap is the part of the picture the page leaves clear: the camera shifts so the view sits in the middle of it.
   const off = [-.22, .015, 1], VIEW = {
-    home: () => ({ at: [sim.cam.p[0] + .2, sim.cam.p[1] - .35, 0], h: 3.7, w: 2.7, dir: off }),
-    icon: () => ({ at: [sim.cam.p[0] - .02, sim.cam.p[1] + .42, 0], h: 2.1, w: 1.9, dir: off }), // the app icon: head, shoulders and the hold
-    climb: () => ({ at: [sim.cam.p[0] + .1, sim.cam.p[1] - .3, 0], h: 4, w: 2.7, dir: off }),
+    home: () => ({ at: [sim.cam.p[0] + .2, sim.cam.p[1] - .15, 0], h: 3.9, w: 2.7, dir: off }),
+    icon: () => ({ at: [sim.cam.p[0] - .2, sim.cam.p[1] + .52, 0], h: 2.3, w: 2.1, dir: off }), // the app icon: head, shoulders and the hold
+    climb: () => ({ at: [sim.cam.p[0] + .1, sim.cam.p[1] - .08, 0], h: 4.05, w: 2.7, dir: off }),
     route: () => { const n = sim.spots.length, lo = 1.4, hi = Math.max(sim.spots[n - 1][1] + 1.2, 6); return { at: [.1, (lo + hi) / 2, .2], h: hi - lo, w: 3, dir: off }; },
     dress: () => ({ at: [0, 1.47, 1.75], h: 3.25, w: 1.18, dir: [-.05, .02, 1] }) };
   let view = 'home'; const eye = new T.Vector3();

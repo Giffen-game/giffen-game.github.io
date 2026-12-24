@@ -20,7 +20,7 @@ fs.writeFileSync(at('404.html'), page('Off route: Crimpossible', 'That page isnâ
 const b64 = f => 'data:font/woff2;base64,' + fs.readFileSync(at(f)).toString('base64'), font = `@font-face{font-family:Bagel;src:url(${b64('fonts/bagel-fat-one-latin-400-normal.woff2')})}@font-face{font-family:Fig;src:url(${b64('fonts/figtree-latin-wght-normal.woff2')});font-weight:300 900}`;
 // The app icon and link-preview picture are photographs of the real 3D gym (gym.js). art: [width, height, view, the clear part of the picture, route so far, climber, words on top]
 const box = (t, x, y, size) => `<b style="position:absolute;left:${x}px;top:${y}px;font:${size}px/1.16 Bagel;background:#fff;color:#1b1440;border:6px solid #1b1440;padding:0 .3em .06em;white-space:nowrap">${t}</b>`;
-const ART = { icon: [512, 512, 'icon', { x: 36, y: 14, w: 440, h: 560 }, [1, 3, 4], ''], og: [1200, 630, 'home', { x: 560, y: 40, w: 480, h: 560 }, [1, 3, 5], box('Crimpossible', 50, 48, 52) + box('Find the hold', 50, 136, 92) + box('nobody else', 50, 251, 92) + box('grabs.', 50, 366, 92) + box('A free daily climbing game', 50, 518, 34)] };
+const ART = { icon: [512, 512, 'icon', { x: 36, y: 14, w: 440, h: 560 }, [1, 3, 4], ''], og: [1200, 630, 'home', { x: 560, y: 70, w: 480, h: 550 }, [1, 3, 5], box('Crimpossible', 50, 48, 52) + box('Find the hold', 50, 136, 92) + box('nobody else', 50, 251, 92) + box('grabs.', 50, 366, 92) + box('A free daily climbing game', 50, 518, 34)] };
 // single-file previews
 const css = read('styles.css').replace(/url\((fonts\/[\w-]+\.woff2)\)/g, (_, f) => `url(${b64(f)})`), js = f => `<script>${read(f).replace(/<\/script/gi, '<\\/script')}</script>`;
 const shim = `<script>
